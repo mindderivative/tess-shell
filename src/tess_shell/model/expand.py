@@ -150,6 +150,7 @@ class _Expander:
         self.monitor = monitor
         self.out = Expanded()
         self._counts: dict[str, int] = {}
+        self._density: list[m.Enum] = []  # the Density of the blocks above the one being walked
         self._in_for = 0  # inside the body of a ``For``: a module call stays a call (see _walk)
         # the content written on the calls being expanded, innermost last: a ``Content`` marker of
         # a module's layout is replaced by the top one
@@ -169,6 +170,12 @@ class _Expander:
         result: list[m.Node | m.IfNode | m.ForNode] = []
         for node in nodes:
             if isinstance(node, m.UseNode):
+                if self._density and "Density" not in node.common:
+                    # the call inherits the density of the place it is written in: its module's
+                    # layout (and the slots that read ``density.*``) follow it
+                    node = dataclasses.replace(
+                        node, common={**node.common, "Density": self._density[-1]}
+                    )
                 if self._in_for:
                     # only a ``For`` body holds a call: the model expands it for each entry
                     result.append(self._for_call(node, path, stack, use))  # type: ignore[arg-type]
@@ -262,7 +269,14 @@ class _Expander:
                     )
         if node.tooltip is not None:
             name = self._tooltip(node, name, path, use, stack, dynamic)
-        children = self._walk(node.children, path, use, stack, dynamic)
+        level = _density_of(node)
+        if level is not None:
+            self._density.append(level)
+        try:
+            children = self._walk(node.children, path, use, stack, dynamic)
+        finally:
+            if level is not None:
+                self._density.pop()
         # the block's slots and handlers read the scope of the use it was written in
         owner = use.key if use is not None else ""
         return dataclasses.replace(
@@ -432,6 +446,7 @@ class _Expander:
             call.origin,
             slots,
             outer.key if outer is not None else "",
+            _level_of(call.common.get("Density")),
         )
         self.out.uses.append(use)
         # the content on the call is the caller's: its slots read the caller's scope
@@ -552,6 +567,19 @@ def _link_active_descendants(out: Expanded) -> None:
         out.uses[i] = dataclasses.replace(
             use, params={**use.params, ACTIVE_DESCENDANT: f"{target.key}/Root"}
         )
+
+
+def _density_of(node: m.Node) -> m.Enum | None:
+    """The ``Density`` a block writes (or a stylesheet rule gave it)."""
+    for values in (node.props, node.style):
+        value = values.get("Density")
+        if isinstance(value, m.Enum):
+            return value
+    return None
+
+
+def _level_of(value: m.Value | None) -> str | None:
+    return value.name.lower() if isinstance(value, m.Enum) else None
 
 
 def expand(

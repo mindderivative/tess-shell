@@ -22,6 +22,9 @@ class Use:
     # own blocks) and ``params`` above keeps the default until it has
     slots: Mapping[str, tuple[m.SlotValue, str]] = field(default_factory=dict, compare=False)
     outer: str = ""
+    # the density level the place of the call (or the call itself) asks for: its slots read the
+    # ``density.*`` tokens of this level; ``None`` is the level of its surface
+    density: str | None = field(default=None, compare=False)
 
 
 # the kind a slot of a param of each type is read as

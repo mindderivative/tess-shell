@@ -110,6 +110,7 @@ class LiveTree:
     dyn_uses: dict[str, Use] = field(default_factory=dict)
     activate: Callable[[Use], None] | None = None
     _calls: dict[str, Expanded] = field(default_factory=dict)
+    _levels: dict[str, Look] = field(default_factory=dict)  # the look at each density asked for
     _known: dict[str, Use] = field(default_factory=dict)
     _factory: CallFactory | None = None
     _dyn_tips: dict[str, ExpandedTooltip] = field(default_factory=dict)
@@ -164,25 +165,31 @@ class LiveTree:
         self._tips_added.clear()
         self._call_roots.clear()
 
-    def _shell_names(self) -> dict[str, Any]:
+    def _shell_names(self, level: str | None = None) -> dict[str, Any]:
         """What the shell supplies to every slot: ``caller`` in a Popup's content, and ``density``,
         the sizes of the surface's density level (``density.control_height``; Spacing and
         Density), and ``space``, the spacing scale (``space.step_3`` is 8)."""
         names: dict[str, Any] = {}
         if self.caller is not None:
             names["caller"] = self.caller
-        if self.look is not None:
+        look = self.look
+        if look is not None and level is not None:
+            # a module call at a density of its own (written on it, or on a block above it)
+            if level not in self._levels:
+                self._levels[level] = look.at_density(level)
+            look = self._levels[level]
+        if look is not None:
             for group in ("density", "space"):
                 names[group] = {
                     path.partition(".")[2]: token.value.value
-                    for path, token in self.look.tokens.items()
+                    for path, token in look.tokens.items()
                     if path.startswith(f"{group}.") and hasattr(token.value, "value")
                 }
         return names
 
     def _scope(self, use: str) -> UseScope:
-        shell = self._shell_names()
         known = self.dyn_uses.get(use) or self.uses[use]
+        shell = self._shell_names(known.density)
         params = known.params
         if use in self.dynamic_params:
             params = {**params, **self.dynamic_params[use]}
