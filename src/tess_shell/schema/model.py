@@ -214,6 +214,9 @@ class ShellDef:
     name: str
     monitors: tuple[MonitorDef, ...]
     surfaces_only: bool = False  # a file of surfaces made to be imported: it has no monitors
+    # the surfaces of such a file as one Monitor block on any output (for a preview; the shell
+    # itself never runs it: only the Monitor that imports the file opens them)
+    loose: MonitorDef | None = None
     # ``Focus_Order: [Name, ...]``: the surfaces that go first in the order focus moves between
     # them (Focus and Keyboard > Tab Order); the rest follow in the order of the file
     focus_order: tuple[str, ...] = ()

@@ -23,6 +23,22 @@ Nothing opens a window and nothing touches the compositor. The shell does not im
 * `outputs`: the outputs to preview on, each a name (what a `Monitor` selects with `Connector`), a size in logical pixels and a scale. The default is one 1920 by 1080 output.
 * `appearance`: the light or dark scheme and the accent to preview with; the default follows the theme's default.
 
+## Which shell file
+
+By default the preview shows the main shell. `shell=` shows one other shell file instead and `shells=` several at once, each a path or the file's name as the findings write it (`"Shells/Bar_Shell.tdl"`); `list_shells(config, overrides)` lists the files to choose from: `file`, `name`, `main`, `surfaces_only` and `monitors`.
+
+```python
+from tess_shell.preview import list_shells, preview
+
+files = list_shells(config)                                  # for a choice
+only_bar = preview(config, shell="Shells/Bar_Shell.tdl")     # one file
+both = preview(config, shells=["Shells/Bar_Shell.tdl", "Shells/Main_Shell.tdl"])
+```
+
+Every monitor, surface and popup has a `shell` tag (`{"name": ..., "file": ...}`) and `desktop` has one entry per shell and output: the area is worked out for each shell alone, never as a union, because the real shell runs one main shell and showing several is a mockup convenience. A file made to be imported (surface blocks and no `Monitor`) is shown as one Monitor on every output. A name that is no shell file is a `preview-shell-unknown` warning in `findings`. The `shells` key of the model lists every shell file and marks the ones it shows (`selected`).
+
+A Bar is its own surface and a Frame is another, drawn only when the shell file has a `Frame` block: a shell file with a Bar and no Frame is a bar only. A surface has a `label` such as `Bar (Top_Bar)`, `Panel (Dock)` or `Frame (Ring)`.
+
 ## What you get
 
 | Key | What it holds |
@@ -32,11 +48,12 @@ Nothing opens a window and nothing touches the compositor. The shell does not im
 | `outputs` | The outputs given: `name`, `width`, `height`, `scale`, `description`. |
 | `appearance` | `scheme`, `density`, `theme` (a name or `null`), `stylesheets`. |
 | `tokens` | The theme's tokens by dotted path: colours as `#RRGGBB`, numbers, words. |
-| `shell` | `name` and `file` of the main shell, or `null` when there is none. |
+| `shell` | `name` and `file` of the shell shown (the first one chosen), or `null` when there is none. |
+| `shells` | Every shell file: `file`, `name`, `main`, `surfaces_only`, `monitors`, `selected`. |
 | `monitors` | Each `Monitor` block: `name`, `index`, `connector`, `description`, the `outputs` it lands on and its `status`. |
 | `surfaces` | Every Bar, Panel and Frame, one per `Monitor` and output (below). |
 | `popups` | Each Popup of a `Monitor` as a static card: where it opens relative to its caller, its size and its blocks. |
-| `desktop` | Per output, the rectangle windows get after the exclusive zones of the Bars and the Frame: `output`, `x`, `y`, `width`, `height`. |
+| `desktop` | Per shell shown and output, the rectangle windows get after the exclusive zones of that shell's Bars and Frame: `shell`, `output`, `x`, `y`, `width`, `height`. |
 
 A surface has `kind` (`bar`, `panel` or `frame`), `name`, `monitor`, `output`, `status`, `visible`, `layer`, `style` and `blocks`. A Bar and a Panel also have `anchor`, `size`, `margin`, `exclusive_zone` and `rect`, the body's rectangle on the output in logical pixels, worked out by the same placement the shell opens its windows from (`content_sized` says which axis the content decides: that size is a stand-in). A Frame has `thickness`, `margin`, `outer_radius`, `inner_radius`, `inner_border`, `outer_border`, its `edges` (with their blocks) and the names of the Panels melded into it.
 

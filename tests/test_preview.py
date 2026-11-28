@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from tess_shell.config import overlay
-from tess_shell.preview import PREVIEW_VERSION, VirtualOutput, describe, preview
+from tess_shell.preview import PREVIEW_VERSION, VirtualOutput, describe, list_shells, preview
 from tests.preview_golden import CONFIG, GOLDEN, RICH, example, model, rich
 from tests.shell_samples import BODY, HEADER, write_example
 
@@ -45,8 +45,9 @@ def test_surfaces_are_placed_by_the_shells_own_rules_and_the_desktop_is_what_is_
     assert dock["exclusive_zone"] in (-1, 0)  # a Panel reserves nothing
     assert ring["thickness"] == {"left": 4, "top": 0, "right": 4, "bottom": 4}
     # 1920x1080 minus the Bar's 32 at the top and the Frame's 4, 0, 4, 4, its Left strip 30 wide
+    tag = {"name": "Main_Shell", "file": "Shells/Main_Shell.tdl"}
     assert data["desktop"] == [
-        {"output": "Preview-1", "x": 30, "y": 32, "width": 1886, "height": 1044}
+        {"shell": tag, "output": "Preview-1", "x": 30, "y": 32, "width": 1886, "height": 1044}
     ]
     assert [p["name"] for p in data["popups"]] == ["Tip"]
 
@@ -129,7 +130,7 @@ def test_a_main_shell_with_a_syntax_error_has_findings_and_no_surfaces() -> None
     assert data["shell"] is None and data["surfaces"] == []
     assert any(f["severity"] == "error" for f in data["findings"])
     assert data["desktop"] == [
-        {"output": "Preview-1", "x": 0, "y": 0, "width": 1920, "height": 1080}
+        {"shell": None, "output": "Preview-1", "x": 0, "y": 0, "width": 1920, "height": 1080}
     ]
 
 
@@ -180,3 +181,56 @@ def test_a_melded_panel_and_an_edge_strip_have_their_place_in_the_frame() -> Non
     assert drawer["peek"] == {"size": 12, "trigger": "click", "handle": "chevron"}
     assert frame["melds"] == ["Drawer"]
     assert frame["edges"]["left"]["rect"] == {"x": 4, "y": 0, "width": 30, "height": 1076}
+
+
+BAR_ONLY = "Shell { Bar { Name: Only_Bar, Edge: BOTTOM, Width: EXPAND, Height: 40 } }"
+
+
+def with_bar_shell() -> dict[Path, str]:
+    header = HEADER.replace("Main_Shell", "Bar_Shell")
+    return {**rich(), CONFIG / "Shells" / "Bar_Shell.tdl": header + BAR_ONLY}
+
+
+def test_list_shells_names_every_shell_file_and_the_main_one() -> None:
+    listed = list_shells(CONFIG, with_bar_shell())
+    assert [(s["file"], s["main"], s["surfaces_only"]) for s in listed] == [
+        ("Shells/Bar_Shell.tdl", False, True),
+        ("Shells/Main_Shell.tdl", True, False),
+    ]
+    assert preview(CONFIG, with_bar_shell()).to_dict()["shells"][1]["selected"] is True
+
+
+def test_a_chosen_surfaces_only_file_is_drawn_without_the_frame_of_the_main_shell() -> None:
+    data = preview(CONFIG, with_bar_shell(), shell="Shells/Bar_Shell.tdl").to_dict()
+    (bar,) = data["surfaces"]
+    assert bar["label"] == "Bar (Only_Bar)" and bar["rect"]["y"] == 1040
+    assert bar["shell"] == {"name": "Bar_Shell", "file": "Shells/Bar_Shell.tdl"}
+    assert data["shell"] == bar["shell"] and [s["selected"] for s in data["shells"]] == [
+        True,
+        False,
+    ]
+    assert [d["shell"]["name"] for d in data["desktop"]] == ["Bar_Shell"]
+    assert data["desktop"][0]["height"] == 1040  # no Frame, no Top_Bar: only the Bar's 40
+
+
+def test_several_shells_are_tagged_and_each_has_its_own_desktop_area() -> None:
+    data = preview(
+        CONFIG, with_bar_shell(), shells=["Shells/Bar_Shell.tdl", "Shells/Main_Shell.tdl"]
+    ).to_dict()
+    assert [(s["label"], s["shell"]["name"]) for s in data["surfaces"]] == [
+        ("Bar (Only_Bar)", "Bar_Shell"),
+        ("Bar (Top_Bar)", "Main_Shell"),
+        ("Panel (Dock)", "Main_Shell"),
+        ("Frame (Ring)", "Main_Shell"),
+    ]
+    assert [(d["shell"]["name"], d["y"], d["height"]) for d in data["desktop"]] == [
+        ("Bar_Shell", 0, 1040),
+        ("Main_Shell", 32, 1044),
+    ]  # not a union
+
+
+def test_the_main_shell_is_the_default_and_an_unknown_name_is_a_warning() -> None:
+    data = preview(CONFIG, with_bar_shell(), shell="Shells/Nope_Shell.tdl").to_dict()
+    assert data["surfaces"] == [] and data["shell"] is None
+    assert any(f["rule"] == "preview-shell-unknown" for f in data["findings"])
+    assert preview(CONFIG, with_bar_shell()).to_dict()["shell"]["name"] == "Main_Shell"
