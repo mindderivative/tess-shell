@@ -74,6 +74,10 @@ A11Y_STATE: dict[str, str] = {
 }
 # key -> kind
 COMMON: dict[str, str] = {
+    # the density level of this block and the blocks under it (Spacing and Density); absent: the
+    # nearest ancestor's, else the surface's, else the app density. It gives tre nothing: it picks
+    # the ``density.*`` tokens the block and its descendants read (``model.look``)
+    "Density": "enum",
     # the name of an entry of a list (a ``For`` entry has its repeater's key unless it writes one)
     "Key": "text",
     "Visible": "bool",
@@ -234,6 +238,7 @@ CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
     ("Bitmap", "Fit"): ("FILL", "CONTAIN", "COVER", "NONE"),
     ("Path", "Hit_Shape"): ("PAINTED", "BOX"),
     ("*", "Selection_Mode"): ("NONE", "SINGLE", "MULTIPLE"),
+    ("*", "Density"): DENSITY_LEVELS,
     ("*", "Slides"): ("NONE", "HORIZONTAL", "VERTICAL"),
     ("*", "Reveals"): ("NONE", "OPEN", "CLOSED"),
     ("ScrollBox", "Orientation"): ("VERTICAL", "HORIZONTAL"),

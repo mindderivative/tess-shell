@@ -234,7 +234,12 @@ _SELECTOR = re.compile(
 )
 
 # every style key of every block, with its kind; the kinds agree across blocks
-STYLE_UNION: dict[str, str] = {k: v for row in blocks.BLOCKS.values() for k, v in row[1].items()}
+# a Rule may also give a block its ``Density`` (a prop of every block, not a style key): the rule
+# says the density of a kind of block, and what is under it follows
+STYLE_UNION: dict[str, str] = {
+    **{k: v for row in blocks.BLOCKS.values() for k, v in row[1].items()},
+    "Density": "enum",
+}
 
 
 def _rule(ctx: _Ctx, block: Block, module_names: set[str]) -> Rule | None:
@@ -311,7 +316,7 @@ def _rule(ctx: _Ctx, block: Block, module_names: set[str]) -> Rule | None:
         table = blocks.BLOCKS[name][1]
         for entry in body.entries:
             key = entry.key if isinstance(entry, Property) else getattr(entry, "type", "")
-            if key and key not in table and key in STYLE_UNION:
+            if key and key not in table and key in STYLE_UNION and key != "Density":
                 ctx.add(
                     getattr(entry, "key_origin", None) or getattr(entry, "origin", None),
                     "unknown-key",
