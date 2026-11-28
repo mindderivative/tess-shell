@@ -5,7 +5,7 @@ type: moc
 status: draft
 owner: phil
 created: 2026-11-03
-updated: 2026-11-15
+updated: 2026-11-28
 tags: [moc, brief, tess-utils]
 ---
 
@@ -138,7 +138,7 @@ What follows from it, as the vault sees it (proposals, not decisions, unless mar
 |---|---|---|
 | 1 | Build tool | Typed Python, compiled to one `.so` with `mypyc`: "that is as I see it" (maintainer, 2026-11-08, confirming the vault's reading). Rust only for a compelling need |
 | 2 | Pillow | Decided (maintainer, 2026-11-08: "Use your recommendation as a lazy import"): Pillow stays outside the `.so` and `tess_utils.image` imports it lazily, inside the function that decodes. The explanation of why it is not one library is in the next subsection |
-| 3 | Platforms | Linux x86_64 first. macOS and Windows binaries wait until there is a strong way of testing on them |
+| 3 | Platforms | Linux x86_64 first. Linux only for the shell and the config app ([ADR-0025 Platform Linux Only](../30%20Decisions/ADR-0025%20Platform%20Linux%20Only.md), owner, 2026-11-28); macOS and Windows binaries are not planned for them |
 | 4 | Distribution | Agreed: the release is a file on a GitHub release of the private repository; each consumer's sync script downloads it with credentials, checks the SHA-256 and carries it in `_vendor/` with a stamp |
 | 5 | The consumers' PyPI wheels | Accepted: `tesserae-shell` and `tesserae-ui` become platform wheels |
 | 6 | Tags | Git tags are fine (the version of each `.so`; not a PyPI tag) |
@@ -186,7 +186,7 @@ Recommendation: start 0.1 in pure Python with a stable API, so a compiled backen
 7. [x] The "100+" was an example of where a project could go over a long time, not a present count (maintainer, 2026-11-03). On 2026-11-03 a compiled extension was not wanted yet; on 2026-11-08 the maintainer wants releases as a single compiled `.so` ([Decision Direction: One Compiled `.so` per Release (2026-11-08)](#decision-direction-one-compiled-so-per-release-2026-11-08)). The dependency rule is still [ADR-0019 Dependency Policy](../30%20Decisions/ADR-0019%20Dependency%20Policy.md): a library only for what would be a project of its own, otherwise a few lines of our own code.
 8. [x] The compiled build tool: typed Python compiled with `mypyc`; Rust only for a compelling need (maintainer, 2026-11-08).
 9. [x] Pillow stays outside the `.so` and is imported lazily by `tess_utils.image` (maintainer, 2026-11-08, as recommended).
-10. [x] Linux x86_64 on CPython 3.14 first; macOS and Windows when there is a strong way to test them (maintainer, 2026-11-08). The stable ABI (`abi3`) is still to be settled when the compiler is chosen.
+10. [x] Linux x86_64 on CPython 3.14 first (maintainer, 2026-11-08). Superseded 2026-11-28: Linux only for the shell and the config app, no macOS or Windows ([ADR-0025 Platform Linux Only](../30%20Decisions/ADR-0025%20Platform%20Linux%20Only.md)). The stable ABI (`abi3`) is still to be settled when the compiler is chosen.
 11. [x] Git tags for the `.so` versions, and the release file as a GitHub release asset on the private repository (maintainer, 2026-11-08: "Agreed" and "git tags are fine"). The wheels of the consumers are platform wheels (accepted).
 12. [x] `tess-utils` pushed and the `v0.1.0` release exists on GitHub (maintainer, 2026-11-10: the repository shows the 0.1.0 release). The code session reports (peer message, 2026-11-10) that `v0.1.1` is pushed and released on the private repository at the maintainer's word, and that the real `tools/vendor_utils.py sync` from GitHub works and the shell carries it (D111); the vault cannot see GitHub.
 13. [x] The shell replaces its own converters in `binder/convert.py` with `tess_utils`, keeping the typed `Value`, `Origin` and `BindError` wrappers in the shell (maintainer, 2026-11-10, as recommended; done by the code session).
