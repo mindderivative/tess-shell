@@ -329,6 +329,9 @@ class OpenPopup:
     # showing, and the view it is in: focus goes back to it when the Popup closes (Accessibility,
     # rule 12)
     opener: tuple[TreNode, bool, View] | None = None
+    # the density level it was opened at (Popup own Density, else its opener's, else the surface's);
+    # None is the app density. A submenu's opener is a block of this Popup
+    level: str | None = None
 
     @property
     def popup(self) -> PopupDef:
@@ -614,6 +617,31 @@ class Popups:
             return None
         return Rect(x, y, w, h)
 
+    @staticmethod
+    def _level(
+        popup: PopupDef,
+        surface: Surface,
+        holder: View | None,
+        found: TreNode | None,
+        parent: OpenPopup | None,
+    ) -> str | None:
+        """The density a Popup opens at (ADR-0029): its own ``Density``, else the effective
+        density of the block it opens from (the cascade of the blocks above it), else that of the
+        Popup it is a submenu of, else its surface's own, else ``None``: the app density."""
+        if popup.density is not None:
+            return popup.density
+        if holder is not None and found is not None:
+            for entry in holder._flat():
+                if entry.tre == found:
+                    value = entry.typed.props.get("Density")
+                    if isinstance(value, m.Enum):
+                        return value.name.lower()
+                    break
+        if parent is not None:
+            return parent.level
+        bar = surface.planned.bar if surface.planned is not None else None
+        return getattr(bar, "density", None)
+
     def open(
         self,
         plan: PopupPlan,
@@ -658,7 +686,8 @@ class Popups:
             logger.warning(f"{error.origin}: {error.message}")
         caller = Caller(module, use, surface.key, rect, data, node_id)
         record = caller.record(self._m._all_uses.get(use))
-        live = self._m.new_live(self._m._all_uses, popup, caller=record)
+        level = self._level(popup, surface, holder, found, parent)
+        live = self._m.new_live(self._m._all_uses, popup, density=level, caller=record)
         nodes = live.resolve(expanded or plan.expanded)
         try:
             size = measure(
@@ -751,6 +780,7 @@ class Popups:
             record=record,
             parent_op=parent,
             item=node_id,
+            level=level,
         )
         try:
             op.view = self._build_content(window, body, nodes, size.scrolls)

@@ -83,3 +83,41 @@ def test_a_module_follows_the_density_of_the_block_its_call_is_written_in() -> N
             28.0,  # inherited from the DENSE block it stands in
             40.0,  # its own, over the block's
         ]
+
+
+def opened_density(btn: str, popup_keys: str = "", children: str = "Btn { Name: Btn_One }") -> str:
+    """The density level the tokens of a Popup's content are read at."""
+    from tests.test_popup import rig
+
+    popups = f"Popup {{ Name: Menu, {popup_keys} Children {{ FlexBox {{ Name: Probe }} }} }}"
+    (r,) = list(rig(popups, children, btn=btn))
+    op = r.call()
+    assert op is not None and op.live.look is not None
+    return str(op.live.look.appearance.density)
+
+
+def test_a_popup_takes_the_density_of_the_block_that_opened_it() -> None:
+    """ADR-0029: the Popup's own Density, else its opener's effective density, else the app's."""
+    plain = "Module { FlexBox { Name: Root, Width: 60, Height: 20 } }"
+    dense = "Module { FlexBox { Name: Root, Density: DENSE, Width: 60, Height: 20 } }"
+    inside = "Module { FlexBox { Density: DENSE, Children { FlexBox { Name: Root, Width: 60 } } } }"
+    assert opened_density(plain) == "compact"  # no Density anywhere: the app density
+    assert opened_density(dense) == "dense"  # the opener's own
+    assert opened_density(inside) == "dense"  # inherited by the opener from a block above it
+    assert opened_density(dense, "Density: DEFAULT,") == "default"  # the Popup's own wins
+    assert opened_density(plain, "Density: DENSE,") == "dense"
+
+
+def test_a_tooltip_takes_the_density_of_its_block_too() -> None:
+    from tests.test_popup import rig
+
+    btn = (
+        "Module { FlexBox { Name: Root, Density: DENSE, Width: 60, Height: 20, "
+        'Tooltip { Children { Text { Text: "note", Width: AUTO, Height: AUTO } } } } }'
+    )
+    (r,) = list(rig("", btn=btn))
+    r.bar.window.simulate("pointer_enter", node=r.root_of())
+    r.advance(501)
+    op = r.popups.current
+    assert op is not None and op.live.look is not None
+    assert op.live.look.appearance.density == "dense"
