@@ -321,6 +321,7 @@ def _resolve_node(
     errors: list[m.BindError],
     ring: dict[str, m.Value],
     levels: dict[str, Look],
+    inherited: bool = False,
 ) -> m.Node:
     level = _level(node)
     if level is not None and look is not None:
@@ -329,7 +330,11 @@ def _resolve_node(
         if level not in levels:
             levels[level] = look.at_density(level)
         look = levels[level]
+        inherited = True
     props = resolve_style(node.props, look, errors)
+    if inherited and look is not None and "Density" not in props:
+        # the level in force, kept on the block: a Popup that opens from it takes it (Popup)
+        props["Density"] = m.Enum(look.appearance.density.upper())
     style = {k: v for k, v in resolve_style(node.style, look, errors).items() if k != "Density"}
     _motion(node, props, style, look)
     states = {s: resolve_style(v, look, errors) for s, v in node.states.items()}
@@ -346,7 +351,7 @@ def _resolve_node(
         style=style,
         states=states,
         children=tuple(
-            _resolve_node(c, look, errors, ring, levels)
+            _resolve_node(c, look, errors, ring, levels, inherited)
             for c in node.children
             if isinstance(c, m.Node)
         ),

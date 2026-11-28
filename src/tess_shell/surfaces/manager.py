@@ -846,6 +846,7 @@ class SurfaceManager:
         self,
         uses: Mapping[str, Use],
         bar: BarDef | PanelDef | PopupDef | None = None,
+        density: str | None = None,
         **kwargs: Any,
     ) -> LiveTree:
         """A live tree for one surface; the uses it makes for the entries of a ``For`` are
@@ -854,7 +855,7 @@ class SurfaceManager:
         reads the tokens of that level."""
         look = self._look
         if look is not None and bar is not None:
-            look = look.at_density(bar.density)
+            look = look.at_density(density if density is not None else bar.density)
         live = LiveTree(self._store, uses, look=look, **kwargs)
         live.activate = self._activate_dynamic
         return live

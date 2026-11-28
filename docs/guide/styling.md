@@ -220,7 +220,7 @@ Every block takes a `Density` key, and a stylesheet rule can give a kind of bloc
 
 A module call follows the same cascade: its slots (`<| density.row_height |>`) read the level of the place the call is written in, or of the call's own `Density` (`List { Density: DENSE }`), and the module's blocks inherit it.
 
-**Known deviation:** a Popup (a menu, a tooltip) takes the app density, or its own `Density`, and not the density of the block that opened it.
+A Popup (a menu, a tooltip, a submenu) opens at its own `Density` if it writes one, else at the density of the block that opened it (the cascade above that block), else its surface's, else the app density.
 
 A module reads the tokens of its surface's level in a slot, as `<| density.control_height |>`; write the same in your own modules to follow the level. The setting applies on reload. A theme that lacks the group falls back to the Default theme's values.
 

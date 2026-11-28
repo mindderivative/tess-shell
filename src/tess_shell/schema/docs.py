@@ -239,8 +239,8 @@ KEY_DOCS: dict[str, str] = {
     "Density": "The density level of the sizes this block (a surface, or any block in it) and "
     "everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the "
     "nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). "
-    "A number written on a block wins over any level. A Popup takes the app density, not its "
-    "opener's, for now.",
+    "A number written on a block wins over any level. A Popup takes its own Density, else "
+    "its opener's, else the app density.",
     "Input_Region": "Which part of the surface takes the pointer: [] none (clicks pass through) "
     "or AUTO the drawn shapes; leaving it out is the whole surface.",
     "Exclusive_Zone": "The raw space to reserve, in pixels. Not built.",
