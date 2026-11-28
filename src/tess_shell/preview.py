@@ -19,6 +19,7 @@ without a bump, a key is changed or removed with one."""
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -77,6 +78,7 @@ class PreviewModel:
     surfaces: tuple[Json, ...] = ()
     popups: tuple[Json, ...] = ()
     desktop: tuple[Json, ...] = ()
+    shells: tuple[Json, ...] = ()
 
     def to_dict(self) -> Json:
         return {
@@ -99,6 +101,7 @@ class PreviewModel:
             "surfaces": list(self.surfaces),
             "popups": list(self.popups),
             "desktop": list(self.desktop),
+            "shells": list(self.shells),
         }
 
 
@@ -107,10 +110,19 @@ def preview(
     overrides: Mapping[Path, str] | None = None,
     outputs: Sequence[VirtualOutput] = (VirtualOutput(),),
     appearance: Appearance | None = None,
+    shell: Path | str | None = None,
+    shells: Sequence[Path | str] | None = None,
 ) -> PreviewModel:
     """What ``config`` (a configuration folder) would show on ``outputs``, with ``overrides``
     (path -> text) read instead of the files. Never raises for a configuration error: an
-    unreadable ``settings.tdl`` gives the findings and nothing else."""
+    unreadable ``settings.tdl`` gives the findings and nothing else.
+
+    Which shell file: by default the main shell. ``shell`` names one other shell file to show
+    instead, ``shells`` several at once (a path, or the file's name as ``findings`` write it,
+    ``Shells/Bar_Shell.tdl``). Every monitor, surface, popup and desktop entry carries a ``shell``
+    tag, and the desktop area is worked out for each shell alone: the real shell runs one main
+    shell, so showing several is a mockup convenience. A file of surfaces made to be imported
+    (no ``Monitor``) is shown as one Monitor on every output."""
     config = Path(config)
     with overlay.overlaid(overrides or {}):
         settings, found = load_settings(config)
@@ -122,7 +134,27 @@ def preview(
             look = build_look(result, settings, appearance or Appearance())
         except KeyError:  # the theme or a stylesheet is missing: the scan has said so
             look = None
-    main = result.shells.get(settings.main_shell_path) if settings.main_shell_path else None
+    wanted = list(shells) if shells else ([shell] if shell else [])
+    chosen: list[tuple[Path, ShellDef]] = []
+    if wanted:
+        for item in wanted:
+            found_shell = _find_shell(result, config, item)
+            if found_shell is None:
+                findings.append(
+                    Finding(
+                        str(item),
+                        1,
+                        1,
+                        "warning",
+                        "preview-shell-unknown",
+                        f"{item} is no shell file of this configuration",
+                        "the files are listed by list_shells()",
+                    )
+                )
+            elif found_shell not in chosen:
+                chosen.append(found_shell)
+    elif settings.main_shell_path is not None and settings.main_shell_path in result.shells:
+        chosen = [(settings.main_shell_path, result.shells[settings.main_shell_path])]
     tokens = _tokens(look)
     state: Json = {
         "scheme": look.appearance.scheme if look else "default",
@@ -130,23 +162,87 @@ def preview(
         "theme": settings.appearance.theme,
         "stylesheets": list(settings.appearance.stylesheets),
     }
-    if main is None:
+    listing = _shell_list(result, settings, {path for path, _ in chosen})
+    if not chosen:
         return PreviewModel(
-            tuple(findings), tuple(outputs), state, tokens, None, (), (), (), _desktop(outputs, [])
+            tuple(findings),
+            tuple(outputs),
+            state,
+            tokens,
+            None,
+            (),
+            (),
+            (),
+            _desktop(outputs, [], None),
+            listing,
         )
     ctx = _Ctx(result, look)
-    monitors, surfaces, popups, reserved = _monitors(main, outputs, ctx)
+    monitors: list[Json] = []
+    surfaces: list[Json] = []
+    popups: list[Json] = []
+    desktop: list[Json] = []
+    for _path, one in chosen:
+        tag = {"name": one.name, "file": one.file}
+        held = one.monitors or ((one.loose,) if one.loose is not None else ())
+        got_m, got_s, got_p, reserved = _monitors(held, outputs, ctx)
+        for entry in (*got_m, *got_s, *got_p):
+            entry["shell"] = tag
+        monitors += got_m
+        surfaces += got_s
+        popups += got_p
+        desktop += _desktop(outputs, reserved, tag)
+    first = chosen[0][1]
     return PreviewModel(
         tuple(findings),
         tuple(outputs),
         state,
         tokens,
-        {"name": main.name, "file": main.file},
+        {"name": first.name, "file": first.file},
         tuple(monitors),
         tuple(surfaces),
         tuple(popups),
-        _desktop(outputs, reserved),
+        tuple(desktop),
+        listing,
     )
+
+
+def list_shells(config: Path, overrides: Mapping[Path, str] | None = None) -> list[Json]:
+    """The shell files of ``config``, for a choice of which to preview: ``file`` (as ``findings``
+    write it), ``name``, ``main`` (the one the shell runs), ``surfaces_only`` (a file made to be
+    imported: no Monitor) and ``monitors`` (how many Monitor blocks it has). A file that did not
+    read (an error) is not listed: ``findings`` of ``preview`` says why."""
+    config = Path(config)
+    with overlay.overlaid(overrides or {}):
+        settings, _found = load_settings(config)
+        if settings is None:
+            return []
+        result = scan(settings, config)
+    return list(_shell_list(result, settings, set()))
+
+
+def _shell_list(result: Scan, settings: Any, selected: set[Path]) -> tuple[Json, ...]:
+    return tuple(
+        {
+            "file": one.file,
+            "name": one.name,
+            "main": path == settings.main_shell_path,
+            "surfaces_only": one.surfaces_only,
+            "monitors": len(one.monitors),
+            "selected": path in selected,
+        }
+        for path, one in result.shells.items()
+    )
+
+
+def _find_shell(result: Scan, config: Path, item: Path | str) -> tuple[Path, ShellDef] | None:
+    """The shell file ``item`` names: an absolute or config-relative path, or the name of the file
+    as the findings write it."""
+    text = str(item)
+    wanted = {os.path.realpath(text), os.path.realpath(config / text)}
+    for path, one in result.shells.items():
+        if os.path.realpath(path) in wanted or one.file == text:
+            return path, one
+    return None
 
 
 # -- the walk ------------------------------------------------------------------------------------
@@ -170,14 +266,14 @@ class _Ctx:
 
 
 def _monitors(
-    shell: ShellDef, outputs: Sequence[VirtualOutput], ctx: _Ctx
+    monitors_of: Sequence[MonitorDef], outputs: Sequence[VirtualOutput], ctx: _Ctx
 ) -> tuple[list[Json], list[Json], list[Json], list[tuple[str, str, float]]]:
     monitors: list[Json] = []
     surfaces: list[Json] = []
     popups: list[Json] = []
     reserved: list[tuple[str, str, float]] = []  # (output, edge, pixels)
-    landed = {id(mon): idx for mon, idx in assign(shell.monitors, outputs)}
-    for monitor in shell.monitors:
+    landed = {id(mon): idx for mon, idx in assign(monitors_of, outputs)}
+    for monitor in monitors_of:
         indices = landed.get(id(monitor), [])
         monitors.append(
             {
@@ -238,7 +334,7 @@ def _edge(geometry: Geometry) -> str | None:
 
 
 def _desktop(
-    outputs: Sequence[VirtualOutput], reserved: list[tuple[str, str, float]]
+    outputs: Sequence[VirtualOutput], reserved: list[tuple[str, str, float]], tag: Json | None
 ) -> tuple[Json, ...]:
     """The area of each output that windows get: the output minus the exclusive zones."""
     out: list[Json] = []
@@ -251,6 +347,7 @@ def _desktop(
         height = max(o.height - taken["top"] - taken["bottom"], 0)
         out.append(
             {
+                "shell": tag,
                 "output": o.name,
                 "x": _num(taken["left"]),
                 "y": _num(taken["top"]),
@@ -273,6 +370,7 @@ def _surface(
     data: Json = {
         "kind": "bar" if is_bar else "panel",
         "name": surface.name,
+        "label": f"{'Bar' if is_bar else 'Panel'} ({surface.name})",
         "monitor": monitor.name,
         "output": out.name,
         "status": "ok",
@@ -310,6 +408,7 @@ def _failed(surface: BarDef | PanelDef, monitor: MonitorDef, out: VirtualOutput,
     return {
         "kind": "bar" if isinstance(surface, BarDef) else "panel",
         "name": surface.name,
+        "label": f"{'Bar' if isinstance(surface, BarDef) else 'Panel'} ({surface.name})",
         "monitor": monitor.name,
         "output": out.name,
         "status": f"skipped: {why}" if why else "skipped",
@@ -338,6 +437,7 @@ def _frame(frame: FrameDef, monitor: MonitorDef, out: VirtualOutput, ctx: _Ctx) 
     return {
         "kind": "frame",
         "name": frame.name,
+        "label": f"Frame ({frame.name})",
         "monitor": monitor.name,
         "output": out.name,
         "status": "ok",
@@ -413,6 +513,7 @@ def _meld(frame: FrameDef, panel: PanelDef, out: VirtualOutput, ctx: _Ctx) -> Js
     peek = panel.peek
     return {
         "name": panel.name,
+        "label": f"Panel ({panel.name})",
         "status": "ok",
         "visible": panel.visible,
         "side": spec.side,
@@ -637,4 +738,11 @@ def _finding(f: Finding) -> Json:
     }
 
 
-__all__ = ["PREVIEW_VERSION", "PreviewModel", "VirtualOutput", "describe", "preview"]
+__all__ = [
+    "PREVIEW_VERSION",
+    "PreviewModel",
+    "VirtualOutput",
+    "describe",
+    "list_shells",
+    "preview",
+]

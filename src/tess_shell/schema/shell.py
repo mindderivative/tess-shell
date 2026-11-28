@@ -2920,12 +2920,24 @@ def read_shell(
     focus_order: tuple[str, ...] = ()
     if _is_surface_file(root):
         ctx.follow_imports = False
-        _surface_entries(ctx, root.entries, _Surfaces())
+        loose = _Surfaces()
+        _surface_entries(ctx, root.entries, loose)
         name = document.metadata.get("Name")
         shell_name = getattr(name, "text", None) or getattr(name, "value", "") or ""
         if any(f.severity == "error" for f in ctx.findings):
             return None, ctx.findings
-        return ShellDef(file, shell_name, (), surfaces_only=True), ctx.findings
+        surfaces, frames = _host_melds(ctx, loose.surfaces, loose.frames)
+        held = MonitorDef(  # what a preview draws: the surfaces as a Monitor on any output
+            name=shell_name or "Surfaces",
+            origin=ctx.origin(root.origin),
+            index="default",
+            connector=None,
+            description=None,
+            surfaces=tuple(surfaces),
+            popups=tuple(loose.popups),
+            frames=tuple(frames),
+        )
+        return ShellDef(file, shell_name, (), surfaces_only=True, loose=held), ctx.findings
     for entry in root.entries:
         if isinstance(entry, Block):
             if entry.type == "Monitor":
