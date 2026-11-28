@@ -5,7 +5,7 @@ type: moc
 status: stable
 owner: phil
 created: 2026-11-20
-updated: 2026-11-21
+updated: 2026-11-28
 tags: [meta/agent]
 ---
 
@@ -57,7 +57,7 @@ Track each in [Open Questions](Open%20Questions.md) or an ADR. Do not design aro
 - Compositor protocols on KWin: which protocols KWin exposes for layer-shell, foreign-toplevel, workspaces, idle, screencopy; record names and KWin versions. #needs-verification
 - Multi-monitor: hot-plug, per-output surfaces, scaling, mixed DPI.
 - Input: global shortcuts (KDE global-accel vs. portal), keyboard focus for launchers and popups.
-- Platform scope: Linux/Wayland only by default; X11 is an explicit decision.
+- Platform scope: Linux/Wayland only by default, no macOS or Windows for the shell and the config app ([ADR-0025 Platform Linux Only](../30%20Decisions/ADR-0025%20Platform%20Linux%20Only.md), 2026-11-28); X11 is an explicit decision.
 
 ## Vault structure
 

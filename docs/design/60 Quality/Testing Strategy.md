@@ -5,7 +5,7 @@ type: quality
 status: review
 owner: phil
 created: 2026-11-02
-updated: 2026-11-10
+updated: 2026-11-28
 tags: [quality, testing, needs-verification]
 ---
 
@@ -51,7 +51,7 @@ tags: [quality, testing, needs-verification]
 ## Where Tests Run
 
 - Local: `uv run pytest` runs the default set.
-- CI (GitHub Actions, later): lint, types and the default set on Linux; the `compositor` set in a job with a headless sway; `perf` on demand. macOS and Windows are not v1 ([V1 Scope](../10%20Vision/V1%20Scope.md)).
+- CI (GitHub Actions, later): lint, types and the default set on Linux; the `compositor` set in a job with a headless sway; `perf` on demand. macOS and Windows are not planned for the shell ([ADR-0025 Platform Linux Only](../30%20Decisions/ADR-0025%20Platform%20Linux%20Only.md), [V1 Scope](../10%20Vision/V1%20Scope.md)).
 - Software drawing (`llvmpipe`) is the reference for reference images, so a snapshot differs from a GPU render by a tolerance. Reference images are few and set per block, not per screen. #needs-verification
 
 ## Conventions
