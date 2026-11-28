@@ -203,7 +203,17 @@ def resolve(nodes: Sequence[m.Node], look: Look | None) -> tuple[list[m.Node], l
     A block that takes keyboard focus gets the focus ring as its ``:focused`` look."""
     errors: list[m.BindError] = []
     ring = focus_ring(look)
-    return [_resolve_node(n, look, errors, ring) for n in nodes], errors
+    levels: dict[str, Look] = {}  # the look at each density a block asks for, built once
+    return [_resolve_node(n, look, errors, ring, levels) for n in nodes], errors
+
+
+def _level(node: m.Node) -> str | None:
+    """The ``Density`` a block writes (or a stylesheet rule gives it), in lower case."""
+    for values in (node.props, node.style):
+        value = values.get("Density")
+        if isinstance(value, m.Enum):
+            return value.name.lower()
+    return None
 
 
 # the focus ring when the theme has no tokens to build it from (Focus Ring: 3 px, 2 px off)
@@ -306,10 +316,21 @@ def _motion(
 
 
 def _resolve_node(
-    node: m.Node, look: Look | None, errors: list[m.BindError], ring: dict[str, m.Value]
+    node: m.Node,
+    look: Look | None,
+    errors: list[m.BindError],
+    ring: dict[str, m.Value],
+    levels: dict[str, Look],
 ) -> m.Node:
+    level = _level(node)
+    if level is not None and look is not None:
+        # the density cascades: this block and everything under it read the density.* tokens of
+        # its level (a number written on a block is not a token, so it wins over any level)
+        if level not in levels:
+            levels[level] = look.at_density(level)
+        look = levels[level]
     props = resolve_style(node.props, look, errors)
-    style = resolve_style(node.style, look, errors)
+    style = {k: v for k, v in resolve_style(node.style, look, errors).items() if k != "Density"}
     _motion(node, props, style, look)
     states = {s: resolve_style(v, look, errors) for s, v in node.states.items()}
     if node.kind == "ScrollBox":  # the spec's scrollbar, under the block's and a rule's own keys
@@ -325,7 +346,9 @@ def _resolve_node(
         style=style,
         states=states,
         children=tuple(
-            _resolve_node(c, look, errors, ring) for c in node.children if isinstance(c, m.Node)
+            _resolve_node(c, look, errors, ring, levels)
+            for c in node.children
+            if isinstance(c, m.Node)
         ),
     )
 

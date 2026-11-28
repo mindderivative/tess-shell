@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.47",
+  "schema_version": "1.48",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -1051,7 +1051,7 @@
           ],
           "enum": null,
           "default": null,
-          "doc": "The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies.",
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
           "slot": false,
           "required": false,
           "built": true,
@@ -1417,7 +1417,7 @@
           ],
           "enum": null,
           "default": null,
-          "doc": "The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies.",
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
           "slot": false,
           "required": false,
           "built": true,
@@ -2254,7 +2254,7 @@
           ],
           "enum": null,
           "default": null,
-          "doc": "The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies.",
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
           "slot": false,
           "required": false,
           "built": true,
@@ -2814,7 +2814,7 @@
           ],
           "enum": null,
           "default": null,
-          "doc": "The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies.",
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
           "slot": false,
           "required": false,
           "built": true,
@@ -5923,6 +5923,23 @@
           "preferred_tokens": [
             "color"
           ]
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
+          "tokens": [],
+          "preferred_tokens": []
         }
       },
       "events": [],
@@ -6205,6 +6222,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -7937,6 +7971,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -9782,6 +9833,23 @@
           "tokens": [],
           "preferred_tokens": []
         },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Key": {
           "kind": "string",
           "choices": null,
@@ -11334,6 +11402,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -13119,6 +13204,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -14949,6 +15051,23 @@
           "tokens": [],
           "preferred_tokens": []
         },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Key": {
           "kind": "string",
           "choices": null,
@@ -16075,6 +16194,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -17383,6 +17519,23 @@
           "tokens": [],
           "preferred_tokens": []
         },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Key": {
           "kind": "string",
           "choices": null,
@@ -18643,6 +18796,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -20091,6 +20261,23 @@
           "tokens": [],
           "preferred_tokens": []
         },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Key": {
           "kind": "string",
           "choices": null,
@@ -21483,6 +21670,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -23052,6 +23256,23 @@
           "tokens": [],
           "preferred_tokens": []
         },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Key": {
           "kind": "string",
           "choices": null,
@@ -24558,6 +24779,23 @@
           "required": false,
           "built": true,
           "group": "Identity",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Density": {
+          "kind": "enum",
+          "choices": [
+            "DEFAULT",
+            "COMPACT",
+            "DENSE"
+          ],
+          "enum": null,
+          "default": null,
+          "doc": "The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behaviour",
           "tokens": [],
           "preferred_tokens": []
         },
@@ -28719,6 +28957,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -28843,6 +29082,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -28966,6 +29206,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29064,6 +29305,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29121,6 +29363,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29213,6 +29456,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29285,6 +29529,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29370,6 +29615,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29453,6 +29699,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29521,6 +29768,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29594,6 +29842,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29645,6 +29894,7 @@
       "root_block": "Text",
       "events": [],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29734,6 +29984,7 @@
         "On_Changed"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29833,6 +30084,7 @@
         "On_Scroll"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -29929,6 +30181,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30038,6 +30291,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30137,6 +30391,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30201,6 +30456,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30284,6 +30540,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30401,6 +30658,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30522,6 +30780,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30629,6 +30888,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30750,6 +31010,7 @@
       "root_block": "Text",
       "events": [],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -30878,6 +31139,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31016,6 +31278,7 @@
         "On_Text_Commit"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31081,6 +31344,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31160,6 +31424,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31323,6 +31588,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31384,6 +31650,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31476,6 +31743,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31547,6 +31815,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",
@@ -31604,6 +31873,7 @@
         "On_Key_Down"
       ],
       "common_keys": [
+        "Density",
         "Key",
         "Visible",
         "Enabled",

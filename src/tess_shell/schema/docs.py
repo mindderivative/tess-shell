@@ -236,8 +236,11 @@ KEY_DOCS: dict[str, str] = {
     "the Gap).",
     "Keyboard": "Whether the surface takes the keyboard: NONE never, ON_DEMAND on a click, "
     "EXCLUSIVE all keys.",
-    "Density": "The density level of the sizes this surface's modules read: DEFAULT, COMPACT or "
-    "DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies.",
+    "Density": "The density level of the sizes this block (a surface, or any block in it) and "
+    "everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the "
+    "nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). "
+    "A number written on a block wins over any level. A Popup takes the app density, not its "
+    "opener's, for now.",
     "Input_Region": "Which part of the surface takes the pointer: [] none (clicks pass through) "
     "or AUTO the drawn shapes; leaving it out is the whole surface.",
     "Exclusive_Zone": "The raw space to reserve, in pixels. Not built.",

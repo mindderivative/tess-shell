@@ -75,6 +75,7 @@ ROLES = (
 EASINGS = ("STANDARD", "EMPHASIZED", "LINEAR")
 
 _COMMON: dict[str, KeyRow] = {
+    "Density": _k((), "enum", "DEFAULT", "COMPACT", "DENSE"),  # a level for the subtree: model.look
     "Visible": _k("visible", "bool"),
     "Enabled": _k("disabled", "enabled"),
     "Width": _k("width", "length"),

@@ -261,7 +261,7 @@ A strip along a screen edge that reserves its space.
 | `Visible` | true or false | none |  | Starts the Bar shown (true) or hidden (false). A hidden Bar reserves no space; Show, Hide and Toggle (and a Show_, Hide_ or Toggle_ shortcut) change it. |
 | `Auto_Hide` | true or false | none |  | Slides the Bar out past its screen edge when the pointer has left it for Auto_Hide_Delay, leaving a 1 px hover strip that brings it back; the Bar gives its space back while it is out. Off by default: write true to opt in. A Bar that has the keyboard, or a Popup of its own open, stays. |
 | `Auto_Hide_Delay` | number | none |  | How long the pointer is away before the Bar hides, in milliseconds (default 1000). |
-| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies. |
+| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now. |
 | `Padding` | sides | none |  | Space between the Bar's children and its sides: a number or four sides (left, top, right, bottom). It is inside the Bar's Width and Height. |
 | `Animation` | block | none |  | How an Auto_Hide Bar slides out and comes back: an Animation block with Type (SLIDE, FADE or NONE) and Duration. A Bar with no Animation slides for 200 ms; the desktop's reduced-motion setting makes every Bar change at once. |
 
@@ -370,7 +370,7 @@ A surface placed by anchors or against a target; a launcher, an OSD, a dock. Wid
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
 | `Name` | name | none | yes | The unique name of the Panel; Show, Hide, Toggle and Attach_To use it. |
-| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies. |
+| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now. |
 | `Layer` | `BOTTOM` `TOP` `OVERLAY` | `TOP` |  | The layer the Panel is drawn in: BOTTOM, TOP or OVERLAY. |
 | `Anchor` | list of `TOP` `BOTTOM` `LEFT` `RIGHT` | none |  | The screen edges the Panel is anchored to: one or a list; none is a floating Panel centred by the compositor. |
 | `Inset` | sides | `0` |  | The distance from the anchored edges: one number, four (left, top, right, bottom) or named sides. |
@@ -612,7 +612,7 @@ A surface that opens from a block: a menu or a tooltip.
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
 | `Name` | name | none | yes | The unique name of the Popup; Show, Toggle and Tooltip use it. |
-| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies. |
+| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now. |
 | `Attach` | `LEFT` `RIGHT` `TOP` `BOTTOM` | `BOTTOM` |  | The edge of the block it opens from that the Popup meets. |
 | `Alignment` | `START` `CENTER` `END` | `START` |  | How the Popup lines up along the edge it shares with the block: START, CENTER or END. |
 | `Gap` | number | `0` |  | The space between the block and the Popup, in pixels. |
@@ -819,7 +819,7 @@ An inline Popup that is a tooltip, written inside a block or a module call.
 
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
-| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this surface's modules read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the shell's Appearance.Density applies. |
+| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes the app density, not its opener's, for now. |
 | `Attach` | `LEFT` `RIGHT` `TOP` `BOTTOM` | none |  | The edge of the target the surface meets: LEFT, RIGHT, TOP or BOTTOM. |
 | `Alignment` | `START` `CENTER` `END` | none |  | Where the surface sits along the edge it shares: START, CENTER or END. |
 | `Gap` | number | none |  | The space between the surface and what it is placed against, in pixels. |
