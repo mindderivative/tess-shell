@@ -66,3 +66,20 @@ def test_a_density_word_that_is_not_a_level_is_an_error_at_its_place() -> None:
     assert shell is None
     (f,) = [f for f in findings if f.severity == "error"]
     assert f.rule == "bad-value" and "DEFAULT" in f.message + f.hint and f.line > 0
+
+
+def test_a_module_follows_the_density_of_the_block_its_call_is_written_in() -> None:
+    """The slots of a module (`Height: <| density.control_height |>` of a Button) read the level of
+    the place of its call, or of its own `Density`, not only the surface's."""
+    body = (
+        'Button { Text: "a" } '
+        'FlexBox { Density: DENSE, Children { Button { Text: "b" } '
+        'Button { Text: "c", Density: DEFAULT } } }'
+    )
+    with running(body) as w:
+        assert w.warnings() == [], w.warnings()
+        assert [float(w.of_use("Button", "Root", i).get("height")) for i in range(3)] == [
+            32.0,  # the app density
+            28.0,  # inherited from the DENSE block it stands in
+            40.0,  # its own, over the block's
+        ]

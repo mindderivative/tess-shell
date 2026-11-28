@@ -218,7 +218,9 @@ The level `Appearance { Density: ... }` gives the whole shell is the *app densit
 
 Every block takes a `Density` key, and a stylesheet rule can give a kind of block its density (`Rule { Selector: ".tight", Density: DENSE }`). It picks the `$density.*` tokens that block and everything under it read, and it cascades: a number written on a block (`Height: 40`) beats any level, a block's own `Density` beats its nearest ancestor's, that beats the surface's own `Density` (a Bar, a Panel or a Popup), and that beats the app density. Leave the key out to inherit.
 
-**Known deviations:** a Popup (a menu, a tooltip) takes the app density, or its own `Density`, and not the density of the block that opened it. A module reads the level of its surface in its slots (`<| density.row_height |>`) and does not yet follow the block its call is written in.
+A module call follows the same cascade: its slots (`<| density.row_height |>`) read the level of the place the call is written in, or of the call's own `Density` (`List { Density: DENSE }`), and the module's blocks inherit it.
+
+**Known deviation:** a Popup (a menu, a tooltip) takes the app density, or its own `Density`, and not the density of the block that opened it.
 
 A module reads the tokens of its surface's level in a slot, as `<| density.control_height |>`; write the same in your own modules to follow the level. The setting applies on reload. A theme that lacks the group falls back to the Default theme's values.
 
