@@ -8,7 +8,7 @@ Tesserae Shell is a tool for building desktop shells (bars, panels, docks, launc
 
 ## Install
 
-You need a KDE Plasma desktop on Wayland and Python 3.14 or newer.
+Tesserae Shell is **Linux only**, by design: it needs a KDE Plasma desktop on Wayland (KWin) and Python 3.14 or newer. There is no macOS or Windows version and none is planned. (The toolkit `tess-ui` and the engine `tesserae-engine` it draws with are cross-platform; the shell is not.)
 
 ```sh
 uv tool install --python 3.14 tesserae-shell      # or: pipx install --python python3.14 tesserae-shell

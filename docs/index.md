@@ -1,6 +1,6 @@
 # Tesserae Shell
 
-**Build your own desktop shell: bars, panels, docks, launchers, on-screen displays and widgets, for KDE Plasma on Wayland.** A Tesserae Shell is a few **TDL files** that say what the screen looks like, a little **Python** where you want logic, and a rendering engine underneath, the [Tesserae Render Engine](https://mindderivative.github.io/tess-re/) (tre), which draws every frame on the GPU. The shell runs beside the desktop you already have; it does not replace Plasma, its compositor or its panels.
+**Build your own desktop shell: bars, panels, docks, launchers, on-screen displays and widgets, for KDE Plasma on Wayland (Linux only).** A Tesserae Shell is a few **TDL files** that say what the screen looks like, a little **Python** where you want logic, and a rendering engine underneath, the [Tesserae Render Engine](https://mindderivative.github.io/tess-re/) (tre), which draws every frame on the GPU. The shell runs beside the desktop you already have; it does not replace Plasma, its compositor or its panels.
 
 !!! warning "Pre-alpha"
     Tesserae Shell is young software. The pages say plainly what is built, what has been tried on a real KWin session and what has not. Keep a way back to your usual Plasma panel.
