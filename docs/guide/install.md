@@ -12,6 +12,7 @@ The code this guide describes is a little **ahead of the 0.2.0 release** on PyPI
 
 ## What you need
 
+* **Linux.** The shell runs on Linux only, by design; there is no macOS or Windows version and none is planned. It uses Linux's inotify for hot reload, D-Bus, systemd user units for starting with the session (optional) and the Wayland layer-shell protocol.
 * A KDE Plasma desktop on Wayland (KWin). The shell draws its bars and panels as layer-shell surfaces, so it needs a Wayland compositor that offers the layer-shell protocol. KWin does. If the shell finds none it stops with `no Wayland compositor with layer-shell` and exit code 2.
 * Python 3.14 or newer. An older Python stops with `tesserae-shell needs Python 3.14 or newer`.
 * A session bus (every desktop session has one). Without it the shell still runs but the control commands and the desktop services do not work; see [troubleshooting](troubleshooting.md).
