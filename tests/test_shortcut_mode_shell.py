@@ -640,3 +640,15 @@ def test_leaving_within_the_step_does_not_leave_the_surface_exclusive(rig: Make)
     r.mode.exit()
     r.surface("Dock").window.advance(100)
     assert r.keyboard("Dock") == "on_demand"
+
+
+def test_a_surface_already_written_the_mode_word_is_still_watched(rig: Make) -> None:
+    """Debug Mode_Keyboard ON_DEMAND on a bar written ON_DEMAND asks for nothing new; the
+    compositor not handing it the keyboard must still end the mode."""
+    r = rig(mode_keyboard="ON_DEMAND")
+    r.mode.watch_focus = True
+    r.mode.enter()
+    r.mode.step(True)  # the Dock is written ON_DEMAND: nothing to ask
+    r.surface("Dock").window.advance(2000)
+    assert any("did not give Dock the keyboard" in w for w in r.warnings())
+    assert r.state == (None, None)
