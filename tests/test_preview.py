@@ -8,6 +8,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from tess_shell.config import overlay
 from tess_shell.preview import PREVIEW_VERSION, VirtualOutput, describe, list_shells, preview
 from tests.preview_golden import CONFIG, GOLDEN, RICH, example, model, rich
@@ -234,3 +236,119 @@ def test_the_main_shell_is_the_default_and_an_unknown_name_is_a_warning() -> Non
     assert data["surfaces"] == [] and data["shell"] is None
     assert any(f["rule"] == "preview-shell-unknown" for f in data["findings"])
     assert preview(CONFIG, with_bar_shell()).to_dict()["shell"]["name"] == "Main_Shell"
+
+
+def test_without_measure_nothing_is_laid_out_and_the_new_keys_say_so() -> None:
+    bar = surfaces(model(rich()))["Top_Bar"]
+    assert bar["measured"] is False and bar["density"] == "compact"
+    (row,) = bar["blocks"]
+    assert row["layout"] is None and row["density"] == "compact"
+    assert row["children"][0]["layout"] is None and row["children"][0]["resolved"] is None
+
+
+def test_measure_gives_every_block_its_rectangle_in_the_bodys_own_pixels() -> None:
+    data = preview(CONFIG, rich(), measure=True).to_dict()
+    assert data["findings"] == []
+    bar = surfaces(data)["Top_Bar"]
+    assert bar["measured"] is True and bar["rect"] == {"x": 0, "y": 0, "width": 1920, "height": 32}
+    (row,) = bar["blocks"]
+    assert row["layout"] == {"x": 0, "y": 0, "width": 1920, "height": 32}
+    (clock,) = row["children"]
+    # the module's own width (its text is a sample: its Python is not running), from the origin
+    assert clock["layout"]["x"] == 0 and 20 < clock["layout"]["width"] < 80
+    assert clock["resolved"] == {"texts": ["12:34"], "icons": [], "placeholder": True}
+
+
+def test_measure_can_name_the_surfaces_and_the_rest_keep_the_declared_output() -> None:
+    data = preview(CONFIG, rich(), measure=["Top_Bar"]).to_dict()
+    by_name = surfaces(data)
+    assert by_name["Top_Bar"]["measured"] is True
+    assert by_name["Dock"]["measured"] is False and by_name["Dock"]["blocks"][0]["layout"] is None
+
+
+def test_a_surface_the_content_sizes_gets_its_real_rect_with_its_padding() -> None:
+    body = (
+        "Shell { Monitor { Name: M, Index: 0, Children { Panel { Name: Auto, Anchor: [TOP], "
+        "Width: AUTO, Height: AUTO, Padding: 6, Children { FlexBox { Width: 120, Height: 40 } } } "
+        "} } }"
+    )
+    files = {SHELL: HEADER + body}
+    declared = surfaces(preview(CONFIG, files).to_dict())["Auto"]
+    assert declared["content_sized"] == [True, True] and declared["rect"]["width"] == 0
+    real = surfaces(preview(CONFIG, files, measure=["Auto"]).to_dict())["Auto"]
+    assert real["rect"] == {"x": 894, "y": 0, "width": 132, "height": 52}  # centred on the top
+    assert real["blocks"][0]["layout"] == {"x": 6, "y": 6, "width": 120, "height": 40}
+
+
+def test_measure_works_on_the_unsaved_overrides_not_only_the_saved_file(tmp_path: Path) -> None:
+    write_example(tmp_path)
+    held = {
+        tmp_path / "Shells" / "Main_Shell.tdl": HEADER + BODY.replace("Height: 32", "Height: 48")
+    }
+    saved = surfaces(preview(tmp_path, measure=True).to_dict())["Top_Bar"]
+    edited = surfaces(preview(tmp_path, held, measure=True).to_dict())["Top_Bar"]
+    assert saved["blocks"][0]["layout"]["height"] == 32
+    assert edited["blocks"][0]["layout"]["height"] == 48
+
+
+def test_a_text_says_what_it_says_and_the_colours_are_resolved() -> None:
+    data = preview(CONFIG, example() | {SHELL: HEADER + BODY}, measure=True).to_dict()
+    (row,) = surfaces(data)["Top_Bar"]["blocks"]
+    text = row["children"][0]
+    assert text["kind"] == "Text" and text["text"] == "14:05" and text["placeholder"] is False
+    assert text["colors"] == {"foreground": "#FFFFFF"}
+    assert row["children"][3]["colors"] == {"fill": "#89B4FA"}  # the Rectangle
+
+
+def test_density_per_block_follows_the_cascade() -> None:
+    body = (
+        "Shell { Monitor { Name: M, Index: 0, Children { Bar { Name: B, Edge: TOP, "
+        "Width: EXPAND, Height: 32, Children { FlexBox { Density: DENSE, Children { "
+        "FlexBox { } FlexBox { Density: DEFAULT } } } FlexBox { } } } } } }"
+    )
+    bar = surfaces(model({SHELL: HEADER + body}))["B"]
+    dense, plain = bar["blocks"]
+    assert [dense["density"], dense["children"][0]["density"], dense["children"][1]["density"]] == [
+        "dense",
+        "dense",
+        "default",
+    ]
+    assert plain["density"] == "compact"
+
+
+def test_a_measured_popup_has_its_card_size_and_what_an_app_needs_to_place_it() -> None:
+    data = preview(CONFIG, rich(), measure=["Tip"]).to_dict()
+    (tip,) = data["popups"]
+    assert tip["measured"] is True and tip["size"]["width"] > 0 and tip["size"]["height"] > 0
+    assert tip["open"] == {
+        "attach": "bottom",
+        "alignment": "start",
+        "gap": 0,
+        "adjust": ["flip_y", "slide_x"],
+        "grab": True,
+    }
+    assert model(rich())["popups"][0]["size"] is None
+
+
+def test_a_surface_that_cannot_be_laid_out_keeps_its_declared_sizes_and_a_warning(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import tess_shell.preview as p
+
+    def refuse(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("tre refused")
+
+    monkeypatch.setattr(p, "measure_tree", refuse)
+    data = p.preview(CONFIG, rich(), measure=True).to_dict()
+    bar = surfaces(data)["Top_Bar"]
+    assert bar["measured"] is False and bar["rect"]["width"] == 1920
+    rules = [(f["rule"], f["severity"]) for f in data["findings"]]
+    assert ("preview-measure-failed", "warning") in rules
+
+
+def test_measuring_stays_inside_a_loose_budget() -> None:
+    preview(CONFIG, rich(), measure=True)  # the first call builds the shipped modules
+    start = time.perf_counter()
+    for _ in range(3):
+        preview(CONFIG, rich(), measure=True)
+    assert (time.perf_counter() - start) / 3 < 2.0

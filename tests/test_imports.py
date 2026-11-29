@@ -229,6 +229,7 @@ RULES: dict[str, set[str] | None] = {
     "commands": ANY,  # the shell's side of the control interface: it holds the model
     "scanner": ANY,
     "preview": ANY,  # the preview model: the whole pipeline, as plain data, for a drawing tool
+    "preview_measure": ANY,  # lays the preview out with the binder in a headless window
     "shortcuts": ANY,  # the actions the shell declares: settings and shell files put together
     "reloader": ANY,
     "app": ANY,
@@ -292,7 +293,8 @@ def test_only_app_and_cli_import_the_engine() -> None:
         for p in SOURCES
         if any(n.split(".")[0] == "tess_re" for n in external_imports(p))
     }
-    assert importers <= {"app", "binder", "surfaces"}, importers
+    # ``preview_measure`` lays the preview out in a headless window (no compositor)
+    assert importers <= {"app", "binder", "preview_measure", "surfaces"}, importers
 
 
 def test_shell_modules_never_import_the_engine() -> None:

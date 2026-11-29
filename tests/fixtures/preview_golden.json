@@ -166,6 +166,8 @@
      false,
      false
     ],
+    "measured": false,
+    "density": "compact",
     "warnings": [],
     "style": {
      "Fill": "#1F1F1F"
@@ -177,6 +179,11 @@
       "name": null,
       "classes": [],
       "part": null,
+      "density": "compact",
+      "layout": null,
+      "text": null,
+      "placeholder": false,
+      "colors": {},
       "props": {
        "Flex": "horizontal",
        "Padding": 4,
@@ -192,6 +199,13 @@
         "name": null,
         "classes": [],
         "part": null,
+        "density": "compact",
+        "layout": null,
+        "text": "14:05",
+        "placeholder": false,
+        "colors": {
+         "foreground": "#FFFFFF"
+        },
         "props": {
          "Font_Size": 14,
          "Foreground": "#FFFFFF",
@@ -207,6 +221,11 @@
         "name": null,
         "classes": [],
         "part": null,
+        "density": "compact",
+        "layout": null,
+        "text": null,
+        "placeholder": false,
+        "colors": {},
         "props": {},
         "style": {},
         "tooltip": null,
@@ -218,6 +237,13 @@
         "name": null,
         "classes": [],
         "part": null,
+        "density": "compact",
+        "layout": null,
+        "text": null,
+        "placeholder": false,
+        "colors": {
+         "foreground": "#E4EAF1"
+        },
         "props": {
          "Color": "#89B4FA",
          "Height": 16,
@@ -239,6 +265,13 @@
         "name": null,
         "classes": [],
         "part": null,
+        "density": "compact",
+        "layout": null,
+        "text": null,
+        "placeholder": false,
+        "colors": {
+         "fill": "#89B4FA"
+        },
         "props": {
          "Corner_Radius": 6,
          "Fill": "#89B4FA",
@@ -451,6 +484,8 @@
      false,
      false
     ],
+    "measured": false,
+    "density": "compact",
     "warnings": [],
     "style": {},
     "blocks": [
@@ -460,6 +495,11 @@
       "name": null,
       "classes": [],
       "part": null,
+      "density": "compact",
+      "layout": null,
+      "text": null,
+      "placeholder": false,
+      "colors": {},
       "props": {
        "Width": "expand"
       },
@@ -471,6 +511,9 @@
         "module": "Clock",
         "name": "Clock",
         "label": "Clock",
+        "density": "compact",
+        "layout": null,
+        "resolved": null,
         "params": {
          "format": "",
          "hour_cycle": "desktop",
@@ -525,6 +568,8 @@
      false,
      false
     ],
+    "measured": false,
+    "density": "compact",
     "warnings": [],
     "style": {},
     "blocks": [
@@ -534,6 +579,11 @@
       "name": null,
       "classes": [],
       "part": null,
+      "density": "compact",
+      "layout": null,
+      "text": null,
+      "placeholder": false,
+      "colors": {},
       "props": {
        "Width": "expand"
       },
@@ -602,6 +652,7 @@
        "height": 1076
       },
       "name": null,
+      "measured": false,
       "blocks": [
        {
         "type": "block",
@@ -609,6 +660,11 @@
         "name": null,
         "classes": [],
         "part": null,
+        "density": "compact",
+        "layout": null,
+        "text": null,
+        "placeholder": false,
+        "colors": {},
         "props": {},
         "style": {},
         "tooltip": null,
@@ -640,6 +696,8 @@
        "handle": "chevron"
       },
       "animation": "slide",
+      "measured": false,
+      "density": "compact",
       "style": {},
       "blocks": [
        {
@@ -648,6 +706,11 @@
         "name": null,
         "classes": [],
         "part": null,
+        "density": "compact",
+        "layout": null,
+        "text": null,
+        "placeholder": false,
+        "colors": {},
         "props": {
          "Width": "expand"
         },
@@ -660,6 +723,13 @@
           "name": null,
           "classes": [],
           "part": null,
+          "density": "compact",
+          "layout": null,
+          "text": "dock",
+          "placeholder": false,
+          "colors": {
+           "foreground": "#E4EAF1"
+          },
           "props": {
            "Text": "dock"
           },
@@ -701,6 +771,19 @@
     "max_width": 300,
     "max_height": 400,
     "tooltip": false,
+    "measured": false,
+    "density": "compact",
+    "size": null,
+    "open": {
+     "attach": "bottom",
+     "alignment": "start",
+     "gap": 0,
+     "adjust": [
+      "flip_y",
+      "slide_x"
+     ],
+     "grab": true
+    },
     "style": {},
     "blocks": [
      {
@@ -709,10 +792,26 @@
       "name": null,
       "classes": [],
       "part": null,
+      "density": "compact",
+      "layout": null,
+      "text": "hello",
+      "placeholder": false,
+      "colors": {
+       "foreground": "#E4EAF1"
+      },
       "props": {
        "Text": "hello"
       },
-      "style": {},
+      "style": {
+       "Font_Size": {
+        "token": "type.body.font_size",
+        "value": 14
+       },
+       "Foreground": {
+        "token": "color.on_surface",
+        "value": "#E4EAF1"
+       }
+      },
       "tooltip": null,
       "children": []
      }
