@@ -47,7 +47,7 @@ tesserae-shell migrate           # rewrite the files that need it
 `migrate` brings your `.tdl` files to the current format with an ordered list of numbered steps. Each step rewrites text only and does nothing to a file that is already at its target. In 0.2.0 there are two:
 
 * **Step 0001, TDL 0.1 to TDL 0.2:** a slot written `{{ expression }}` becomes `<| expression |>` and `TDL: 0.1` becomes `TDL: 0.2`. No other byte of the file changes. A slot whose text holds `|>` outside a quote cannot be written in the new form: it is reported and that file is left as it was.
-* **Step 0002, renamed keys:** a deprecated key or block is written under its new name. Nothing is deprecated in 0.2.0, so this step has nothing to do yet.
+* **Step 0002, renamed keys:** a deprecated key or block is written under its new name. Nothing is deprecated in 0.3.0, so this step has nothing to do yet.
 
 What you see, for a file written for TDL 0.1 (this is `--check` on a copy):
 
@@ -89,7 +89,18 @@ The same block can pin `TDL:` (the language version; a version the installed lib
 
 A key, block, parameter or command that is renamed or replaced keeps working under its old name for one minor before 1.0 (two after), with the warning `deprecated-key` (or `deprecated-command` on the command line) naming the replacement and the release that removes it. The schema export marks it, and `migrate` rewrites it.
 
-**Nothing is deprecated in 0.2.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
+**Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
+
+## Upgrading from 0.2.0 to 0.3.0
+
+Nothing needs migrating: `tesserae-shell migrate` has no step for 0.3.0, and no key is deprecated or removed. Upgrade the package, run `tesserae-shell check`, restart the shell.
+
+* **The schema export** (`schema_version` in `tesserae-shell schema --json`) is 1.49, up from 1.12. The changes are additive: new keys (`Density` on every block, `Padding`, `Auto_Hide`, `Animation`, `Hover_Layer` and the other state-layer keys, `Empty`, `Count`, `Helper`, `Error`, `Selection: MULTIPLE`, `Appearance.Scheme`), the roles `LISTBOX` and `OPTION`, the `preview` section. A file written for 0.2.0 stays valid.
+* **What can look different** in a file that did not change: the hover layer fades in 15 ms; a disabled control is at opacity 0.38; a shell with no `Appearance.Stylesheets` gets the shipped `Default` stylesheet; a Label ends over-wide text with an ellipsis; the Launcher's results are a listbox and not a Tab stop; a List you can choose from is a `listbox` of `option` entries to a screen reader. The changelog lists each one under 0.3.0.
+* **The engine pin** is `tesserae-engine>=0.6.13,<0.7`; the package manager installs it with the shell.
+* **Linux only.** The shell runs on KDE Plasma on Wayland (ADR-0025); there is no macOS or Windows version.
+* **Density:** every block takes `Density: DEFAULT | COMPACT | DENSE`, and the level cascades to modules and popups. The shell's own level (`Appearance.Density`) is still COMPACT unless you change it.
+* **For a tool that draws a mockup** (the configuration app's View): `from tess_shell.preview import preview, list_shells`; see [The preview model](guide/preview.md).
 
 ## What changed for the Python of your modules in 0.2.0
 
