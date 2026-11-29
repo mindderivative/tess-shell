@@ -19,6 +19,7 @@ without a bump, a key is changed or removed with one."""
 
 from __future__ import annotations
 
+import dataclasses
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -29,9 +30,12 @@ import tess_dl
 
 from tess_shell.appearance import Appearance
 from tess_shell.binder import model as m
+from tess_shell.binder.build import Entry
 from tess_shell.config import overlay
 from tess_shell.config.settings import load_settings
 from tess_shell.model.look import apply_rules
+from tess_shell.preview_measure import Measured, rect_of, union
+from tess_shell.preview_measure import measure as measure_tree
 from tess_shell.scanner import Scan, build_look, scan
 from tess_shell.schema.findings import Finding
 from tess_shell.schema.model import (
@@ -44,9 +48,9 @@ from tess_shell.schema.model import (
     ShellDef,
 )
 from tess_shell.schema.preview_shape import PREVIEW_VERSION, describe
-from tess_shell.surfaces.bar import Geometry, body_rect
+from tess_shell.surfaces.bar import Geometry, body_rect, surface_rect
 from tess_shell.surfaces.frame import _thickness, meld_spec
-from tess_shell.surfaces.manager import _place, assign
+from tess_shell.surfaces.manager import _body_extra, _place, assign
 
 Json = dict[str, Any]
 _OPPOSITE = {"top": "bottom", "bottom": "top", "left": "right", "right": "left"}
@@ -112,6 +116,7 @@ def preview(
     appearance: Appearance | None = None,
     shell: Path | str | None = None,
     shells: Sequence[Path | str] | None = None,
+    measure: bool | Sequence[str] = False,
 ) -> PreviewModel:
     """What ``config`` (a configuration folder) would show on ``outputs``, with ``overrides``
     (path -> text) read instead of the files. Never raises for a configuration error: an
@@ -122,7 +127,14 @@ def preview(
     ``Shells/Bar_Shell.tdl``). Every monitor, surface, popup and desktop entry carries a ``shell``
     tag, and the desktop area is worked out for each shell alone: the real shell runs one main
     shell, so showing several is a mockup convenience. A file of surfaces made to be imported
-    (no ``Monitor``) is shown as one Monitor on every output."""
+    (no ``Monitor``) is shown as one Monitor on every output.
+
+    ``measure``: ``False`` (the default) gives the sizes the files declare. ``True``, or a list of
+    surface and Popup names, also lays those out with the shell's binder in a headless window (no
+    compositor, no module running; 50 to 150 ms a surface): every block of a measured surface gets
+    a ``layout`` rectangle in the surface body's own pixels, a surface the content sizes gets its
+    real ``rect``, and ``measured`` says so. A surface that cannot be laid out stays as declared
+    and ``findings`` has a ``preview-measure-failed`` warning."""
     config = Path(config)
     with overlay.overlaid(overrides or {}):
         settings, found = load_settings(config)
@@ -176,7 +188,13 @@ def preview(
             _desktop(outputs, [], None),
             listing,
         )
-    ctx = _Ctx(result, look)
+    ctx = _Ctx(
+        result,
+        look,
+        measure if isinstance(measure, bool) else frozenset(measure),
+        look.appearance.density if look else settings.appearance.density.lower(),
+        findings,
+    )
     monitors: list[Json] = []
     surfaces: list[Json] = []
     popups: list[Json] = []
@@ -252,6 +270,20 @@ def _find_shell(result: Scan, config: Path, item: Path | str) -> tuple[Path, She
 class _Ctx:
     scan: Scan
     look: Any
+    measure: bool | frozenset[str] = False
+    app_level: str = "compact"
+    findings: list[Finding] = field(default_factory=list)
+
+    def measures(self, name: str) -> bool:
+        """Whether the surface (or Popup) ``name`` is to be laid out."""
+        if self.look is None:
+            return False
+        return self.measure is True or (
+            isinstance(self.measure, frozenset) and name in self.measure
+        )
+
+    def modules(self) -> dict[str, ModuleDef]:
+        return {n: mf.definition for n, mf in self.scan.modules.items()}
 
     def rules(self, children: Sequence[Any]) -> Sequence[Any]:
         """The blocks with the stylesheets' rules folded into their style, as the shell plans
@@ -365,8 +397,38 @@ def _surface(
     out: VirtualOutput,
     ctx: _Ctx,
 ) -> Json:
-    body = body_rect(geometry, (out.width, out.height))
+    size = (out.width, out.height)
+    body = body_rect(geometry, size)
     is_bar = isinstance(surface, BarDef)
+    level = surface.density or ctx.app_level
+    children = ctx.rules(surface.children)
+    at: _At | None = None
+    if ctx.measures(surface.name):
+        whole = surface_rect(geometry, size)
+        window = (
+            (geometry.max_size[0] or out.width) if geometry.content[0] else whole.width,
+            (geometry.max_size[1] or out.height) if geometry.content[1] else whole.height,
+        )
+        done = _measure(
+            ctx,
+            children,
+            surface.name,
+            window,
+            geometry.content,
+            geometry.body_margin,
+            level,
+            body_props=_body_extra(surface, ctx.look),
+        )
+        if done is not None:
+            at = _At(done, done.entries, "")
+            if any(geometry.content):
+                top, right, bottom, left = geometry.body_margin
+                new = (
+                    done.body[2] + left + right if geometry.content[0] else geometry.size[0],
+                    done.body[3] + top + bottom if geometry.content[1] else geometry.size[1],
+                )
+                geometry = dataclasses.replace(geometry, size=(int(new[0]), int(new[1])))
+                body = body_rect(geometry, size)
     data: Json = {
         "kind": "bar" if is_bar else "panel",
         "name": surface.name,
@@ -388,9 +450,11 @@ def _surface(
             "height": _num(body.height),
         },
         "content_sized": list(geometry.content),
+        "measured": at is not None,
+        "density": level,
         "warnings": list(geometry.warnings),
         "style": _style(surface.style, ctx),
-        "blocks": _blocks(ctx.rules(surface.children), ctx),
+        "blocks": _blocks(children, ctx, level, at),
     }
     if isinstance(surface, PanelDef):
         data["attach_to"] = surface.attach_to
@@ -451,13 +515,7 @@ def _frame(frame: FrameDef, monitor: MonitorDef, out: VirtualOutput, ctx: _Ctx) 
         "outer_border": border(frame.outer_border),
         "style": _style(frame.style, ctx),
         "edges": {
-            side: {
-                "thickness": None if e.thickness is None else _num(e.thickness),
-                "rect": _strip(frame, side, out),
-                "name": e.name,
-                "blocks": _blocks(e.children, ctx),
-            }
-            for side, e in sorted(frame.edges.items())
+            side: _edge_strip(frame, side, e, out, ctx) for side, e in sorted(frame.edges.items())
         },
         "melds": [meld.name for meld in frame.melds],
         "meld_panels": [_meld(frame, meld, out, ctx) for meld in frame.melds],
@@ -492,6 +550,30 @@ def _strip(frame: FrameDef, side: str, out: VirtualOutput) -> Json:
     return dict(zip(("x", "y", "width", "height"), (_num(v) for v in rect), strict=True))
 
 
+def _edge_strip(frame: FrameDef, side: str, e: Any, out: VirtualOutput, ctx: _Ctx) -> Json:
+    rect = _strip(frame, side, out)
+    name = e.name or f"{frame.name}.{side}"
+    at = None
+    if ctx.measures(name) or ctx.measures(f"{frame.name}.{side}"):
+        done = _measure(
+            ctx,
+            e.children,
+            name,
+            (rect["width"], rect["height"]),
+            (False, False),
+            (0, 0, 0, 0),
+            ctx.app_level,
+        )
+        at = None if done is None else _At(done, done.entries, "")
+    return {
+        "thickness": None if e.thickness is None else _num(e.thickness),
+        "rect": rect,
+        "name": e.name,
+        "measured": at is not None,
+        "blocks": _blocks(e.children, ctx, ctx.app_level, at),
+    }
+
+
 def _meld(frame: FrameDef, panel: PanelDef, out: VirtualOutput, ctx: _Ctx) -> Json:
     """A Panel melded into the Frame (``Meld: true``): the body it asks for, where it sits in the
     opening of the Frame (the side it grows from and its alignment along it) and its blocks. A
@@ -511,6 +593,21 @@ def _meld(frame: FrameDef, panel: PanelDef, out: VirtualOutput, ctx: _Ctx) -> Js
     else:
         x, y = ox + ow - width, oy + shift
     peek = panel.peek
+    level = panel.density or ctx.app_level
+    children = ctx.rules(panel.children)
+    at = None
+    if ctx.measures(panel.name):
+        done = _measure(
+            ctx,
+            children,
+            panel.name,
+            (width, height),
+            (False, False),
+            (0, 0, 0, 0),
+            level,
+            body_props=_body_extra(panel, ctx.look),
+        )
+        at = None if done is None else _At(done, done.entries, "")
     return {
         "name": panel.name,
         "label": f"Panel ({panel.name})",
@@ -527,14 +624,43 @@ def _meld(frame: FrameDef, panel: PanelDef, out: VirtualOutput, ctx: _Ctx) -> Js
             "handle": peek.handle.lower(),
         },
         "animation": panel.animation.lower(),
+        "measured": at is not None,
+        "density": level,
         "style": _style(panel.style, ctx),
-        "blocks": _blocks(ctx.rules(panel.children), ctx),
+        "blocks": _blocks(children, ctx, level, at),
     }
 
 
 def _popup(popup: PopupDef, monitor: MonitorDef, out: VirtualOutput, ctx: _Ctx) -> Json:
-    """A Popup of the Monitor as a static card: its placement rules and its blocks. Where it opens
-    depends on the block that calls it, so it has no rectangle."""
+    """A Popup of the Monitor as a static card: its placement rules, its blocks and, measured, the
+    size of the card. Where it opens depends on the block that calls it (``open`` has what an app
+    needs to place it beside that block's rectangle). It takes the app density here: the density
+    of the block that opens it is known only at the call."""
+    level = popup.density or ctx.app_level
+    children = ctx.rules(popup.children)
+    at = None
+    size: Json | None = None
+    if ctx.measures(popup.name):
+        fixed = (not isinstance(popup.width, m.Auto), not isinstance(popup.height, m.Auto))
+        window = (
+            popup.width.px if fixed[0] and isinstance(popup.width, m.Length) else popup.max_width,
+            popup.height.px
+            if fixed[1] and isinstance(popup.height, m.Length)
+            else popup.max_height,
+        )
+        done = _measure(
+            ctx,
+            children,
+            popup.name,
+            window,
+            (not fixed[0], not fixed[1]),
+            (0, 0, 0, 0),
+            level,
+            True,
+        )
+        if done is not None:
+            at = _At(done, done.entries, "")
+            size = {"width": _num(round(done.body[2], 2)), "height": _num(round(done.body[3], 2))}
     return {
         "name": popup.name,
         "monitor": monitor.name,
@@ -547,8 +673,18 @@ def _popup(popup: PopupDef, monitor: MonitorDef, out: VirtualOutput, ctx: _Ctx) 
         "max_width": _num(popup.max_width),
         "max_height": _num(popup.max_height),
         "tooltip": popup.tooltip,
+        "measured": at is not None,
+        "density": level,
+        "size": size,
+        "open": {
+            "attach": popup.attach.lower(),
+            "alignment": popup.alignment.lower(),
+            "gap": _num(popup.gap),
+            "adjust": list(popup.adjust),
+            "grab": popup.focus,
+        },
         "style": _style(popup.style, ctx),
-        "blocks": _blocks(popup.children, ctx),
+        "blocks": _blocks(children, ctx, level, at),
     }
 
 
@@ -566,46 +702,215 @@ def _use_names(children: Sequence[Any]) -> list[str]:
     return out
 
 
-def _blocks(children: Sequence[Any], ctx: _Ctx) -> list[Json]:
-    return [b for child in children if (b := _block(child, ctx)) is not None]
+@dataclass(frozen=True, slots=True)
+class _At:
+    """Where a level of blocks was laid out: the measured tree, the built entries of this level and
+    the use whose layout holds them (``""`` for a surface's own)."""
+
+    measured: Measured
+    entries: Sequence[Entry]
+    owner: str
 
 
-def _block(node: Any, ctx: _Ctx) -> Json | None:
+def _measure(
+    ctx: _Ctx,
+    children: Sequence[Any],
+    name: str,
+    size: tuple[float, float],
+    content: tuple[bool, bool],
+    margin: tuple[float, float, float, float],
+    level: str,
+    in_popup: bool = False,
+    body_props: Mapping[str, Any] | None = None,
+) -> Measured | None:
+    """Lay ``children`` out in a headless window, or say why not (a warning) and return ``None``."""
+    try:
+        return measure_tree(
+            tuple(children),
+            ctx.modules(),
+            ctx.look,
+            size=size,
+            content=content,
+            path=f"preview.{name}",
+            output="Preview-1",
+            in_popup=in_popup,
+            margin=margin,
+            level=level,
+            body_props=body_props,
+        )
+    except Exception as exc:  # the binder's BindFailed, or tre refusing a value
+        text = getattr(exc, "errors", None)
+        why = "; ".join(e.message for e in text[:2]) if text else str(exc)
+        ctx.findings.append(
+            Finding(
+                name,
+                1,
+                1,
+                "warning",
+                "preview-measure-failed",
+                f"{name} could not be laid out: {why}",
+                "its sizes are the ones the file declares",
+            )
+        )
+        return None
+
+
+def _runs(children: Sequence[Any], at: _At) -> list[list[Entry]] | None:
+    """The built entries of each of ``children``: a block has its own, a module call the run of
+    entries its layout made (they belong to the module's use). ``None`` when they do not line
+    up (a surprise in the expansion): the blocks are then given without a layout."""
+    runs: list[list[Entry]] = []
+    entries = list(at.entries)
+    at_i = 0
+    for child in children:
+        if isinstance(child, m.Node):
+            if at_i >= len(entries) or (entries[at_i].typed.owner or "") != at.owner:
+                return None
+            runs.append([entries[at_i]])
+            at_i += 1
+        elif isinstance(child, m.UseNode):
+            run: list[Entry] = []
+            first = entries[at_i].typed.owner if at_i < len(entries) else None
+            if first and first != at.owner and first.startswith(f"{child.module}@"):
+                while at_i < len(entries) and entries[at_i].typed.owner == first:
+                    run.append(entries[at_i])
+                    at_i += 1
+            runs.append(run)
+        else:
+            return None
+    return runs if at_i == len(entries) else None
+
+
+def _blocks(
+    children: Sequence[Any], ctx: _Ctx, level: str | None = None, at: _At | None = None
+) -> list[Json]:
+    level = level or ctx.app_level
+    runs = _runs(children, at) if at is not None else None
+    out: list[Json] = []
+    for i, child in enumerate(children):
+        run = runs[i] if runs is not None and at is not None else None
+        if (b := _block(child, ctx, level, run, at)) is not None:
+            out.append(b)
+    return out
+
+
+def _level_of(node: Any) -> str | None:
+    for values in (
+        getattr(node, "props", {}),
+        getattr(node, "style", {}),
+        getattr(node, "common", {}),
+    ):
+        value = values.get("Density")
+        if isinstance(value, m.Enum):
+            return str(value.name.lower())
+    return None
+
+
+def _layout(at: _At | None, run: Sequence[Entry] | None) -> Json | None:
+    if at is None or not run:
+        return None
+    box = union([b for e in run if (b := rect_of(at.measured, e)) is not None])
+    if box is None:
+        return None
+    return dict(zip(("x", "y", "width", "height"), (_num(round(v, 2)) for v in box), strict=True))
+
+
+def _colors(node: m.Node, ctx: _Ctx) -> Json:
+    """The fill and the text colour a block has once the theme and the stylesheets are in (hex)."""
+    out: Json = {}
+    for name, keys in (("fill", ("Fill", "Background")), ("foreground", ("Foreground", "Color"))):
+        for key in keys:
+            value = _plain(node.props.get(key) if key in node.props else node.style.get(key), ctx)
+            if isinstance(value, dict) and "token" in value:
+                value = value["value"]
+            if isinstance(value, str) and value.startswith("#"):
+                out[name] = value
+                break
+    return out
+
+
+def _texts(entries: Sequence[Entry], at: _At) -> Json:
+    """What a module's blocks say once laid out: its texts (a sample where the module's Python would
+    fill them) and the icon names it uses."""
+    texts: list[str] = []
+    icons: list[str] = []
+    sampled = False
+
+    def walk(e: Entry) -> None:
+        nonlocal sampled
+        props = e.typed.props
+        text = props.get("Text")
+        if e.typed.kind == "Text" and isinstance(text, m.Text) and text.value:
+            texts.append(text.value[:80])
+            sampled = sampled or id(e.typed) in at.measured.placeholders
+        icon = props.get("Icon")
+        if isinstance(icon, m.Text) and icon.value:
+            icons.append(icon.value)
+        for child in e.children:
+            walk(child)
+
+    for entry in entries:
+        walk(entry)
+    return {"texts": texts, "icons": icons, "placeholder": sampled}
+
+
+def _block(
+    node: Any, ctx: _Ctx, level: str, run: Sequence[Entry] | None, at: _At | None
+) -> Json | None:
     if isinstance(node, m.Node):
+        own = _level_of(node)
+        level = own or level
+        entry = run[0] if run else None
+        sub = _At(at.measured, entry.children, at.owner) if at is not None and entry else None
+        text = node.props.get("Text") if node.kind == "Text" else None
+        placeholder = False
+        if entry is not None and node.kind == "Text":
+            built = entry.typed.props.get("Text")
+            text = built if isinstance(built, m.Text) else text
+            placeholder = at is not None and id(entry.typed) in at.measured.placeholders
         return {
             "type": "block",
             "kind": node.kind,
             "name": node.name,
             "classes": list(node.classes),
             "part": node.part,
+            "density": level,
+            "layout": _layout(at, run),
+            "text": text.value[:200] if isinstance(text, m.Text) else None,
+            "placeholder": placeholder,
+            "colors": _colors(node, ctx),
             "props": {k: _plain(v, ctx) for k, v in sorted(node.props.items())},
             "style": _style(node.style, ctx),
             "tooltip": _tooltip(node.tooltip, ctx),
-            "children": _blocks(node.children, ctx),
+            "children": _blocks(node.children, ctx, level, sub),
         }
     if isinstance(node, m.UseNode):
+        level = _level_of(node) or level
         return {
             "type": "module",
             "module": node.module,
             "name": node.name,
             "label": _label(node, ctx),
+            "density": level,
+            "layout": _layout(at, run),
+            "resolved": _texts(run, at) if run and at is not None else None,
             "params": _params(node, ctx),
             "common": {k: _plain(v, ctx) for k, v in sorted(node.common.items())},
             "tooltip": _tooltip(node.tooltip, ctx),
-            "children": _blocks(node.children, ctx),
+            "children": _blocks(node.children, ctx, level),
         }
     if isinstance(node, m.IfNode):
         return {
             "type": "if",
             "condition": node.condition.text if node.condition else None,
-            "children": _blocks(node.body, ctx),
-            "else": None if node.else_body is None else _blocks(node.else_body, ctx),
+            "children": _blocks(node.body, ctx, level),
+            "else": None if node.else_body is None else _blocks(node.else_body, ctx, level),
         }
     if isinstance(node, m.ForNode):
         return {
             "type": "for",
             "items": node.items.text if node.items else None,
-            "children": _blocks(node.body, ctx),
+            "children": _blocks(node.body, ctx, level),
         }
     return None
 

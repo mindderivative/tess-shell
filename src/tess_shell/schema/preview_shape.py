@@ -15,8 +15,8 @@ def describe() -> Json:
     return {
         "version": PREVIEW_VERSION,
         "entry": "tess_shell.preview.preview(config, overrides=None, outputs=(VirtualOutput(),), "
-        "appearance=None, shell=None, shells=None); tess_shell.preview.list_shells(config, "
-        "overrides=None)",
+        "appearance=None, shell=None, shells=None, measure=False); "
+        "tess_shell.preview.list_shells(config, overrides=None)",
         "doc": "What the shell would show for a configuration, as plain data, with the shell's "
         "own pipeline. Nothing opens a window. A configuration with errors still gives what "
         "resolves; `findings` says what did not.",
@@ -39,6 +39,22 @@ def describe() -> Json:
             "exclusive zones of that shell alone (never a union); each entry has `shell`",
         },
         "surface_extras": {
+            "measure": "measure=True (or a list of surface, strip and Popup names) lays those out "
+            "headless with the shell's binder: every block gets `layout` {x, y, width, height} in "
+            "the pixels of the surface body's own top-left corner (one origin for every block of "
+            "a surface, a melded Panel, a strip or a Popup), a content-sized surface its real "
+            "`rect`, and the surface has `measured: true`; a module's blocks that its Python "
+            "would fill get a sample text (`placeholder: true`). A surface that cannot be laid "
+            "out keeps its declared sizes and `findings` has a `preview-measure-failed` warning",
+            "density": "every block, module, surface, Panel and Popup has `density`: the level "
+            "in force after the cascade (`default`, `compact`, `dense`)",
+            "block": "every block also has `text` (a Text's text, resolved when measured), "
+            "`placeholder` and `colors` ({fill, foreground} as #RRGGBB, after the theme and the "
+            "stylesheets, when it has them); a module has `resolved` {texts, icons, "
+            "placeholder} when measured",
+            "popup": "a Popup has `open` {attach, alignment, gap, adjust, grab} and, measured, "
+            "`size` {width, height} of its card: place it beside the rectangle of the block that "
+            "opens it",
             "shell": "every monitor, surface and popup has `shell` {name, file}: the shell file "
             "it comes from; a surface also has `label` (`Bar (Top_Bar)`, `Panel (Dock)`, "
             "`Frame (Ring)`)",

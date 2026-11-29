@@ -69,6 +69,25 @@ A surface has `kind` (`bar`, `panel` or `frame`), `name`, `monitor`, `output`, `
 
 A value is plain data: a length is a number of pixels, `auto`, `expand` and the words of a key are lower-case text, a percentage is text (`"50%"`), a colour is `#RRGGBB` or `#RRGGBBAA`, a token reference is `{"token": "color.surface", "value": "#12171D"}` and a slot (`<| ... |>`) is `{"slot": "text"}`.
 
+## Measured sizes
+
+By default a block has the size the file declares, and a block that sizes itself (`AUTO`) has none. `measure=True` (or a list of surface, strip and Popup names, `measure=["Top_Bar"]`) lays the named ones out with the shell's own binder in a headless window (no compositor, no module running; 50 to 150 milliseconds a surface, so call it after edits stop and not on every keystroke):
+
+```python
+model = preview(config, overrides, measure=["Top_Bar"])
+bar = next(s for s in model.to_dict()["surfaces"] if s["name"] == "Top_Bar")
+bar["measured"]                      # True
+bar["blocks"][0]["layout"]           # {"x": 0, "y": 0, "width": 1920, "height": 32}
+```
+
+* Every block of a measured surface has `layout` (`x`, `y`, `width`, `height`) in logical pixels, origin at the top left corner of the surface's body (the surface without its transparent margin). It is one origin for every block of a surface, of a melded Panel, of an edge strip and of a Popup. A module call's `layout` is the box its blocks take.
+* A surface that the content sizes (`AUTO`) gets its real `rect`; `content_sized` stays so you can tell.
+* The measurement reads the `overrides` you give, not only the saved files.
+* A module's blocks are what its layout says; what its Python would put in them (the clock's time) is not known, so an empty text of a module is measured with a sample (`12:34` for the Clock) and the block has `placeholder: true`; a module's `resolved` has its `texts` and `icons`.
+* A surface that cannot be laid out keeps the declared sizes and `findings` has a `preview-measure-failed` warning.
+
+Without `measure` every `layout` is `null`. Either way a block has `density` (the level after the cascade: `default`, `compact` or `dense`), `text` (a Text's text) and `colors` (`fill` and `foreground` as `#RRGGBB`, after the theme and the stylesheets, when it has them). A Popup has `open` (`attach`, `alignment`, `gap`, `adjust`, `grab`) and, measured, the `size` of its card: place it beside the rectangle of the block that opens it. The Popup's density here is its own or the app's; the density of the block that opens it is known only at the call.
+
 ## A configuration with errors
 
 The preview never fails on a configuration error. `findings` has everything `check` would say. The surfaces that resolve are still in the model; a file the shell cannot read at all (a syntax error in the main shell file) gives no surfaces, so a tool that wants to keep drawing while you type keeps the last good model underneath and shows the findings over it. A `settings.tdl` that does not read gives the findings and nothing else.
