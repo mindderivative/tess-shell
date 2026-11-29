@@ -133,6 +133,7 @@ def test_ctx_focus_set_mode_puts_a_surface_in_the_mode_and_false_ends_it(rig: Ma
     r = rig()
     ctx = context(r)
     assert ctx.focus.set_mode("Dock", True) is True
+    r.surface("Dock").window.advance(30)
     assert r.state == ("Dock", "Dock") and r.keyboard("Dock") == "exclusive"
     assert ctx.focus.set_mode("Top_Bar", False) is True  # not the one in the mode: nothing
     assert r.state == ("Dock", "Dock")

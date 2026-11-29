@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from tess_shell.surfaces.manager import SurfaceManager
 
 ESCAPE = parse_chord("Escape")
+KEYBOARD_STEP_MS = 30  # between "none" and "exclusive" when a surface takes the keyboard
 KEYBOARD_WAIT_MS = 1500  # how long the compositor has to hand the keyboard over
 # how long no surface of the shell may hold the keyboard, after one lost it, before the mode takes
 # that as the keyboard having gone to another client. A compositor takes the keyboard from the old
@@ -285,12 +286,32 @@ class ModeDriver:
             self._held[id(window)] = (window, written)
         try:
             if window.get("keyboard") != word:
-                window.set(keyboard=word)
+                self._take(window, word)
                 logger.info(f"shortcut mode: {new.focus} takes the keyboard ({word})")
                 if self.watch_focus and new.focus is not None:
                     self._expect_keyboard(window, new.focus, word)
         except (ValueError, RuntimeError) as exc:
             logger.warning(f"shortcut mode: {new.focus} cannot take the keyboard ({exc})")
+
+    def _take(self, window: Any, word: str) -> None:
+        """Ask for ``word``. KWin gives a layer surface the keyboard only when its interactivity
+        changes between "none" and one that accepts focus; a surface written ``ON_DEMAND`` already
+        accepts focus, so ``EXCLUSIVE`` on top of it is never acted on and the application keeps
+        the keyboard. That one goes through "none" (two commits, ``KEYBOARD_STEP_MS`` apart)."""
+        if window.get("keyboard") != "on_demand" or word != "exclusive":
+            window.set(keyboard=word)
+            return
+        window.set(keyboard="none")
+
+        def second() -> None:
+            if id(window) not in self._held:  # the mode left or moved on within the step
+                return
+            try:
+                window.set(keyboard=word)
+            except ValueError, RuntimeError:  # the window closed meanwhile
+                logger.debug("shortcut mode: a window was gone before its keyboard", exc_info=True)
+
+        window.after(KEYBOARD_STEP_MS, second)
 
     def keyboard_lost(self, name: str) -> None:
         """A surface of the shell lost the keyboard. If the shell is in the mode and none of its
@@ -331,9 +352,10 @@ class ModeDriver:
             self._warned.add(name)
             logger.warning(
                 f"shortcut mode: the compositor did not give {name} the keyboard ({word}) within "
-                f"{KEYBOARD_WAIT_MS} ms, so the keys of the mode do not arrive; the pointer "
-                "still reaches the shell (Debug { Mode_Keyboard } is the setting to try)"
+                f"{KEYBOARD_WAIT_MS} ms, so the keys of the mode do not arrive; the mode ends "
+                "(the keys would go to another window; the pointer still reaches the shell)"
             )
+            self.exit()
 
         try:
             window.after(KEYBOARD_WAIT_MS, check)

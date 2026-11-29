@@ -155,7 +155,7 @@ The design notes record which parts the maintainer has confirmed by hand on a re
 
 * Confirmed on KWin: Bars, Panels, Popups and tooltips, the Frame (strips, melded Panels, peek), monitor hot-plug, the Clock and hot reload.
 * Built and tested on a private compositor, with some hand checks done and others still open: the other modules (Battery, Workspaces, Network, Media, Audio, Tray, Tasks, the interactive widgets), focus and the keyboard.
-* Not yet checked on KWin: the exact way global shortcuts register with `kglobalaccel`, shortcut mode's keyboard (`Debug { Mode_Keyboard }`), the Launcher's keyboard and application start, the KWin script and the window rule (`tesserae-shell kwin ...`), and `install-session`.
+* Not yet checked on KWin: the exact way global shortcuts register with `kglobalaccel`, the Launcher's keyboard and application start, the KWin script and the window rule (`tesserae-shell kwin ...`), and `install-session`.
 
 Each of these is repeated where it matters.
 
