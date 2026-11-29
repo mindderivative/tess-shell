@@ -11,7 +11,7 @@ Settings {
     Shortcuts {
         Toggle_Launcher: "Ctrl+Alt+Shift+F10"
         Enter_Shortcut_Mode: "Ctrl+Alt+Shift+F9"
-        Exit_Shortcut_Mode: "Ctrl+Q"
+        Exit_Shortcut_Mode: "Ctrl+Alt+Shift+F11"  # nothing an application treats as quit or close
         Next_Focus: "Tab"
         Previous_Focus: "Shift+Tab"
     }

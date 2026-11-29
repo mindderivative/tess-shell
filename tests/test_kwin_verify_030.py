@@ -103,3 +103,38 @@ def test_the_checklist_numbers_each_item_once_and_names_only_pictures_the_kit_ma
     assert len(ids) == len(set(ids)) >= 40, ids
     for picture in re.findall(r"expected/([a-z-]+\.png)", text):
         assert picture in PICTURES, picture
+
+
+def test_no_key_the_kit_asks_for_quits_or_closes_an_ordinary_application(root: Path) -> None:
+    # An owner pressed Ctrl+Q for the mode's exit key and his editor quit without saving.
+    hazards = ("Ctrl+Q", "Ctrl+W", "Alt+F4", "Ctrl+Shift+Q")
+    for variant in VARIANTS:
+        settings = (root / f"config-{variant}" / "settings.tdl").read_text()
+        for line in settings.splitlines():
+            if "Exit_Shortcut_Mode" in line:
+                assert not any(h.lower() in line.lower() for h in hazards), line
+    checklist = (root / "CHECKLIST.md").read_text()
+    for hazard in hazards:
+        assert hazard not in checklist, hazard
+    assert checklist.lstrip().splitlines()[2].startswith("**SAVE AFTER EVERY SECTION")
+
+
+@pytest.mark.skipif(shutil.which("fish") is None, reason="no fish")
+def test_ctl_note_appends_a_timestamped_line_to_answers_md(root: Path) -> None:
+    for text in ("B3 pass", "B4 fail: it did not fade"):
+        done = subprocess.run(
+            ["fish", str(root / "ctl.fish"), "note", *text.split(" ", 1)],
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 0, done.stderr
+    lines = (root / "answers.md").read_text().splitlines()
+    assert len(lines) == 2
+    assert re.match(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d  B3 pass$", lines[0])
+    assert lines[1].endswith("B4 fail: it did not fade")
+
+
+def test_the_readme_says_where_to_start_and_what_each_section_needs(root: Path) -> None:
+    readme = (root / "README.md").read_text()
+    assert "To start at section C" in readme
+    assert "global keys" in readme and "systemd/user" in readme

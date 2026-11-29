@@ -26,7 +26,7 @@ Shell {
                         Children {
                             Button { Text: "One" }
                             Button { Text: "Two" }
-                            Label { Text: "Shortcut mode: Ctrl+Alt+Shift+F9. Launcher: Ctrl+Alt+Shift+F10" }
+                            Label { Text: "Mode: Ctrl+Alt+Shift+F9 on, F11 off. Launcher: F10" }
                             Spacer { }
                             Clock { }
                         }
