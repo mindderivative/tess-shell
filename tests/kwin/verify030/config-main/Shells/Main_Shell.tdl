@@ -1,0 +1,186 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Main_Shell
+---
+# Everything the 0.3.0 check list needs on one screen of HDMI-A-1: a Top_Bar with real modules and
+# icons of four sizes, a floating bottom bar that fades away, a Lab panel (tooltips, three densities),
+# a Lists panel (multi-select, an empty list, a scrolling box) and the Launcher (30 fake applications).
+Shell {
+    Focus_Order: [Top_Bar, Lab, Lists]
+    Monitor {
+        Name: Main
+        Connector: HDMI-A-1
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Padding: [16, 0, 16, 0]
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Children {
+                            Button { Text: "Apps", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            Icon { Icon: "mdi:home", Size: 16, Label: "Icon 16" }
+                            Icon { Icon: "mdi:home", Size: 20, Label: "Icon 20" }
+                            Icon { Icon: "mdi:home", Size: 24, Label: "Icon 24" }
+                            Icon { Icon: "mdi:home", Size: 32, Label: "Icon 32" }
+                            Network { }
+                            Battery { }
+                            Audio { }
+                            Tray { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+            Bar {
+                Name: Fade_Bar
+                Edge: BOTTOM
+                Width: 420
+                Height: 40
+                Alignment: CENTER
+                Gap: 8
+                Auto_Hide: true
+                Auto_Hide_Delay: 1500
+                Animation { Type: FADE, Duration: 300 }
+                Style { Background: $color.surface_raised }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Justify_Content: CENTER
+                        Children { Label { Text: "Fade_Bar: leave it and it fades away" } }
+                    }
+                }
+            }
+            Panel {
+                Name: Lab
+                Layer: TOP
+                Anchor: [TOP, RIGHT]
+                Inset: [0, 56, 16, 0]
+                Width: 380
+                Height: 400
+                Padding: 12
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: VERTICAL
+                        Spacing: 8
+                        Children {
+                            Label { Text: "Lab: hover, focus, tooltips" }
+                            FlexBox {
+                                Width: EXPAND
+                                Flex: HORIZONTAL
+                                Spacing: 8
+                                Children {
+                                    Button { Text: "One", Tooltip: "Tooltip card on a Button" }
+                                    Button { Text: "Two", Tooltip: "A second tooltip" }
+                                    Toggle { Label: "Toggle" }
+                                    Checkbox { Text: "Check" }
+                                }
+                            }
+                            TextInput { Label: "Field", Placeholder: "A text field (focus ring)" }
+                            Label { Text: "Density: DEFAULT, COMPACT, DENSE" }
+                            FlexBox {
+                                Width: EXPAND
+                                Flex: VERTICAL
+                                Spacing: 6
+                                Children {
+                                    FlexBox { Density: DEFAULT, Children { Button { Text: "DEFAULT 40" } } }
+                                    FlexBox { Density: COMPACT, Children { Button { Text: "COMPACT 32" } } }
+                                    FlexBox { Density: DENSE, Children { Button { Text: "DENSE 28" } } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Lists
+                Layer: TOP
+                Anchor: [TOP, LEFT]
+                Inset: [16, 56, 0, 0]
+                Width: 320
+                Height: 480
+                Padding: 12
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: VERTICAL
+                        Spacing: 8
+                        Children {
+                            Label { Text: "Multi-select list" }
+                            List {
+                                Label: "Fruit"
+                                Selection: MULTIPLE
+                                Height: 150
+                                Children {
+                                    FlexBox { Class: list_item, Key: a, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Apple" } } }
+                                    FlexBox { Class: list_item, Key: b, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Banana" } } }
+                                    FlexBox { Class: list_item, Key: c, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Cherry" } } }
+                                    FlexBox { Class: list_item, Key: d, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Date" } } }
+                                    FlexBox { Class: list_item, Key: e, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Elderberry" } } }
+                                    FlexBox { Class: list_item, Key: f, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Fig" } } }
+                                    FlexBox { Class: list_item, Key: g, Height: 28, Align_Items: CENTER, Padding: [8, 0, 8, 0], Children { Text { Text: "Grape" } } }
+                                }
+                            }
+                            Label { Text: "An empty list" }
+                            List { Label: "Nothing", Empty: "Nothing to show", Count: 0, Height: 60, Children { } }
+                            Label { Text: "A scrolling box (wheel, bar)" }
+                            ScrollBox {
+                                Name: Long
+                                Height: 110
+                                Children {
+                                    FlexBox {
+                                        Flex: VERTICAL
+                                        Children {
+                                            Label { Text: "Line 1" }
+                                            Label { Text: "Line 2" }
+                                            Label { Text: "Line 3" }
+                                            Label { Text: "Line 4" }
+                                            Label { Text: "Line 5" }
+                                            Label { Text: "Line 6" }
+                                            Label { Text: "Line 7" }
+                                            Label { Text: "Line 8" }
+                                            Label { Text: "Line 9" }
+                                            Label { Text: "Line 10" }
+                                            Label { Text: "Line 11" }
+                                            Label { Text: "Line 12" }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Launcher
+                Layer: OVERLAY
+                Keyboard: EXCLUSIVE
+                Width: 480
+                Height: AUTO
+                Max_Height: 400
+                Visible: false
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Applications { } }
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# The Frame variant: a ring with a shadow. The Debug block makes the ring path-drawn (the variant
+# whose shadow had to be built separately); remove it for the default look.
+Settings {
+    Appearance { Stylesheets: [Default], Scheme: DARK }
+    Global_Shortcuts: false
+    Debug { Frame_Blend: SRGB }
+    Logging { Level: INFO }
+}
