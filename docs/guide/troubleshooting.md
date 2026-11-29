@@ -84,7 +84,7 @@ Messages are written `level: text`. **ERROR** and **WARNING** need your attentio
 | `shortcuts: could not register <action> (...); it is skipped` (warning) | The service refused one action; the others still work. |
 | `shortcuts: Global_Shortcuts is false: nothing is registered` (info) | You switched them off. |
 | `the shortcut X is written twice`, `unknown shortcut X`, `X is written as a block, which is a handler of your own ...` | A mistake in the `Shortcuts` block; the message says which. |
-| `shortcut mode: the compositor did not give <surface> the keyboard (...) within ... ms, so the keys of the mode do not arrive` (warning) | Try `Debug { Mode_Keyboard: ON_DEMAND }` and restart ([Keyboard and shortcuts](keyboard.md#shortcut-mode)). Not yet checked on KWin which one it needs. |
+| `shortcut mode: the compositor did not give <surface> the keyboard (...) within ... ms, so the keys of the mode do not arrive` (warning) | The mode has ended (its keys would have gone to another window). Click a surface of the shell and enter the mode again; on a compositor that never hands the keyboard over try `Debug { Mode_Keyboard: ON_DEMAND }` and restart ([Keyboard and shortcuts](keyboard.md#shortcut-mode)). |
 
 ### Surfaces, keyboard and Popups
 

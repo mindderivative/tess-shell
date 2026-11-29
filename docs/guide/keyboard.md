@@ -351,7 +351,7 @@ Shell {
 * **`Shortcut_Mode: true`** on a Bar, Panel, Frame or strip (`Edges { Top { Shortcut_Mode: true } }`) starts the shell in the mode on that surface. At most one surface may say it: two give one load warning naming both, and the first wins.
 * Entering and leaving the mode, and each move, set a polite status text on the window that has the focus. At `Logging { Level: DEBUG }` the log says `shortcut mode: ...`.
 
-> **Not yet checked on KWin:** shortcut mode's keyboard. Which of `EXCLUSIVE` and `ON_DEMAND` KWin needs for the mode's keys to arrive is an open question; the default is `EXCLUSIVE`. If after entering the mode the log says `shortcut mode: the compositor did not give <surface> the keyboard (...) within ... ms, so the keys of the mode do not arrive`, set `Debug { Mode_Keyboard: ON_DEMAND }` and restart.
+> **KWin:** KWin hands a layer surface the keyboard only when its keyboard mode changes between `NONE` and a mode that takes focus, so a surface written `Keyboard: ON_DEMAND` (as bars usually are) is taken through `NONE` for about 30 ms before it asks for `EXCLUSIVE`. Shortcut mode's keys then arrive even while an application has the keyboard (found on KWin 6.8; before 0.3.1 they went to the application). If the compositor still does not hand the keyboard over, the log says `shortcut mode: the compositor did not give <surface> the keyboard (...) within ... ms, so the keys of the mode do not arrive; the mode ends` and the mode ends instead of staying on with its keys going elsewhere.
 
 ## The Launcher
 

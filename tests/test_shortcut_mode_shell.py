@@ -123,6 +123,7 @@ def test_the_surface_with_the_focus_has_the_keyboard_and_the_one_before_it_has_i
     r = rig()
     r.mode.enter()
     r.mode.step(True)  # Dock
+    r.surface("Dock").window.advance(30)  # it goes through "none" first (KWin: acceptsFocus)
     assert r.keyboard("Dock") == "exclusive" and r.keyboard("F") == "none"
     r.mode.step(True)  # Top_Bar
     assert r.keyboard("Top_Bar") == "exclusive"
@@ -387,6 +388,7 @@ def test_a_reload_that_drops_the_frame_ends_the_mode(rig: Make) -> None:
 def test_a_surface_written_true_starts_the_shell_in_the_mode_on_that_surface(rig: Make) -> None:
     r = rig(text(dock="Shortcut_Mode: true,"))
     assert r.state == ("Dock", "Dock")
+    r.surface("Dock").window.advance(30)
     assert r.keyboard("Dock") == "exclusive"
     assert r.ring("Dock") == ["B1"]
 
@@ -469,6 +471,7 @@ def test_a_default_focus_starts_the_mode_with_the_focus_on_that_surface(rig: Mak
     r.mode.set_default("Dock")
     r.mode.enter()
     assert r.state == ("F", "Dock")
+    r.surface("Dock").window.advance(30)
     assert r.keyboard("Dock") == "exclusive"
     r.mode.exit()
     r.mode.set_default(None)
@@ -491,23 +494,33 @@ def test_a_default_or_a_mode_for_a_name_that_is_no_surface_is_one_error_with_the
 # -- the compositor that does not hand the keyboard over (Failure Modes) --------------------------
 
 
-def test_a_surface_that_is_not_given_the_keyboard_is_one_warning_after_the_wait(
+def test_a_surface_that_is_not_given_the_keyboard_is_one_warning_and_the_mode_ends(
     rig: Make,
 ) -> None:
     r = rig()
     r.mode.watch_focus = True  # the app sets it on a real compositor; headless there is none
     r.mode.enter()
     r.frame.painter.advance(1000)
-    assert r.warnings() == []  # the wait is not over
+    assert r.warnings() == [] and r.state[0] == "F"  # the wait is not over
     r.frame.painter.advance(1000)
     (warning,) = r.warnings()
     assert "the compositor did not give F the keyboard (exclusive) within 1500 ms" in warning
-    r.mode.step(True)  # the Dock asks too, and is not given it either
-    r.surface("Dock").window.advance(2000)
-    assert len(r.warnings()) == 2 and "did not give Dock the keyboard" in r.warnings()[1]
-    r.mode.step(False)  # F again: it was warned about already, once is enough
-    r.frame.painter.advance(3000)
-    assert len(r.warnings()) == 2
+    assert r.state == (None, None)  # keys that go to another window are no mode to stay in
+    assert status_of(r, "F") == ("Shortcut mode off", "polite")
+
+
+def test_a_surface_written_on_demand_goes_through_none_to_exclusive(rig: Make) -> None:
+    """KWin activates a layer surface only when its keyboard interactivity changes between none
+    and a word that accepts focus: ON_DEMAND to EXCLUSIVE alone changes nothing it acts on."""
+    r = rig()
+    r.mode.enter()
+    dock = r.surface("Dock").window
+    r.mode.step(True)  # the Dock is written ON_DEMAND
+    assert r.keyboard("Dock") == "none"  # first commit: acceptsFocus changes
+    dock.advance(30)
+    assert r.keyboard("Dock") == "exclusive"  # second commit: KWin activates the window
+    r.mode.step(True)  # on to the Top_Bar (written NONE): the Dock has its word back at once
+    assert r.keyboard("Dock") == "on_demand"
 
 
 def test_a_surface_the_os_made_active_is_no_warning(rig: Make) -> None:
@@ -618,3 +631,12 @@ def test_a_surface_that_never_gets_the_keyboard_back_ends_the_mode_in_the_end(ri
     assert r.state[0] == "F"  # still waiting
     r.settle(1000)
     assert r.state == (None, None)  # 2 s: it is not coming
+
+
+def test_leaving_within_the_step_does_not_leave_the_surface_exclusive(rig: Make) -> None:
+    r = rig()
+    r.mode.enter()
+    r.mode.step(True)  # the Dock: "none" now, "exclusive" in 30 ms
+    r.mode.exit()
+    r.surface("Dock").window.advance(100)
+    assert r.keyboard("Dock") == "on_demand"
