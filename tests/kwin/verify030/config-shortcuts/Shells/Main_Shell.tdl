@@ -1,0 +1,56 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Main_Shell
+---
+Shell {
+    Focus_Order: [Top_Bar, Notes]
+    Monitor {
+        Name: Main
+        Connector: HDMI-A-1
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [14, 0, 14, 0]
+                        Children {
+                            Button { Text: "One" }
+                            Button { Text: "Two" }
+                            Label { Text: "Shortcut mode: Ctrl+Alt+Shift+F9. Launcher: Ctrl+Alt+Shift+F10" }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Notes
+                Layer: TOP
+                Anchor: [TOP, RIGHT]
+                Inset: [0, 56, 16, 0]
+                Width: 300
+                Height: 140
+                Keyboard: ON_DEMAND
+                Padding: 12
+                Style { Background: $color.surface_raised, Corner_Radius: 12 }
+                Children {
+                    FlexBox {
+                        Flex: VERTICAL
+                        Spacing: 8
+                        Children { Checkbox { Text: "Remind me" } Button { Text: "Done" } }
+                    }
+                }
+            }
+        }
+    }
+}

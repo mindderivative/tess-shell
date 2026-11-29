@@ -1,0 +1,5 @@
+#!/bin/sh
+# What a kit application "does": one line in work/launched.txt, then it waits a little and ends.
+# The kit's Launcher entries run this and nothing else: no real application is started.
+echo "$(date +%H:%M:%S) started: $*" >> "${TESS_KIT_WORK:-.}/launched.txt"
+sleep 20

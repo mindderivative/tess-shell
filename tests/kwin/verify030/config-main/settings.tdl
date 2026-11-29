@@ -1,0 +1,11 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# The 0.3.0 verification config: ONE monitor, HDMI-A-1. No global shortcut (Global_Shortcuts false):
+# nothing here registers with KDE. Scheme and density are changed live by scheme.fish and density.fish.
+Settings {
+    Appearance { Stylesheets: [Default], Scheme: DARK, Density: COMPACT }
+    Global_Shortcuts: false
+    Logging { Level: INFO }
+}

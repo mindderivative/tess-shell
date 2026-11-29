@@ -1,0 +1,91 @@
+# tesserae-shell 0.3.0 on your real KWin: the checklist (about 1 hour)
+
+Answer inline, one line each: `A3 pass` or `A3 fail: what I saw` (a screenshot helps; say its file name).
+Pictures of the expected look are in `expected/` (taken on a test compositor with software rendering: fonts and shadows differ a little on KWin, so look at WHAT is there, not at pixels).
+
+## Before you start
+
+* Your live tesserae-shell must not be running (a second shell refuses to start, exit code 4, and touches nothing).
+* This kit touches only the folder it is in. It uses **HDMI-A-1 only** (never DP-1), starts **no real application** (the Launcher lists 30 fake "Kit App NN" entries) and ends by itself after the minutes you give it. `main` and `frame` register no global shortcut; `shortcuts` does (two made-up chords): when it stops the keys go inactive, and the component `tesserae-shell` stays in System Settings > Shortcuts until you remove it there.
+* Commands are fish. Two terminals: **T1** runs the shell, **T2** controls it.
+
+Already verified by you, so NOT in this list: Bars, Panels, Popups and plain tooltips, the Frame's strips and melded Panels and peek, monitor hot-plug, the Clock, hot reload, Bar Auto_Hide (A1-A7 of the earlier round).
+Fixes from your earlier findings are re-checked in one line each, marked **(recheck)**.
+
+## S. Start
+
+* S1 T1: `fish setup.fish` (once; installs 0.3.0 from PyPI into `./venv`). Expect: it ends printing `tesserae-shell 0.3.0`.
+* S2 T1: `fish run.fish main 60` (the shell ends by itself after 60 minutes; Ctrl+C ends it now). Expect: a bar across the top of HDMI-A-1 only, two panels (left and right) and a small bar at the bottom; nothing on DP-1; windows are pushed below the bar. Picture: `expected/main-dark.png`.
+* S3 T2: `fish ctl.fish status`. Expect: `state: running`, `tesserae-shell 0.3.0`, monitors `Main (HDMI-A-1)`.
+
+## A. Just look (no clicks)
+
+* A1 The top bar. Expect: a 16 px gap at both ends (Padding), the button `Apps` on the left, four house icons of growing size on the right (16, 20, 24, 32 px, all crisp, none blurred or cut), then the clock.
+* A2 The Lab panel (right): three buttons `DEFAULT 40`, `COMPACT 32`, `DENSE 28` of three visibly different heights (about 40, 32 and 28 px), each text centred.
+* A3 The Lists panel (left). Expect: a list `Apple ... Fig` with a thin scrollbar thumb at its right edge (the list is taller than its box), the text `Nothing to show` under "An empty list", and a box of `Line 1 ...` with its own thumb.
+* A4 The look of the surfaces. Expect: rounded panels with a soft shadow under them, readable text, no square corner showing behind a rounded corner.
+* A5 Real modules in the bar (what is on your machine): Network, Battery, Audio icon, Tray icons, Workspaces, Tasks. Expect: the icons are the right size and colour for the dark scheme, none missing without a reason.
+
+## B. Pointer
+
+* B1 Hover `One` in the Lab panel, then move away. Expect: a quick soft fade of the hover layer (about 15 ms: it looks instant but not abrupt) and NOTHING left painted after you leave (no stuck pixel or ghost square). Picture: `expected/tooltip-and-hover.png`.
+* B2 Keep the pointer on `One` for a second. Expect: a tooltip card `Tooltip card on a Button` (light card, dark text, small rounded corners) below the button, fading in; moving away closes it after a moment; pressing the button closes it and it does not come back until you leave and return.
+* B3 Hover `Two`, the toggle and the checkbox, press and hold each. Expect: a hover layer, a slightly stronger layer while pressed, the toggle's thumb moves, the checkbox draws a mark.
+* B4 Wheel over `Line 1 ...` and the Fruit list. Expect: they scroll smoothly; the thumb grows a little when the pointer is on it and can be dragged.
+* B5 Fade_Bar (bottom). Move the pointer onto it and away and wait 1.5 s. Expect: it fades out (not slides) over about 0.3 s; moving the pointer to the very bottom edge brings it back with a fade.
+* B6 Right-click the Audio icon (if your machine has sound). Expect: a menu that fades in, a row for each output, the current one marked; Escape or a click outside closes it with a fade and your keyboard goes back to where it was.
+* B7 Hover the Tray icons, Network and Battery. Expect: a tooltip each; each icon's click area is at least the size of its icon (no dead pixels around it) **(recheck)**.
+
+## C. Keyboard in the surfaces
+
+* C1 Click the Lab panel's background, then press Tab repeatedly. Expect: a ring (blue outline, 3 px, a little off the block) moves through `One`, `Two`, the toggle, the checkbox and the text field, then wraps; clicking with the mouse draws NO ring.
+* C2 In the text field type a few letters. Expect: they appear; the ring stays on the field.
+* C3 Press F6 (and Shift+F6) a few times. Expect: the keyboard moves between the shell's surfaces in the order Top_Bar, Lab, Lists, wrapping; the surface that has it shows a ring on its first control.
+* C4 In the Lists panel click `Apple`, then hold Shift and press Down. Expect: `Apple` and `Banana` both marked (a blue outline each). Picture: `expected/multi-select.png` (made with two presses). **Tell me how many presses it took**: on my test compositor the first press after a click did nothing and the second extended; I do not know yet whether that is the test rig or the shell.
+* C5 Press Ctrl+Down twice, then Ctrl+Space. Expect: the focus moves two rows without changing the marks, and Ctrl+Space toggles the focused row's mark.
+* C6 Press Ctrl+A, then Escape. Expect: all seven rows marked, and Escape leaves them marked.
+* C7 Click `Banana` alone. Expect: only `Banana` is marked; the other marks go.
+
+## D. Launcher
+
+* D1 Click `Apps` in the top bar. Expect: a panel with a search field in the middle of the screen and the first fake applications `Kit App 01 ...`; the field has the keyboard at once (a caret blinks, no click needed). Picture: `expected/launcher.png`.
+* D2 Type `kit app 07`. Expect: the list narrows to `Kit App 07`; the first row is marked.
+* D3 Press Down, Up, Tab. Expect: Down/Up move the mark; Tab keeps the keyboard in the field (it does not move into the list) **(recheck)**.
+* D4 Press Enter. Expect: the panel hides; in T2 `cat work/launched.txt` shows a line `started: 07` (the fake application ran) **(recheck of Enter)**.
+* D5 Open it again (`Apps`), press Escape; open it, click outside it. Expect: Escape hides it; a click outside hides it too and a window you click gets the keyboard.
+
+## E. Windows and the task list
+
+* E1 Open two windows of your choice on HDMI-A-1. Expect: both appear in the bar's task list with their titles (one line, ending in an ellipsis if long); the active one looks different from the other.
+* E2 Click a task button; then minimise a window. Expect: a click activates (or minimises) the window; a minimised one is shown by more than dimming (a mark), as the spec says.
+* E3 Maximise a window. Expect: it starts below the top bar and ends above the Fade_Bar while that is showing; when the Fade_Bar has faded away the window grows into its space.
+
+## F. Live changes (T2; the shell reloads by itself)
+
+* F1 `fish ctl.fish scheme LIGHT`. Expect: within about a second every surface turns light (white panels, dark text, dark icons) without a restart and without a flash of black; the tooltip card and menus follow. Picture: `expected/main-light.png`.
+* F2 `fish ctl.fish scheme DARK`. Expect: back to dark.
+* F3 `fish ctl.fish density DENSE`. Expect: the shell's own controls shrink (the three buttons in the Lab stay as written: they carry their own Density). Then `fish ctl.fish density COMPACT` brings it back.
+
+## G. The Frame variant
+
+* G1 T1: Ctrl+C, then `fish run.fish frame 20`. Expect: a dark ring round HDMI-A-1 with a `Frame` label and the clock in its top strip, a blue inner border with rounded inner corners, and a small tab at the bottom middle. Picture: `expected/frame.png`.
+* G2 Look at the inner edge of the ring against your wallpaper. Expect: a soft shadow falling INTO the screen from the ring (this ring is path-drawn: the variant whose shadow was built separately), smooth rounded corners, no jagged or doubled edge.
+* G3 Move the pointer onto the tab at the bottom, then away. Expect: the dock slides out (about 0.25 s) with three icons, and slides back; the ring's edge is clean afterwards (nothing left behind).
+
+## H. Global shortcuts (this variant registers two keys with KDE; they go inactive when it stops)
+
+* H1 T1: Ctrl+C, then `fish run.fish shortcuts 20`. Expect: a bar with two buttons and a note panel; the log line `shortcuts: 5 of 5 actions registered`.
+* H2 Press Ctrl+Alt+Shift+F10 (from any window). Expect: the Launcher opens (a global key through KDE's kglobalaccel); Escape closes it.
+* H3 Press Ctrl+Alt+Shift+F9. Expect: shortcut mode: the bar takes the keyboard; Tab moves to the note panel and back; Ctrl+Q leaves the mode.
+* H4 Enter shortcut mode again and click another application's window. Expect: the mode ends within about 2 seconds and your keys go to that window (the shell does not keep the keyboard) **(recheck)**.
+* H5 T1: Ctrl+C, then press Ctrl+Alt+Shift+F10 again. Expect: nothing happens (the key is inactive). In System Settings > Shortcuts the component `tesserae-shell` is still listed: remove it there (select it, Remove) when you are done.
+
+## I. install-session (optional; it writes into YOUR real `~/.config/systemd/user`: say "skip I" if you would rather not)
+
+* I1 `./venv/bin/tesserae-shell install-session --print`. Expect: the unit and desktop file as text, nothing written.
+* I2 `./venv/bin/tesserae-shell install-session` then `systemctl --user daemon-reload` and `systemctl --user start tesserae-shell.service` (after stopping T1). Expect: the shell starts from the unit with the config in `~/.config/tesserae-shell` (your LIVE config), so only do this if that is what you want to test; `systemctl --user stop tesserae-shell.service` ends it.
+* I3 `./venv/bin/tesserae-shell install-session --remove`. Expect: the unit and desktop file are gone and `systemctl --user daemon-reload` is clean.
+
+## When you are done
+
+T1: Ctrl+C (or wait). `rm -rf work` forgets the throwaway config and state; the folder is yours to delete. Nothing else was changed on your machine, apart from H (the `tesserae-shell` component in System Settings > Shortcuts: remove it there) and I (if you did it; I3 undoes it).

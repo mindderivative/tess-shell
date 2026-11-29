@@ -1,0 +1,19 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# The shortcuts variant. THESE REGISTER GLOBAL KEYS WITH KDE (kglobalaccel). When the shell stops it
+# makes them inactive; the component "tesserae-shell" stays listed in System Settings > Shortcuts until
+# you remove it there. Both chords are made up and bound to nothing else.
+Settings {
+    Appearance { Stylesheets: [Default], Scheme: DARK }
+    Global_Shortcuts: true
+    Shortcuts {
+        Toggle_Launcher: "Ctrl+Alt+Shift+F10"
+        Enter_Shortcut_Mode: "Ctrl+Alt+Shift+F9"
+        Exit_Shortcut_Mode: "Ctrl+Q"
+        Next_Focus: "Tab"
+        Previous_Focus: "Shift+Tab"
+    }
+    Logging { Level: INFO }
+}
