@@ -2,8 +2,33 @@
 # Talks to the verification shell started by run.fish (same variant). Never touches your live shell:
 # it uses this kit's own config folder and state.
 #   fish ctl.fish [main|frame|shortcuts] status|check|launcher|hide-launcher|scheme X|density X
+#   fish ctl.fish note B3 pass            writes your answer to answers.md at once (never lost with an editor)
+#   fish ctl.fish note B3 fail: text      ... with what you saw
+#   fish ctl.fish notes                   shows answers.md
+#   fish ctl.fish leave                   leaves shortcut mode whichever window has the keyboard
+#   fish ctl.fish keyclient               a window that shows the keys it hears (where do my keys go?)
 set kit (path resolve (dirname (status filename)))
 set variant main
+if test "$argv[1]" = note
+    set -e argv[1]
+    if test (count $argv) -lt 1
+        printf "%s\n" "usage: fish ctl.fish note B3 pass   or   note B3 fail: what I saw"
+        exit 2
+    end
+    printf "%s  %s\n" (date "+%Y-%m-%d %H:%M:%S") "$argv" >> $kit/answers.md
+    command sync $kit/answers.md 2>/dev/null
+    printf "%s\n" "saved to $kit/answers.md: $argv"
+    exit 0
+end
+if test "$argv[1]" = notes
+    test -f $kit/answers.md; and cat $kit/answers.md; or printf "%s\n" "no answers yet"
+    exit 0
+end
+if test "$argv[1]" = keyclient
+    mkdir -p $kit/work
+    set -x TESS_KIT_WORK $kit/work
+    exec timeout --signal=TERM --kill-after=10 60m $kit/venv/bin/python $kit/bin/keyclient.py
+end
 if contains -- $argv[1] main frame shortcuts
     set variant $argv[1]
     set -e argv[1]
@@ -27,9 +52,11 @@ switch $argv[1]
     case density
         sed -i -E "s/Density: [A-Z]+ }/Density: $argv[2] }/" $cfg/settings.tdl
         printf "%s\n" "Appearance.Density is now $argv[2] (the shell reloads by itself)"
+    case leave
+        $bin --config-dir $cfg leave-shortcut-mode
     case stop
         $bin --config-dir $cfg quit
     case '*'
-        printf "%s\n" "status | check | launcher | hide-launcher | scheme LIGHT|DARK|DEFAULT | density COMPACT|DENSE|DEFAULT | stop"
+        printf "%s\n" "status | check | launcher | hide-launcher | scheme X | density X | leave | stop | note ID text | notes | keyclient"
         exit 2
 end
