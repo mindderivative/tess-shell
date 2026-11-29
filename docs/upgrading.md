@@ -100,7 +100,7 @@ Nothing needs migrating: `tesserae-shell migrate` has no step for 0.3.0, and no 
 * **The engine pin** is `tesserae-engine>=0.6.13,<0.7`; the package manager installs it with the shell.
 * **Linux only.** The shell runs on KDE Plasma on Wayland (ADR-0025); there is no macOS or Windows version.
 * **Density:** every block takes `Density: DEFAULT | COMPACT | DENSE`, and the level cascades to modules and popups. The shell's own level (`Appearance.Density`) is still COMPACT unless you change it.
-* **For a tool that draws a mockup** (the configuration app's View): `from tess_shell.preview import preview, list_shells`; see [The preview model](guide/preview.md).
+* **For a tool that draws a mockup** (the configuration app's View): `from tess_shell.preview import preview, list_shells`; `preview(..., measure=True)` lays the blocks out headless and gives each a rectangle; see [The preview model](guide/preview.md).
 
 ## What changed for the Python of your modules in 0.2.0
 
