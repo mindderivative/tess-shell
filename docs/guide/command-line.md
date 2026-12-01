@@ -64,7 +64,7 @@ The full `--help` of the program and of each command are at the end of this page
 
 ### `run`
 
-Starts the shell and keeps running in the foreground. It stops cleanly on `SIGTERM` or `SIGINT` (`Ctrl+C`) or on `tesserae-shell quit`; a second signal makes it leave at once with exit code 130. It needs a Wayland compositor with layer-shell and a usable `XDG_RUNTIME_DIR`. Under `systemd` it tells the manager when it is ready and when it is stopping, and, when the unit has a watchdog, keeps telling it that the loop is alive. If the Wayland connection is lost (the compositor went away) it stops what it runs and exits with code 69. While it runs it keeps a record of crashes in `$XDG_STATE_HOME/tesserae-shell` ([when the shell hangs or crashes](troubleshooting.md#when-the-shell-hangs-or-crashes)). See [Install and start](install.md#the-first-run).
+Starts the shell and keeps running in the foreground. It stops cleanly on `SIGTERM` or `SIGINT` (`Ctrl+C`) or on `tesserae-shell quit`; a second signal (more than half a second after the first: a terminal's Ctrl+C that also reaches a wrapper such as `timeout` is one stop) makes it leave at once with exit code 130. It needs a Wayland compositor with layer-shell and a usable `XDG_RUNTIME_DIR`. Under `systemd` it tells the manager when it is ready and when it is stopping, and, when the unit has a watchdog, keeps telling it that the loop is alive. If the Wayland connection is lost (the compositor went away) it stops what it runs and exits with code 69. While it runs it keeps a record of crashes in `$XDG_STATE_HOME/tesserae-shell` ([when the shell hangs or crashes](troubleshooting.md#when-the-shell-hangs-or-crashes)). See [Install and start](install.md#the-first-run).
 
 ### `check`
 
