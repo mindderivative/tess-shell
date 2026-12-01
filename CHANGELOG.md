@@ -433,7 +433,12 @@ The release in short (every change is listed below, newest last). A bug-fix rele
 - The caret of a text field blinks, 530 ms on and off (owner's decision; the Windows default), set by the new theme token `motion.caret_blink` (`Motion { Caret_Blink: 530 }` in the Default theme; `0` is steady, and so is reduced motion). A theme can change it. tre's own default is a steady caret; the shell never asked for a blink.
 - Kit: D1 expects the caret to blink (530 ms).
 
-## Unreleased
+## 0.3.2 - 2026-12-01
+
+The release in short: a dependency release. The shell now requires `tesserae-engine>=0.6.14,<0.7` (tre 0.6.14). There is no change to your files and the schema export stays at 1.50.
+
+- **What tre 0.6.14 brings:** the renderer moves to Vello 0.4; key events on a layer surface carry the held modifiers; `Window.outline_when_inactive`; the menubar, menuitemcheckbox and menuitemradio roles. The shell's own held-modifier workaround stays (harmless; it will go in a later release).
+- **The known cost of the new renderer:** animated shader fills take 17 to 23 % more GPU time, shader effects 5 to 9 %, and an ordinary frame stays within 5 %; a quick measurement of the Frame's melded ring on a software renderer showed about +6 %. A test (`test_ring`) now allows the two pixels of 270 000 that the new rasteriser rounds one level apart at scale 1.5.
 
 - Engine pin `tesserae-engine>=0.6.14,<0.7` (tre 0.6.14: Vello 0.4, key events on a layer surface carry the held modifiers, `Window.outline_when_inactive`, menubar roles). The shell's held-modifier workaround stays. The ring test now allows the two pixels of 270 000 that the new rasteriser rounds one level apart between its path and SVG routes at scale 1.5. The kit dry run (`dryrun_verify030.py`) runs the kit's `venv-main`.
 

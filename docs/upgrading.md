@@ -91,6 +91,10 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
+## Upgrading from 0.3.1 to 0.3.2
+
+Nothing needs migrating: no key is added, deprecated or removed, and the schema export is still 1.50. Upgrade the package (`uv tool upgrade tesserae-shell` or `pip install -U tesserae-shell`): it pulls tre 0.6.14 (`tesserae-engine>=0.6.14,<0.7`). Run `tesserae-shell check` and restart the shell. The new renderer costs a little more GPU time for animated shader fills (the Frame's join shaders): about 6 % on a software renderer in a quick measurement; ordinary frames are within 5 %.
+
 ## Upgrading from 0.3.0 to 0.3.1
 
 Nothing needs migrating: `tesserae-shell migrate` has no step for 0.3.1, and no key is deprecated or removed. Upgrade the package, run `tesserae-shell check`, restart the shell.
