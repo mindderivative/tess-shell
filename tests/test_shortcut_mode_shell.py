@@ -640,3 +640,65 @@ def test_leaving_within_the_step_does_not_leave_the_surface_exclusive(rig: Make)
     r.mode.exit()
     r.surface("Dock").window.advance(100)
     assert r.keyboard("Dock") == "on_demand"
+
+
+# -- a layer window never reports the held modifiers on a key event (tre): the mode reads them from
+# the modifier keys' own events ------------------------------------------------------------------
+
+
+def hold(r: Rig, name: str, *modifiers: str) -> None:
+    for modifier in modifiers:
+        r.key(name, modifier)  # no ctrl/shift flag on any event, as on a real layer surface
+
+
+def release(r: Rig, name: str, *modifiers: str) -> None:
+    window = r.frame.painter if name == "F" else r.surface(name).window
+    for modifier in modifiers:
+        window.simulate("key_up", key=modifier)
+
+
+def test_shift_f6_goes_back_when_the_shift_arrives_as_its_own_key_event(rig: Make) -> None:
+    r = rig()
+    r.key("Dock", "f6")
+    r.key("Dock", "f6")
+    assert r.state[1] == "Top_Bar"
+    hold(r, "Top_Bar", "shift")
+    r.key("Top_Bar", "f6")
+    release(r, "Top_Bar", "shift")
+    assert r.state[1] == "Dock"
+    r.key("Dock", "f6")  # shift is up again: forward
+    assert r.state[1] == "Top_Bar"
+
+
+def test_a_four_key_exit_chord_leaves_the_mode(rig: Make) -> None:
+    r = rig()
+    r.mode.set_keys({parse_chord("Ctrl+Alt+Shift+F11"): "Exit_Shortcut_Mode"})
+    r.mode.enter()
+    hold(r, "F", "control", "alt", "shift")
+    r.key("F", "f11")
+    assert r.state == (None, None)
+
+
+def test_a_modifier_still_down_when_the_window_lost_the_keyboard_is_not_held(rig: Make) -> None:
+    r = rig()
+    r.mode.set_keys({parse_chord("Ctrl+Q"): "Exit_Shortcut_Mode"})
+    r.mode.enter()
+    hold(r, "F", "control")
+    r.manager._surface_active("F", False)  # released elsewhere
+    r.key("F", "q")
+    assert r.state[0] == "F"
+
+
+def test_a_surface_that_lost_the_keyboard_draws_no_ring_and_gets_it_back_with_it(rig: Make) -> None:
+    r = rig()
+    r.mode.enter()
+    r.mode.step(True)  # the Dock has the focus, with its ring
+    view = r.surface("Dock").view
+    node = view.nodes["B1"]
+    assert view.ring_shown(node)
+    r.manager._surface_active("Dock", False)
+    assert not view.ring_shown(
+        node
+    )  # tre keeps the node focused; the ring is for the active window
+    r.manager._surface_active("Dock", True)
+    assert view.ring_shown(node)
