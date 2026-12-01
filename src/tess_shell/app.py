@@ -561,6 +561,7 @@ def _run(options: Options, lock: InstanceLock, early: EarlyStop) -> ExitCode:
             hide_on_fullscreen=settings.kwin.hide_on_fullscreen,
         )
         kwin.on_fullscreen = manager.set_fullscreen
+        manager.activate_under_pointer = kwin.act_at_pointer
         windows = WindowService(kwin)
         windows.on_module_error = note_module_error
         windows.run_callback = host.run_callback

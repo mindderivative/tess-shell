@@ -51,6 +51,7 @@ from tess_shell.services.bus import Bus, ServiceThread
 from tess_shell.services.kwin_package import (
     ACTIONS,
     PACKAGE_ID,
+    POINTER_ACTION,
     action_script,
     installed_main,
     main_script,
@@ -504,6 +505,11 @@ class KWinService:
         or ``close``) on the window ``window_id``. The future is whether KWin loaded it."""
         return self._service.submit(self.run_action(kind, window_id))
 
+    def act_at_pointer(self) -> Future[bool]:
+        """Any thread, never blocks: make the application window under the pointer the active one
+        (a click-away that a shell surface took: the window the user meant gets the keyboard)."""
+        return self._service.submit(self.run_action(POINTER_ACTION, ""))
+
     def _runtime_dir(self) -> Path:
         if self._runtime is not None:
             return self._runtime
@@ -515,7 +521,7 @@ class KWinService:
         )
 
     async def run_action(self, kind: str, window_id: str) -> bool:
-        if kind not in ACTIONS:
+        if kind not in ACTIONS and kind != POINTER_ACTION:
             raise ValueError(f"no such window action: {kind!r}")
         self._guard()
         if self.state != "loaded":

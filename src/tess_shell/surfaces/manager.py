@@ -556,6 +556,9 @@ class SurfaceManager:
     finds the module uses; :meth:`build` evaluates the slots, binds and opens the windows.
     :meth:`apply` brings the running surfaces to a new shell definition (hot reload)."""
 
+    # set by the app when KWin's script is in use: makes the window under the pointer active
+    activate_under_pointer: Callable[[], Any] | None = None
+
     def __init__(
         self,
         app: App,
@@ -1518,6 +1521,10 @@ class SurfaceManager:
             if not s.hidden and s.window is window:
                 logger.info(f"Panel {s.name}: a click elsewhere closes it")
                 self.hide(s)
+                # the catcher took the click, so the window under it never saw it: it still gets
+                # the keyboard (the active window), as a click on it would have given
+                if self.activate_under_pointer is not None:
+                    self.activate_under_pointer()
 
         # one catcher on every output: a click on a window of another output is "elsewhere" too
         # (the Panel's own output first)
