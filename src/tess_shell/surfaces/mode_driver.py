@@ -288,8 +288,8 @@ class ModeDriver:
             if window.get("keyboard") != word:
                 self._take(window, word)
                 logger.info(f"shortcut mode: {new.focus} takes the keyboard ({word})")
-                if self.watch_focus and new.focus is not None:
-                    self._expect_keyboard(window, new.focus, word)
+            if self.watch_focus and new.focus is not None:  # also when it was written that word
+                self._expect_keyboard(window, new.focus, word)
         except (ValueError, RuntimeError) as exc:
             logger.warning(f"shortcut mode: {new.focus} cannot take the keyboard ({exc})")
 

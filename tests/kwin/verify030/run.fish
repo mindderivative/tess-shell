@@ -43,8 +43,14 @@ if test "$output" = DP-1
     printf "%s\n" "refused: DP-1 is never used by this kit"
     exit 2
 end
-if not test -x $kit/venv/bin/tesserae-shell
-    printf "%s\n" "no venv yet: run  fish $kit/setup.fish  first"
+set venv $kit/venv
+set setup "fish $kit/setup.fish"
+if test "$variant" = shortcuts
+    set venv $kit/venv-main  # shortcut mode's keyboard fix is on main, not in 0.3.0 on PyPI
+    set setup "fish $kit/setup.fish main"
+end
+if not test -x $venv/bin/tesserae-shell
+    printf "%s\n" "no venv yet: run  $setup  first"
     exit 1
 end
 set work $kit/work
@@ -82,5 +88,5 @@ set -x XDG_DATA_DIRS $work/share
 set -x TESS_KIT_WORK $work
 printf "%s\n" "variant: $variant   ends by itself in $minutes minutes (Ctrl+C ends it now)"
 printf "%s\n" "control it from a second terminal:  fish $kit/ctl.fish $variant status|launcher|hide-launcher|scheme DARK|LIGHT|DEFAULT|density COMPACT|DENSE|DEFAULT|check|stop"
-$kit/venv/bin/tesserae-shell check --config-dir $cfg; or exit 1
-exec timeout --signal=TERM --kill-after=15 {$minutes}m $kit/venv/bin/tesserae-shell run --config-dir $cfg
+$venv/bin/tesserae-shell check --config-dir $cfg; or exit 1
+exec timeout --signal=TERM --kill-after=15 {$minutes}m $venv/bin/tesserae-shell run --config-dir $cfg
