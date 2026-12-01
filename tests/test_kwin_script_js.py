@@ -371,3 +371,30 @@ def test_the_templates_keep_their_placeholder_in_the_package(tmp_path: Path) -> 
     folder = main_script().parent.parent.parent.parent / "actions"
     for kind in ACTIONS:
         assert "__WINDOW_ID__" in (folder / f"{kind}.js").read_text()
+
+
+def test_a_shell_surface_that_took_the_keyboard_leaves_the_application_window_active() -> None:
+    """A Bar written Keyboard: ON_DEMAND becomes KWin's active window when it is clicked (seen on
+    KWin 6.8): the task of the window the user was in must still read active, or a click on it
+    could never minimise it."""
+    out = run(
+        ON
+        + """
+        const app = ctx.makeWindow({ id: "app" });
+        const other = ctx.makeWindow({ id: "other" });
+        const bar = ctx.makeWindow({ id: "bar", skipTaskbar: true });   // a layer surface: normal, skipped
+        ctx.workspace.windows = [app, other, bar];
+        ctx.workspace.activeWindow = app; ctx.load();
+        const active = () => JSON.parse(ctx.kinds("WindowsState").pop().payload)
+            .filter((w) => w.active).map((w) => w.id);
+        const first = active();
+        ctx.workspace.activeWindow = bar; ctx.workspace.windowActivated.emit(bar);
+        const onBar = active();
+        ctx.workspace.activeWindow = other; ctx.workspace.windowActivated.emit(other);
+        const second = active();
+        const desktop = ctx.makeWindow({ id: "desk", specialWindow: true, normalWindow: false });
+        ctx.workspace.activeWindow = desktop; ctx.workspace.windowActivated.emit(desktop);
+        return [first, onBar, second, active()];
+        """
+    )
+    assert out == [["app"], ["app"], ["other"], []]
