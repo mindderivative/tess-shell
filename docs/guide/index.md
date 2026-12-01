@@ -8,7 +8,7 @@ This guide describes tesserae-shell 0.3.1 (schema version 1.50, the one `tessera
 <!-- END generated: version-info -->
 
 <!-- BEGIN generated: release-state -->
-The code this guide describes is the released version, 0.3.1.
+The code this guide describes is a little **ahead of the 0.3.1 release** on PyPI: the CHANGELOG lists the difference under *Unreleased*. The pages mark what was added after 0.3.1; a package installed from PyPI at 0.3.1 does not have it until the next release.
 
 <!-- END generated: release-state -->
 
