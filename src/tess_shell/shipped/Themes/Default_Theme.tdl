@@ -143,6 +143,8 @@ Theme {
 
     Motion {
         Duration { Short: 100, Medium: 200, Long: 400 }
+        # milliseconds the text caret is on, then off (0: steady); 530 is the Windows default
+        Caret_Blink: 530
         Easing { Standard: standard, Emphasized: emphasized }
     }
 
@@ -212,7 +214,7 @@ Theme {
             }
         }
         Reduced_Motion {
-            Motion { Duration { Short: 0, Medium: 0, Long: 0 } }
+            Motion { Duration { Short: 0, Medium: 0, Long: 0 }, Caret_Blink: 0 }
         }
     }
 }

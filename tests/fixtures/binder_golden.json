@@ -9116,6 +9116,7 @@
    },
    "TextEditor@Main_Shell.Main.Top_Bar.TextEditor_1/#2": {
     "bottom": 0,
+    "caret_blink": 530,
     "disabled": false,
     "fill": [
      228,
@@ -9143,6 +9144,7 @@
    },
    "TextInput@Main_Shell.Main.Top_Bar.Ed/#0": {
     "bottom": 0,
+    "caret_blink": 530,
     "description": "",
     "disabled": false,
     "fill": [
@@ -9204,6 +9206,7 @@
    },
    "TextInput@Main_Shell.Main.Top_Bar.TextInput_2/#0": {
     "bottom": 0,
+    "caret_blink": 530,
     "description": "",
     "disabled": false,
     "fill": [
@@ -9333,6 +9336,7 @@
           "name": "TextInput@Main_Shell.Main.Top_Bar.Ed/#0",
           "props": {
            "bottom": 0,
+           "caret_blink": 530,
            "description": "",
            "disabled": false,
            "fill": [
@@ -9363,6 +9367,7 @@
           "tre": {
            "a11y_hidden": false,
            "bottom": 0.0,
+           "caret_blink": 530.0,
            "checked": null,
            "description": "",
            "disabled": false,
@@ -10049,6 +10054,7 @@
         "name": "TextEditor@Main_Shell.Main.Top_Bar.TextEditor_1/#2",
         "props": {
          "bottom": 0,
+         "caret_blink": 530,
          "disabled": false,
          "fill": [
           228,
@@ -10078,6 +10084,7 @@
         "tre": {
          "a11y_hidden": false,
          "bottom": 0.0,
+         "caret_blink": 530.0,
          "checked": null,
          "disabled": false,
          "expanded": null,
@@ -10418,6 +10425,7 @@
           "name": "TextInput@Main_Shell.Main.Top_Bar.TextInput_2/#0",
           "props": {
            "bottom": 0,
+           "caret_blink": 530,
            "description": "",
            "disabled": false,
            "fill": [
@@ -10448,6 +10456,7 @@
           "tre": {
            "a11y_hidden": false,
            "bottom": 0.0,
+           "caret_blink": 530.0,
            "checked": null,
            "description": "",
            "disabled": true,

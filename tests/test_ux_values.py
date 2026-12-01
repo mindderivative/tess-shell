@@ -108,7 +108,8 @@ def test_the_shadow_fallback_matches_the_themes_elevation_max() -> None:
 
 def test_the_themes_reduced_motion_block_carries_the_zero_durations() -> None:
     assert re.search(
-        r"Reduced_Motion \{\s*Motion \{ Duration \{ Short: 0, Medium: 0, Long: 0 \} \}\s*\}",
+        r"Reduced_Motion \{\s*Motion \{ Duration \{ Short: 0, Medium: 0, Long: 0 \},"
+        r" Caret_Blink: 0 \}\s*\}",
         (SHIPPED / "Themes" / "Default_Theme.tdl").read_text(encoding="utf-8"),
     )
 

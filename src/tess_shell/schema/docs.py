@@ -198,6 +198,9 @@ KEY_DOCS: dict[str, str] = {
     "Show_Whitespace": "Draws marks for spaces and tabs, for a code editor.",
     "Lines": "How many lines high a multi-line field is, 1 or more.",
     "Read_Only": "The text can be selected and copied but not changed.",
+    "Caret_Blink": "Milliseconds the text caret is on, then off; 0 keeps it steady. The theme's "
+    "$motion.caret_blink (530, the Windows default) when not written; reduced motion makes it "
+    "steady.",
     "Max_Length": "The most characters the field takes; 0 is no limit.",
     "Password": "Hides the characters as dots in a single-line field.",
     "Invalid": "Marks the field as holding a refused value: it takes the :invalid look (the error "
@@ -620,6 +623,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "Show_Whitespace",
         "Lines",
         "Read_Only",
+        "Caret_Blink",
         "Max_Length",
         "Password",
         "Invalid",
@@ -904,6 +908,8 @@ TOKEN_DOCS: dict[str, str] = {
     "motion.duration.short": "A short animation, in milliseconds.",
     "motion.duration.medium": "A medium animation, in milliseconds.",
     "motion.duration.long": "A long animation, in milliseconds.",
+    "motion.caret_blink": "How long the text caret of a text field is on, then off, in "
+    "milliseconds; 0 keeps it steady (so does reduced motion). 530 follows the Windows default.",
     "motion.easing.standard": "The standard curve.",
     "motion.easing.emphasized": "The emphasised curve.",
 }

@@ -120,6 +120,8 @@ def compose(node: m.Node) -> m.Node:
             if key in blocks.FIELD_SIZE_KEYS:  # the size text takes the font the input takes
                 size[1][key] = value
     inp[0]["Multiline"] = m.Bool(multiline, origin=origin)
+    if "Caret_Blink" not in inp[0]:
+        inp[0]["Caret_Blink"] = _token("motion.caret_blink", "number", origin)  # the theme's blink
     written = inp[0].keys() | inp[1].keys()
     if multiline and "Wrap" not in written:
         inp[0]["Wrap"] = m.Enum("WORD", origin=origin)

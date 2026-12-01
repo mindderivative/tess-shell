@@ -158,10 +158,13 @@ Inside a theme file the same tokens are written as nested blocks with capitalise
 | `$motion.duration.short` | number | `100` | reduced motion | A short animation, in milliseconds. |
 | `$motion.duration.medium` | number | `200` | reduced motion | A medium animation, in milliseconds. |
 | `$motion.duration.long` | number | `400` | reduced motion | A long animation, in milliseconds. |
+| `$motion.caret_blink` | number | `530` | reduced motion | How long the text caret of a text field is on, then off, in milliseconds; 0 keeps it steady (so does reduced motion). 530 follows the Windows default. |
 | `$motion.easing.standard` | number | `standard` | never | The standard curve. |
 | `$motion.easing.emphasized` | number | `emphasized` | never | The emphasised curve. |
 
 <!-- END generated: tokens -->
+
+**The text caret** of every text field blinks with `$motion.caret_blink`: milliseconds on, then off. 530 follows the Windows default (`GetCaretBlinkTime`); Qt and macOS use about 500 ms a phase and GTK about 1200 ms a cycle. Write another number in your theme's `Motion { Caret_Blink: 600 }`, or `0` for a steady caret; reduced motion makes it steady. A keystroke or click restarts the blink, so the caret is solid while you type.
 
 ### The desktop's font
 

@@ -837,3 +837,24 @@ def test_two_way_typing_at_the_start_keeps_the_order_whichever_way_the_echo_arri
 
     at_the_start(by_update)
     at_the_start(by_rebuild)
+
+
+# -- the caret blinks (the theme's motion.caret_blink, 530 ms) -----------------------------------
+
+
+def test_the_caret_blinks_530_ms_by_default_and_a_written_key_wins() -> None:
+    assert Built(node()).inp.get("caret_blink") == 530
+    assert Built(node({"Caret_Blink": num(700)})).inp.get("caret_blink") == 700
+    assert Built(node({"Caret_Blink": num(0)})).inp.get("caret_blink") in (0, None)  # steady
+
+
+def test_reduced_motion_makes_the_caret_steady() -> None:
+    from tess_shell.appearance import Appearance
+
+    global LOOK
+    saved = LOOK
+    try:
+        LOOK = LOOK.with_appearance(Appearance(scheme="dark", animations=False))
+        assert Built(node()).inp.get("caret_blink") in (0, None)
+    finally:
+        LOOK = saved
