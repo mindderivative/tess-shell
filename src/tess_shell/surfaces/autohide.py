@@ -156,10 +156,12 @@ class AutoHide:
 
         def done() -> None:
             if s.generation == generation and s.window is window and s.auto_out:
-                # off the screen but for the strip, and opaque again for the way back; the space
+                # off the screen but for the strip, and still invisible: a layer surface is not
+                # clipped to its output, so on a screen with another output past that edge the
+                # Bar, opaque, would be drawn there (seen on KWin with stacked outputs); the space
                 # back, once
                 window.set(margin=tuple(margin), exclusive_zone=0, input_region=self.strip(s))
-                window.root.set(opacity=1.0)
+                window.root.set(opacity=0.0)
 
         if self._instant(s):
             done()
@@ -197,6 +199,7 @@ class AutoHide:
                 window.root.set(opacity=0.0)
             window.root.animate("opacity", 1.0, ms, FADE_EASE_IN)
         else:
+            window.root.set(opacity=1.0)  # a slide out ends invisible
             window.animate(prop, rest[index], ms, FADE_EASE_IN)
 
         def done() -> None:
