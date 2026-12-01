@@ -6,9 +6,9 @@ Settings {
     Appearance { Stylesheets: [Default] }
     Shortcuts {
         Enter_Shortcut_Mode: "Ctrl+Alt+Shift+F9"
-        Exit_Shortcut_Mode: "Ctrl+Q"
+        Exit_Shortcut_Mode: "Ctrl+Alt+Shift+F11"
         Set_Shortcut_Mode: "Ctrl+Enter"
-        Next_Focus: "Tab"
-        Previous_Focus: "Shift+Tab"
+        Next_Focus: "Ctrl+PageDown"
+        Previous_Focus: "Ctrl+PageUp"
     }
 }

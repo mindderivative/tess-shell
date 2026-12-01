@@ -684,7 +684,10 @@ def test_a_modifier_still_down_when_the_window_lost_the_keyboard_is_not_held(rig
     r.mode.set_keys({parse_chord("Ctrl+Q"): "Exit_Shortcut_Mode"})
     r.mode.enter()
     hold(r, "F", "control")
-    r.manager._surface_active("F", False)  # released elsewhere
+    r.manager._surface_active("F", False)  # another window has the keyboard: released there
+    now = [r.mode.modifiers._clock()]
+    r.mode.modifiers._clock = lambda: now[0] + 5.0  # ... for longer than a hand-over takes
+    r.manager._surface_active("F", True)
     r.key("F", "q")
     assert r.state[0] == "F"
 
@@ -714,3 +717,109 @@ def test_a_surface_already_written_the_mode_word_is_still_watched(rig: Make) -> 
     r.surface("Dock").window.advance(2000)
     assert any("did not give Dock the keyboard" in w for w in r.warnings())
     assert r.state == (None, None)
+
+
+def test_shift_stays_held_when_the_keyboard_moves_to_the_next_surface(rig: Make) -> None:
+    """Shift held, F6 three times: the keyboard moves from surface to surface, and the next one
+    never saw Shift go down (run 2: the first Shift+F6 went back, the rest went forward)."""
+    r = rig()
+
+    def window(name: str) -> object:
+        frame = name == "F" or name.startswith("F.")
+        return r.frame.painter if frame else r.surface(name).window
+
+    def press(name: str, key: str, up: bool = False) -> None:
+        window(name).simulate("key_up" if up else "key_down", key=key)  # type: ignore[attr-defined]
+
+    def hand_over(old: str, new: str) -> None:
+        r.manager._surface_active(old.partition(".")[0], False)
+        r.manager._surface_active(new.partition(".")[0], True)
+
+    r.mode.enter()
+    order = [n for n in r.mode.machine.order if r.mode.usable(n)]
+    here = r.state[1]
+    assert here is not None and len(order) >= 4
+    start = here
+    press(here, "shift")
+    seen = []
+    for _ in range(3):
+        press(here, "f6")
+        new = r.state[1]
+        assert new is not None
+        seen.append(new)
+        hand_over(here, new)
+        here = new
+    press(here, "shift", up=True)
+    assert seen == [order[(order.index(start) - n) % len(order)] for n in (1, 2, 3)]
+
+
+def test_coming_back_to_a_surface_shows_the_ring_on_its_first_control_and_never_flashes_another(
+    rig: Make, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Run 2: Tab into a surface flashed the ring on the control that had it when the surface was
+    left (the ring hidden while its window was inactive came back with the window), before it went
+    to the first control."""
+    from tess_shell.binder.build import Wire
+
+    r = rig()
+    r.mode.enter()
+    r.mode.step(True)  # the Dock, ring on B1
+    view = r.surface("Dock").view
+    view.restore_focus(view.nodes["B2"], ring=True)  # the user moved it to the second control
+    r.manager._surface_active("Dock", True)
+    r.mode.step(True)  # on to the Top_Bar: the Dock loses the keyboard, its ring is hidden
+    r.manager._surface_active("Dock", False)
+    r.manager._surface_active("Top_Bar", True)
+    shown: list[str] = []
+    real = Wire.set_focused
+
+    def record(self: Wire, visible: bool) -> None:
+        if visible and self.focused is False:
+            shown.append(self.label)
+        real(self, visible)
+
+    monkeypatch.setattr(Wire, "set_focused", record)
+    r.mode.step(False)  # back to the Dock: the first control gets the ring
+    r.manager._surface_active("Top_Bar", False)
+    r.manager._surface_active("Dock", True)  # ... and the compositor gives it the keyboard
+    assert "B2" not in shown, shown
+    assert view.ring_shown(view.nodes["B1"]) and not view.ring_shown(view.nodes["B2"])
+
+
+def test_tab_in_the_mode_moves_the_surface_and_does_not_also_move_focus_inside_the_old_one(
+    rig: Make,
+) -> None:
+    """Run 2: the key the mode uses still ran tre's own Tab traversal (it cannot be cancelled from a
+    listener), so the next control of the surface the keyboard was leaving got the focus ring for
+    a moment: the ring of the surface that is left is hidden at once."""
+    r = rig()
+    keys(r)
+    r.mode.set_keys({parse_chord("Tab"): "Next_Focus"})
+    r.mode.enter()
+    r.mode.step(True)  # the Dock, B1 has the ring
+    view = r.surface("Dock").view
+    assert view.nodes["B1"].get("focused")
+    r.key("Dock", "tab")
+    assert r.state[1] == "Top_Bar"  # the mode moved the surface
+    assert not view.ring_shown(view.nodes["B2"])  # tre focused B2; no ring is drawn on it
+    assert not view.ring_shown(view.nodes["B1"])
+
+
+def test_tab_and_shift_tab_walk_the_controls_of_the_surface_and_wrap_without_leaving_it(
+    rig: Make,
+) -> None:
+    """Owner's model (run 2): F6 and Shift+F6 change the surface, Tab and Shift+Tab change the
+    control inside the surface that has the keyboard (no Next_Focus key is bound to Tab)."""
+    r = rig()
+    r.mode.enter()
+    r.mode.step(True)  # the Dock: B1 has the ring
+    view = r.surface("Dock").view
+    r.manager._surface_active("Dock", True)
+    assert view.ring_shown(view.nodes["B1"])
+    r.key("Dock", "tab")
+    assert view.ring_shown(view.nodes["B2"]) and r.state[1] == "Dock"
+    r.key("Dock", "tab")  # round the end of the surface
+    assert view.ring_shown(view.nodes["B1"]) and r.state[1] == "Dock"
+    window = r.surface("Dock").window
+    window.simulate("key_down", key="tab", shift=True)
+    assert view.ring_shown(view.nodes["B2"]) and r.state[1] == "Dock"
