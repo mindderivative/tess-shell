@@ -269,10 +269,10 @@ Settings {
     Appearance { Stylesheets: [Default] }
     Shortcuts {
         Enter_Shortcut_Mode: "Ctrl+Alt+Shift+F9"
-        Exit_Shortcut_Mode: "Ctrl+Q"
+        Exit_Shortcut_Mode: "Ctrl+Alt+Shift+F11"
         Set_Shortcut_Mode: "Ctrl+Enter"
-        Next_Focus: "Tab"
-        Previous_Focus: "Shift+Tab"
+        Next_Focus: "Ctrl+PageDown"
+        Previous_Focus: "Ctrl+PageUp"
     }
 }
 ```
@@ -343,7 +343,8 @@ Shell {
 
 * **Enter.** `Enter_Shortcut_Mode` puts the Frame (or, with no Frame, the first surface in the order below) in the mode, gives it the focus and shows every peek of the Frame at once. The surface that has the focus asks the compositor for the keyboard for the length of the mode (`Debug { Mode_Keyboard }`). **While the mode is on, your other windows get no typing:** Escape leaves it.
 * **Only the Enter key is a global key.** The other four are declared with no key (System Settings lists them, and a key you give one there runs it), and the keys you wrote for them arrive as key events on the surface that has the keyboard.
-* **`Next_Focus` and `Previous_Focus`** move the focus through the surfaces in the shell's order (`Focus_Order` first, then the order of the file; Bars, Panels, the Frame; a strip as `<Frame>.<side>`), going round and skipping a hidden Panel. The ring shows on the first Tab stop of the surface that has the focus.
+* **Tab and Shift+Tab** move between the controls inside the surface that has the keyboard and go round at its ends; they do not leave the surface. **F6 and Shift+F6** change the surface (below). Bind `Next_Focus` and `Previous_Focus` to a key other than Tab if you want one more way to change surface.
+* **`Next_Focus` and `Previous_Focus`** (no key by default) move the focus through the surfaces in the shell's order (`Focus_Order` first, then the order of the file; Bars, Panels, the Frame; a strip as `<Frame>.<side>`), going round and skipping a hidden Panel. The ring shows on the first Tab stop of the surface that has the focus.
 * **`Focus_Order`** is a key of the `Shell` block: `Shell { Focus_Order: [Screen_Frame, Notes, Top_Bar] Monitor { ... } }`. The surfaces it names come first, in that order; the others follow in the order of the file. A name no surface has is a warning (`focus-order-unknown`) with the nearest names. An older file that ordered surfaces with `Tab_Index` is rewritten by `tesserae-shell migrate` (step 0003).
 * **Leaving the mode.** `Exit_Shortcut_Mode`, or Escape while the Frame is the surface in the mode and a surface of the shell has the keyboard, or `tesserae-shell leave-shortcut-mode` from a terminal (it works whichever window has the keyboard). The mode also ends by itself when the keyboard goes to another window (you click one): no surface of the shell has it for 2 seconds, so its keys could not reach the mode any more; the surfaces get their written `Keyboard` back and the log says `the keyboard went to another window`. Moving from one surface to the next (F6, `Next_Focus`) does not end it, nor does a compositor that is slow to hand the keyboard over.
 * **F6 and Shift+F6** move between the surfaces from one that has the keyboard (a Bar you clicked, a Panel that takes it): the first press enters the mode and steps to the next surface in the order above, then each press steps on (Shift goes back); Escape leaves. F6 with Ctrl, Alt or Meta is not the shell's. It needs a shell surface to have the keyboard already; from another window the key that enters the mode (`Enter_Shortcut_Mode`) is the way in.

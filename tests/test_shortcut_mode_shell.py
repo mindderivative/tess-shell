@@ -803,3 +803,23 @@ def test_tab_in_the_mode_moves_the_surface_and_does_not_also_move_focus_inside_t
     assert r.state[1] == "Top_Bar"  # the mode moved the surface
     assert not view.ring_shown(view.nodes["B2"])  # tre focused B2; no ring is drawn on it
     assert not view.ring_shown(view.nodes["B1"])
+
+
+def test_tab_and_shift_tab_walk_the_controls_of_the_surface_and_wrap_without_leaving_it(
+    rig: Make,
+) -> None:
+    """Owner's model (run 2): F6 and Shift+F6 change the surface, Tab and Shift+Tab change the
+    control inside the surface that has the keyboard (no Next_Focus key is bound to Tab)."""
+    r = rig()
+    r.mode.enter()
+    r.mode.step(True)  # the Dock: B1 has the ring
+    view = r.surface("Dock").view
+    r.manager._surface_active("Dock", True)
+    assert view.ring_shown(view.nodes["B1"])
+    r.key("Dock", "tab")
+    assert view.ring_shown(view.nodes["B2"]) and r.state[1] == "Dock"
+    r.key("Dock", "tab")  # round the end of the surface
+    assert view.ring_shown(view.nodes["B1"]) and r.state[1] == "Dock"
+    window = r.surface("Dock").window
+    window.simulate("key_down", key="tab", shift=True)
+    assert view.ring_shown(view.nodes["B2"]) and r.state[1] == "Dock"
