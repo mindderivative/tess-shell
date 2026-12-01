@@ -539,7 +539,12 @@ class Compositor:
 
 @contextlib.contextmanager
 def private_kwin(
-    bus: Bus, *, width: int = 1280, height: int = 720, global_shortcuts: bool = True
+    bus: Bus,
+    *,
+    width: int = 1280,
+    height: int = 720,
+    global_shortcuts: bool = True,
+    outputs: int = 1,
 ) -> Iterator[Compositor]:
     """A real ``kwin_wayland --virtual`` on socket ``pkwin`` in ``bus`` (its own kwinrc and
     kwinrulesrc under the private ``XDG_CONFIG_HOME``); waits until ``org.kde.KWin`` is on the
@@ -564,6 +569,7 @@ def private_kwin(
             str(width),
             "--height",
             str(height),
+            *(["--output-count", str(outputs)] if outputs > 1 else []),
         ],
         env={
             **env,
