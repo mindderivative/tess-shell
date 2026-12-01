@@ -55,6 +55,8 @@ Shell {
 }
 """
 
+ATTEMPTS = 3
+
 
 def until(
     predicate: Callable[[], object],
@@ -101,9 +103,15 @@ def test_a_screen_reader_presses_the_peek_handle_and_the_name_follows(
         return None
 
     env = {**private_sway.env, **session.env()}
+    published = False
+    shell: Shell | None = None
     try:
-        shell = Shell(tmp_path, env)
-        try:
+        # The engine's AT-SPI adapter sometimes never publishes a tree (upstream: accesskit_unix
+        # swallows a recoverable Bus error and its adapters never activate; seen about once in 85
+        # starts, the registry stays empty). A run whose registry has no application at all is
+        # started again, up to ``ATTEMPTS`` times; a tree that is there without the handle fails.
+        for _attempt in range(ATTEMPTS):
+            shell = Shell(tmp_path, env)
             shell.wait_for("running")
             session.enable()  # what turning a screen reader on does
 
@@ -118,11 +126,21 @@ def test_a_screen_reader_presses_the_peek_handle_and_the_name_follows(
                     lambda: button("Expand Dock"),
                     "the handle as a button named Expand Dock",
                     retry=screen_reader_again,
+                    timeout=15,
                 )
+                published = True
+                break
             except pytest.fail.Exception:
                 print("TREE", dump())
                 print("LOG", shell.stderr[-2500:])
-                raise
+                if dump():  # an application is there: the handle is what is missing
+                    raise
+                shell.process.kill()  # our own child; the next attempt starts a new one
+                shell.process.wait()
+        if not published:
+            pytest.skip(f"no AT-SPI tree in {ATTEMPTS} starts (upstream accesskit_unix)")
+        assert shell is not None
+        try:
             node = button("Expand Dock")
             assert node is not None
             assert session.do_action(*node) is True  # the screen reader's activate
