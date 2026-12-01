@@ -43,12 +43,9 @@ if test "$output" = DP-1
     printf "%s\n" "refused: DP-1 is never used by this kit"
     exit 2
 end
-set venv $kit/venv
-set setup "fish $kit/setup.fish"
-if test "$variant" = shortcuts
-    set venv $kit/venv-main  # shortcut mode's keyboard fix is on main, not in 0.3.0 on PyPI
-    set setup "fish $kit/setup.fish main"
-end
+# every variant runs the build from main: it carries the fixes of your first run
+set venv $kit/venv-main
+set setup "fish $kit/setup.fish main"
 if not test -x $venv/bin/tesserae-shell
     printf "%s\n" "no venv yet: run  $setup  first"
     exit 1

@@ -28,7 +28,7 @@ end
 if test "$argv[1]" = keyclient
     mkdir -p $kit/work
     set -x TESS_KIT_WORK $kit/work
-    exec timeout --signal=TERM --kill-after=10 60m $kit/venv/bin/python $kit/bin/keyclient.py
+    exec timeout --signal=TERM --kill-after=10 60m $kit/venv-main/bin/python $kit/bin/keyclient.py
 end
 if contains -- $argv[1] main frame shortcuts
     set variant $argv[1]
@@ -36,8 +36,7 @@ if contains -- $argv[1] main frame shortcuts
 end
 set cfg $kit/work/config-$variant
 set -x XDG_STATE_HOME $kit/work/state
-set bin $kit/venv/bin/tesserae-shell
-test "$variant" = shortcuts; and set bin $kit/venv-main/bin/tesserae-shell
+set bin $kit/venv-main/bin/tesserae-shell
 switch $argv[1]
     case status
         $bin --config-dir $cfg status

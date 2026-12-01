@@ -13,7 +13,6 @@ Shell {
             Frame {
                 Name: Ring
                 Thickness: [8, 40, 8, 8]
-                Margin: 4
                 Inner_Radius: 16
                 Inner_Border { Width: 2, Color: "#4682b4" }
                 Style { Background: "#12171d", Elevation: 40% }
