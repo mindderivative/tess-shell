@@ -1,4 +1,4 @@
-# tesserae-shell 0.3.0 on your real KWin: the checklist (about 1 hour)
+# tesserae-shell on your real KWin: the checklist, run 2 (start with R, about 20 minutes)
 
 **SAVE AFTER EVERY SECTION (Ctrl+S in your editor), or write each answer with `fish ctl.fish note B3 pass` / `fish ctl.fish note B3 fail: what I saw`: it goes straight into `answers.md` next to this file and cannot be lost. Never press a quit, close or save key while the shell's surfaces might have the keyboard: this list asks for none (H uses F9, F10 and F11 with Ctrl+Alt+Shift, which no application uses).**
 
@@ -14,9 +14,23 @@ Pictures of the expected look are in `expected/` (taken on a test compositor wit
 Already verified by you, so NOT in this list: Bars, Panels, Popups and plain tooltips, the Frame's strips and melded Panels and peek, monitor hot-plug, the Clock, hot reload, Bar Auto_Hide (A1-A7 of the earlier round).
 Fixes from your earlier findings are re-checked in one line each, marked **(recheck)**.
 
+## R. Retest of run 1 (start here; each item is a fix for something you found)
+
+Do S first (`fish setup.fish main`, then `fish run.fish main 60`). Answer with `fish ctl.fish note R1 pass` or `note R1 fail: what I saw`.
+
+* R1 (C3) Click the top bar, then F6 four times: the surface that has the keyboard (Top_Bar, Lab, Lists, wrapping) is the ONLY one with a focus ring on its first control. Then Shift+F6 four times: it goes the OTHER way round, and the ring leaves each surface it leaves.
+* R2 (E2) Open a window (any application of yours is fine: only click its task button, nothing else), click its task button once while that window is the active one. Expect: it minimises. Click the button again: it comes back and is active.
+* R3 (D5) Click `Apps`, then click a window on HDMI-A-1; repeat and click a window on DP-1. Expect: the panel closes both times (the click that closes it is taken by the shell: click once more to use that window, as with a menu).
+* R4 (B5) Fade_Bar: let it fade out (move the pointer onto it and away, wait 2 s). Expect: nothing of it on DP-1, at the top edge or anywhere.
+* R5 (H3) `fish run.fish shortcuts 20`, `fish ctl.fish keyclient`, click the Key Client, Ctrl+Alt+Shift+F9 (the mode starts), Tab (the Key Client hears nothing), then Ctrl+Alt+Shift+F11. Expect: the mode ends and the Key Client heard none of it. (`fish ctl.fish leave` is the other way out.)
+* R6 (Ctrl+C) In T1 press Ctrl+C once. Expect: the log ends with `stopping` and `stopped` and NO `resource_tracker ... leaked semaphore objects` warning.
+* R7 (G1) `fish run.fish frame 20`. Expect: the ring is flush with the edge of HDMI-A-1: no strip of desktop outside it (the old picture had a 4 px margin: it was in the kit's config, now 0).
+
+Sections A to I below are the first run's list: only what you did not pass last time matters.
+
 ## S. Start (needs: nothing)
 
-* S1 T1: `fish setup.fish` (once; installs 0.3.0 from PyPI into `./venv`). Expect: it ends printing `tesserae-shell 0.3.0`.
+* S1 T1: `fish setup.fish main` (once; installs the tip of main into `./venv-main`). Expect: it ends printing `tesserae-shell 0.3.0` (the version string is still 0.3.0 on main).
 * S2 T1: `fish run.fish main 60` (the shell ends by itself after 60 minutes; Ctrl+C ends it now). Expect: a bar across the top of HDMI-A-1 only, two panels (left and right) and a small bar at the bottom; nothing on DP-1; windows are pushed below the bar. Picture: `expected/main-dark.png`.
 * S3 T2: `fish ctl.fish status`. Expect: `state: running`, `tesserae-shell 0.3.0`, monitors `Main (HDMI-A-1)`.
 
@@ -45,21 +59,21 @@ Fixes from your earlier findings are re-checked in one line each, marked **(rech
 * C3 Press F6 (and Shift+F6) a few times. Expect: the keyboard moves between the shell's surfaces in the order Top_Bar, Lab, Lists, wrapping; the surface that has it shows a ring on its first control.
 * C4 In the Lists panel click `Apple`, then hold Shift and press Down. Expect: `Apple` and `Banana` both marked (a blue outline each). Picture: `expected/multi-select.png` (made with two presses). **Tell me how many presses it took**: on my test compositor the first press after a click did nothing and the second extended; I do not know yet whether that is the test rig or the shell.
 * C5 Press Ctrl+Down twice, then Ctrl+Space. Expect: the focus moves two rows without changing the marks, and Ctrl+Space toggles the focused row's mark.
-* C6 Press Ctrl+A, then Escape. Expect: all seven rows marked, and Escape leaves them marked.
+* C6 Press Ctrl+A, then Escape. Expect: all seven rows marked. Escape then hides the Lists panel (a Panel that takes the keyboard is hidden by Escape; the list itself does nothing on it); the marks are still there when you show it again.
 * C7 Click `Banana` alone. Expect: only `Banana` is marked; the other marks go.
 
 ## D. Launcher (needs: `main` running)
 
-* D1 Click `Apps` in the top bar. Expect: a panel with a search field in the middle of the screen and the first fake applications `Kit App 01 ...`; the field has the keyboard at once (a caret blinks, no click needed). Picture: `expected/launcher.png`.
+* D1 Click `Apps` in the top bar. Expect: a panel with a search field in the middle of the screen and the first fake applications `Kit App 01 ...`; the field has the keyboard at once (a caret is shown, no click needed; it does not blink: the shell does not ask for it). Picture: `expected/launcher.png`.
 * D2 Type `kit app 07`. Expect: the list narrows to `Kit App 07`; the first row is marked.
 * D3 Press Down, Up, Tab. Expect: Down/Up move the mark; Tab keeps the keyboard in the field (it does not move into the list) **(recheck)**.
 * D4 Press Enter. Expect: the panel hides; in T2 `cat work/launched.txt` shows a line `started: 07` (the fake application ran) **(recheck of Enter)**.
-* D5 Open it again (`Apps`), press Escape; open it, click outside it. Expect: Escape hides it; a click outside hides it too and a window you click gets the keyboard.
+* D5 Open it again (`Apps`), press Escape; open it, click outside it. Expect: Escape hides it; a click outside hides it too (the click is taken by the shell: click again to use the window under it).
 
 ## E. Windows and the task list (needs: `main` running)
 
 * E1 Open two windows of your choice on HDMI-A-1. Expect: both appear in the bar's task list with their titles (one line, ending in an ellipsis if long); the active one looks different from the other.
-* E2 Click a task button; then minimise a window. Expect: a click activates (or minimises) the window; a minimised one is shown by more than dimming (a mark), as the spec says.
+* E2 Click a task button; then minimise a window. Expect: a click on a window that is not active activates it, a click on the active one minimises it (R2); a minimised one is shown by more than dimming (a mark), as the spec says.
 * E3 Maximise a window. Expect: it starts below the top bar and ends above the Fade_Bar while that is showing; when the Fade_Bar has faded away the window grows into its space.
 
 ## F. Live changes (needs: `main` running; T2; the shell reloads by itself)
@@ -87,9 +101,9 @@ The mode's keys are Ctrl+Alt+Shift+F9 (on), F11 (off), F10 (Launcher), Tab and S
 
 ## I. install-session (needs: nothing running; OPTIONAL; it writes into YOUR real `~/.config/systemd/user`: say "skip I" if you would rather not)
 
-* I1 `./venv/bin/tesserae-shell install-session --print`. Expect: the unit and desktop file as text, nothing written.
-* I2 `./venv/bin/tesserae-shell install-session` then `systemctl --user daemon-reload` and `systemctl --user start tesserae-shell.service` (after stopping T1). Expect: the shell starts from the unit with the config in `~/.config/tesserae-shell` (your LIVE config), so only do this if that is what you want to test; `systemctl --user stop tesserae-shell.service` ends it.
-* I3 `./venv/bin/tesserae-shell install-session --remove`. Expect: the unit and desktop file are gone and `systemctl --user daemon-reload` is clean.
+* I1 `./venv-main/bin/tesserae-shell install-session --print`. Expect: the unit and desktop file as text, nothing written.
+* I2 `./venv-main/bin/tesserae-shell install-session` then `systemctl --user daemon-reload` and `systemctl --user start tesserae-shell.service` (after stopping T1). Expect: the shell starts from the unit with the config in `~/.config/tesserae-shell` (your LIVE config), so only do this if that is what you want to test; `systemctl --user stop tesserae-shell.service` ends it.
+* I3 `./venv-main/bin/tesserae-shell install-session --remove`. Expect: the unit and desktop file are gone and `systemctl --user daemon-reload` is clean.
 
 ## When you are done
 

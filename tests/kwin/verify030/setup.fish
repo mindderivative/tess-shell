@@ -1,8 +1,7 @@
 #!/usr/bin/env fish
-# Installs tesserae-shell 0.3.0 FROM PYPI into a venv inside this folder (nothing system-wide).
-# Run once: fish setup.fish
-# Section H needs the fix for shortcut mode that is on main but not in 0.3.0 on PyPI:
-#   fish setup.fish main     installs that build into ./venv-main (git; nothing system-wide)
+# Installs tesserae-shell into a venv inside this folder (nothing system-wide).
+#   fish setup.fish main     the tip of main into ./venv-main (git): what the retest runs
+#   fish setup.fish          0.3.0 from PyPI into ./venv (the first run's build)
 set kit (path resolve (dirname (status filename)))
 if not command -q uv
     printf "%s\n" "uv is not installed: https://docs.astral.sh/uv/"
@@ -13,7 +12,7 @@ if test "$argv[1]" = main
         printf "%s\n" "git is not installed"
         exit 1
     end
-    uv venv --python 3.14 $kit/venv-main; or exit 1
+    uv venv --clear --python 3.14 $kit/venv-main; or exit 1
     uv pip install --python $kit/venv-main/bin/python "tesserae-shell @ git+https://github.com/mindderivative/tess-shell@main"; or exit 1
     printf "%s\n" "installed (the tip of main; its version string is still 0.3.0):"
     $kit/venv-main/bin/tesserae-shell version

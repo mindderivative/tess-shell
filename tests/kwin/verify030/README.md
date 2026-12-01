@@ -1,10 +1,9 @@
-# tesserae-shell 0.3.0: real-KWin verification kit
+# tesserae-shell on a real KWin: verification kit (run 2)
 
-Start with `CHECKLIST.md` (about an hour, answer inline). In short:
+Start with section R of `CHECKLIST.md` (the retest of your first run, about 20 minutes; the rest is the first run's list). Answer with `fish ctl.fish note R1 pass`. In short:
 
 ```fish
-fish setup.fish             # once: tesserae-shell 0.3.0 from PyPI into ./venv (S to G)
-fish setup.fish main        # once, only for H: the build from main (the mode's keyboard fix), into ./venv-main
+fish setup.fish main        # once: the tip of main (it has the fixes of your first run) into ./venv-main
 fish run.fish main 60       # T1: the shell on HDMI-A-1 for 60 minutes (Ctrl+C ends it)
 fish ctl.fish status        # T2: talk to it (launcher, scheme, density, stop)
 ```
@@ -25,9 +24,9 @@ Start at any section; the answers are independent. `fish ctl.fish note C4 pass` 
 
 | Section | Needs | Touches |
 |---|---|---|
-| S, A, B, C, D, E, F (0.3.0 from PyPI) | `fish run.fish main 60` running | only the kit's folder |
+| S, R (the retest), A, B, C, D, E, F | `fish run.fish main 60` running | only the kit's folder |
 | G | `fish run.fish frame 20` | only the kit's folder |
-| H | **the main build** (`fish setup.fish main` once, into `./venv-main`: shortcut mode's keyboard fix is on main, not in 0.3.0 on PyPI), then `fish run.fish shortcuts 20` and the Key Client | **two global keys in KDE** (inactive on stop; remove the component in System Settings) |
+| H | `fish run.fish shortcuts 20` and the Key Client | **two global keys in KDE** (inactive on stop; remove the component in System Settings) |
 | I | nothing running | **your real `~/.config/systemd/user`** (optional) |
 
 To start at section C: `fish run.fish main 60` in one terminal, then open `CHECKLIST.md` at C. Skip H and I safely: nothing else depends on them.
