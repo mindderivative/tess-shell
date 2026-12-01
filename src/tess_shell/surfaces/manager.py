@@ -12,7 +12,7 @@ import dataclasses
 import difflib
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Protocol
 
 from loguru import logger
@@ -177,7 +177,9 @@ class Surface:
     trace: Any = None  # (label, start, frames left to log): the first frames after a change
     generation: int = 0  # counts shows and hides, so an animation that was replaced stays silent
     covered: bool = False  # hidden by a fullscreen window on its output (``set_fullscreen``)
-    catcher: Any = None  # the click-away PopupWindow of a shown Launcher (M7k), else None
+    catchers: list[Any] = field(
+        default_factory=list
+    )  # click-away surfaces of a shown Launcher (M7k)
     had_keys: bool = False  # the Launcher has had the keyboard since it was shown (M7k)
     auto_out: bool = False  # a Bar that slid out (``Auto_Hide``): only the hover strip is left
     autohide_timer: Any = None  # the pending ``Auto_Hide_Delay`` timer of a Bar
@@ -1511,33 +1513,42 @@ class SurfaceManager:
         window = s.window
         if window is None or s.planned is None or not self._click_away_panel(s):
             return
-        try:
-            catcher = LayerWindow(
-                f"tesserae-shell.catcher.{s.name}",
-                layer="top",  # under the Panel's OVERLAY, above the windows
-                anchor=("top", "right", "bottom", "left"),
-                size=(0, 0),
-                exclusive_zone=-1,
-                keyboard="none",
-                output=s.planned.output,
-            )
-        except (ValueError, RuntimeError) as exc:  # no compositor, or the engine refuses
-            logger.warning(f"Panel {s.name}: no click-away closing: {exc}")
-            return
-        catcher.root.set(fill=(0, 0, 0, 0), a11y_hidden=True)  # nothing for a screen reader
 
         def pressed(_: Any) -> None:
             if not s.hidden and s.window is window:
                 logger.info(f"Panel {s.name}: a click elsewhere closes it")
                 self.hide(s)
 
-        catcher.root.on("pointer_down", pressed)
-        s.catcher = catcher
-        self.add_window(catcher)
+        # one catcher on every output: a click on a window of another output is "elsewhere" too
+        # (the Panel's own output first)
+        own = s.planned.output
+        targets = [own]
+        try:
+            targets += [o for o in self._app.outputs() if o.name != own.name]
+        except ValueError, RuntimeError:
+            logger.debug("click-away: the outputs could not be listed", exc_info=True)
+        for target in targets:
+            try:
+                catcher = LayerWindow(
+                    f"tesserae-shell.catcher.{s.name}",
+                    layer="top",  # under the Panel's OVERLAY, above the windows
+                    anchor=("top", "right", "bottom", "left"),
+                    size=(0, 0),
+                    exclusive_zone=-1,
+                    keyboard="none",
+                    output=target,
+                )
+            except (ValueError, RuntimeError) as exc:  # no compositor, or the engine refuses
+                logger.warning(f"Panel {s.name}: no click-away closing on {target.name}: {exc}")
+                continue
+            catcher.root.set(fill=(0, 0, 0, 0), a11y_hidden=True)  # nothing for a screen reader
+            catcher.root.on("pointer_down", pressed)
+            s.catchers.append(catcher)
+            self.add_window(catcher)
 
     def _disarm_click_away(self, s: Surface) -> None:
-        catcher, s.catcher = s.catcher, None
-        if catcher is not None:
+        catchers, s.catchers = s.catchers, []
+        for catcher in catchers:
             free_window(catcher)
             catcher.close()
 
