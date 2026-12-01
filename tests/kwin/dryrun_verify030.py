@@ -40,7 +40,7 @@ def output_name(env: dict[str, str], python: str) -> str:
 
 def run_variant(kit: Path, variant: str, report: list[str]) -> bool:
     ok = True
-    python = str(kit / "venv" / "bin" / "python")
+    python = str(kit / "venv-main" / "bin" / "python")
     with kitlib.private_bus() as bus, kitlib.private_kwin(bus, width=1920, height=1080) as kw:
         env = {**kw.env, "TESS_OUTPUT": output_name(kw.env, python)}
         report.append(f"[{variant}] private output: {env['TESS_OUTPUT']!r}")
