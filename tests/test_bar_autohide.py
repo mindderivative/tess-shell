@@ -196,9 +196,10 @@ def test_a_fade_goes_out_without_moving_then_leaves_the_strip_and_comes_back_by_
     assert zone(s) == 30
     s.window.advance(
         300
-    )  # the fade has ended: off the screen but the strip, opaque for the way back
+    )  # the fade has ended: off the screen but the strip, and still invisible: a layer surface is
+    # not clipped to its output, so an opaque Bar past the edge shows on the output beyond it
     assert zone(s) == 0 and s.window.get("margin")[2] == 1 - 30
-    assert s.window.root.get("opacity") == 1.0
+    assert s.window.root.get("opacity") == 0.0
     enter(s)
     assert zone(s) == 30 and s.window.get("margin") == rest and s.window.root.get("opacity") == 0.0
     s.window.advance(450)
@@ -224,4 +225,16 @@ def test_reduced_motion_overrides_a_fade() -> None:
     s = surface(m, "R")
     leave(s)
     s.window.advance(1001)
-    assert zone(s) == 0 and s.window.root.get("opacity") == 1.0
+    assert zone(s) == 0 and s.window.root.get("opacity") == 0.0
+    enter(s)
+    assert s.window.root.get("opacity") == 1.0
+
+
+def test_a_slide_ends_invisible_past_the_edge_and_is_opaque_again_for_the_way_in() -> None:
+    _, s = animated("Animation { Type: SLIDE, Duration: 400 },")
+    leave(s)
+    s.window.advance(1500)
+    assert s.auto_out and s.window.get("margin")[2] == 1 - 30
+    assert s.window.root.get("opacity") == 0.0  # nothing of it on a screen beyond that edge
+    enter(s)
+    assert s.window.root.get("opacity") == 1.0

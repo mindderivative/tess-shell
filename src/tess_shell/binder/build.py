@@ -172,6 +172,7 @@ class Wire:
     # one or a pointer one by the last input); a text input tells its box too
     focused: bool = False
     override: bool | None = None
+    ring_suspended: bool = False  # the window lost the keyboard: the ring is hidden, not lost
     label: str = ""  # the block's id, for the log line of a focus change
     focus_to: Wire | None = None
     # the keyboard's share of the states: ``active`` is a menu row the arrow keys are on (it shows
@@ -407,9 +408,21 @@ class Wire:
         tre.on("focus", gained)
         tre.on("unfocus", lost)
 
+    def window_active(self, active: bool) -> None:
+        """The window of the node lost the keyboard or has it again. tre keeps the node focused
+        while its window is inactive, so a ring the keyboard moved there would stay drawn on every
+        surface that ever had the keyboard; it is hidden while the window is inactive and comes
+        back with it (a focus that moved or a click in between ends the pending return)."""
+        if not active and self.focused:
+            self.set_focused(False)
+            self.ring_suspended = True
+        elif active and self.ring_suspended:
+            self.set_focused(True)
+
     def set_focused(self, visible: bool) -> None:
         """The node has keyboard focus (``visible``: with a ring) or has lost it. A text input
         passes it on to its box, which draws the ring."""
+        self.ring_suspended = False
         if visible != self.focused:
             self.focused = visible
             self.refresh()
@@ -728,6 +741,15 @@ class View:
                         wire.override = None
                 return True
         return False
+
+    def window_active(self, active: bool) -> None:
+        """Its window lost the keyboard (``active`` false) or has it again: a ring is drawn only
+        while the window has the keyboard."""
+        if self.disposed:
+            return
+        for e in self._flat():
+            if e.wire is not None:
+                e.wire.window_active(active)
 
     def focus_first(self) -> bool:
         """Give the first Tab stop the keyboard focus, ring shown (a Popup opened from the
