@@ -702,3 +702,15 @@ def test_a_surface_that_lost_the_keyboard_draws_no_ring_and_gets_it_back_with_it
     )  # tre keeps the node focused; the ring is for the active window
     r.manager._surface_active("Dock", True)
     assert view.ring_shown(node)
+
+
+def test_a_surface_already_written_the_mode_word_is_still_watched(rig: Make) -> None:
+    """Debug Mode_Keyboard ON_DEMAND on a bar written ON_DEMAND asks for nothing new; the
+    compositor not handing it the keyboard must still end the mode."""
+    r = rig(mode_keyboard="ON_DEMAND")
+    r.mode.watch_focus = True
+    r.mode.enter()
+    r.mode.step(True)  # the Dock is written ON_DEMAND: nothing to ask
+    r.surface("Dock").window.advance(2000)
+    assert any("did not give Dock the keyboard" in w for w in r.warnings())
+    assert r.state == (None, None)
