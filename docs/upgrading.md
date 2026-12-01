@@ -91,6 +91,15 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
+## Upgrading from 0.3.0 to 0.3.1
+
+Nothing needs migrating: `tesserae-shell migrate` has no step for 0.3.1, and no key is deprecated or removed. Upgrade the package, run `tesserae-shell check`, restart the shell.
+
+* **The schema export** (`schema_version` in `tesserae-shell schema --json`) is 1.50, up from 1.49. The change is additive: the TextField key `Caret_Blink` and the theme token `motion.caret_blink` (the Default theme writes 530; `Reduced_Motion` writes 0).
+* **What can look different** in a file that did not change: the caret of a text field blinks (530 ms; write `Caret_Blink: 0` on a field, or `Motion { Caret_Blink: 0 }` in your theme, for a steady one).
+* **Shortcut mode:** F6 and Shift+F6 switch between the surfaces; Tab and Shift+Tab move between the controls inside the surface that has the keyboard. `Next_Focus` and `Previous_Focus` have no default key: if your `settings.tdl` binds Tab to `Next_Focus`, Tab still moves surface instead of control (the shell no longer needs it: use F6, or another key). A surface written `Keyboard: ON_DEMAND` now takes the keyboard from the application in front when the mode starts.
+* **The engine pin** is unchanged: `tesserae-engine>=0.6.13,<0.7`.
+
 ## Upgrading from 0.2.0 to 0.3.0
 
 Nothing needs migrating: `tesserae-shell migrate` has no step for 0.3.0, and no key is deprecated or removed. Upgrade the package, run `tesserae-shell check`, restart the shell.
