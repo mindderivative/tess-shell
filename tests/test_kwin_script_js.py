@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from tess_shell.services.control import INTERFACE, NAME, PATH
-from tess_shell.services.kwin_package import ACTIONS, action_script, main_script
+from tess_shell.services.kwin_package import ACTIONS, POINTER_ACTION, action_script, main_script
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -398,3 +398,35 @@ def test_a_shell_surface_that_took_the_keyboard_leaves_the_application_window_ac
         """
     )
     assert out == [["app"], ["app"], ["other"], []]
+
+
+def test_the_pointer_action_activates_the_topmost_application_window_under_the_pointer() -> None:
+    import os
+
+    code = r"""
+    const vm = require("node:vm");
+    const win = (name, x, o) => Object.assign({ name, frameGeometry: { x, y: 0, width: 100, height: 100 },
+        skipTaskbar: false, specialWindow: false, minimized: false, normalWindow: true, dialog: false }, o);
+    const catcher = win("catcher", 0, { skipTaskbar: true, width: 0 });
+    const under = win("under", 0, {});
+    const top = win("top", 50, {});                       // above `under`, covers x >= 50
+    const hidden = win("hidden", 50, { minimized: true });
+    const dock = win("dock", 0, { specialWindow: true });
+    const workspace = { cursorPos: { x: JSON.parse(process.env.X), y: 10 }, activeWindow: null,
+        stackingOrder: [under, top, hidden, dock, catcher] };
+    vm.runInNewContext(process.env.TEXT, { workspace });
+    console.log(JSON.stringify(workspace.activeWindow && workspace.activeWindow.name));
+    """
+    got = {}
+    for x in ("20", "70", "500"):
+        done = subprocess.run(
+            [NODE or "node", "-e", code],
+            env={**os.environ, "TEXT": action_script(POINTER_ACTION, ""), "X": x},
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        assert done.returncode == 0, done.stderr
+        got[x] = json.loads(done.stdout)
+    # the shell's own surface, a dock and a minimised window are not application windows
+    assert got == {"20": "under", "70": "top", "500": None}

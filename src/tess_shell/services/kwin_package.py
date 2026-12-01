@@ -30,6 +30,7 @@ PACKAGE_ID = "tesserae-shell-kwin"
 RULE_ID = "tesserae-shell-surfaces"
 RULE_DESCRIPTION = "Tesserae Shell: surfaces above Plasma panels"
 ACTIONS = ("activate", "minimize", "close")
+POINTER_ACTION = "activate-pointer"  # no window id: the window under the pointer
 PLACEHOLDER = "__WINDOW_ID__"
 _UUID = re.compile(r"^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$")
 _VERSION = re.compile(r"^KWin version:\s*(\S+)", re.MULTILINE)
@@ -132,6 +133,8 @@ def valid_window_id(window_id: object) -> bool:
 
 def action_script(kind: str, window_id: str) -> str:
     """The text of the one-shot script for ``kind`` on the window ``window_id``."""
+    if kind == POINTER_ACTION:
+        return (kwin_folder() / "actions" / f"{kind}.js").read_text(encoding="utf-8")
     if kind not in ACTIONS:
         raise ValueError(f"no such window action: {kind!r}")
     if not valid_window_id(window_id):
