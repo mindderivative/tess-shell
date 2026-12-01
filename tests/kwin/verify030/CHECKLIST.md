@@ -64,7 +64,7 @@ Sections A to I below are the first run's list: only what you did not pass last 
 
 ## D. Launcher (needs: `main` running)
 
-* D1 Click `Apps` in the top bar. Expect: a panel with a search field in the middle of the screen and the first fake applications `Kit App 01 ...`; the field has the keyboard at once (a caret is shown, no click needed; it does not blink: the shell does not ask for it). Picture: `expected/launcher.png`.
+* D1 Click `Apps` in the top bar. Expect: a panel with a search field in the middle of the screen and the first fake applications `Kit App 01 ...`; the field has the keyboard at once (the caret blinks about every half second, 530 ms on and 530 ms off, and is solid while you type; it is steady only under reduced motion). Picture: `expected/launcher.png`.
 * D2 Type `kit app 07`. Expect: the list narrows to `Kit App 07`; the first row is marked.
 * D3 Press Down, Up, Tab. Expect: Down/Up move the mark; Tab keeps the keyboard in the field (it does not move into the list) **(recheck)**.
 * D4 Press Enter. Expect: the panel hides; in T2 `cat work/launched.txt` shows a line `started: 07` (the fake application ran) **(recheck of Enter)**.
