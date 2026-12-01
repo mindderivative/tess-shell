@@ -432,3 +432,8 @@ The release in short (every change is listed below, newest last). A bug-fix rele
 - Under KWin, the click that closes a Launcher (the Applications Panel's click-away) now also makes the application window under the pointer the active one, so it has the keyboard at the first click (owner's request, run 1 D5). The click itself still does not reach the window: Wayland shows it only to the shell's catcher. A one-shot KWin script (`actions/activate-pointer.js`, no window id) does it; tests: stub test of the script and a two-output private-KWin test with an application window on the other output.
 - The caret of a text field blinks, 530 ms on and off (owner's decision; the Windows default), set by the new theme token `motion.caret_blink` (`Motion { Caret_Blink: 530 }` in the Default theme; `0` is steady, and so is reduced motion). A theme can change it. tre's own default is a steady caret; the shell never asked for a blink.
 - Kit: D1 expects the caret to blink (530 ms).
+
+## Unreleased
+
+- Engine pin `tesserae-engine>=0.6.14,<0.7` (tre 0.6.14: Vello 0.4, key events on a layer surface carry the held modifiers, `Window.outline_when_inactive`, menubar roles). The shell's held-modifier workaround stays. The ring test now allows the two pixels of 270 000 that the new rasteriser rounds one level apart between its path and SVG routes at scale 1.5. The kit dry run (`dryrun_verify030.py`) runs the kit's `venv-main`.
+
