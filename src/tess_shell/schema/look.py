@@ -62,7 +62,7 @@ def token_kind(path: tuple[str, ...]) -> str | None:
     if group == "type":
         return _TYPE_LEAF.get(leaf)
     if group == "motion":
-        return "number" if path[1:2] == ("duration",) else None
+        return "number" if path[1:2] in (("duration",), ("caret_blink",)) else None
     return None
 
 
@@ -222,7 +222,7 @@ def _effective(theme: ThemeDef, appearance: Appearance) -> dict[str, Token]:
             del tokens["color.accent"]
     if appearance.reduced_motion:
         for path, token in list(tokens.items()):
-            if path.startswith("motion.duration."):
+            if path.startswith("motion.duration.") or path == "motion.caret_blink":
                 tokens[path] = Token(tess_dl.Number(0, "0"), token.origin)
     return tokens
 

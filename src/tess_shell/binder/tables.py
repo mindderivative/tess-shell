@@ -471,6 +471,7 @@ _ROWS["TextField.input"] = BlockRow(
         "Show_Whitespace": _k("show_whitespace", "bool"),
         "Wrap": _k("wrap", "enum", "WORD", "NONE"),
         "Read_Only": _k("read_only", "bool"),
+        "Caret_Blink": _k("caret_blink", "number"),
         "Max_Length": _k("max_length", "max_length"),
         "Password": _k("obscured", "bool"),
         "Label": _COMMON["Label"],

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.49",
+  "schema_version": "1.50",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -26012,6 +26012,32 @@
           "tokens": [],
           "preferred_tokens": []
         },
+        "Caret_Blink": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "Milliseconds the text caret is on, then off; 0 keeps it steady. The theme's $motion.caret_blink (530, the Windows default) when not written; reduced motion makes it steady.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Content",
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null,
+          "tokens": [
+            "type",
+            "shape",
+            "space",
+            "density",
+            "state",
+            "scrollbar",
+            "elevation",
+            "motion"
+          ],
+          "preferred_tokens": []
+        },
         "Max_Length": {
           "kind": "whole",
           "choices": null,
@@ -28872,6 +28898,19 @@
         "ref": "$motion.duration.long",
         "default": "400",
         "doc": "A long animation, in milliseconds.",
+        "modes": [
+          "reduced_motion"
+        ],
+        "min": null,
+        "max": null,
+        "step": null,
+        "unit": null
+      },
+      "caret_blink": {
+        "kind": "number",
+        "ref": "$motion.caret_blink",
+        "default": "530",
+        "doc": "How long the text caret of a text field is on, then off, in milliseconds; 0 keeps it steady (so does reduced motion). 530 follows the Windows default.",
         "modes": [
           "reduced_motion"
         ],
