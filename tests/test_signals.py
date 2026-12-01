@@ -6,7 +6,7 @@ from typing import NoReturn
 
 import pytest
 
-from tess_shell.signals import EarlyStop, LoopStopper, SignalWatcher
+from tess_shell.signals import INSISTENCE, EarlyStop, LoopStopper, SignalWatcher
 
 
 class Forced(Exception):
@@ -44,9 +44,22 @@ def test_first_signal_stops_second_forces(
     assert changed.wait(5)
     assert log == ["stop"]
     changed.clear()
+    time.sleep(INSISTENCE + 0.1)
     signal.raise_signal(signal.SIGINT)
     assert changed.wait(5)
     assert log == ["stop", "force"]
+
+
+def test_a_second_signal_right_after_the_first_is_the_same_stop_not_a_forced_exit(
+    events: tuple[SignalWatcher, list[str], threading.Event],
+) -> None:
+    """Ctrl+C reaches the shell and the ``timeout`` around it, which sends SIGTERM at once."""
+    _, log, changed = events
+    signal.raise_signal(signal.SIGINT)
+    signal.raise_signal(signal.SIGTERM)
+    assert changed.wait(5)
+    time.sleep(0.2)
+    assert log == ["stop"]
 
 
 def test_close_restores_handlers() -> None:
@@ -143,6 +156,9 @@ def test_a_second_signal_of_the_start_forces_so_a_start_that_hangs_can_be_interr
 ) -> None:
     hold, log = early
     signal.raise_signal(signal.SIGTERM)
+    signal.raise_signal(signal.SIGTERM)  # at once: the same stop twice, not an insistence
+    assert log == []
+    time.sleep(INSISTENCE + 0.1)
     with pytest.raises(SystemExit):
         signal.raise_signal(signal.SIGTERM)
     assert log == ["force"]
@@ -191,6 +207,7 @@ def test_the_watcher_acts_on_a_signal_the_start_held_as_the_first_and_restores_t
         watcher.start(hold)
         assert changed.wait(5) and log == ["stop"]  # the held one is the first signal
         changed.clear()
+        time.sleep(INSISTENCE + 0.1)
         signal.raise_signal(signal.SIGINT)  # so the next one forces
         assert changed.wait(5) and log == ["stop", "force"]
     finally:
