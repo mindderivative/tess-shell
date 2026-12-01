@@ -21,6 +21,7 @@ does not hold.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -86,11 +87,21 @@ class HeldModifiers:
     never report the held modifiers on a key event (``event.ctrl``, ``event.shift`` ... are always
     false there; only toplevel windows get them from the compositor), so Shift+F6 looked like F6
     and a chord such as Ctrl+Alt+Shift+F11 never matched. A key the compositor did not show this
-    window (a modifier pressed while another window had the keyboard) is not held: ``clear`` runs
-    when the window loses the keyboard. What an event itself says counts too."""
+    window (a modifier pressed while another window had the keyboard) is not held. What an event
+    itself says counts too.
 
-    def __init__(self) -> None:
+    One set for every surface of the shell: the keyboard moves from surface to surface while a key
+    is held (Shift+F6 three times), and the next surface never saw Shift go down. A hand-over (one
+    surface loses the keyboard and another gains it within ``HANDOVER_S``) keeps the set; the
+    keyboard being away longer (another window had it) forgets it, since a key released there
+    would never be seen."""
+
+    HANDOVER_S = 0.3
+
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._held: set[str] = set()
+        self._clock = clock
+        self._lost_at: float | None = None
 
     def press(self, key: object) -> None:
         if (name := MODIFIER_KEYS.get(str(key))) is not None:
@@ -102,6 +113,14 @@ class HeldModifiers:
 
     def clear(self) -> None:
         self._held.clear()
+
+    def keyboard_lost(self) -> None:
+        self._lost_at = self._clock()
+
+    def keyboard_gained(self) -> None:
+        lost, self._lost_at = self._lost_at, None
+        if lost is not None and self._clock() - lost > self.HANDOVER_S:
+            self._held.clear()
 
     def read(self, event: Any) -> tuple[bool, bool, bool, bool]:
         """``(ctrl, alt, shift, meta)`` for ``event``."""
@@ -505,7 +524,13 @@ class ModeDriver:
         if hook is None:
             return False
         logger.debug(f"shortcut mode: key {chord} -> {action}")
+        before = self.machine.state.focus
         hook()
+        if chord.key == "Tab" and before is not None and self.machine.state.focus != before:
+            # tre moved the focus to the next control inside the surface before this listener ran
+            # (its Tab traversal cannot be cancelled); the keyboard is leaving that surface, so
+            # that control's ring is not shown for the moment until the compositor takes it away
+            self.window_active(before, False)
         stop = getattr(event, "stop", None)
         if callable(stop):
             stop()

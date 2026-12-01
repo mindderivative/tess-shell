@@ -2066,7 +2066,12 @@ class SurfaceManager:
     def _surface_active(self, name: str, active: bool) -> None:
         """The OS gave a surface of ours the keyboard focus (``active``), or took it away."""
         logger.debug(f"surface {name}: keyboard {'gained' if active else 'lost'}")
-        self.mode.modifiers.clear()  # a key released while another window had the keyboard
+        # a key released while another window had the keyboard is never seen: forget the held keys
+        # unless the keyboard went from one surface of the shell to another
+        if active:
+            self.mode.modifiers.keyboard_gained()
+        else:
+            self.mode.modifiers.keyboard_lost()
         self.mode.window_active(name, active)
         if active:
             self.focused = name

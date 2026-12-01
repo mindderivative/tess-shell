@@ -173,6 +173,7 @@ class Wire:
     focused: bool = False
     override: bool | None = None
     ring_suspended: bool = False  # the window lost the keyboard: the ring is hidden, not lost
+    window_inactive: bool = False  # its window does not have the keyboard now
     label: str = ""  # the block's id, for the log line of a focus change
     focus_to: Wire | None = None
     # the keyboard's share of the states: ``active`` is a menu row the arrow keys are on (it shows
@@ -392,6 +393,13 @@ class Wire:
             visible = bool(getattr(event, "focus_visible", False))
             if self.override is not None:
                 visible = self.override
+            if visible and self.window_inactive:
+                # focus given while the window has no keyboard (tre's Tab traversal ran in the
+                # surface the keyboard was leaving; a surface the mode moves to before the
+                # compositor hands it over): the ring comes with the keyboard, not before
+                self.set_focused(False)
+                self.ring_suspended = True
+                return
             logger.debug(
                 f"focus: {self.label} {tre.get('label') or ''!r} "
                 f"({'ring' if visible else 'no ring'})"
@@ -413,6 +421,7 @@ class Wire:
         while its window is inactive, so a ring the keyboard moved there would stay drawn on every
         surface that ever had the keyboard; it is hidden while the window is inactive and comes
         back with it (a focus that moved or a click in between ends the pending return)."""
+        self.window_inactive = not active
         if not active and self.focused:
             self.set_focused(False)
             self.ring_suspended = True

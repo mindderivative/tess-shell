@@ -256,6 +256,13 @@ class Input:
     def key(self, name: str) -> None:
         self._send(f"key {KEYS[name]}")
 
+    def down(self, name: str) -> None:
+        """Hold a key until ``up``."""
+        self._send(f"down {KEYS[name]}")
+
+    def up(self, name: str) -> None:
+        self._send(f"up {KEYS[name]}")
+
     def chord(self, *names: str) -> None:
         """The modifiers down in order, the last key pressed, the modifiers up."""
         *modifiers, last = names
