@@ -138,3 +138,16 @@ def test_the_readme_says_where_to_start_and_what_each_section_needs(root: Path) 
     readme = (root / "README.md").read_text()
     assert "To start at section C" in readme
     assert "global keys" in readme and "systemd/user" in readme
+
+
+def test_section_h_runs_the_main_build_and_the_other_sections_the_pypi_one(root: Path) -> None:
+    run = (root / "run.fish").read_text()
+    assert "set venv $kit/venv-main" in run and "$venv/bin/tesserae-shell run" in run
+    assert (
+        "git+https://github.com/mindderivative/tess-shell@main" in (root / "setup.fish").read_text()
+    )
+    readme = (root / "README.md").read_text()
+    assert "fish setup.fish main" in readme and "not in 0.3.0 on PyPI" in readme
+    checklist = (root / "CHECKLIST.md").read_text()
+    assert "known finding" not in checklist.lower()
+    assert "H4b" in checklist and "ctl.fish denied" in checklist

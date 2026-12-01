@@ -84,6 +84,11 @@ def test_the_mode_takes_the_keyboard_from_an_application_that_has_it(tmp_path: P
             time.sleep(2.5)  # past the wait after which the mode would have ended
             assert "key tab" not in client_log.read_text().lower()
             assert "did not give" not in shell_log.read_text()
+            # the exit key is a four-key chord: a layer window never reports the held modifiers
+            # on a key event (tre), so the shell reads them from the modifier keys' own events
+            keys.chord("Ctrl", "Alt", "Shift", "F11")
+            assert wait_for(shell_log, "shortcut mode: off", 5), shell_log.read_text()
+            assert "f11" not in client_log.read_text().lower()
         finally:
             if keys is not None:
                 keys.close()

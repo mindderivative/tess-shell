@@ -78,6 +78,39 @@ def lowest_surface(shell: ShellDef, order: Sequence[str]) -> str | None:
     return order[0] if order else None
 
 
+MODIFIER_KEYS = {"control": "ctrl", "alt": "alt", "shift": "shift", "super": "meta"}
+
+
+class HeldModifiers:
+    """The modifier keys held, read from the modifier keys' own events. tre's layer-shell windows
+    never report the held modifiers on a key event (``event.ctrl``, ``event.shift`` ... are always
+    false there; only toplevel windows get them from the compositor), so Shift+F6 looked like F6
+    and a chord such as Ctrl+Alt+Shift+F11 never matched. A key the compositor did not show this
+    window (a modifier pressed while another window had the keyboard) is not held: ``clear`` runs
+    when the window loses the keyboard. What an event itself says counts too."""
+
+    def __init__(self) -> None:
+        self._held: set[str] = set()
+
+    def press(self, key: object) -> None:
+        if (name := MODIFIER_KEYS.get(str(key))) is not None:
+            self._held.add(name)
+
+    def release(self, key: object) -> None:
+        if (name := MODIFIER_KEYS.get(str(key))) is not None:
+            self._held.discard(name)
+
+    def clear(self) -> None:
+        self._held.clear()
+
+    def read(self, event: Any) -> tuple[bool, bool, bool, bool]:
+        """``(ctrl, alt, shift, meta)`` for ``event``."""
+        return tuple(  # type: ignore[return-value]
+            name in self._held or bool(getattr(event, name, False))
+            for name in ("ctrl", "alt", "shift", "meta")
+        )
+
+
 class ModeDriver:
     """The shortcut mode of one surface manager."""
 
@@ -96,6 +129,7 @@ class ModeDriver:
         self._held: dict[int, tuple[Any, Callable[[], str]]] = {}
         self._status: dict[int, Any] = {}  # the status node of each window, by window id
         self._warned: set[str] = set()
+        self.modifiers = HeldModifiers()
 
     # -- what the files and the settings give ---------------------------------------------------
 
@@ -214,6 +248,17 @@ class ModeDriver:
                     return st.painter, host.surface.view, lambda st=st: st.keyboard
         return None, None, None
 
+    def window_active(self, name: str, active: bool) -> None:
+        """The window of the surface ``name`` lost the keyboard or has it: the focus ring of its
+        blocks is drawn only while it has (the owner could not tell which surface had the keys)."""
+        m = self._m
+        views = [s.view for s in m.surfaces if s.name == name and s.view is not None]
+        for st in m.frames.states.values():
+            if st.plan.frame.name == name:
+                views += [h.surface.view for h in st.hosts.values() if h.surface.view is not None]
+        for view in views:
+            view.window_active(active)
+
     def usable(self, name: str) -> bool:
         return self._target(name)[0] is not None
 
@@ -288,8 +333,8 @@ class ModeDriver:
             if window.get("keyboard") != word:
                 self._take(window, word)
                 logger.info(f"shortcut mode: {new.focus} takes the keyboard ({word})")
-                if self.watch_focus and new.focus is not None:
-                    self._expect_keyboard(window, new.focus, word)
+            if self.watch_focus and new.focus is not None:  # also when it was written that word
+                self._expect_keyboard(window, new.focus, word)
         except (ValueError, RuntimeError) as exc:
             logger.warning(f"shortcut mode: {new.focus} cannot take the keyboard ({exc})")
 
@@ -416,13 +461,10 @@ class ModeDriver:
         and the focus goes to the next surface in ``Focus_Order`` (Shift: the previous one). In the
         mode they are Next_Focus and Previous_Focus. Ctrl, Alt and Meta with F6 are not ours. True
         when the key was used."""
-        if (
-            getattr(event, "ctrl", False)
-            or getattr(event, "alt", False)
-            or getattr(event, "meta", False)
-        ):
+        ctrl, alt, shift, meta = self.modifiers.read(event)
+        if ctrl or alt or meta:
             return False
-        forward = not getattr(event, "shift", False)
+        forward = not shift
         if not self.machine.on:
             self.enter()
             if not self.machine.on:
@@ -436,22 +478,20 @@ class ModeDriver:
 
     # -- the keys that arrive on a window ----------------------------------------------------------
 
+    def on_key_up(self, event: Any) -> None:
+        self.modifiers.release(getattr(event, "key", None))
+
     def on_key(self, event: Any) -> bool:
         """A key event on a window of the shell. While the shell is in shortcut mode, the keys the
         mode knows run their action; ``True`` when it did (the event does not go on). Escape leaves
         the mode when the Frame (the lowest level) is the surface in it; in another surface's own
         mode Escape is that surface's."""
+        self.modifiers.press(getattr(event, "key", None))
         if getattr(event, "key", None) == "f6" and self._landmark(event):
             return True
         if not self.machine.on:
             return False
-        chord = chord_of(
-            getattr(event, "key", None),
-            bool(getattr(event, "ctrl", False)),
-            bool(getattr(event, "alt", False)),
-            bool(getattr(event, "shift", False)),
-            bool(getattr(event, "meta", False)),
-        )
+        chord = chord_of(getattr(event, "key", None), *self.modifiers.read(event))
         if chord is None:
             return False
         action = self.keys.get(chord)
