@@ -193,6 +193,19 @@
       },
       "style": {},
       "tooltip": null,
+      "source": {
+       "file": "Shells/Main_Shell.tdl",
+       "line": 19,
+       "column": 21,
+       "path": [
+        0,
+        2,
+        0,
+        5,
+        0
+       ]
+      },
+      "opens": [],
       "children": [
        {
         "type": "block",
@@ -214,6 +227,21 @@
         },
         "style": {},
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 25,
+         "column": 29,
+         "path": [
+          0,
+          2,
+          0,
+          5,
+          0,
+          4,
+          0
+         ]
+        },
+        "opens": [],
         "children": []
        },
        {
@@ -230,6 +258,21 @@
         "props": {},
         "style": {},
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 26,
+         "column": 29,
+         "path": [
+          0,
+          2,
+          0,
+          5,
+          0,
+          4,
+          1
+         ]
+        },
+        "opens": [],
         "children": []
        },
        {
@@ -258,6 +301,21 @@
          }
         },
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 27,
+         "column": 29,
+         "path": [
+          0,
+          2,
+          0,
+          5,
+          0,
+          4,
+          2
+         ]
+        },
+        "opens": [],
         "children": []
        },
        {
@@ -281,6 +339,21 @@
         },
         "style": {},
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 28,
+         "column": 29,
+         "path": [
+          0,
+          2,
+          0,
+          5,
+          0,
+          4,
+          3
+         ]
+        },
+        "opens": [],
         "children": []
        }
       ]
@@ -507,6 +580,19 @@
       },
       "style": {},
       "tooltip": null,
+      "source": {
+       "file": "Shells/Main_Shell.tdl",
+       "line": 17,
+       "column": 28,
+       "path": [
+        0,
+        2,
+        0,
+        4,
+        0
+       ]
+      },
+      "opens": [],
       "children": [
        {
         "type": "module",
@@ -525,6 +611,21 @@
         },
         "common": {},
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 17,
+         "column": 64,
+         "path": [
+          0,
+          2,
+          0,
+          4,
+          0,
+          1,
+          0
+         ]
+        },
+        "opens": [],
         "children": []
        }
       ]
@@ -591,6 +692,19 @@
       },
       "style": {},
       "tooltip": null,
+      "source": {
+       "file": "Shells/Main_Shell.tdl",
+       "line": 26,
+       "column": 28,
+       "path": [
+        0,
+        2,
+        1,
+        6,
+        0
+       ]
+      },
+      "opens": [],
       "children": []
      }
     ],
@@ -670,6 +784,21 @@
         "props": {},
         "style": {},
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 33,
+         "column": 58,
+         "path": [
+          0,
+          2,
+          2,
+          4,
+          0,
+          1,
+          0
+         ]
+        },
+        "opens": [],
         "children": []
        }
       ]
@@ -718,6 +847,19 @@
         },
         "style": {},
         "tooltip": null,
+        "source": {
+         "file": "Shells/Main_Shell.tdl",
+         "line": 45,
+         "column": 28,
+         "path": [
+          0,
+          2,
+          3,
+          9,
+          0
+         ]
+        },
+        "opens": [],
         "children": [
          {
           "type": "block",
@@ -746,6 +888,21 @@
            }
           },
           "tooltip": null,
+          "source": {
+           "file": "Shells/Main_Shell.tdl",
+           "line": 45,
+           "column": 64,
+           "path": [
+            0,
+            2,
+            3,
+            9,
+            0,
+            1,
+            0
+           ]
+          },
+          "opens": [],
           "children": []
          }
         ]
@@ -815,6 +972,19 @@
        }
       },
       "tooltip": null,
+      "source": {
+       "file": "Shells/Main_Shell.tdl",
+       "line": 47,
+       "column": 59,
+       "path": [
+        0,
+        2,
+        4,
+        2,
+        0
+       ]
+      },
+      "opens": [],
       "children": []
      }
     ],

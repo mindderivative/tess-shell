@@ -65,6 +65,7 @@ A surface has `kind` (`bar`, `panel` or `frame`), `name`, `monitor`, `output`, `
 
 * `block`: `kind`, `name`, `classes`, `props`, `style` and `children`. The stylesheets' rules are already in `style`.
 * `module`: the call of a module: `module`, `name`, `label` (a placeholder: its `Label`, `Text` or `Format` when that is plain text, else its name), `params` (what the module declares as default, with what the call writes over it) and `children`. There is **no live data**: a clock shows no time, a tray no icons.
+* Every entry also has `source`: `file`, `line`, `column` and `path`, where it is written. `path` is the entry index at each level from the file's root block, which `tess_dl`'s `Document.at(path)` takes, so a block is found exactly in its file, also inside or after an `If` or a `For`, and in a Popup, a melded Panel or a strip; the picture's click can select the block in the text with it. A `block` and a `module` also have `opens`: the names of the Panels and Popups its `Show` or `Toggle` handlers and its tooltip open.
 * `if` and `for`: the condition or the list as the text written, and the blocks of the body. Which branch or how many entries is known only to the running shell.
 
 A value is plain data: a length is a number of pixels, `auto`, `expand` and the words of a key are lower-case text, a percentage is text (`"50%"`), a colour is `#RRGGBB` or `#RRGGBBAA`, a token reference is `{"token": "color.surface", "value": "#12171D"}` and a slot (`<| ... |>`) is `{"slot": "text"}`.
