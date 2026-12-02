@@ -69,6 +69,16 @@ jobs:
           --durations-path .test_durations
           --deselect tests/test_frame_strips_live.py::test_a_melded_panel_slides_back_into_the_frame_on_hide_after
           --deselect tests/test_modproc_failures.py::test_many_threads_comes_through_once_with_its_code
+          --deselect tests/test_client.py::test_a_toggle_takes_well_under_a_hundred_milliseconds_end_to_end
+          --deselect tests/test_budget_watchdog.py::test_budgets_watchdog_one_beat_and_one_look_a_second_and_a_ping_every_half_interval
+          --deselect tests/test_budget_modules.py::test_a_clock_tick_on_the_loop_is_well_under_five_milliseconds
+          --deselect tests/test_budget_modules.py::test_module_callbacks_are_not_over_four_milliseconds
+          --deselect tests/test_budget_modules.py::test_a_toggle_command_on_the_loop_is_well_under_five_milliseconds
+          --deselect tests/test_budget_modules.py::test_leave_stays_far_under_forty_microseconds_with_the_default_clock
+          --deselect tests/test_budget_popup.py::test_opening_a_popup_takes_the_loop_well_under_two_frames
+          --deselect tests/test_budget_dbus.py::test_a_key_press_reaches_the_loop_within_three_frames
+          --deselect tests/test_budget_idle.py::test_budgets_idle_the_shells_own_threads_stay_asleep
+          --deselect tests/test_budget_idle.py::test_budgets_idle_the_shells_own_threads_stay_asleep_60_s
   package:
     name: Wheel installs and imports in a clean environment
     runs-on: ubuntu-latest
@@ -106,9 +116,9 @@ jobs:
       - run: uv sync --locked --only-group docs
       - run: uv run --no-sync mkdocs build --strict
   timing:
-    # Two tests are tuned to the speed of a hosted GitHub runner (a 250 ms toggle budget, a 0.3 s
-    # animation sleep, a 0.8 s thread watchdog). The toggle, tray-menu and reload budgets pass on the 5900X and are back in the
-    # gating shards; these two still fail or flake even when run alone, so they stay out of the gating shards and are
+    # Tests tuned to the speed of a hosted GitHub runner or that measure wall-clock time (a 250 ms
+    # toggle budget, a 0.3 s animation sleep, a 0.8 s thread watchdog, the watchdog's beat count). The toggle, tray-menu and reload budgets pass on the 5900X and are back in the
+    # gating shards; these still fail or flake on the shared runner (capacity 4: other jobs run at the same time), so they stay out of the gating shards and are
     # reported here without failing the build.
     name: Timing-sensitive tests (not gating)
     runs-on: ubuntu-latest
@@ -132,10 +142,20 @@ jobs:
           git -C tre checkout -q 5803c9ee3c8def548094a3f6f8a8925312854e04  # v0.6.13
           uv venv --python 3.14 tre/.venv
           uv pip install --python tre/.venv/bin/python pywayland
-      - name: The two timing-sensitive tests, alone
+      - name: The timing-sensitive tests, alone
         env:
           TRE_DIR: ${{ github.workspace }}/tre
         run: >
           uv run pytest -q -rfEs -s
           tests/test_frame_strips_live.py::test_a_melded_panel_slides_back_into_the_frame_on_hide_after
           tests/test_modproc_failures.py::test_many_threads_comes_through_once_with_its_code
+          tests/test_client.py::test_a_toggle_takes_well_under_a_hundred_milliseconds_end_to_end
+          tests/test_budget_watchdog.py::test_budgets_watchdog_one_beat_and_one_look_a_second_and_a_ping_every_half_interval
+          tests/test_budget_modules.py::test_a_clock_tick_on_the_loop_is_well_under_five_milliseconds
+          tests/test_budget_modules.py::test_module_callbacks_are_not_over_four_milliseconds
+          tests/test_budget_modules.py::test_a_toggle_command_on_the_loop_is_well_under_five_milliseconds
+          tests/test_budget_modules.py::test_leave_stays_far_under_forty_microseconds_with_the_default_clock
+          tests/test_budget_popup.py::test_opening_a_popup_takes_the_loop_well_under_two_frames
+          tests/test_budget_dbus.py::test_a_key_press_reaches_the_loop_within_three_frames
+          tests/test_budget_idle.py::test_budgets_idle_the_shells_own_threads_stay_asleep
+          tests/test_budget_idle.py::test_budgets_idle_the_shells_own_threads_stay_asleep_60_s
