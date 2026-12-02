@@ -446,4 +446,5 @@ The release in short: a dependency release. The shell now requires `tesserae-eng
 
 - The documentation site is user and API documentation only: the design notes (`docs/design/`, the vault export, and `tools/sync_docs.py`) moved to their own repository, tess-shell-design; links to them are external. New generated pages: `reference/tdl.md` (every root, block, key, choice, default, event, action, token and settings key, from the schema export) and `api/python-api.md` (the public Python, from the docstrings), both checked by `tests/test_guide_tables.py` like the guide's tables.
 - CI moved to Forgejo: `.github/workflows/ci.yml` is gone and the release workflow no longer calls it (a tag is created only after Forgejo CI is green); GitHub runs only the release and docs workflows. Tests and infrastructure only.
+- Performance budgets (docs for tests/perf only): the 2026-12-02 reading's two misses (B01 with a seconds Clock, B12 `toggle Launcher` p99) are recorded with their causes in `tests/perf/budgets.md`, and why B08 and part of B16 are not measured. No budget number changed.
 
