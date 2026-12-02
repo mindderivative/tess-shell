@@ -8,9 +8,8 @@ How the repository is laid out and how to build, test and document a change. Tes
 |---|---|
 | `src/tess_shell/` | The package. `cli.py` is the command line, `app.py` the start and stop sequences, `config/` the configuration folder, settings and registry, `files/` and `schema/` the reading and checking of TDL files, `model/` and `binder/` the typed tree and its binding to tre, `surfaces/` Bar, Panel, Popup and Frame, `modules/` the module host, `services/` D-Bus, audio, KWin and the portal, `migrate/` the `migrate` command, `shipped/` the modules, themes, stylesheets and icons the package ships. |
 | `tests/` | The test suite, with fakes of the desktop services (`fake_*.py`), the private compositor helper (`sway.py`), the guide's table generator (`guide_tables.py`) and, in `kwin/` and `perf/`, hand-check kits and measurements that the default run leaves out. |
-| `docs/` | This site, written by hand: the overview, `guide/`, `reference/` and the other pages. |
-| `docs/design/` | The design notes, **generated**; see below. |
-| `tools/` | `sync_docs.py` (the export into `docs/design/`) and the maintainer's repository helpers. |
+| `docs/` | This site: the overview, `guide/`, `reference/`, `api/` and the other pages. |
+| `tools/` | The maintainer's repository helpers. |
 | `.github/workflows/` | `ci.yml`, `docs.yml` and `release.yml`. |
 | `pyproject.toml`, `uv.lock` | The package, its dependency ranges, and the locked environment. |
 | `CHANGELOG.md`, `README.md`, `NOTICE` | Release notes, the front page, and the licences of what is shipped or required. |
@@ -52,14 +51,14 @@ A change is done when the changelog says so: add a line under *Unreleased* in `C
 
 There are two kinds of page under `docs/`:
 
-* **Hand-written pages** (everything outside `docs/design/`) describe what the code does today. The guide's pages (`docs/guide/`) take their tables of keys, defaults, tokens, settings, commands and exit codes from the code. They sit between `<!-- BEGIN generated: NAME -->` and `<!-- END generated: NAME -->` markers, and every example under `docs/guide/examples/` is a real configuration folder that a test runs through `check`. After a change that affects them, regenerate:
+* **Hand-written pages** describe what the code does today. The guide's pages (`docs/guide/`) take their tables of keys, defaults, tokens, settings, commands and exit codes from the code. They sit between `<!-- BEGIN generated: NAME -->` and `<!-- END generated: NAME -->` markers, and every example under `docs/guide/examples/` is a real configuration folder that a test runs through `check`. After a change that affects them, regenerate:
 
   ```sh
   env -u WAYLAND_DISPLAY -u DISPLAY uv run python -m tests.guide_tables
   ```
 
-  `tests/test_guide_tables.py` and `tests/test_guide_examples.py` fail if a page or an example is out of date. Do not edit between the markers; the marker names are listed in the docstring of `tests/guide_tables.py`. The [examples](examples.md) page lists the example folders.
-* **The design notes** (`docs/design/`) are the maintainer's Obsidian vault, exported by `tools/sync_docs.py` and replaced each time. Edit nothing there: a change to a design belongs in the vault, so tell the maintainer what is wrong or missing. The vault is the design record, and the code is the source of what is true today; where they differ, the pages outside `docs/design/` say what the code does.
+  The TDL reference (`docs/reference/tdl.md`) and the Python API page (`docs/api/python-api.md`) are generated entirely the same way, from the schema export and the docstrings. `tests/test_guide_tables.py` and `tests/test_guide_examples.py` fail if a page or an example is out of date. Do not edit between the markers; the marker names are listed in the docstring of `tests/guide_tables.py`. The [examples](examples.md) page lists the example folders.
+* **The design notes** are the maintainer's Obsidian vault, kept in its own repository (tess-shell-design, private, not part of this site). A change to a design belongs there, so tell the maintainer what is wrong or missing; the code is the source of what is true today, and these pages say what the code does.
 
 Build the site as CI does (a broken link or anchor fails it):
 

@@ -76,7 +76,7 @@ Inside a surface you put **blocks** (text, images, icons, boxes, buttons) and **
 | Look up a block, key or setting | [Surfaces](guide/surfaces.md), [Modules](guide/modules.md), [Settings](guide/settings.md) |
 | Write a module | [Writing a module](guide/writing-a-module.md) and the [Module API](api/module-api.md) |
 | Understand a message | [Messages](reference/messages.md) and [Troubleshooting](guide/troubleshooting.md) |
-| Know how it works | [Architecture](architecture.md) and the [Design](design/index.md) record |
+| Know how it works | [Architecture](architecture.md); the design record is a separate repository (design vault, private, not part of this site) |
 | Upgrade | [Upgrading](upgrading.md) |
 
 ## How it fits together

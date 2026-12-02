@@ -5,8 +5,8 @@ site_description: >-
 site_url: https://mindderivative.github.io/tess-shell/
 repo_url: https://github.com/mindderivative/tess-shell
 repo_name: mindderivative/tess-shell
-# docs/ is the documentation site, written by hand; docs/design/ is the design vault's export
-# (tools/sync_docs.py), overwritten each time, so there is no "edit this page" link.
+# docs/ is the documentation site: user guide, reference and API (the design notes are a
+# separate repository and are not published here).
 docs_dir: docs
 
 theme:
@@ -26,15 +26,6 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
-  # the design notes' front matter (docs/design/) has status: draft, review, accepted, stable or superseded; Material
-  # shows it as an icon beside the page in the navigation, labelled by extra.status below
-  icon:
-    status:
-      draft: material/pencil-circle
-      review: material/eye-circle
-      accepted: material/check-circle
-      stable: material/shield-check
-      superseded: material/archive
   features:
     - navigation.instant
     - navigation.tracking
@@ -44,18 +35,9 @@ theme:
     - content.code.copy
     - search.suggest
 
-extra:
-  status:
-    draft: Draft
-    review: In review
-    accepted: Accepted
-    stable: Stable
-    superseded: Superseded
-
 plugins:
   - search
-  - awesome-nav # the navigation is docs/.nav.yml; the Design section lists its folder by itself
-  - gh-admonitions # the export writes GitHub alerts (> [!NOTE]); this makes them admonitions
+  - awesome-nav # the navigation is docs/.nav.yml
 
 markdown_extensions:
   - toc:

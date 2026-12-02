@@ -176,7 +176,7 @@ Module {
 * A `<| ... |>` is a slot: an expression whose value the layout shows and keeps up to date. `params.name` is a param; `greeting` is a value the Python sent.
 * In the Python file the class has the module's name, `start` runs once, and `self.ctx.send("greeting", text)` sends a value to every use. `self.ctx.on_tick("minute", fn)` calls `fn` at the start of every minute. The module's `@action` methods are what `On_Click { Action: Call, Target: "Module.action" }` and `tesserae-shell call` run.
 
-This page stops at the shape of a module. [Writing a module](writing-a-module.md) shows how to write one, the [Module API](../api/module-api.md) lists what its Python can call, and the design record has the [Module File](../design/41%20TDL%20Reference/Module%20File.md) reference.
+This page stops at the shape of a module. [Writing a module](writing-a-module.md) shows how to write one, the [Module API](../api/module-api.md) lists what its Python can call, and the design record has the [Module File](../reference/tdl.md#module) reference.
 
 You can also use a module by file path instead of by name: `Import: ../Modules/Greeting/Greeting_Module.tdl` in place of the `Greeting { }` line, with a path relative to the shell file. Another shell file is imported in a `Monitor`'s `Children` ([Surfaces](surfaces.md#a-shell-in-several-files)).
 

@@ -71,6 +71,6 @@ A reload you ask for covers every file, not only the ones the watcher saw change
 * It does not restart the shell, so what needs a restart (above) needs `systemctl --user restart tesserae-shell` or `tesserae-shell quit` and `run`.
 * It does not roll a half-applied change back: the checks come first so that none is needed. If applying fails (an error the checks cannot see, such as one the compositor reports for a window), the shell logs `applying the reload failed; check the Bars` and the answer to `reload` says so.
 
-For the reasoning (why the checks come first, why the debounce is 200 ms, how the difference is found) read [Hot Reload](../design/40%20Specifications/Runtime/Hot%20Reload.md) in the design section; [Validation and Errors](../design/40%20Specifications/Runtime/Validation%20and%20Errors.md) has the pipeline.
+For the reasoning (why the checks come first, why the debounce is 200 ms, how the difference is found) read Hot Reload in the design section; Validation and Errors has th (design vault, private, not part of this site)e pipeline.
 
 Next: [start with your session](session.md).

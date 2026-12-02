@@ -769,7 +769,138 @@ FIXED: dict[str, Renderer] = {
     "exit-codes": block_exit_codes,
 }
 
+# -- the TDL reference and the Python API page (docs/reference/tdl.md, docs/api/python-api.md) --
+#
+# Pages of generated text only (a short introduction by hand); they say the same as the schema
+# export and the docstrings, so they cannot go stale. The guide's own tables are reused through
+# ``ref:<name>``, with the links to the guide's pages written from ``reference/``.
+
+
+def block_tdl_roots(s: dict[str, Any]) -> str:
+    out: list[str] = []
+    for name, root in s["roots"].items():
+        out += [f"### {name}", "", block_surface(s, name)]
+        if root.get("example"):
+            out += ["", "```tdl", str(root["example"]).rstrip("\n"), "```"]
+        out.append("")
+    return "\n".join(out).rstrip("\n")
+
+
+def block_tdl_blocks(s: dict[str, Any]) -> str:
+    out: list[str] = []
+    for name, block in s["blocks"].items():
+        out += [f"### {name}", "", prose(block["doc"]), ""]
+        if block.get("example"):
+            out += ["```tdl", str(block["example"]).rstrip("\n"), "```", ""]
+        marks = required_marks(block)
+        if block["keys"]:
+            out += [keys_table(block["keys"], marks), ""]
+        if block["style"]:
+            rows = [
+                (code(k), kind_text(v), default_text(v["default"]), v["doc"])
+                for k, v in block["style"].items()
+                if v.get("built", True)
+            ]
+            out += [
+                f"A `Style {{ }}` block of a {name} takes:",
+                "",
+                table(["Style key", "Value", "Default", "What it does"], rows),
+                "",
+            ]
+        if block["events"]:
+            out += [f"Events it raises: {names(block['events'])}.", ""]
+        kids = block["allowed_children"]
+        if kids:
+            out += [f"Inside it: {names(kids)}.", ""]
+        if block.get("heads") and block["heads"] != [name]:
+            out += [f"Written as: {names(block['heads'])}.", ""]
+    return "\n".join(out).rstrip("\n")
+
+
+def block_tdl_enums(s: dict[str, Any]) -> str:
+    return table(["Choice", "Values"], [(code(k), names(v)) for k, v in s["enums"].items()])
+
+
+def block_tdl_settings(s: dict[str, Any]) -> str:
+    out: list[str] = []
+    for section in s["settings"]:
+        out += [f"### {section}", "", block_settings(s, section), ""]
+    return "\n".join(out).rstrip("\n")
+
+
+def _from_the_reference(text: str) -> str:
+    """The guide's relative links, as they are written from a page of ``reference/``."""
+    return re.sub(r"\]\((?!https?:|#|\.\./|/)([A-Za-z0-9_-]+\.md)", r"](../guide/\1", text)
+
+
+def block_ref(s: dict[str, Any], name: str) -> str:
+    return _from_the_reference(render(name, s).strip("\n"))
+
+
+PUBLIC_API: tuple[tuple[str, str], ...] = (
+    ("tess_shell", "The names a module imports"),
+    ("tess_shell.preview", "The preview model"),
+    ("tess_shell.schema.export", "The schema export"),
+)
+PUBLIC_FUNCTIONS = {
+    "tess_shell.preview": ("preview", "list_shells"),
+    "tess_shell.schema.export": ("schema_dict", "schema_json"),
+}
+
+
+def _signature(obj: Any) -> str:
+    import inspect
+
+    try:
+        shown = str(inspect.signature(obj))
+    except TypeError, ValueError:
+        return "()"
+    return re.sub(r"'([A-Za-z_][A-Za-z0-9_.\[\], |]*)'", r"\1", shown)  # postponed annotations
+
+
+def _doc(obj: Any) -> str:
+    import inspect
+
+    return prose(inspect.getdoc(obj) or "").strip()
+
+
+def block_python_api(_: dict[str, Any]) -> str:
+    import importlib
+    import inspect
+
+    out: list[str] = []
+    for module_name, title in PUBLIC_API:
+        module = importlib.import_module(module_name)
+        out += [f"## {title}", "", f"`{module_name}`", ""]
+        if module_name in PUBLIC_FUNCTIONS:
+            public = list(PUBLIC_FUNCTIONS[module_name])
+        else:
+            public = [n for n in module.__all__ if n != "__version__"]
+        for name in public:
+            obj = getattr(module, name)
+            if inspect.isclass(obj):
+                out += [f"### class {name}", "", _doc(obj), ""]
+                for member, value in sorted(vars(obj).items()):
+                    if member.startswith("_") or not callable(value):
+                        continue
+                    out += [f"#### {name}.{member}{_signature(value)}", "", _doc(value), ""]
+            else:
+                out += [f"### {name}{_signature(obj)}", "", _doc(obj), ""]
+    return "\n".join(out).rstrip("\n")
+
+
+FIXED.update(
+    {
+        "tdl-roots": block_tdl_roots,
+        "tdl-blocks": block_tdl_blocks,
+        "tdl-enums": block_tdl_enums,
+        "tdl-settings": block_tdl_settings,
+        "python-api": block_python_api,
+    }
+)
+
 PARAMETRIC: dict[str, Callable[[dict[str, Any], str], str]] = {
+    "ref": block_ref,
     "surface": block_surface,
     "module": block_module,
     "settings": block_settings,
@@ -815,6 +946,15 @@ def pages() -> list[Path]:
     return sorted(GUIDE.glob("*.md"))
 
 
+# the generated reference pages, outside the guide
+TDL_PAGE = REPO / "docs" / "reference" / "tdl.md"
+PYTHON_API_PAGE = REPO / "docs" / "api" / "python-api.md"
+
+
+def reference_pages() -> list[Path]:
+    return [TDL_PAGE, PYTHON_API_PAGE]
+
+
 def required_markers(schema: dict[str, Any]) -> dict[str, list[str]]:
     """The markers each page must hold, by page file name: the guide keeps a table for everything
     the schema lists, so a module or a settings section added to the code must be added to the
@@ -853,7 +993,7 @@ def write_pages(check: bool = False) -> list[Path]:
     """Write every page; with ``check`` write nothing. The pages that were or are out of date."""
     schema = schema_dict()
     changed: list[Path] = []
-    for page in pages():
+    for page in [*pages(), *reference_pages()]:
         old = page.read_text(encoding="utf-8")
         new = regenerate(old, schema)
         if new != old:

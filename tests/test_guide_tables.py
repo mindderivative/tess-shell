@@ -236,3 +236,50 @@ def test_the_commands_and_options_the_guide_names_exist() -> None:
                 if word.startswith("--"):
                     flag = word.split("=")[0].rstrip(",;")
                     assert flag in options, f"{page.name}: `{line}` names no option {flag}"
+
+
+# -- the TDL reference and the Python API page: generated pages, outside the guide ---------------
+
+REFERENCE_PAGES = g.reference_pages()
+
+
+@pytest.mark.parametrize("page", REFERENCE_PAGES, ids=lambda p: p.name)
+def test_a_generated_reference_page_is_what_the_code_says_now(page: Path) -> None:
+    text = page.read_text(encoding="utf-8")
+    assert g.stray_markers(text) == []
+    assert g.regenerate(text, SCHEMA) == text, (
+        f"{page.name} is out of date: run "
+        "`env -u WAYLAND_DISPLAY -u DISPLAY uv run python -m tests.guide_tables`"
+    )
+
+
+def test_the_tdl_reference_names_every_root_block_choice_and_settings_section() -> None:
+    text = g.TDL_PAGE.read_text(encoding="utf-8")
+    headings = set(re.findall(r"^### (.+)$", text, re.M))
+    assert set(SCHEMA["roots"]) <= headings
+    assert set(SCHEMA["blocks"]) <= headings
+    assert set(SCHEMA["settings"]) <= headings
+    for choice in SCHEMA["enums"]:
+        assert f"| `{choice}` |" in text, choice
+    for key in ("Elevation", "Auto_Hide", "Caret_Blink"):  # a few keys that were added late
+        assert f"`{key}`" in text, key
+
+
+def test_the_python_api_page_documents_every_public_name() -> None:
+    import tess_shell
+
+    text = g.PYTHON_API_PAGE.read_text(encoding="utf-8")
+    for name in tess_shell.__all__:
+        if name != "__version__":
+            assert re.search(rf"^### (class )?{name}\b", text, re.M), name
+    for name in ("preview", "list_shells", "schema_dict", "schema_json"):
+        assert re.search(rf"^### {name}\(", text, re.M), name
+
+
+def test_no_page_of_the_site_links_to_the_design_notes() -> None:
+    """The design notes are a private repository, not part of the site: no link into the old
+    folder and none to the repository (a reader of the public site cannot open it)."""
+    for page in [*(g.REPO / "docs").rglob("*.md"), g.REPO / "README.md"]:
+        text = page.read_text(encoding="utf-8")
+        assert not re.search(r"\]\((?:\.\./)*design/", text), page
+        assert not re.search(r"\]\([^)]*tess-shell-design", text), page

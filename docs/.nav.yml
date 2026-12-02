@@ -22,11 +22,12 @@ nav:
   - Examples: examples.md
   - Reference:
       - Messages: reference/messages.md
+      - The TDL Reference: reference/tdl.md
       - The Schema Export: reference/schema.md
   - API:
       - Module API: api/module-api.md
+      - Python API: api/python-api.md
       - Python Builder: api/python-builder.md
   - Architecture: architecture.md
   - Upgrading: upgrading.md
-  - Design: design
   - Contributing: contributing.md

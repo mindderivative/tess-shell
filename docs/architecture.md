@@ -1,6 +1,6 @@
 # Architecture
 
-This page explains, at the level of someone who writes shell files, what the Tesserae Shell program is, what it is made of and what happens between a file on disk and a surface on screen. It describes what the code does today. The [design notes](design/index.md) hold the reasons and the detail; the links below lead to them.
+This page explains, at the level of someone who writes shell files, what the Tesserae Shell program is, what it is made of and what happens between a file on disk and a surface on screen. It describes what the code does today. The design notes (design vault, private, not part of this site) hold the reasons and the detail; the links below lead to them.
 
 ## One process, one loop, and a process for each module of yours
 
@@ -13,7 +13,7 @@ Two rules follow, and they are the ones a module author feels:
 * **Nothing blocking on the loop.** A module's `start()` and its action methods are short; slow work goes to a thread of its own and comes back with `ctx.call_soon` ([Modules](guide/modules.md)).
 * **Python is never in layout or paint.** tre lays out and draws on its own; the shell only changes properties between frames. An idle shell draws nothing and wakes only for its own timers.
 
-Detail: [Process Model and Threading](design/20%20Architecture/Process%20Model%20and%20Threading.md) in the design notes.
+Detail: Process Model and Threading (design vault, private, not part of this site) in the design notes.
 
 ## The layers
 
@@ -70,7 +70,7 @@ From the bottom up:
 
 Dependencies point one way. The libraries know nothing of the shell, and a module never touches a tre node: it sends values, and the shell draws them.
 
-Detail: [Layers and Components](design/20%20Architecture/Layers%20and%20Components.md), [System Context](design/20%20Architecture/System%20Context.md) and [Shell Package Layout](design/20%20Architecture/Shell%20Package%20Layout.md).
+Detail: Layers and Components, System Context and Shell Package Layout. (design vault, private, not part of this site)
 
 ## How a file becomes a surface
 
@@ -80,7 +80,7 @@ Detail: [Layers and Components](design/20%20Architecture/Layers%20and%20Componen
 4. **Open surfaces.** For each surface on each monitor the shell asks tre for a layer-shell window (a Bar, Panel or Frame) or a popup window, with the geometry the file implies. A Bar also reserves its space, so windows keep clear of it.
 5. **Keep it true.** A module sends a value; the shell stores it, and only the slots that read that value are evaluated again and only the changed properties are set, together in one turn of the loop. A saved file is checked again and, if it is valid, applied by comparing the new tree with the old one by key. A reload with an error changes nothing.
 
-Detail: [Data Flow](design/20%20Architecture/Data%20Flow.md), [Render Binder Design](design/20%20Architecture/Render%20Binder%20Design.md) and [Hot Reload](design/40%20Specifications/Runtime/Hot%20Reload.md).
+Detail: Data Flow, Render Binder Design and Hot Reload. (design vault, private, not part of this site)
 
 ## The start sequence
 
@@ -100,7 +100,7 @@ flowchart TD
 
 A failure before the loop starts is printed and stops the shell with an exit code ([Exit codes](guide/command-line.md#exit-codes)): `settings.tdl` or a file with errors gives 1, a machine that cannot run it gives 2, a second shell gives 4. From the loop on, a fault is local: a surface that fails is logged and skipped, a module that raises is marked failed and the others go on. `systemd`, when it starts the shell, is told when it is ready and when it is stopping; it is told ready after the processes of your modules have started (or 10 seconds have passed). Stopping is the reverse: the surfaces close, the modules are stopped (a module of yours gets 3 seconds for `stop()` and then its process ends) and their threads joined, the registry is written once, and the lock is released ([Install and start](guide/install.md)).
 
-Detail: [Shell Start and Stop](design/40%20Specifications/Runtime/Shell%20Start%20and%20Stop.md).
+Detail: Shell Start and Stop (design vault, private, not part of this site).
 
 ## Services
 
@@ -143,5 +143,5 @@ Your files hold what you wrote and nothing the shell decided, apart from the `UI
 
 ## More
 
-* [Architecture overview in the design notes](design/20%20Architecture/20%20Architecture.md) lists every architecture note and the decisions behind them.
+* Architecture overview in the design notes (design vault, private, not part of this site) lists every architecture note and the decisions behind them.
 * [Contributing](contributing.md) shows where each of these parts is in the repository.

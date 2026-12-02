@@ -149,6 +149,6 @@ Your files are not changed. Fix the module, then run `tesserae-shell reload` (or
 * **Uninstall the package:** `uv tool uninstall tesserae-shell`, `pipx uninstall tesserae-shell` or `pip uninstall tesserae-shell`. Do `--remove` first, while the command still exists.
 * **Your data** is never removed by any of this: the configuration folder holds your files and `registry.json`, the state folder `crash.log`, the backups the shell made before it edited a file, and the recovery files. Delete them yourself when you are sure.
 
-For the reasoning see [Packaging and Session Start](../design/70%20Delivery/Packaging%20and%20Session%20Start.md) and [Crash Recovery and Watchdog](../design/60%20Quality/Crash%20Recovery%20and%20Watchdog.md) in the design section.
+For the reasoning see Packaging and Session Start and Crash Recovery and Watchdog in the (design vault, private, not part of this site) design section.
 
 Next: [security and trust](security.md).

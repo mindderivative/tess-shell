@@ -442,3 +442,7 @@ The release in short: a dependency release. The shell now requires `tesserae-eng
 
 - Engine pin `tesserae-engine>=0.6.14,<0.7` (tre 0.6.14: Vello 0.4, key events on a layer surface carry the held modifiers, `Window.outline_when_inactive`, menubar roles). The shell's held-modifier workaround stays. The ring test now allows the two pixels of 270 000 that the new rasteriser rounds one level apart between its path and SVG routes at scale 1.5. The kit dry run (`dryrun_verify030.py`) runs the kit's `venv-main`.
 
+## Unreleased
+
+- The documentation site is user and API documentation only: the design notes (`docs/design/`, the vault export, and `tools/sync_docs.py`) moved to their own repository, tess-shell-design; links to them are external. New generated pages: `reference/tdl.md` (every root, block, key, choice, default, event, action, token and settings key, from the schema export) and `api/python-api.md` (the public Python, from the docstrings), both checked by `tests/test_guide_tables.py` like the guide's tables.
+

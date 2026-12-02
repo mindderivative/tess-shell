@@ -543,18 +543,6 @@ wheels = [
 ]
 
 [[package]]
-name = "mkdocs-github-admonitions-plugin"
-version = "0.1.2"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "mkdocs" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b6/43/5f42267ee4d4e4778b95c32522f067a1f7bda2fc4b4219252bc9026a5c65/mkdocs_github_admonitions_plugin-0.1.2.tar.gz", hash = "sha256:8815244121e7c92611f82f5abf22f2fc70ee729f9ce59c71d11eba35f3c5aba2", size = 5247, upload-time = "2026-11-06T09:08:48.801Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/9d/40bd5d79bbb036b6c790a6898c6a87e41f61a0e3dbec50cbcb0213de206d/mkdocs_github_admonitions_plugin-0.1.2-py3-none-any.whl", hash = "sha256:00c8705cc2782a57dfb1d7fe8ec184f591efd1d0d87f089d8dc6619049ff7674", size = 5502, upload-time = "2026-11-06T09:08:47.705Z" },
-]
-
-[[package]]
 name = "mkdocs-material"
 version = "9.8.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1024,7 +1012,6 @@ dev = [
 docs = [
     { name = "mkdocs" },
     { name = "mkdocs-awesome-nav" },
-    { name = "mkdocs-github-admonitions-plugin" },
     { name = "mkdocs-material" },
 ]
 
@@ -1051,7 +1038,6 @@ dev = [
 docs = [
     { name = "mkdocs", specifier = ">=1.6,<2" },
     { name = "mkdocs-awesome-nav", specifier = ">=3.3.0" },
-    { name = "mkdocs-github-admonitions-plugin", specifier = ">=0.1" },
     { name = "mkdocs-material", specifier = ">=9.5" },
 ]
 

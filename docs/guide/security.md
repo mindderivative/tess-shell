@@ -1,6 +1,6 @@
 # Security and trust
 
-The shell runs as you, with your rights and none of its own. This page says what it trusts, what it checks around that trust, what it does not protect, and how to read a module before you use it. The statement the project commits to is in [The configuration folder](configuration-folder.md#trust-and-security), and the reasoning is in [Security Model](../design/60%20Quality/Security%20Model.md) in the design section; this page does not repeat them, it explains them in use.
+The shell runs as you, with your rights and none of its own. This page says what it trusts, what it checks around that trust, what it does not protect, and how to read a module before you use it. The statement the project commits to is in [The configuration folder](configuration-folder.md#trust-and-security), and the reasoning is in Security Model (design vault, private, not part of this site) in the design section; this page does not repeat them, it explains them in use.
 
 ## What is data and what is code
 
@@ -100,11 +100,11 @@ A module is a folder in `Modules/` with a layout file, `<Name>_Module.tdl`, and 
 6. **Check the folder for anything else.** Extra `.py` files, binaries, hidden files. A module needs one `.py` file and its layout.
 7. **Run it where a mistake is cheap first.** `tesserae-shell check --config-dir ~/try-shell` and `tesserae-shell run --config-dir ~/try-shell` use a folder of their own; your real folder, and your files, are not touched. Keep it `chmod go-w` so the shell does not warn.
 
-If you cannot read it, do not run it. [Modules](modules.md) and the [module contract](../design/42%20Python%20API/Module%20Contract.md) say what a module is meant to do, so that anything more stands out.
+If you cannot read it, do not run it. [Modules](modules.md) and the [module contract](../api/module-api.md) say what a module is meant to do, so that anything more stands out.
 
 ## Keeping yourself safe
 
 * Keep the folder writable by you only: `chmod -R go-w ~/.config/tesserae-shell`.
 * Run `tesserae-shell check --strict` after you add or change a module.
 
-Next: [troubleshooting](troubleshooting.md), or the full list of controls and the threats they answer in [Security Model](../design/60%20Quality/Security%20Model.md).
+Next: [troubleshooting](troubleshooting.md), or the full list of controls and the threats they answer in Security Model (design vault, private, not part of this site).

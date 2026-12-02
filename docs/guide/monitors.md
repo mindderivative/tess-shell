@@ -114,4 +114,4 @@ If a Bar you expect is missing, run `tesserae-shell status`: the `monitors:` lin
 
 > Monitor hot-plug is one of the parts confirmed by hand on a real KWin session (see [Install and start](install.md#what-has-been-checked-on-kwin)). The design notes record the monitor rules and the cases not yet tried.
 
-Next: [hot reload](hot-reload.md), or the design of the surfaces in [Surface Types](../design/40%20Specifications/Surfaces/Surface%20Types.md) and the monitor flow in [Data Flow](../design/20%20Architecture/Data%20Flow.md).
+Next: [hot reload](hot-reload.md), or the design of the surfaces in Surface Types and the monitor flow in Data Flow. (design vault, private, not part of this site)

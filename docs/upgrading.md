@@ -30,7 +30,7 @@ The shell needs Python 3.14 or newer and pins ranges of its libraries (the engin
 
 ## What a release promises
 
-The full policy is in [The command line](guide/command-line.md#versions-and-what-a-release-promises) and, with the reasoning, in the design note [Version Policy and Migration](design/70%20Delivery/Version%20Policy%20and%20Migration.md). In short:
+The full policy is in [The command line](guide/command-line.md#versions-and-what-a-release-promises) and, with the reasoning, in the design note Version Policy and Migration (design vault, private, not part of this site). In short:
 
 * **A patch** (0.x.Y) fixes things and changes no file, command or API.
 * **A minor before 1.0** (0.X.0) may change anything. Each change is in the changelog under *Changed* or *Removed*, with a `migrate` step when it touches your files.

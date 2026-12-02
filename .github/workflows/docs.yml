@@ -1,7 +1,7 @@
-# The design documentation: docs/ (the vault's generated export) built with MkDocs and deployed to
+# The documentation: docs/ (user guide, reference and API) built with MkDocs and deployed to
 # GitHub Pages, https://mindderivative.github.io/tess-shell/. A documentation update, not a
 # release: it runs when docs/, mkdocs.yml or this file change on main. `--strict` fails on a broken
-# link or an unreadable page (the same build runs in CI on every pull request, so a bad export is
+# link or an unreadable page (the same build runs in CI on every pull request, so a bad page is
 # caught before the merge). Pages is set to "Build and deployment: GitHub Actions".
 name: Deploy Docs
 

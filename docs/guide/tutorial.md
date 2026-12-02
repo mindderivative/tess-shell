@@ -678,7 +678,7 @@ Read the files from the Python outward:
 
 Save the files. You should see text like `up 3h 07m` (your own value; `12m` when the machine has been up less than an hour) just left of the clock chip, and a click on it reads the value again. The shell starts your module's Python in a process of its own, so a module that hangs or crashes cannot freeze the bar; the value can appear a moment after the bar's first paint. That process runs with your rights and is not a sandbox ([Trust and security](configuration-folder.md#trust-and-security)): write your own, or read one before you add it.
 
-The detail: [A configuration folder with a module of your own](configuration-folder.md#a-configuration-folder-with-a-module-of-your-own). The design notes hold the full contract ([Module File](../design/41%20TDL%20Reference/Module%20File.md)).
+The detail: [A configuration folder with a module of your own](configuration-folder.md#a-configuration-folder-with-a-module-of-your-own). The design notes hold the full contract ([Module File](../reference/tdl.md#module)).
 
 ## Where to go next
 
