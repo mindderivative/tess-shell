@@ -194,6 +194,8 @@ def preview(
         measure if isinstance(measure, bool) else frozenset(measure),
         look.appearance.density if look else settings.appearance.density.lower(),
         findings,
+        config,
+        overrides,
     )
     monitors: list[Json] = []
     surfaces: list[Json] = []
@@ -273,6 +275,60 @@ class _Ctx:
     measure: bool | frozenset[str] = False
     app_level: str = "compact"
     findings: list[Finding] = field(default_factory=list)
+    config: Path | None = None
+    overrides: Mapping[Path, str] | None = None
+    paths: dict[str, dict[tuple[int, int], list[int]]] = field(default_factory=dict)
+
+    def source(self, origin: Any) -> Json | None:
+        """Where a block is written: its file, the line and column of its opening and ``path``,
+        the entry index at each level from the file's root block (``tess_dl``'s ``Document.at``
+        takes it). ``None`` for a block the shell made itself."""
+        file = getattr(origin, "file", None)
+        if not file or not str(file).endswith(".tdl"):
+            return None
+        found = self._index(file).get((origin.line, origin.column))
+        return {
+            "file": file,
+            "line": origin.line,
+            "column": origin.column,
+            "path": found,
+        }
+
+    def _index(self, file: str) -> dict[tuple[int, int], list[int]]:
+        if file in self.paths:
+            return self.paths[file]
+        index: dict[tuple[int, int], list[int]] = {}
+        self.paths[file] = index
+        if self.config is None:
+            return index
+        try:
+            with overlay.overlaid(self.overrides or {}):
+                text = overlay.read_bytes(self.config / file).decode("utf-8")
+            document = tess_dl.parse(text, path=file).document
+        except OSError, UnicodeDecodeError, ValueError:
+            return index
+        if document is None:
+            return index
+
+        def walk(node: Any) -> None:
+            for group in (
+                getattr(node, "entries", ()),
+                getattr(node, "body", ()),
+                getattr(node, "else_body", None) or (),
+            ):
+                for child in group:
+                    path = getattr(child, "index_path", None)
+                    origin = getattr(child, "origin", None)
+                    if (
+                        path is not None
+                        and origin is not None
+                        and not isinstance(child, tess_dl.Property)
+                    ):
+                        index.setdefault((origin.line, origin.column), list(path))
+                        walk(child)
+
+        walk(document.root)
+        return index
 
     def measures(self, name: str) -> bool:
         """Whether the surface (or Popup) ``name`` is to be laid out."""
@@ -882,6 +938,8 @@ def _block(
             "props": {k: _plain(v, ctx) for k, v in sorted(node.props.items())},
             "style": _style(node.style, ctx),
             "tooltip": _tooltip(node.tooltip, ctx),
+            "source": ctx.source(node.origin),
+            "opens": _opens(node),
             "children": _blocks(node.children, ctx, level, sub),
         }
     if isinstance(node, m.UseNode):
@@ -897,12 +955,15 @@ def _block(
             "params": _params(node, ctx),
             "common": {k: _plain(v, ctx) for k, v in sorted(node.common.items())},
             "tooltip": _tooltip(node.tooltip, ctx),
+            "source": ctx.source(node.origin),
+            "opens": _opens(node),
             "children": _blocks(node.children, ctx, level),
         }
     if isinstance(node, m.IfNode):
         return {
             "type": "if",
             "condition": node.condition.text if node.condition else None,
+            "source": ctx.source(node.origin),
             "children": _blocks(node.body, ctx, level),
             "else": None if node.else_body is None else _blocks(node.else_body, ctx, level),
         }
@@ -910,9 +971,24 @@ def _block(
         return {
             "type": "for",
             "items": node.items.text if node.items else None,
+            "source": ctx.source(node.origin),
             "children": _blocks(node.body, ctx, level),
         }
     return None
+
+
+def _opens(node: Any) -> list[str]:
+    """The names of the Panels and Popups a block opens: the ``Target`` of an ``On_*`` handler whose
+    action is Show or Toggle, and the Popup of its tooltip."""
+    names: list[str] = []
+    for handler in getattr(node, "handlers", {}).values():
+        target = handler.args.get("Target")
+        if handler.builtin and handler.action in ("Show", "Toggle") and isinstance(target, str):
+            names.append(target)
+    ref = getattr(node, "tooltip", None)
+    if ref is not None and getattr(ref, "name", None):
+        names.append(str(ref.name))
+    return list(dict.fromkeys(names))
 
 
 def _params(node: m.UseNode, ctx: _Ctx) -> Json:

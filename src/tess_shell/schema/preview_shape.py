@@ -52,6 +52,12 @@ def describe() -> Json:
             "`placeholder` and `colors` ({fill, foreground} as #RRGGBB, after the theme and the "
             "stylesheets, when it has them); a module has `resolved` {texts, icons, "
             "placeholder} when measured",
+            "source": "every block, module call, `if` and `for` has `source` {file, line, column, "
+            "path}: where it is written (`file` as `findings` write it, the line and column of its "
+            "opening) and `path`, the entry index at each level from the file's root block "
+            "(tess_dl's `Document.at(path)` finds it, also through an If or a For); `null` for a "
+            "block the shell made itself. A block and a module call also have `opens`, the names "
+            "of the Panels and Popups its Show or Toggle handlers and its tooltip open",
             "popup": "a Popup has `open` {attach, alignment, gap, adjust, grab} and, measured, "
             "`size` {width, height} of its card: place it beside the rectangle of the block that "
             "opens it",

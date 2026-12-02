@@ -352,3 +352,106 @@ def test_measuring_stays_inside_a_loose_budget() -> None:
     for _ in range(3):
         preview(CONFIG, rich(), measure=True)
     assert (time.perf_counter() - start) / 3 < 2.0
+
+
+# -- where each block is written, and what it opens (for a View that selects by click) -----------
+
+SOURCE_SHELL = """
+Shell {
+    Monitor {
+        Name: Main
+        Index: 0
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 32
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Children {
+                            Text { Text: "one" }
+                            If <| flag |> {
+                                Text { Text: "inside the If" }
+                            } Else {
+                                Text { Text: "inside the Else" }
+                            }
+                            Text { Text: "after the If" }
+                            For item In <| items |> Key <| item |> {
+                                Rectangle { Name: Looped, Width: 4, Height: 4 }
+                            }
+                            Button { Text: "Apps", On_Click { Action: Toggle, Target: Dock } }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Dock
+                Layer: TOP
+                Anchor: [BOTTOM]
+                Width: 200
+                Height: 40
+                Children { Text { Text: "in the panel" } }
+            }
+        }
+    }
+}
+"""
+
+
+def walk_blocks(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    found: list[dict[str, Any]] = []
+    for entry in entries:
+        found.append(entry)
+        found += walk_blocks(entry.get("children", []))
+        found += walk_blocks(entry.get("else") or [])
+    return found
+
+
+def test_every_block_says_where_it_is_written_and_the_path_finds_it_in_the_file(
+    tmp_path: Path,
+) -> None:
+    import tess_dl
+
+    write_example(tmp_path, SOURCE_SHELL)
+    file = tmp_path / "Shells" / "Main_Shell.tdl"
+    data = preview(tmp_path, None, [VirtualOutput("Preview-1", 1920, 1080)]).to_dict()
+    document = tess_dl.parse(file.read_text(), path="Shells/Main_Shell.tdl").document
+    assert document is not None
+    seen: dict[str, tuple[int, int]] = {}
+    blocks = [b for s in data["surfaces"] for b in walk_blocks(s["blocks"])]
+    assert len(blocks) >= 9
+    for block in blocks:
+        source = block["source"]
+        assert source is not None and source["file"] == "Shells/Main_Shell.tdl"
+        node = document.at(tuple(source["path"]))  # exact: through the If, the For and after them
+        assert (node.origin.line, node.origin.column) == (source["line"], source["column"])
+        if block.get("name"):
+            assert node.type in (block.get("kind"), block.get("module"), "Rectangle", "Text")
+        seen[block.get("text") or block.get("name") or block["type"]] = tuple(source["path"])
+    # a block after an If and the one inside it are told apart, and the Else is its own place
+    assert seen["inside the If"] != seen["after the If"] != seen["inside the Else"]
+    assert len(set(seen.values())) == len(seen)
+
+
+def test_a_block_that_toggles_a_panel_says_which_it_opens(tmp_path: Path) -> None:
+    write_example(tmp_path, SOURCE_SHELL)
+    data = preview(tmp_path, None, [VirtualOutput("Preview-1", 1920, 1080)]).to_dict()
+    blocks = [b for s in data["surfaces"] for b in walk_blocks(s["blocks"])]
+    opening = [b for b in blocks if b.get("opens")]
+    assert [b["opens"] for b in opening] == [["Dock"]]
+    assert all(isinstance(b["opens"], list) for b in blocks if "opens" in b)
+    panel = [s for s in data["surfaces"] if s["name"] == "Dock"][0]
+    assert all(b["source"] is not None for b in walk_blocks(panel["blocks"]))
+
+
+def test_blocks_of_popups_meld_panels_and_edges_have_a_source_too() -> None:
+    data = model(rich())
+    lists: list[list[dict[str, Any]]] = [p["blocks"] for p in data["popups"]]
+    for surface in data["surfaces"]:
+        lists.append(surface["blocks"])
+        lists += [panel["blocks"] for panel in surface.get("meld_panels", [])]
+        lists += [edge["blocks"] for edge in surface.get("edges", {}).values() if "blocks" in edge]
+    blocks = [b for entries in lists for b in walk_blocks(entries)]
+    assert blocks and all(b["source"] and b["source"]["path"] is not None for b in blocks)
