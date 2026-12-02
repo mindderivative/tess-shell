@@ -24,7 +24,8 @@
 - Commit locally when a task or feature is done: short imperative subject (match `git log`), explicit file list; never `git add -A` or `git add .`.
 - After local verification push to `feat/<task-id>` or `fix/<task-id>`; never to `main`, never force-push. Open a PR and report it to `bot:Orchestrator` by Orca message.
 - Never merge (only the owner and the Orchestrator merge). Never bump a version, tag, release, publish (PyPI) or change repo visibility or settings without the owner.
-- `gh`: authenticated as `mindderivative`; use `-R mindderivative/tess-shell`; ask before any write. Issues here are public: show a draft first. No board exists; do not create one.
+- Forgejo (`http://192.168.4.202:3000`, `phil/tess-shell`) is the working repository: push and open PRs there with `fj-me`; GitHub is a one-way push mirror (no pushes, PRs or issues there).
+- CI runs on Forgejo only (`.forgejo/workflows/ci.yml`). GitHub runs only the release workflow (build, PyPI, GitHub release) and the docs Pages deploy. A release tag is created only after Forgejo CI is green on that commit.
 
 ## Environment and tests
 - Venv `~/Projects/pyDev/pyEnvs/tess-shell` (outside the repo): `UV_PROJECT_ENVIRONMENT=~/Projects/pyDev/pyEnvs/tess-shell uv sync`. Run `pytest`, `ruff`, `mypy` from its `bin/`.

@@ -10,7 +10,8 @@ How the repository is laid out and how to build, test and document a change. Tes
 | `tests/` | The test suite, with fakes of the desktop services (`fake_*.py`), the private compositor helper (`sway.py`), the guide's table generator (`guide_tables.py`) and, in `kwin/` and `perf/`, hand-check kits and measurements that the default run leaves out. |
 | `docs/` | This site: the overview, `guide/`, `reference/`, `api/` and the other pages. |
 | `tools/` | The maintainer's repository helpers. |
-| `.github/workflows/` | `ci.yml`, `docs.yml` and `release.yml`. |
+| `.forgejo/workflows/` | `ci.yml`: all the CI (Forgejo is the working repository). |
+| `.github/workflows/` | `docs.yml` (the Pages deploy) and `release.yml` (build, PyPI, GitHub release): the only workflows that run on GitHub. |
 | `pyproject.toml`, `uv.lock` | The package, its dependency ranges, and the locked environment. |
 | `CHANGELOG.md`, `README.md`, `NOTICE` | Release notes, the front page, and the licences of what is shipped or required. |
 
@@ -30,7 +31,7 @@ Commands run through `uv run`: `uv run tesserae-shell version` is the command fr
 
 ## Run what CI runs
 
-CI (`.github/workflows/ci.yml`) has four checks on a pull request: lint and types, the tests in four shards, a clean install of the wheel, and the docs build. For a change to code, run the first two locally:
+CI (`.forgejo/workflows/ci.yml`, on Forgejo) has four checks on a pull request: lint and types, the tests in four shards, a clean install of the wheel, and the docs build. For a change to code, run the first two locally:
 
 ```sh
 uv run ruff check src tests

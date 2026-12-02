@@ -1,7 +1,8 @@
 name: Release
 
-# Runs only for a `vX.Y.Z` tag the maintainer pushes. The full CI must pass on the tagged commit,
-# the build checks the tag against the built version and the changelog, then the files go to PyPI
+# Runs only for a `vX.Y.Z` tag the maintainer pushes. CI does not run here: it runs on Forgejo
+# (`.forgejo/workflows/ci.yml`), and a tag is created only after it is green on that commit. The
+# build checks the tag against the built version and the changelog, then the files go to PyPI
 # through Trusted Publishing (environment `pypi`: no stored token, the environment's reviewer
 # approves each upload), and only then is a GitHub Release made with the wheel and the sdist, so a
 # refused upload leaves no public release. The wheel is pure Python (py3-none-any); the shared
@@ -21,15 +22,8 @@ env:
   CHANGELOG: CHANGELOG.md
 
 jobs:
-  ci:
-    name: The full CI on the tagged commit
-    uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-
   build:
     name: Check and build
-    needs: ci
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
