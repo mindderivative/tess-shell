@@ -53,47 +53,56 @@ Module {
                 On_Key_Down: key
             }
             If <| has_results |> {
-                List {
-                    Name: results
-                    Label: "Results"
-                    Selected: <| selected_id |>
-                    Focusable: false
+                # the list is as high as its rows, up to what the launcher's Panel (Max_Height 400)
+                # leaves below the field; more rows than that scroll
+                ScrollBox {
+                    Name: scroller
                     Width: 456
-                    Height: <| row_count * density.row_height |>
+                    Height: <| row_count * density.row_height if row_count * density.row_height < 400 - 2 * space.step_4 - space.step_3 - density.control_height else 400 - 2 * space.step_4 - space.step_3 - density.control_height |>
                     Children {
-                        For app In <| results |> Key <| app.id |> {
-                            FlexBox {
-                                Name: Row
-                                Class: list_item
-                                Height: <| density.row_height |>
-                                Flex: HORIZONTAL
-                                Align_Items: CENTER
-                                Spacing: <| density.icon_label_gap |>
-                                On_Click { Action: launch, id: <| app.id |> }
-                                Label: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>
-                                Children {
-                                    Icon { Name: Glyph, Icon: <| app.icon |>, Size: <| params.icon_size |> }
+                        List {
+                            Name: results
+                            Label: "Results"
+                            Selected: <| selected_id |>
+                            Focusable: false
+                            Width: 456
+                            Height: <| row_count * density.row_height |>
+                            Children {
+                                For app In <| results |> Key <| app.id |> {
                                     FlexBox {
-                                        Name: Words
-                                        Flex: VERTICAL
-                                        Flex_Grow: 1
+                                        Name: Row
+                                        Class: list_item
+                                        Height: <| density.row_height |>
+                                        Flex: HORIZONTAL
+                                        Align_Items: CENTER
+                                        Spacing: <| density.icon_label_gap |>
+                                        On_Click { Action: launch, id: <| app.id |> }
+                                        Label: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>
                                         Children {
-                                            Text {
-                                                Name: Title
-                                                Class: app_name
-                                                Text: <| app.name |>
-                                                Wrap: NONE
-                                                Width: <| 400 - params.icon_size |>
-                                                Height: AUTO
-                                            }
-                                            If <| params.show_comment and app.comment != "" |> {
-                                                Text {
-                                                    Name: Detail
-                                                    Class: app_comment
-                                                    Text: <| app.comment |>
-                                                    Wrap: NONE
-                                                    Width: <| 400 - params.icon_size |>
-                                                    Height: AUTO
+                                            Icon { Name: Glyph, Icon: <| app.icon |>, Size: <| params.icon_size |> }
+                                            FlexBox {
+                                                Name: Words
+                                                Flex: VERTICAL
+                                                Flex_Grow: 1
+                                                Children {
+                                                    Text {
+                                                        Name: Title
+                                                        Class: app_name
+                                                        Text: <| app.name |>
+                                                        Wrap: NONE
+                                                        Width: <| 400 - params.icon_size |>
+                                                        Height: AUTO
+                                                    }
+                                                    If <| params.show_comment and app.comment != "" |> {
+                                                        Text {
+                                                            Name: Detail
+                                                            Class: app_comment
+                                                            Text: <| app.comment |>
+                                                            Wrap: NONE
+                                                            Width: <| 400 - params.icon_size |>
+                                                            Height: AUTO
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }

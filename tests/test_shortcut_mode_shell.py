@@ -642,56 +642,6 @@ def test_leaving_within_the_step_does_not_leave_the_surface_exclusive(rig: Make)
     assert r.keyboard("Dock") == "on_demand"
 
 
-# -- a layer window never reports the held modifiers on a key event (tre): the mode reads them from
-# the modifier keys' own events ------------------------------------------------------------------
-
-
-def hold(r: Rig, name: str, *modifiers: str) -> None:
-    for modifier in modifiers:
-        r.key(name, modifier)  # no ctrl/shift flag on any event, as on a real layer surface
-
-
-def release(r: Rig, name: str, *modifiers: str) -> None:
-    window = r.frame.painter if name == "F" else r.surface(name).window
-    for modifier in modifiers:
-        window.simulate("key_up", key=modifier)
-
-
-def test_shift_f6_goes_back_when_the_shift_arrives_as_its_own_key_event(rig: Make) -> None:
-    r = rig()
-    r.key("Dock", "f6")
-    r.key("Dock", "f6")
-    assert r.state[1] == "Top_Bar"
-    hold(r, "Top_Bar", "shift")
-    r.key("Top_Bar", "f6")
-    release(r, "Top_Bar", "shift")
-    assert r.state[1] == "Dock"
-    r.key("Dock", "f6")  # shift is up again: forward
-    assert r.state[1] == "Top_Bar"
-
-
-def test_a_four_key_exit_chord_leaves_the_mode(rig: Make) -> None:
-    r = rig()
-    r.mode.set_keys({parse_chord("Ctrl+Alt+Shift+F11"): "Exit_Shortcut_Mode"})
-    r.mode.enter()
-    hold(r, "F", "control", "alt", "shift")
-    r.key("F", "f11")
-    assert r.state == (None, None)
-
-
-def test_a_modifier_still_down_when_the_window_lost_the_keyboard_is_not_held(rig: Make) -> None:
-    r = rig()
-    r.mode.set_keys({parse_chord("Ctrl+Q"): "Exit_Shortcut_Mode"})
-    r.mode.enter()
-    hold(r, "F", "control")
-    r.manager._surface_active("F", False)  # another window has the keyboard: released there
-    now = [r.mode.modifiers._clock()]
-    r.mode.modifiers._clock = lambda: now[0] + 5.0  # ... for longer than a hand-over takes
-    r.manager._surface_active("F", True)
-    r.key("F", "q")
-    assert r.state[0] == "F"
-
-
 def test_a_surface_that_lost_the_keyboard_draws_no_ring_and_gets_it_back_with_it(rig: Make) -> None:
     r = rig()
     r.mode.enter()
@@ -717,40 +667,6 @@ def test_a_surface_already_written_the_mode_word_is_still_watched(rig: Make) -> 
     r.surface("Dock").window.advance(2000)
     assert any("did not give Dock the keyboard" in w for w in r.warnings())
     assert r.state == (None, None)
-
-
-def test_shift_stays_held_when_the_keyboard_moves_to_the_next_surface(rig: Make) -> None:
-    """Shift held, F6 three times: the keyboard moves from surface to surface, and the next one
-    never saw Shift go down (run 2: the first Shift+F6 went back, the rest went forward)."""
-    r = rig()
-
-    def window(name: str) -> object:
-        frame = name == "F" or name.startswith("F.")
-        return r.frame.painter if frame else r.surface(name).window
-
-    def press(name: str, key: str, up: bool = False) -> None:
-        window(name).simulate("key_up" if up else "key_down", key=key)  # type: ignore[attr-defined]
-
-    def hand_over(old: str, new: str) -> None:
-        r.manager._surface_active(old.partition(".")[0], False)
-        r.manager._surface_active(new.partition(".")[0], True)
-
-    r.mode.enter()
-    order = [n for n in r.mode.machine.order if r.mode.usable(n)]
-    here = r.state[1]
-    assert here is not None and len(order) >= 4
-    start = here
-    press(here, "shift")
-    seen = []
-    for _ in range(3):
-        press(here, "f6")
-        new = r.state[1]
-        assert new is not None
-        seen.append(new)
-        hand_over(here, new)
-        here = new
-    press(here, "shift", up=True)
-    assert seen == [order[(order.index(start) - n) % len(order)] for n in (1, 2, 3)]
 
 
 def test_coming_back_to_a_surface_shows_the_ring_on_its_first_control_and_never_flashes_another(
@@ -823,3 +739,12 @@ def test_tab_and_shift_tab_walk_the_controls_of_the_surface_and_wrap_without_lea
     window = r.surface("Dock").window
     window.simulate("key_down", key="tab", shift=True)
     assert view.ring_shown(view.nodes["B2"]) and r.state[1] == "Dock"
+
+
+def test_a_four_key_exit_chord_leaves_the_mode(rig: Make) -> None:
+    """tre 0.6.14 reports the held modifiers on a layer surface's key event."""
+    r = rig()
+    r.mode.set_keys({parse_chord("Ctrl+Alt+Shift+F11"): "Exit_Shortcut_Mode"})
+    r.mode.enter()
+    r.key("F", "f11", ctrl=True, alt=True, shift=True)
+    assert r.state == (None, None)

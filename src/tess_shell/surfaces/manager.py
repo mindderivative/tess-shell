@@ -1039,7 +1039,6 @@ class SurfaceManager:
             return bool(self.mode.on_key(e)) or copy_selection(window, e)
 
         window.root.on("key_down", surface_key)
-        window.root.on("key_up", self.mode.on_key_up)
         # ... and by a scroll (Tooltip > AC-TIP-6)
         window.root.on("wheel", lambda e: self.popups.dismiss_tooltip("a scroll"))
 
@@ -1178,7 +1177,9 @@ class SurfaceManager:
             "arrow_up": (0, -1),
             "arrow_down": (0, 1),
         }.get(str(getattr(event, "key", None)))
-        ctrl, alt, shift, meta = self.mode.modifiers.read(event)
+        ctrl, alt, shift, meta = (
+            bool(getattr(event, name, False)) for name in ("ctrl", "alt", "shift", "meta")
+        )
         if (
             step is None
             or not alt
@@ -2073,12 +2074,6 @@ class SurfaceManager:
     def _surface_active(self, name: str, active: bool) -> None:
         """The OS gave a surface of ours the keyboard focus (``active``), or took it away."""
         logger.debug(f"surface {name}: keyboard {'gained' if active else 'lost'}")
-        # a key released while another window had the keyboard is never seen: forget the held keys
-        # unless the keyboard went from one surface of the shell to another
-        if active:
-            self.mode.modifiers.keyboard_gained()
-        else:
-            self.mode.modifiers.keyboard_lost()
         self.mode.window_active(name, active)
         if active:
             self.focused = name

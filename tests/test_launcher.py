@@ -528,3 +528,40 @@ def test_an_active_descendant_that_names_no_list_is_an_error_with_the_nearest_na
     )
     _link_active_descendants(not_a_list)  # type: ignore[arg-type]
     assert "not a List" in not_a_list.errors[0].message
+
+
+def test_the_results_are_in_a_scroll_box_as_high_as_the_panel_leaves_below_the_field(
+    tmp_path: Path,
+) -> None:
+    """A large ``max_results`` made the list taller than the Panel's Max_Height 400, which clipped
+    it with no scrollbar; the list is in a ScrollBox that the panel's room limits (run 1)."""
+    many = {f"App {n:02d}": {"Exec": "fake-app"} for n in range(20)}
+    with launcher_desk(tmp_path, many) as d:
+        d.toggle()
+        boxes = [n for k, n in d.panel.view.nodes.items() if k.split("/")[-1] == "scroller"]
+        assert len(boxes) == 1
+        high = boxes[0].get("height")
+        assert (
+            high == 8 * 40 or high == 8 * 32
+        )  # the 8 rows, not cut: the box is as high as they are
+        assert len(d.names()) == 8  # the default 8 rows still fit without scrolling: 8 x row height
+
+
+def test_more_rows_than_the_panel_has_room_for_make_the_box_the_room_and_scroll(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests import launcher_rig
+
+    monkeypatch.setattr(
+        launcher_rig,
+        "BODY",
+        launcher_rig.BODY.replace("Applications { }", "Applications { max_results: 30 }"),
+    )
+    many = {f"App {n:02d}": {"Exec": "fake-app"} for n in range(40)}
+    with launcher_desk(tmp_path, many) as d:
+        d.toggle()
+        (box,) = [n for k, n in d.panel.view.nodes.items() if k.split("/")[-1] == "scroller"]
+        room = box.get("height")
+        assert room < 30 * 32  # not as high as its 30 rows: the Panel's room, 400 less the rest
+        assert 280 <= room <= 340
+        assert len(d.names()) == 30  # every row is there, scrolled inside the box

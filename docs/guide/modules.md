@@ -2158,7 +2158,7 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 ## Applications
 
-The launcher: a text field over a list of the installed applications that narrows as you type. Down and Up move the selection; Enter or a click starts it; Escape clears the field and then hides the Panel. It is meant to sit in a Panel: the shell ships a hidden Panel called `Launcher` that holds it, which one line of `settings.tdl` opens with a key. That is described in [Keyboard and shortcuts](keyboard.md#the-launcher).
+The launcher: a text field over a list of the installed applications that narrows as you type. Down and Up move the selection; Enter or a click starts it; Escape clears the field and then hides the Panel. More results than the Panel has room for (its `Max_Height`, 400 for the shipped Launcher) scroll in the list instead of being cut off. It is meant to sit in a Panel: the shell ships a hidden Panel called `Launcher` that holds it, which one line of `settings.tdl` opens with a key. That is described in [Keyboard and shortcuts](keyboard.md#the-launcher).
 
 <!-- BEGIN generated: module:Applications -->
 The launcher: a text field over a list of the installed applications that narrows as you type; Down and Up move the selection, Enter or a click starts it, Escape clears the field and then hides the Panel. The shipped Panel Launcher holds it.

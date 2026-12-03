@@ -21,7 +21,6 @@ does not hold.
 
 from __future__ import annotations
 
-import time
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -79,57 +78,6 @@ def lowest_surface(shell: ShellDef, order: Sequence[str]) -> str | None:
     return order[0] if order else None
 
 
-MODIFIER_KEYS = {"control": "ctrl", "alt": "alt", "shift": "shift", "super": "meta"}
-
-
-class HeldModifiers:
-    """The modifier keys held, read from the modifier keys' own events. tre's layer-shell windows
-    never report the held modifiers on a key event (``event.ctrl``, ``event.shift`` ... are always
-    false there; only toplevel windows get them from the compositor), so Shift+F6 looked like F6
-    and a chord such as Ctrl+Alt+Shift+F11 never matched. A key the compositor did not show this
-    window (a modifier pressed while another window had the keyboard) is not held. What an event
-    itself says counts too.
-
-    One set for every surface of the shell: the keyboard moves from surface to surface while a key
-    is held (Shift+F6 three times), and the next surface never saw Shift go down. A hand-over (one
-    surface loses the keyboard and another gains it within ``HANDOVER_S``) keeps the set; the
-    keyboard being away longer (another window had it) forgets it, since a key released there
-    would never be seen."""
-
-    HANDOVER_S = 0.3
-
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
-        self._held: set[str] = set()
-        self._clock = clock
-        self._lost_at: float | None = None
-
-    def press(self, key: object) -> None:
-        if (name := MODIFIER_KEYS.get(str(key))) is not None:
-            self._held.add(name)
-
-    def release(self, key: object) -> None:
-        if (name := MODIFIER_KEYS.get(str(key))) is not None:
-            self._held.discard(name)
-
-    def clear(self) -> None:
-        self._held.clear()
-
-    def keyboard_lost(self) -> None:
-        self._lost_at = self._clock()
-
-    def keyboard_gained(self) -> None:
-        lost, self._lost_at = self._lost_at, None
-        if lost is not None and self._clock() - lost > self.HANDOVER_S:
-            self._held.clear()
-
-    def read(self, event: Any) -> tuple[bool, bool, bool, bool]:
-        """``(ctrl, alt, shift, meta)`` for ``event``."""
-        return tuple(  # type: ignore[return-value]
-            name in self._held or bool(getattr(event, name, False))
-            for name in ("ctrl", "alt", "shift", "meta")
-        )
-
-
 class ModeDriver:
     """The shortcut mode of one surface manager."""
 
@@ -148,7 +96,6 @@ class ModeDriver:
         self._held: dict[int, tuple[Any, Callable[[], str]]] = {}
         self._status: dict[int, Any] = {}  # the status node of each window, by window id
         self._warned: set[str] = set()
-        self.modifiers = HeldModifiers()
 
     # -- what the files and the settings give ---------------------------------------------------
 
@@ -480,7 +427,9 @@ class ModeDriver:
         and the focus goes to the next surface in ``Focus_Order`` (Shift: the previous one). In the
         mode they are Next_Focus and Previous_Focus. Ctrl, Alt and Meta with F6 are not ours. True
         when the key was used."""
-        ctrl, alt, shift, meta = self.modifiers.read(event)
+        ctrl, alt, shift, meta = (
+            bool(getattr(event, name, False)) for name in ("ctrl", "alt", "shift", "meta")
+        )
         if ctrl or alt or meta:
             return False
         forward = not shift
@@ -497,20 +446,22 @@ class ModeDriver:
 
     # -- the keys that arrive on a window ----------------------------------------------------------
 
-    def on_key_up(self, event: Any) -> None:
-        self.modifiers.release(getattr(event, "key", None))
-
     def on_key(self, event: Any) -> bool:
         """A key event on a window of the shell. While the shell is in shortcut mode, the keys the
         mode knows run their action; ``True`` when it did (the event does not go on). Escape leaves
         the mode when the Frame (the lowest level) is the surface in it; in another surface's own
         mode Escape is that surface's."""
-        self.modifiers.press(getattr(event, "key", None))
         if getattr(event, "key", None) == "f6" and self._landmark(event):
             return True
         if not self.machine.on:
             return False
-        chord = chord_of(getattr(event, "key", None), *self.modifiers.read(event))
+        chord = chord_of(
+            getattr(event, "key", None),
+            bool(getattr(event, "ctrl", False)),
+            bool(getattr(event, "alt", False)),
+            bool(getattr(event, "shift", False)),
+            bool(getattr(event, "meta", False)),
+        )
         if chord is None:
             return False
         action = self.keys.get(chord)

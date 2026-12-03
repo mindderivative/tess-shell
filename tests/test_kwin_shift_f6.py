@@ -1,8 +1,9 @@
 """Shift+F6 held goes back through every surface (private KWin).
 
 Run 2 on a real KWin: the first Shift+F6 went back, the next ones forward, because the keyboard had
-moved to a surface that never saw Shift go down (tre reports no held modifiers on a layer surface,
-so the shell tracks them from the modifier keys' events)."""
+moved to a surface that never saw Shift go down (tre 0.6.13 reported no held modifiers on a
+layer surface and the shell tracked them itself; tre 0.6.14 reports them, and this test holds
+Shift across the hand-over on a real KWin)."""
 
 from __future__ import annotations
 
