@@ -84,6 +84,13 @@ Module {
                                                 Name: Words
                                                 Flex: VERTICAL
                                                 Flex_Grow: 1
+                                                # the whole name and comment, only while one of them is cut
+                                                Tooltip_When_Cut: true
+                                                Tooltip {
+                                                    Children {
+                                                        Text { Text: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>, Wrap: WORD, Width: AUTO, Height: AUTO }
+                                                    }
+                                                }
                                                 Children {
                                                     Text {
                                                         Name: Title

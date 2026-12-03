@@ -30,6 +30,9 @@ KEY_DOCS: dict[str, str] = {
     "is announced as disabled.",
     "Tooltip_When_Disabled": "Lets a disabled block open its tooltip; without it a disabled "
     "block opens none.",
+    "Tooltip_When_Cut": "Opens the block's tooltip only while a Text inside it is cut short (it "
+    "does not fit its width); put it, with the Tooltip, on the block around the Text, since a "
+    "Text raises no pointer events.",
     "Focusable": "Whether the block takes keyboard focus. A block that takes input is focusable "
     "unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a "
     "TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one "
@@ -490,6 +493,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "Visible",
         "Enabled",
         "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
         "Focusable",
         "Tab_Index",
         "Focus_Order",

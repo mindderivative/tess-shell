@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import difflib
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import partial
 from types import SimpleNamespace
@@ -534,6 +534,9 @@ class Entry:
     motion: Motion | None = None  # what eases when a value of the node changes
 
 
+TEXT_FONT = ("font_size", "font_family", "font_weight", "font_style", "letter_spacing")
+CUT_FIT = 0.5  # pixels of text over its width that still count as fitting
+
 # the kinds whose nodes always listen for something, and the keys of a block that make it a control
 # or give it a ``Tooltip_When_Disabled``
 _WIRED_KINDS = frozenset({FIELD, FIELD_INPUT, MARQUEE, MARQUEE_TEXT})
@@ -913,6 +916,10 @@ class View:
         flag = entry.typed.props.get("Tooltip_When_Disabled")
         wire.tip_key = bool(getattr(flag, "value", False))
         wire.tip_auto = entry.typed.kind == MARQUEE
+        if entry.typed.kind != MARQUEE:  # (a Marquee's box has its own gate)
+            cut = entry.typed.props.get("Tooltip_When_Cut")
+            gate = partial(self._text_is_cut, entry) if getattr(cut, "value", False) else None
+            wire.tooltip_gate = gate
         if entry.typed.kind == FIELD_INPUT:
             self._ensure_field_events(entry)  # its states follow its box, which listens
             wire.listen_focus()  # its box draws the ring (``_wire_field`` links them)
@@ -930,6 +937,29 @@ class View:
                 self._wire_field(entry)
             if entry.typed.owner and not entry.typed.part and _pointer_parts(entry):
                 self._wire_parts(entry)
+
+    def _text_is_cut(self, entry: Entry) -> bool:
+        """``Tooltip_When_Cut``: whether a Text inside the block is cut short, that is, whether the
+        text at its own width is wider than the width the Text was given. Looked up when the
+        pointer enters, from the entries as they are then."""
+
+        def texts(entries: Sequence[Entry]) -> Iterator[Entry]:
+            for e in entries:
+                if e.typed.kind == "Text" and e.tre is not None:
+                    yield e
+                yield from texts(e.children)
+
+        for e in texts(entry.children):
+            node = e.tre
+            assert node is not None
+            try:
+                font = {key: node.get(key) for key in TEXT_FONT}
+                said, _ = self.window.measure_text(str(node.get("text")), **font)
+                if said - float(node.get("layout_width")) > CUT_FIT:
+                    return True
+            except ValueError:  # a node that is gone
+                continue
+        return False
 
     def _wire_block_keys(self, entry: Entry) -> None:
         """A block's ``On_Key_Down``: the key that reaches the focused block, with its modifiers

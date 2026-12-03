@@ -565,3 +565,25 @@ def test_more_rows_than_the_panel_has_room_for_make_the_box_the_room_and_scroll(
         assert room < 30 * 32  # not as high as its 30 rows: the Panel's room, 400 less the rest
         assert 280 <= room <= 340
         assert len(d.names()) == 30  # every row is there, scrolled inside the box
+
+
+def test_a_row_opens_its_tooltip_only_while_its_name_is_cut(tmp_path: Path) -> None:
+    """TSH-008: the whole name and comment in a tooltip on the row's words, only when one of the
+    texts is cut at the Panel's width."""
+    long_name = "An application whose name is far too long to fit the width of a launcher row " * 2
+    apps = {long_name: {"Exec": "fake-app"}, "Short": {"Exec": "fake-app"}}
+    with launcher_desk(tmp_path, apps) as d:
+        d.toggle()
+        words = {k: n for k, n in d.panel.view.nodes.items() if k.split("/")[-1] == "Words"}
+        assert len(words) == 2
+        popups = d.w.manager.popups
+        opened = []
+        for node in words.values():
+            before = len(popups.tooltip_log)
+            d.window.simulate("pointer_enter", node=node)
+            d.window.advance(600)
+            d.settle(lambda: True)
+            opened.append(len(popups.tooltip_log) - before)
+            d.window.simulate("pointer_leave", node=node)
+            d.window.advance(300)
+        assert sorted(opened) == [0, 1]  # one row's tooltip opened: the one that is cut

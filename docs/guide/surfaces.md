@@ -871,6 +871,7 @@ Shell {
 * An inline `Tooltip { ... Children { ... } }` block holds any content, with the Popup's placement and size keys below.
 * `Tooltip: Shared_Tip` names a `Popup` with `Tooltip: true`, so several blocks can share one.
 * A disabled block opens no tooltip unless it has `Tooltip_When_Disabled: true`.
+* `Tooltip_When_Cut: true` on the block that has the tooltip opens it only while a `Text` inside the block is cut short (wider at its own width than the width it has). A `Text` raises no pointer events, so the key and the `Tooltip` go on the block around it; the Applications module uses it to show a cut name in full.
 
 The keys of an inline `Tooltip` block (the ones a Popup has, all optional):
 

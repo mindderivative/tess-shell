@@ -93,6 +93,8 @@ _COMMON: dict[str, KeyRow] = {
     "Label": _k("label", "text"),
     # a disabled block's tooltip opens (the block says so); the shell's own key, nothing for tre
     "Tooltip_When_Disabled": _k((), "bool"),
+    # the block's tooltip opens only while a Text inside it is cut; the shell's own key
+    "Tooltip_When_Cut": _k((), "bool"),
     "A11y_Hidden": _k("a11y_hidden", "bool"),
     # focus (Focus and Keyboard): a block that takes input is focusable unless it says otherwise
     # (``binder.focus``); the Tab order is ranked over the whole tree (``View.reindex``)

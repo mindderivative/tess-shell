@@ -509,6 +509,7 @@ Box {
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -611,6 +612,7 @@ FlexBox {
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -713,6 +715,7 @@ Text { Text: "Battery", Font_Size: 14 }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -802,6 +805,7 @@ Rectangle { Width: 40, Height: 4, Fill: $color.primary, Corner_Radius: 2 }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -897,6 +901,7 @@ A clipped viewport that scrolls its one content child.
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1000,6 +1005,7 @@ Spacer { }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1068,6 +1074,7 @@ SVG { Icon: "mdi:account", Width: 16, Height: 16 }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `true` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1145,6 +1152,7 @@ A raster image from a file.
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `true` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1222,6 +1230,7 @@ Circle { Diameter: 12, Fill: $color.error }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `true` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1308,6 +1317,7 @@ Ring { Diameter: 12, Border_Width: 2, Border_Color: $color.primary }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `true` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1390,6 +1400,7 @@ A vector path in SVG path syntax.
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `true` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1482,6 +1493,7 @@ Marquee { Text: "A long title", Width: 120, Speed: 30 }
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
@@ -1568,6 +1580,7 @@ An editable text field, single line or multi-line.
 | `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
 | `Label` | text | none |  | The name assistive technology reads aloud for the field. |
 | `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
 | `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
 | `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |

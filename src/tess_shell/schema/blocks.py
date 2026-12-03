@@ -96,6 +96,7 @@ COMMON: dict[str, str] = {
     "Z_Index": "whole",
     "Label": "text",
     "Tooltip_When_Disabled": "bool",
+    "Tooltip_When_Cut": "bool",
     "A11y_Hidden": "bool",
     "Opacity": "number",
     # placement and transform (Block Reference > Size, Placement and Order, Transform and Clip)
