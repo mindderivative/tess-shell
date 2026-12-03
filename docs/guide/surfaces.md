@@ -534,6 +534,66 @@ Shell {
 
 On a monitor you would see a thin Bar across the top with a `Notes` button; pressing it slides a rounded, raised card in under the Bar at the left, and `Close` slides it away. `Volume_OSD` starts hidden: `tesserae-shell show Volume_OSD` shows a small rounded card with a speaker icon and a bar near the bottom of the screen, which hides itself after 1.5 seconds. Because of `Input_Region: []` clicks pass through it.
 
+A desktop widget is a Panel on the `BOTTOM` layer (under the windows, over the wallpaper) with `Movable: true`: drag it with the pointer and the shell puts it there at the next start. `Anchor` and `Inset` give the place it has until it is first moved.
+
+<!-- BEGIN generated: example-set:04-surfaces/desktop-widget -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A desktop widget: a Panel on the BOTTOM layer (under the windows, over the wallpaper) that holds a
+# Clock and can be moved with the pointer. Movable: true lets you drag it; the shell remembers the
+# place (registry.json, as Main@<output>) and puts it there at the next start. Anchor and Inset
+# give the place it has until it is moved.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Panel {
+                Name: Desk_Clock
+                Layer: BOTTOM
+                Anchor: [TOP, RIGHT]
+                Inset: [0, 48, 48, 0]
+                Movable: true
+                Width: 220
+                Height: 96
+                Style { Background: $color.surface_raised, Corner_Radius: 16, Elevation: 20% }
+                Children {
+                    FlexBox {
+                        Width: 100%
+                        Height: 100%
+                        Flex: VERTICAL
+                        Align_Items: CENTER
+                        Justify_Content: CENTER
+                        Children {
+                            Clock { format: "%H:%M  %a %d %b" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:04-surfaces/desktop-widget -->
+
 An attached Panel:
 
 <!-- BEGIN generated: example-set:04-surfaces/attached-panel -->
