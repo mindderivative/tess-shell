@@ -228,3 +228,31 @@ def test_an_if_outside_a_module_is_an_error_at_expand() -> None:
     assert shell is not None
     out = expand(shell.monitors[0].surfaces[0].children, "P", {}, lambda p: "u", "Main")
     assert [e.message for e in out.errors] == ["If and For outside a module are not built yet"]
+
+
+def test_a_class_written_on_a_module_call_styles_the_modules_root_block() -> None:
+    """``Class`` on a call was "not built": the module's root block takes the class and a rule of
+    a stylesheet for it reaches the root as a rule for the module's own name does."""
+    from tess_shell.binder import model as m
+    from tess_shell.schema.model import Rule
+
+    mdoc = tess_dl.parse(HEAD.format(name="Todo") + TODO, path="Todo_Module.tdl").document
+    assert mdoc is not None
+    module, findings = read_module(mdoc, "Todo_Module.tdl")
+    assert module is not None, findings
+    shell_text = SHELL.replace("Todo { }", "Todo { Class: big }")
+    sdoc = tess_dl.parse(
+        HEAD.format(name="Main_Shell") + shell_text, path="Main_Shell.tdl"
+    ).document
+    assert sdoc is not None
+    shell, findings = read_shell(sdoc, "Main_Shell.tdl", lambda _: "", {"Todo": module})
+    assert shell is not None, findings
+    call = shell.monitors[0].surfaces[0].children[0]
+    assert isinstance(call, m.UseNode) and call.classes == ("big",)
+    rule = Rule("class", "big", {"Opacity": m.Number(0.5)}, m.Origin("S.tdl", 1, 1))
+    out = expand((call,), "P", {"Todo": module}, lambda p: "u", "Main", rules=[rule])
+    assert out.errors == []
+    (root,) = out.nodes
+    assert "big" in root.classes and root.style.get("Opacity") == m.Number(0.5)
+    plain = expand((call,), "P", {"Todo": module}, lambda p: "u", "Main", rules=[])
+    assert "Opacity" not in plain.nodes[0].style

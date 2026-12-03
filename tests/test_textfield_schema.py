@@ -235,9 +235,11 @@ def test_a_call_may_carry_the_text_events_and_the_model_checks_them_later() -> N
     assert call.handlers["On_Changed"].action == "seen"
 
 
-def test_style_and_class_on_a_module_call_are_still_not_built() -> None:
-    found, findings = module("Module { FlexBox { Children { Fld { Class: x } } } }")
+def test_style_on_a_module_call_is_still_not_built_and_a_class_is_read() -> None:
+    found, findings = module("Module { FlexBox { Children { Fld { Style: x } } } }")
     assert found is None and any(f.rule == "not-built" for f in errors(findings))
+    found, findings = module("Module { FlexBox { Children { Fld { Class: x } } } }")
+    assert found is not None and not errors(findings)
 
 
 def test_an_unknown_event_on_a_call_is_an_error() -> None:

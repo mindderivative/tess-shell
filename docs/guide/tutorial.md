@@ -438,7 +438,7 @@ What is new:
 * `Themes/Mine_Theme.tdl` holds only the tokens that differ from the `Default` theme; the rest come from there. The values at the top are the dark look, and `Modes { Light { ... } }` overrides them for the light colour scheme. `Accent: DESKTOP` makes the accent colour follow the desktop's.
 * `Stylesheets/Mine_Stylesheet.tdl` has two rules for blocks with `Class: chip`, written from tokens (`$color.surface_raised`, `$shape.full`), so they follow the mode too.
 * `settings.tdl` names both: `Theme: Mine`, `Stylesheets: [Default, Mine]` (lowest priority first) and `Follow_Desktop: true`, so the shell follows the desktop live.
-* In the shell file the clock sits in a `FlexBox` with `Class: chip`. A class goes on a block, not on a module call such as `Clock`, so the chip is the box around the clock.
+* In the shell file the clock sits in a `FlexBox` with `Class: chip`. A class may go on a block or on a module call such as `Clock` (the module's root block takes it); here it goes on the box, so the chip is the box around the clock.
 
 You should see the Bar and the Panels in dark green with a mint primary colour, and the clock in a pill that fills with the primary colour under the pointer. Switch Plasma between its light and dark colour scheme and the shell follows without a restart. (Changing `Follow_Desktop` itself needs a restart.)
 

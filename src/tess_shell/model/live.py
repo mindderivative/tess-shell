@@ -115,6 +115,11 @@ class LiveTree:
     _factory: CallFactory | None = None
     _dyn_tips: dict[str, ExpandedTooltip] = field(default_factory=dict)
     _tips_out: dict[str, ExpandedTooltip] | None = None
+    _dynamic_tips: dict[str, ExpandedTooltip] = field(default_factory=dict)
+    _owner_out: dict[str, str] | None = None
+    # the ``For`` entries around the block a tooltip is opened from: its content reads their
+    # variables, so the scope of a use is wrapped in the entries' (outermost first)
+    entries: tuple[Any, ...] = ()
     _roots_out: dict[str, str] | None = None
     _call_roots: dict[str, str] = field(default_factory=dict)  # use key -> its root block id
     _tips_added: set[str] = field(default_factory=set)
@@ -135,6 +140,8 @@ class LiveTree:
         self._owner = expanded.owner
         self._factory = expanded.factory
         self._tips_out = expanded.tooltips
+        self._dynamic_tips = expanded.dynamic_tooltips
+        self._owner_out = expanded.owner
         self._roots_out = expanded.roots
         seen = self.dyn_uses
         self.dyn_uses = {}
@@ -187,13 +194,16 @@ class LiveTree:
                 }
         return names
 
-    def _scope(self, use: str) -> UseScope:
+    def _scope(self, use: str) -> Any:
         known = self.dyn_uses.get(use) or self.uses[use]
         shell = self._shell_names(known.density)
         params = known.params
         if use in self.dynamic_params:
             params = {**params, **self.dynamic_params[use]}
-        return UseScope(params, self.store.snapshot(use), shell)
+        scope: Any = UseScope(params, self.store.snapshot(use), shell)
+        for entry in self.entries:
+            scope = entry.scope(scope)
+        return scope
 
     # -- params written as slots ----------------------------------------------------------------
 
@@ -326,6 +336,15 @@ class LiveTree:
             # tree again
             self.structural.add(use)
         name = f"{here.prefix}{node.name}" if node.name and here.prefix else node.name
+        if name is not None and node.name in self._dynamic_tips and self._tips_out is not None:
+            # a tooltip written on a block inside an If or For: one for each copy of the block,
+            # reading the variables of the entries around it
+            self._tips_out[name] = dataclasses.replace(
+                self._dynamic_tips[node.name], entries=here.entries
+            )
+            if self._owner_out is not None and node.name in self._owner_out:
+                self._owner_out[name] = self._owner_out[node.name]
+            self._tips_added.add(name)
         if name is not None and node.name in self._dyn_tips and self._tips_out is not None:
             self._tips_out[name] = self._dyn_tips[node.name]  # the tooltip of an entry's block
             self._tips_added.add(name)

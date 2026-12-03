@@ -39,6 +39,9 @@ class ExpandedTooltip:
     ref: m.TooltipRef
     nodes: list[m.Node | m.IfNode | m.ForNode] = field(default_factory=list)
     use: str = ""  # the key of the use that holds it; empty in a shell file
+    # the ``For`` entries around the block it is on, outermost first (empty outside a For): the
+    # tooltip's content reads their variables (``app.name``) as the block's own slots do
+    entries: tuple[Any, ...] = ()
 
 
 @dataclass(slots=True)
@@ -53,6 +56,12 @@ class Expanded:
     roots: dict[str, str] = field(default_factory=dict)
     # a node id (a block's, or a use's first root block) -> the tooltip it opens on hover
     tooltips: dict[str, ExpandedTooltip] = field(default_factory=dict)
+    # the tooltips of blocks inside an ``If`` or ``For``, by the block's name as written: the live
+    # tree registers one in ``tooltips`` for each copy of the block it makes (the id has the
+    # entry's prefix) and takes it back when the copy goes
+    dynamic_tooltips: dict[str, ExpandedTooltip] = field(default_factory=dict)
+    # the ``For`` entries a tooltip's own content reads (a tooltip opened from a block of a For)
+    entries: tuple[Any, ...] = ()
     # the modules called inside a ``For`` (and the modules those call): a use of one is made for
     # each entry while the shell runs, so the module has to be loaded though nothing uses it yet
     dynamic_modules: set[str] = field(default_factory=set)
@@ -296,9 +305,14 @@ class _Expander:
         the tooltip's own content is expanded in the scope of the use that holds the block."""
         assert node.tooltip is not None
         if dynamic:
-            self.out.errors.append(
-                m.BindError("a Tooltip inside If or For is not built yet", node.tooltip.origin)
-            )
+            if use is None:  # a block of a shell file in an If or For is not built at all yet
+                return name
+            if name is None:
+                n = self._counts.get(f"tip:{use.key}", 0)
+                self._counts[f"tip:{use.key}"] = n + 1
+                name = f"{use.key}/#tip{n}"
+                self.out.owner[name] = use.key
+            self._register_tooltip(name, node.tooltip, path, use, stack, dynamic=True)
             return name
         if name is None:
             owner = use.key if use is not None else path
@@ -311,7 +325,13 @@ class _Expander:
         return name
 
     def _register_tooltip(
-        self, node_id: str, ref: m.TooltipRef, path: str, use: Use | None, stack: tuple[str, ...]
+        self,
+        node_id: str,
+        ref: m.TooltipRef,
+        path: str,
+        use: Use | None,
+        stack: tuple[str, ...],
+        dynamic: bool = False,
     ) -> None:
         nodes: list[m.Node | m.IfNode | m.ForNode] = []
         if ref.popup is not None:
@@ -320,7 +340,8 @@ class _Expander:
                 nodes = self._walk(ref.popup.children, path, use, stack)
             finally:
                 self.popup_depth -= 1
-        self.out.tooltips[node_id] = ExpandedTooltip(ref, nodes, use.key if use else "")
+        target = self.out.dynamic_tooltips if dynamic else self.out.tooltips
+        target[node_id] = ExpandedTooltip(ref, nodes, use.key if use else "")
 
     def _forward(
         self,
@@ -356,7 +377,11 @@ class _Expander:
         if isinstance(root, m.UseNode):
             merged = {**root.handlers, **handlers}
             common = {**root.common, **written}
-            return (dataclasses.replace(root, handlers=merged, common=common), *children[1:])
+            classes = tuple(dict.fromkeys((*root.classes, *call.classes)))
+            return (
+                dataclasses.replace(root, handlers=merged, common=common, classes=classes),
+                *children[1:],
+            )
         if not isinstance(root, m.Node):
             self.out.errors.append(
                 m.BindError(f"{call.module} has no root block to raise an event", call.origin)
@@ -400,7 +425,8 @@ class _Expander:
         if "Label" in call.common and "A11y_Hidden" not in call.common:
             if isinstance(hidden, m.Bool) and hidden.value:  # decorative unless it has a Label
                 props["A11y_Hidden"] = m.Bool(False, origin=hidden.origin)
-        placed = dataclasses.replace(root, props=props, style=style)
+        classes = tuple(dict.fromkeys((*root.classes, *call.classes)))
+        placed = dataclasses.replace(root, props=props, style=style, classes=classes)
         return (dataclasses.replace(placed, handlers={**root.handlers, **taken}), *children[1:])
 
     def _use(
@@ -460,13 +486,20 @@ class _Expander:
         content = self._walk(call.children, path, outer, stack) if call.children else []
         layout = (
             self._forward(call, module.children, outer, module.receives)
-            if call.handlers or call.common
+            if call.handlers or call.common or call.classes
             else module.children
         )
         # the module's rules reach its root block as written, before a TextField is split in its
         # parts (its text keys go to the text input)
         target = next((name for name, _ in module.receives.values()), None)
-        layout = tuple(apply_module_rules(layout, call.module, self.rules, target))
+        # the rules of a class written on the call reach the module's root block as the module's
+        # own rules do (the module's blocks were styled before the call's classes were known)
+        by_class = [
+            dataclasses.replace(r, kind="module", target=call.module)
+            for r in self.rules
+            if r.kind == "class" and r.target in call.classes and not r.part
+        ]
+        layout = tuple(apply_module_rules(layout, call.module, [*self.rules, *by_class], target))
         self._content.append(content)
         try:
             roots = self._walk(layout, name, use, (*stack, call.module))

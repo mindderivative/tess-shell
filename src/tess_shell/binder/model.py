@@ -299,6 +299,9 @@ class UseNode:
     # the module does not declare as params: the module's root block takes them (Standard Modules
     # > Rules That Hold for Every Module)
     common: Mapping[str, Value] = field(default_factory=dict)
+    # ``Class`` written on the call: the style classes the module's root block takes, so a rule of
+    # the user's stylesheet (``.big { ... }``) reaches the module's look (Style Schema > Classes)
+    classes: tuple[str, ...] = ()
     # ``Children { }`` written on the call: the module's ``Content`` marker shows them, expanded
     # in the scope of the place that wrote them
     children: tuple[Node | UseNode | IfNode | ForNode, ...] = ()

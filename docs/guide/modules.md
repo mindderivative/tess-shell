@@ -1503,7 +1503,7 @@ Shell {
 
 ### Workspace_Item
 
-The button of one desktop in the Workspaces row. It carries the tooltip (the desktop's full name), because a tooltip belongs to the control and a tooltip written inside a `For` is not built; the Workspaces module calls it in its `For`.
+The button of one desktop in the Workspaces row. It carries the tooltip (the desktop's full name), because a tooltip belongs to the control and the module is called in the `For` of the Workspaces module, where each entry's button has its own tooltip.
 
 <!-- BEGIN generated: module:Workspace_Item -->
 One button of the Workspaces row: a desktop's number or name.

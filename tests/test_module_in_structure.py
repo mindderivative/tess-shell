@@ -336,3 +336,61 @@ def test_an_entry_use_has_a_root_block_a_popup_can_open_beside() -> None:
         assert len(uses) == 2 and all(u in roots and roots[u] in w.view.nodes for u in uses)
         w.send("rows", [{"id": "a", "t": "A"}])
         assert len([u for u in uses if u in w.bar.expanded.roots]) == 1  # the gone one's is dropped
+
+
+def test_a_tooltip_on_a_block_in_a_for_is_one_per_entry_and_reads_the_entry() -> None:
+    """Tooltip inside If or For (it was a load error): each copy of the block has its tooltip and
+    the tooltip's content reads the loop variable of its own entry."""
+    from tess_shell.model.expand import Expanded
+
+    driver = (
+        "Module { FlexBox { Name: Root, Children { For r In <| rows |> Key <| r.id |> { "
+        "FlexBox { Name: Row, Tooltip { Children { Text { Text: <| 'tip ' + r.t |> } } }, "
+        "Children { Text { Text: <| r.t |> } } } } } } }"
+    )
+    code = (
+        "from tess_shell import Module\n"
+        "class Driver(Module):\n"
+        "    def start(self):\n"
+        "        self.ctx.send('rows', [{'id': 'a', 't': 'A'}, {'id': 'b', 't': 'B'}])\n"
+    )
+    with running("Driver { }", driver=driver, driver_py=code) as w:
+        assert w.warnings() == [], w.warnings()
+        tips = {k: t for k, t in w.bar.expanded.tooltips.items() if k in w.view.nodes}
+        assert len(tips) == 2 and all("Row" in k for k in tips)  # one for each copy of the block
+        said = []
+        for tip in tips.values():
+            live = w.manager.new_live(w.manager._all_uses, w.bar.planned.bar, entries=tip.entries)
+            nodes = live.resolve(Expanded(nodes=tip.nodes, owner=w.bar.expanded.owner))
+            (text,) = [n for n in _walk_nodes(nodes) if n.kind == "Text"]
+            said.append(str(text.props["Text"].value))
+        assert sorted(said) == ["tip A", "tip B"]
+        w.send("rows", [{"id": "b", "t": "B"}])
+        assert len([k for k in w.bar.expanded.tooltips if k in w.view.nodes]) == 1  # one went
+
+
+def _walk_nodes(nodes: Any) -> list[Any]:
+    found: list[Any] = []
+    for n in nodes:
+        found.append(n)
+        found += _walk_nodes(getattr(n, "children", ()))
+    return found
+
+
+def test_a_tooltip_on_a_block_in_an_if_is_there_while_the_branch_shows() -> None:
+    driver = (
+        "Module { FlexBox { Name: Root, Children { If <| show |> { "
+        "FlexBox { Name: Shown, Tooltip { Children { Text { Text: hello } } }, "
+        "Children { Text { Text: x } } } } } } }"
+    )
+    code = (
+        "from tess_shell import Module\n"
+        "class Driver(Module):\n"
+        "    def start(self):\n"
+        "        self.ctx.send('show', True)\n"
+    )
+    with running("Driver { }", driver=driver, driver_py=code) as w:
+        assert w.warnings() == [], w.warnings()
+        assert len([k for k in w.bar.expanded.tooltips if k in w.view.nodes]) == 1
+        w.send("show", False)
+        assert [k for k in w.bar.expanded.tooltips if k in w.view.nodes] == []

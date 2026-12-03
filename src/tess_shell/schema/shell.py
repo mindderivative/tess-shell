@@ -592,6 +592,7 @@ def _use(ctx: _Ctx, block: Block) -> m.UseNode | None:
     handlers: dict[str, m.Handler] = {}
     children: list[Child] = []
     tooltip: m.TooltipRef | None = None
+    classes: list[str] = []
     for entry in block.entries:
         if isinstance(entry, Property):
             key = entry.key
@@ -607,8 +608,10 @@ def _use(ctx: _Ctx, block: Block) -> m.UseNode | None:
                 handler = _handler(ctx, "", key, entry.key_origin, entry.value)
                 if handler is not None:
                     handlers[key] = handler
-            elif key in ("Style", "Class"):
-                ctx.not_built(entry.key_origin, f"{key} on a module call")
+            elif key == "Class":
+                classes.extend(_class_names(ctx, entry))
+            elif key == "Style":
+                ctx.not_built(entry.key_origin, "Style on a module call")
             elif key in module.params:
                 value = _param_value(ctx, module.name, module.params[key], entry)
                 if value is not None:
@@ -651,6 +654,7 @@ def _use(ctx: _Ctx, block: Block) -> m.UseNode | None:
         tooltip=tooltip,
         handlers=handlers,
         common=common,
+        classes=tuple(classes),
         children=tuple(children),
         origin=ctx.origin(block.origin),
     )

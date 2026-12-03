@@ -687,8 +687,11 @@ class Popups:
         caller = Caller(module, use, surface.key, rect, data, node_id)
         record = caller.record(self._m._all_uses.get(use))
         level = self._level(popup, surface, holder, found, parent)
-        live = self._m.new_live(self._m._all_uses, popup, density=level, caller=record)
-        nodes = live.resolve(expanded or plan.expanded)
+        content = expanded or plan.expanded
+        live = self._m.new_live(
+            self._m._all_uses, popup, density=level, caller=record, entries=content.entries
+        )
+        nodes = live.resolve(content)
         try:
             size = measure(
                 self._meter_window(),
@@ -1145,7 +1148,7 @@ class Popups:
             popup,
             surface.planned.output,
             group,
-            Expanded(nodes=tip.nodes, owner=surface.expanded.owner),
+            Expanded(nodes=tip.nodes, owner=surface.expanded.owner, entries=tip.entries),
         )
         return plan, plan.expanded
 
