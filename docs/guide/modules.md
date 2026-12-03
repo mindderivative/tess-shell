@@ -16,6 +16,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Audio_Outputs](#audio_outputs) | The content of the Audio module's outputs Popup: |
 | [Badge](#badge) | A pill with a count, or a dot, in the error colour |
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
+| [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
 | [Button](#button) | A pressable control with an optional icon and text |
 | [Checkbox](#checkbox) | A box that is checked or not, with an optional text beside it |
 | [Clock](#clock) | The time, with a tooltip that shows the date |
@@ -1839,7 +1840,7 @@ The volume on-screen display: when the default output's **volume or mute changes
 
 The module goes in a **Panel** that you write: `Visible: false` (it starts hidden), `Input_Region: []` (clicks pass through it) and `Keyboard: NONE` (it never takes the keyboard), on `Layer: OVERLAY` so it shows over other windows. The module shows that Panel when something changes and hides it `duration` milliseconds after the last change (a change in that time starts the time again); this `duration` replaces the Panel's own `Hide_After`. The Panel gives the size, the place and the card (`Style`); the module fills it. A `Volume_OSD` in a Bar has no Panel to show: the shell says so once in its log. In a Panel that does not start hidden the card is on screen from the start until the first change and the time after it.
 
-The module **says nothing aloud**, so a screen reader is not told twice: set `announce: true` on an [Audio](#audio) module if you want the changes spoken. To assistive technology the card is a group named for example "Volume, Razer Leviathan V2 X, 45 %" (or "..., muted") that holds one progress bar named "Volume"; the icon and the two texts are hidden from it because the name already says them. Brightness is not part of it: the shell has no brightness service.
+The module **says nothing aloud**, so a screen reader is not told twice: set `announce: true` on an [Audio](#audio) module if you want the changes spoken. To assistive technology the card is a group named for example "Volume, Razer Leviathan V2 X, 45 %" (or "..., muted") that holds one progress bar named "Volume"; the icon and the two texts are hidden from it because the name already says them.  For the screen brightness there is [Brightness_OSD](#brightness_osd).
 
 <!-- BEGIN generated: module:Volume_OSD -->
 The volume on-screen display: the output, a bar and the percent (or Muted) for a moment when the default output's volume or mute changes; it goes in a click-through Panel.
@@ -1928,6 +1929,95 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/volume-osd -->
+
+## Brightness_OSD
+
+The screen brightness on-screen display: when the **brightness changes**, a small card appears for a moment with a sun icon (one of three, for low, middle and high), a bar and the percent, and goes away by itself. It follows KDE's power management (`org.kde.Solid.PowerManagement`, the `BrightnessControl` actions) on the session bus, so it shows what changed the brightness (a brightness key, the desktop's own slider, `brightnessctl` through PowerDevil). It shows **nothing at start**, for the first reading, when the maximum changes, or when power management comes back on the bus; with no power management on the bus (another desktop) it never shows and says nothing. Only a change of the level shows it, so the same level sent again does not.
+
+It goes in a **Panel** you write, exactly as [Volume_OSD](#volume_osd) does: `Visible: false`, `Input_Region: []`, `Keyboard: NONE`, `Layer: OVERLAY`. `duration` replaces the Panel's own `Hide_After`, and a change in that time starts the time again. The module says nothing aloud; to assistive technology the card is a group named for example "Brightness, 45 %" that holds one progress bar named "Brightness".
+
+<!-- BEGIN generated: module:Brightness_OSD -->
+The screen brightness on-screen display: an icon, a bar and the percent for a moment when KDE's power management reports a new brightness; it goes in a click-through Panel.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the brightness (more than 0, at most 60000). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Brightness_OSD -->
+
+<!-- BEGIN generated: example-set:05-modules/brightness-osd -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The brightness keys change the brightness in the desktop's own power management; the on-screen
+# display shows for a moment each time it changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Brightness_OSD goes in a Panel that starts hidden (Visible: false), takes no pointer
+# (Input_Region: []) and no keyboard (Keyboard: NONE) and sits on the overlay layer. The module
+# shows the Panel when the screen brightness changes (KDE power management) and the Panel hides
+# itself after `duration` milliseconds.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Workspaces { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    Brightness_OSD { duration: 1500 }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/brightness-osd -->
 
 ## Tray
 

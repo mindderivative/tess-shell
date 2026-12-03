@@ -1,0 +1,9 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# The brightness keys change the brightness in the desktop's own power management; the on-screen
+# display shows for a moment each time it changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}

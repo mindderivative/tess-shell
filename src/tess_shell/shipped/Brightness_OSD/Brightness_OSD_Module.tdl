@@ -1,0 +1,73 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Brightness_OSD
+---
+
+# The brightness on-screen display (M8b): what a Panel shows for a moment when the screen brightness
+# changes: an icon, a bar and the percent. The module follows KDE's power management itself
+# (org.kde.Solid.PowerManagement, the BrightnessControl actions). It shows nothing at start or for
+# the first reading, and on a change it shows the Panel that holds it (ctx.surface.show); the Panel
+# hides itself `duration` milliseconds after the last change, and a change in that time starts the
+# time again. With no power management on the bus it never shows. It says nothing aloud and the
+# Panel never takes the keyboard.
+#
+# Put it in a Panel that starts hidden, is click-through and has no keyboard, on the overlay layer:
+#
+#   Panel { Name: Brightness_Panel, Layer: OVERLAY, Keyboard: NONE, Input_Region: [], Visible: false,
+#           Anchor: [BOTTOM], Inset: [0, 0, 0, 80], Width: 300, Height: 64,
+#           Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% },
+#           Children { Brightness_OSD { } } }
+#
+# The Python sends `percent`, `bar` (0 to 100), `readout` ("45 %"), `icon` and `label` (the
+# accessible name, "Brightness, 45 %").
+#
+# Accessibility: a GROUP named "Brightness, <45 %>" that holds a PROGRESSBAR named "Brightness"; the
+# icon and the text are hidden from assistive technology (the group's name says them).
+Module {
+    Style: Brightness_OSD_Style.tdl
+
+    Params {
+        # milliseconds the Panel stays after the last change
+        duration { Type: number, Default: 1500 }
+    }
+
+    FlexBox {
+        Name: Root
+        Width: 100%
+        Height: 100%
+        Role: GROUP
+        Label: <| label |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_4 |>
+        Padding: <| [space.step_5, space.step_3, space.step_5, space.step_3] |>
+        Children {
+            SVG {
+                Name: Glyph
+                Icon: <| icon |>
+                Width: 24
+                Height: 24
+                A11y_Hidden: true
+            }
+            ProgressBar {
+                Name: Bar
+                Label: "Brightness"
+                Value: <| bar |>
+                Max: 100
+                Width: 100%
+                Flex_Grow: 1
+            }
+            Text {
+                Name: Value
+                Class: osd_value
+                Text: <| readout |>
+                Wrap: NONE
+                Width: 64
+                Height: AUTO
+                Text_Align: END
+                A11y_Hidden: true
+            }
+        }
+    }
+}

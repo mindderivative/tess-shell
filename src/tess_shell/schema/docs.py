@@ -1188,6 +1188,10 @@ MODULE_NOTES: dict[str, str] = {
     "and menu; the shell is a second tray host beside Plasma's.",
     "Tray_Item": "One icon of the Tray, with a tooltip.",
     "Tray_Menu": "The content of the Popups that draw a tray item's menu, one level of it.",
+    "Brightness_OSD": "The screen brightness on-screen display: an icon, a bar and the percent "
+    "for a "
+    "moment when KDE's power management reports a new brightness; it goes in a click-through "
+    "Panel.",
     "Volume_OSD": "The volume on-screen display: the output, a bar and the percent (or Muted) for "
     "a moment when the default output's volume or mute changes; it goes in a click-through "
     "Panel.",
@@ -1202,6 +1206,8 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Audio", "show_slider"): "Shows a volume slider.",
     ("Audio", "show_mic"): "Shows a microphone mark while the default input is muted.",
     ("Audio", "step"): "The percent one wheel step changes the volume by.",
+    ("Brightness_OSD", "duration"): "Milliseconds the Panel stays after the last change of the "
+    "brightness (more than 0, at most 60000).",
     ("Volume_OSD", "duration"): "Milliseconds the Panel stays after the last change of the volume "
     "or mute (more than 0, at most 60000).",
     ("Volume_OSD", "show_name"): "Shows the output's name above the bar.",
