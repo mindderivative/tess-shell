@@ -91,6 +91,15 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
+## Upgrading from 0.3.2 to 0.3.3
+
+Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.3.3. Upgrade the package, run `tesserae-shell check`, restart the shell.
+
+* **The schema export** is 1.53, up from 1.50, all additive: 1.51 adds `source` (file, line, column, path) and `opens` to the preview model's entries (`PREVIEW_VERSION` stays 1); 1.52 adds the shipped module `Brightness_OSD`; 1.53 adds the common block key `Tooltip_When_Cut`, and lists `Class` in every module's `common_keys` (a call takes a `Class`). A program that reads the export (a configuration app) lists the new module and key and may read the new preview fields.
+* **New:** `Brightness_OSD` (put it in a hidden, click-through Panel as `Volume_OSD`; it needs KDE power management on the session bus and shows nothing without it). `Tooltip_When_Cut: true` next to a `Tooltip` opens the tooltip only while a `Text` inside the block is cut short. A `Tooltip` may be written inside `If` or `For` of a module's layout, and a module call takes a `Class`.
+* **Behaviour that changes:** the Launcher's results scroll when `max_results` is large (they were clipped); the Applications rows show a cut name or comment in a tooltip; shortcut mode no longer carries its own held-modifier workaround (the engine reports the held modifiers; the engine floor is 0.6.14).
+* **The documentation** no longer carries the design notes; the reference pages `reference/tdl.md` and `api/python-api.md` are generated.
+
 ## Upgrading from 0.3.1 to 0.3.2
 
 Nothing needs migrating: no key is added, deprecated or removed, and the schema export is still 1.50. Upgrade the package (`uv tool upgrade tesserae-shell` or `pip install -U tesserae-shell`): it pulls tre 0.6.14 (`tesserae-engine>=0.6.14,<0.7`). Run `tesserae-shell check` and restart the shell. The new renderer costs a little more GPU time for animated shader fills (the Frame's join shaders): about 6 % on a software renderer in a quick measurement; ordinary frames are within 5 %.

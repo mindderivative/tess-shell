@@ -60,7 +60,7 @@ Each section below says what the module shows, lists its parameters (generated f
 The common keys of every module use are:
 
 <!-- BEGIN generated: module-common-keys -->
-`Density`, `Key`, `Visible`, `Enabled`, `Width`, `Height`, `Min_Width`, `Min_Height`, `Max_Width`, `Max_Height`, `Aspect_Ratio`, `Margin`, `Flex_Grow`, `Flex_Shrink`, `Align_Self`, `Z_Index`, `Label`, `Tooltip_When_Disabled`, `Tooltip_When_Cut`, `A11y_Hidden`, `Opacity`, `Position`, `Left`, `Top`, `Right`, `Bottom`, `Translate_X`, `Translate_Y`, `Scale`, `Rotation`, `Clip_Children`, `Role`, `Description`, `Live`, `Focusable`, `Tab_Index`
+`Density`, `Key`, `Visible`, `Enabled`, `Width`, `Height`, `Min_Width`, `Min_Height`, `Max_Width`, `Max_Height`, `Aspect_Ratio`, `Margin`, `Flex_Grow`, `Flex_Shrink`, `Align_Self`, `Z_Index`, `Label`, `Tooltip_When_Disabled`, `Tooltip_When_Cut`, `A11y_Hidden`, `Opacity`, `Position`, `Left`, `Top`, `Right`, `Bottom`, `Translate_X`, `Translate_Y`, `Scale`, `Rotation`, `Clip_Children`, `Role`, `Description`, `Live`, `Focusable`, `Tab_Index`, `Class`
 
 <!-- END generated: module-common-keys -->
 

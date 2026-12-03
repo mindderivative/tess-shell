@@ -1513,7 +1513,12 @@ def _modules() -> dict[str, Json]:
             "params": params,
             "root_block": kind_of_root,
             "events": _module_events(modules[name][0], kind_of_root, keys),
-            "common_keys": [k for k in blocks.COMMON if k not in blocks.A11Y_STATE and k in takes],
+            # ``Class`` of a call reaches the module's root block (a call takes it, whatever the
+            # root block is)
+            "common_keys": [
+                *(k for k in blocks.COMMON if k not in blocks.A11Y_STATE and k in takes),
+                "Class",
+            ],
             "actions": _actions_of(source),
         }
     return out

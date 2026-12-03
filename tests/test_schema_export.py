@@ -1265,3 +1265,17 @@ def test_a_block_spec_is_its_table_in_the_tables_order(name: str) -> None:
             assert entry["choices"] == list(
                 blocks.CHOICES.get((name, key)) or blocks.CHOICES[("*", key)]
             ), (name, key)
+
+
+def test_a_module_call_takes_a_class() -> None:
+    """A ``Class`` on a call reaches the module's root block (0.3.3): a form built from the export
+    must offer it on every module."""
+    assert all("Class" in m["common_keys"] for m in D["modules"].values())
+
+
+def test_a_block_with_a_tooltip_key_has_it_as_a_slot_wherever_it_stands() -> None:
+    """A Tooltip is a slot key of the block (its inline form is ``Tooltip { }`` inside it), also of
+    a block in an If or a For of a module's layout; it is not in allowed_children, which is what
+    ``Children { }`` holds."""
+    keys = D["blocks"]["FlexBox"]["keys"]
+    assert keys["Tooltip"]["slot"] is True

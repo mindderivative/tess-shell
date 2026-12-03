@@ -442,7 +442,9 @@ The release in short: a dependency release. The shell now requires `tesserae-eng
 
 - Engine pin `tesserae-engine>=0.6.14,<0.7` (tre 0.6.14: Vello 0.4, key events on a layer surface carry the held modifiers, `Window.outline_when_inactive`, menubar roles). The shell's held-modifier workaround stays. The ring test now allows the two pixels of 270 000 that the new rasteriser rounds one level apart between its path and SVG routes at scale 1.5. The kit dry run (`dryrun_verify030.py`) runs the kit's `venv-main`.
 
-## Unreleased
+## 0.3.3 - 2026-12-03
+
+The release in short: the shell gains a brightness on-screen display (`Brightness_OSD`), a tooltip that opens only for cut text (`Tooltip_When_Cut`, used by the Applications rows), a `Tooltip` inside `If` and `For` of a module's layout and a `Class` on a module call, a scrolling Launcher, and the preview model says where each block is written. The schema export goes from 1.50 to 1.53, all additive: no key is deprecated or removed and nothing needs migrating. The docs and CI moved (design notes out of the site, CI on Forgejo). Attended checks on a real KWin that this release adds are in `tests/kwin/ATTENDED-0.3.3.md`.
 
 - New common block key `Tooltip_When_Cut: true` (schema export 1.53, additive; TSH-008): the block's `Tooltip` opens only while a `Text` inside it is cut short. It goes on the block around the Text (a Text raises no pointer events). The Applications module uses it on the words of each row, so a cut name or comment shows in full. Needs no new engine release.
 - Guide: a runnable desktop-widget example (`04-surfaces/desktop-widget`): a Movable Panel with a Clock on the BOTTOM layer, with the guide text. An attended drag check on a real KWin is still to be done.
