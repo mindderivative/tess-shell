@@ -1,0 +1,36 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Two Run_Buttons: one runs at once, the other asks first (`Confirm`). The command is one string,
+# split by quoting and run with no shell. `notify-send` is the desktop's notifier; `backup-home` is
+# a program of your own.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 8
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Run_Button { Label: "Say hello", Command: "notify-send Tesserae 'Hello from the bar'" }
+                            Run_Button { Label: "Backup", Command: "backup-home --quiet", Confirm: true, Confirm_Text: "Start the backup now?" }
+                            Spacer { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -195,7 +195,7 @@ def test_the_shipped_clock_loads_with_the_real_module_file(tmp_path: Path) -> No
         "hour_cycle",
         "timezone",
         "tooltip_format",
-        "calendar",
+        "Calendar",
         "Week_Start",
         "Show_Week_Numbers",
     }

@@ -223,7 +223,7 @@ class Clock(Module):
     def show_calendar(self, event: Event) -> None:
         """A press on the clock: the Popup opens on today (or closes when it is open)."""
         use = self.ctx.uses.get(event.use)
-        if use is None or not use.params["calendar"]:
+        if use is None or not use.params["Calendar"]:
             return
         today = self.today_of(use)
         self.cal = {"use": use.key, "shown": today, "focus": today}

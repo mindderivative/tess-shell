@@ -90,9 +90,10 @@ Explained in [Modules](guide/modules.md), one set for each module the shell ship
 | `05-modules/audio` | [Audio](guide/modules.md#audio): its secondary-click menu is the Popup `Audio_Outputs`, which the shell provides |
 | `05-modules/audio-outputs` | [Audio_Outputs](guide/modules.md#audio_outputs): a Popup of the same name written on a Monitor replaces the shipped one whole |
 | `05-modules/volume-osd` | [Volume_OSD](guide/modules.md#volume_osd): in a Panel that starts hidden, takes no pointer and no keyboard, on the overlay layer |
-| `05-modules/clock-calendar` | [Clock](guide/modules.md#clock) with `calendar: true`: a press opens a month with week numbers | |
+| `05-modules/clock-calendar` | [Clock](guide/modules.md#clock) with `Calendar: true`: a press opens a month with week numbers | |
 | `05-modules/meters` | [CPU, Memory and Disk](guide/modules.md#cpu): three resource meters in a Bar, text and bar, with thresholds | |
 | `05-modules/monitor` | [Monitor](guide/modules.md#monitor): fields of a JSON status document of a server, with booleans, a string, an age and a share of memory | |
+| `05-modules/run-button` | [Run_Button](guide/modules.md#run_button): a button that runs a command and shows done or failed, and one that asks first | |
 | `05-modules/tray` | [Tray](guide/modules.md#tray) |
 | `05-modules/tasks` | [Tasks](guide/modules.md#tasks) |
 

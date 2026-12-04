@@ -1,0 +1,84 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Run_Button
+---
+
+# A button that runs a command you wrote (UX spec Confirm Popup, the bar button): `Label`, `Command`
+# (one string, split into words like a shell would split it, but run with NO shell: no $HOME, no ~,
+# no *, no pipes; the first word is the program), `Confirm` (ask first) and `Confirm_Text`. The
+# command is written in your file only.
+#
+# States: IDLE (the label; the tooltip is the command), RUNNING (the button is disabled, a clock
+# glyph), RESULT_OK (a check glyph for 3 seconds) and RESULT_ERROR (an alert glyph for 3 seconds;
+# the tooltip says `Exited with code N`, or why it did not start). The result is never told by
+# color alone: the glyph changes shape and the tooltip has words.
+#
+# With `Confirm: true` the first press shows `Confirm_Text` with a Run and a Cancel button in the
+# place of the button (Escape-free and keyboard-reachable: Tab and Enter); only Run starts it.
+# (The UX spec draws this as a small Popup under the button; here it is in place, and the keys are
+# the same.)
+Module {
+    Style: Run_Button_Style.tdl
+
+    Params {
+        Label { Type: string, Default: "Run" }
+        # the program and its arguments as one string: "backup-home --quiet"
+        Command { Type: string, Default: "" }
+        Confirm { Type: boolean, Default: false }
+        Confirm_Text { Type: string, Default: "Run this command?" }
+    }
+
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| density.icon_label_gap |>
+        Children {
+            FlexBox {
+                Name: Asking
+                Visible: <| asking |>
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| density.icon_label_gap |>
+                Children {
+                    Text { Name: Question, Class: run_text, Text: <| params.Confirm_Text |>, Wrap: NONE }
+                    Button { Name: Yes, Text: "Run", On_Click: confirm }
+                    Button { Name: No, Text: "Cancel", On_Click: cancel }
+                }
+            }
+            FlexBox {
+                Name: Idle
+                Visible: <| not asking |>
+                Tooltip {
+                    Alignment: CENTER
+                    Gap: 4
+                    Children {
+                        FlexBox {
+                            Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                            Children {
+                                Text {
+                                    Text: <| hint |>
+                                    Width: AUTO
+                                    Height: AUTO
+                                    Font_Size: 14
+                                    Foreground: $color.inverse_on_surface
+                                }
+                            }
+                        }
+                    }
+                }
+                Children {
+                    Button {
+                        Name: Press
+                        Text: <| params.Label |>
+                        Label: <| name |>
+                        Icon: <| glyph |>
+                        Enabled: <| not running |>
+                        On_Click: press
+                    }
+                }
+            }
+        }
+    }
+}

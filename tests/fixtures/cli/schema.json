@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.57",
+  "schema_version": "1.58",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30029,7 +30029,7 @@
       "actions": []
     },
     "Clock": {
-      "doc": "The time, with a tooltip that shows the date and, with calendar: true, a month calendar that a press opens.",
+      "doc": "The time, with a tooltip that shows the date and, with Calendar: true, a month calendar that a press opens.",
       "params": {
         "format": {
           "type": "string",
@@ -30066,7 +30066,7 @@
           "doc": "A strftime pattern for the text of the tooltip the pointer opens on the clock.",
           "required": false
         },
-        "calendar": {
+        "Calendar": {
           "type": "boolean",
           "kind": "bool",
           "default": "false",
@@ -30075,10 +30075,16 @@
         },
         "Week_Start": {
           "type": "string",
-          "kind": "string",
+          "kind": "enum",
           "default": "\"AUTO\"",
           "doc": "The first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY.",
-          "required": false
+          "required": false,
+          "choices": [
+            "AUTO",
+            "MONDAY",
+            "SUNDAY",
+            "SATURDAY"
+          ]
         },
         "Show_Week_Numbers": {
           "type": "boolean",
@@ -31616,6 +31622,105 @@
       ],
       "actions": []
     },
+    "Run_Button": {
+      "doc": "A button that runs a command written in the file (one string, run with no shell) and shows how it went: running, done or failed; optionally it asks first.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Run\"",
+          "doc": "The text of the button.",
+          "required": false
+        },
+        "Command": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The program and its arguments as one string, split by quoting (\"backup-home --quiet\") and run with no shell: no variable, no ~, no pipe.",
+          "required": false
+        },
+        "Confirm": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Asks first: the press shows Confirm_Text with Run and Cancel.",
+          "required": false
+        },
+        "Confirm_Text": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Run this command?\"",
+          "doc": "The question that Confirm asks.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "cancel",
+          "doc": "",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "confirm",
+          "doc": "",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "press",
+          "doc": "",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
     "Slider": {
       "doc": "A control that sets a value between a minimum and a maximum by dragging.",
       "params": {
@@ -33036,7 +33141,7 @@
           "value": 400,
           "unit": "px"
         },
-        "doc": "The month the Clock opens when it is pressed (calendar: true)."
+        "doc": "The month the Clock opens when it is pressed (Calendar: true)."
       },
       "Audio_Outputs": {
         "shown_by": "Audio",

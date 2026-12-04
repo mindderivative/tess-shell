@@ -20,7 +20,7 @@ Module {
         # a strftime pattern for the text of the tooltip the pointer opens on the clock
         tooltip_format { Type: string, Default: "%A, %d %B %Y" }
         # a press on the clock opens a calendar (the Popup Clock_Calendar, which the shell provides)
-        calendar { Type: boolean, Default: false }
+        Calendar { Type: boolean, Default: false }
         # the first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY
         Week_Start { Type: string, Default: AUTO }
         # a column with the number of each week

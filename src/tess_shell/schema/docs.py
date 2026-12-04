@@ -1180,7 +1180,7 @@ MODULE_NOTES: dict[str, str] = {
     "own; optionally with a thin bar.",
     "Meter_Face": "The look of the CPU, Memory and Disk meters; it takes the values they send and "
     "is not used on its own.",
-    "Clock": "The time, with a tooltip that shows the date and, with calendar: true, a month "
+    "Clock": "The time, with a tooltip that shows the date and, with Calendar: true, a month "
     "calendar that a press opens.",
     "Expander": "A block that shows or hides its content with an animation.",
     "Icon": "An icon from an icon set or a file, sized by one number.",
@@ -1199,6 +1199,8 @@ MODULE_NOTES: dict[str, str] = {
     "Slider": "A control that sets a value between a minimum and a maximum by dragging.",
     "Task_Item": "One button of the Tasks row: an application's icon and a window's title.",
     "Workspace_Item": "One button of the Workspaces row: a desktop's number or name.",
+    "Run_Button": "A button that runs a command written in the file (one string, run with no "
+    "shell) and shows how it went: running, done or failed; optionally it asks first.",
     "Tasks": "The open windows as a row of buttons, from the shell's KWin script; a click "
     "activates, minimises or closes a window.",
     "TextBox": "Several lines of text that can wrap, be cut and be selected.",
@@ -1263,11 +1265,16 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Monitor", "Interval"): "Seconds between two requests of the source (at least 1).",
     ("Monitor", "Stale_After_Ms"): "Milliseconds after which the last read value is stale; 0 is "
     "never.",
-    ("Clock", "calendar"): "A press on the clock opens a calendar of the month (the Popup "
+    ("Clock", "Calendar"): "A press on the clock opens a calendar of the month (the Popup "
     "Clock_Calendar).",
     ("Clock", "Week_Start"): "The first day of the calendar's week: AUTO (by the locale), "
     "MONDAY, SUNDAY or SATURDAY.",
     ("Clock", "Show_Week_Numbers"): "A column with the number of each week in the calendar.",
+    ("Run_Button", "Label"): "The text of the button.",
+    ("Run_Button", "Command"): "The program and its arguments as one string, split by quoting "
+    '("backup-home --quiet") and run with no shell: no variable, no ~, no pipe.',
+    ("Run_Button", "Confirm"): "Asks first: the press shows Confirm_Text with Run and Cancel.",
+    ("Run_Button", "Confirm_Text"): "The question that Confirm asks.",
     ("Audio", "show_percent"): "Shows the volume as a number next to the icon.",
     ("Audio", "announce"): "Says aloud, politely, mute and unmute and a new volume once it has "
     "settled (off by default).",

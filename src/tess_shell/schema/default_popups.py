@@ -118,7 +118,7 @@ DOCS: dict[str, str] = {
     "Tray_Menu_2": "The submenu of a row of Tray_Menu.",
     "Tray_Menu_3": "The submenu of a row of Tray_Menu_2.",
     "Audio_Outputs": "The list of sound outputs the Audio module's secondary click opens.",
-    "Clock_Calendar": "The month the Clock opens when it is pressed (calendar: true).",
+    "Clock_Calendar": "The month the Clock opens when it is pressed (Calendar: true).",
 }
 MONITORS = (
     "every Monitor with a Bar, Panel or Frame that shows the module in shown_by, on each output "

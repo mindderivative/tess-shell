@@ -132,7 +132,7 @@ def press_clock(w: Any) -> None:
 
 
 def test_pressing_the_clock_opens_the_calendar_on_today_and_a_press_on_a_day_closes_it() -> None:
-    with clock("calendar: true, Week_Start: MONDAY") as w:
+    with clock("Calendar: true, Week_Start: MONDAY") as w:
         press_clock(w)
         op = w.manager.popups.current
         assert op is not None and op.plan.popup.name == "Clock_Calendar", w.log()[-1500:]
@@ -147,7 +147,7 @@ def test_pressing_the_clock_opens_the_calendar_on_today_and_a_press_on_a_day_clo
 
 
 def test_the_month_buttons_and_the_keys_move_the_calendar() -> None:
-    with clock("calendar: true, Week_Start: MONDAY") as w:
+    with clock("Calendar: true, Week_Start: MONDAY") as w:
         press_clock(w)
         inst = w.host.loaded["Clock"].instance
         from tess_shell.module import Event

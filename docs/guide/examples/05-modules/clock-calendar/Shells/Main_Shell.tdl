@@ -23,7 +23,7 @@ Shell {
                         Padding: [12, 0, 12, 0]
                         Children {
                             Spacer { }
-                            Clock { calendar: true, Week_Start: MONDAY, Show_Week_Numbers: true }
+                            Clock { Calendar: true, Week_Start: MONDAY, Show_Week_Numbers: true }
                         }
                     }
                 }

@@ -21,7 +21,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [CPU](#cpu) | The processor load as a meter: |
 | [Calendar](#calendar) | The month of the Clock's calendar: |
 | [Checkbox](#checkbox) | A box that is checked or not, with an optional text beside it |
-| [Clock](#clock) | The time, with a tooltip that shows the date and, with calendar: |
+| [Clock](#clock) | The time, with a tooltip that shows the date and, with Calendar: |
 | [Disk](#disk) | The used share of the file system of a folder as a meter, sampled on a thread of its own; |
 | [Expander](#expander) | A block that shows or hides its content with an animation |
 | [Icon](#icon) | An icon from an icon set or a file, sized by one number |
@@ -37,6 +37,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Monitor](#monitor) | One field of a JSON source: |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
+| [Run_Button](#run_button) | A button that runs a command written in the file (one string, run with no shell) and shows how it went: |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
 | [Task_Item](#task_item) | One button of the Tasks row: |
 | [Tasks](#tasks) | The open windows as a row of buttons, from the shell's KWin script; |
@@ -76,10 +77,10 @@ The common keys of every module use are:
 
 The time, with a tooltip that shows the date. With no `format` the shell uses `%H:%M`, or `%I:%M %p` when `hour_cycle` is `12`; `desktop` (the default) follows the locale: 12 hours when the time format of the Clock's locale counts to 12 (`en_US` does, `de_DE` and `en_GB` do not), else 24. The locale is the `locale` param, or, when that is empty, the one the environment names (`LC_ALL`, then `LC_TIME`, then `LANG`); with none set, `C` or one the system lacks, it is 24 hours. The shell reads no 12/24-hour switch of System Settings (the Settings portal values it follows are appearance ones: colour scheme, accent, fonts, icon theme, animations). A `locale` the system lacks is warned about once and ignored (see `locale -a` for the ones you have). A format with seconds (`%S`) makes it update every second, otherwise once a minute.
 
-**A calendar.** With `calendar: true` a press (or Enter) on the clock opens the Popup `Clock_Calendar`, which the shell provides: the month as six weeks of seven days, a previous and a next month button, and the weekday names from the first day of the week (`Week_Start`: `AUTO` follows the locale, or `MONDAY`, `SUNDAY`, `SATURDAY`; `Show_Week_Numbers` adds a column of ISO week numbers). It opens on today. Today has a ring and the word *today* in its name, the day the keys are on is a filled circle and *selected*; days of the neighboring months are dimmed and still days. The keys: the arrows move a day or a week, Home and End the ends of the week, Page Up and Page Down a month (with Shift a year), Enter or Space picks the day and closes the Popup, Escape closes it. The calendar shows dates and picks none for anything yet: it is a quick look. Not built: events, a year list and a typed date.
+**A calendar.** With `Calendar: true` a press (or Enter) on the clock opens the Popup `Clock_Calendar`, which the shell provides: the month as six weeks of seven days, a previous and a next month button, and the weekday names from the first day of the week (`Week_Start`: `AUTO` follows the locale, or `MONDAY`, `SUNDAY`, `SATURDAY`; `Show_Week_Numbers` adds a column of ISO week numbers). It opens on today. Today has a ring and the word *today* in its name, the day the keys are on is a filled circle and *selected*; days of the neighboring months are dimmed and still days. The keys: the arrows move a day or a week, Home and End the ends of the week, Page Up and Page Down a month (with Shift a year), Enter or Space picks the day and closes the Popup, Escape closes it. The calendar shows dates and picks none for anything yet: it is a quick look. Not built: events, a year list and a typed date.
 
 <!-- BEGIN generated: module:Clock -->
-The time, with a tooltip that shows the date and, with calendar: true, a month calendar that a press opens.
+The time, with a tooltip that shows the date and, with Calendar: true, a month calendar that a press opens.
 
 | Param | Type | Default | What it does |
 |---|---|---|---|
@@ -88,7 +89,7 @@ The time, with a tooltip that shows the date and, with calendar: true, a month c
 | `hour_cycle` | string | `"desktop"` | desktop, 12 or 24. desktop is 12 hours when the time format of the locale (the locale param, else LC_ALL, LC_TIME or LANG) counts to 12, as en_US does, and 24 otherwise or when no locale is set. |
 | `timezone` | string | `""` | An IANA zone such as Europe/Berlin; empty is the local zone. |
 | `tooltip_format` | string | `"%A, %d %B %Y"` | A strftime pattern for the text of the tooltip the pointer opens on the clock. |
-| `calendar` | boolean | `false` | A press on the clock opens a calendar of the month (the Popup Clock_Calendar). |
+| `Calendar` | boolean | `false` | A press on the clock opens a calendar of the month (the Popup Clock_Calendar). |
 | `Week_Start` | string | `"AUTO"` | The first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY. |
 | `Show_Week_Numbers` | boolean | `false` | A column with the number of each week in the calendar. |
 
@@ -2401,7 +2402,7 @@ Shell {
                         Padding: [12, 0, 12, 0]
                         Children {
                             Spacer { }
-                            Clock { calendar: true, Week_Start: MONDAY, Show_Week_Numbers: true }
+                            Clock { Calendar: true, Week_Start: MONDAY, Show_Week_Numbers: true }
                         }
                     }
                 }
@@ -2542,6 +2543,99 @@ Actions a `Call` may run:
 | `Tray_Menu.pick(id, service, path, submenu?)` | A row was clicked: tell the application (`Event` with `clicked`); the menu closes. A row that opens a submenu (`submenu` is its Popup) is only opened by the click. |
 
 <!-- END generated: module:Tray_Menu -->
+
+## Run_Button
+
+A button that runs a command you wrote and shows how it went. `Command` is **one string**, split into words by quoting like a shell would (`"backup-home --to 'my disk'"`) but started with **no shell**: no `$HOME`, no `~`, no `*`, no pipe or `&&`; the first word is the program. A command is only written in your file: nothing a module or the network makes can change it. (For several arguments you would rather write as a list, or a different folder, use `Action: Run` on a button of your own: [Running a program](surfaces.md#running-a-program).)
+
+The button has four states: idle (the tooltip is the command), **running** (the button is disabled, with a clock glyph), then for three seconds **done** (a check glyph) or **failed** (an alert glyph; the tooltip says `Exited with code 3`, or why it did not start, `Could not start backup-home: No such file or directory`), and idle again. The result is told by the glyph's shape and the tooltip's words, never by color alone, and the accessible name says `, running`, `, done` or `, failed`. The program runs in its own session and goes on if the shell quits.
+
+With `Confirm: true` the first press shows `Confirm_Text` with a **Run** and a **Cancel** button in the place of the button; only Run starts the command. Press and Enter work on them like on any button.
+
+<!-- BEGIN generated: module:Run_Button -->
+A button that runs a command written in the file (one string, run with no shell) and shows how it went: running, done or failed; optionally it asks first.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"Run"` | The text of the button. |
+| `Command` | string | `""` | The program and its arguments as one string, split by quoting ("backup-home --quiet") and run with no shell: no variable, no ~, no pipe. |
+| `Confirm` | boolean | `false` | Asks first: the press shows Confirm_Text with Run and Cancel. |
+| `Confirm_Text` | string | `"Run this command?"` | The question that Confirm asks. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Run_Button.cancel()` |  |
+| `Run_Button.confirm()` |  |
+| `Run_Button.press()` |  |
+
+<!-- END generated: module:Run_Button -->
+
+<!-- BEGIN generated: example-set:05-modules/run-button -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The volume keys change the volume through the Audio module in the Bar; the on-screen display
+# shows for a moment each time the volume or the mute changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Two Run_Buttons: one runs at once, the other asks first (`Confirm`). The command is one string,
+# split by quoting and run with no shell. `notify-send` is the desktop's notifier; `backup-home` is
+# a program of your own.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 8
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Run_Button { Label: "Say hello", Command: "notify-send Tesserae 'Hello from the bar'" }
+                            Run_Button { Label: "Backup", Command: "backup-home --quiet", Confirm: true, Confirm_Text: "Start the backup now?" }
+                            Spacer { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/run-button -->
 
 ## Tasks
 

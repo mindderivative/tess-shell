@@ -65,7 +65,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.57"
+SCHEMA_VERSION = "1.58"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -1506,6 +1506,7 @@ PARAM_CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
     ("Memory", "Display"): ("TEXT", "BAR"),
     ("Disk", "Display"): ("TEXT", "BAR"),
     ("Monitor", "Format"): ("AUTO", "AGE", "DURATION"),
+    ("Clock", "Week_Start"): ("AUTO", "MONDAY", "SUNDAY", "SATURDAY"),
 }
 
 

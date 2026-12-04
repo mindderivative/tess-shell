@@ -61,6 +61,10 @@ Module {
 
 Send every value the layout reads as early as you can, in `start()` as `Tally` does: the shell keeps what is sent before a surface exists, and a surface that is drawn then shows it.
 
+### The names of params
+
+A param is written in the call like a block key (`Clock { Week_Start: MONDAY }`). **The convention is a capital first letter with underscores, like the block keys: `Interval`, `Warn_At`, `Show_Week_Numbers`.** The older shipped modules (the Clock's `format`, `locale`, `hour_cycle`, `timezone` and `tooltip_format`, the Battery's `show_percent`, the Audio's, Network's, Tasks' and Applications' keys) were written in lower case before the convention, and keep those names: renaming them would break files that exist. A new param of a module that has such names follows the convention (`Clock { Calendar: true }` beside `format`). A param cannot be called `Name`, `Style`, `Tooltip` or `Class`: on a call those are the block's own keys (the resource meters call their `Style` key `Display`).
+
 ## The Python
 
 ```python
