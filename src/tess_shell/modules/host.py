@@ -965,6 +965,10 @@ class ModuleHost:
             self.restarts.reset(name)
             self._thread_warned.discard(name)
             self.callbacks.forget(name)
+            # the uses the entries of a For made for it: with the module gone they would reach a
+            # later instance of the name, and the For's removal of them would find no module
+            for key in [k for k, u in self._dynamic.items() if u.module == name]:
+                del self._dynamic[key]
             if gone.state == "running":
                 self._call(gone, "stop", gone.instance.stop)
             gone.ctx.close()
