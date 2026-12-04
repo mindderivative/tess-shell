@@ -65,7 +65,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.53"
+SCHEMA_VERSION = "1.54"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -1269,6 +1269,23 @@ def _actions() -> list[Json]:
         "Hide": [target],
         "Toggle": [target, data],
         "Close": [],
+        "Run": [
+            {
+                "name": "Command",
+                "kind": "list",
+                "item_kind": "string",
+                "min_length": 1,
+                "one_or_list": False,
+                "required": True,
+                "doc": "The program and its arguments, one word each: run as they are, no shell.",
+            },
+            {
+                "name": "Working_Directory",
+                "kind": "string",
+                "required": False,
+                "doc": "The folder the program starts in (the home folder when absent).",
+            },
+        ],
         "Call": [
             {
                 "name": "Target",

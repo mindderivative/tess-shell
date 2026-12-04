@@ -1370,11 +1370,15 @@ class Popups:
     # -- the content's events and values ------------------------------------------------------
 
     def _dispatch(self, op: OpenPopup, handler: Handler, key: str, raw: Any) -> None:
-        """An event raised by a block of an open Popup: ``Close`` closes it, ``Show``, ``Hide``
-        and ``Toggle`` act on a Panel, any other name is a module's ``@action``."""
+        """An event raised by a block of an open Popup: ``Close`` closes it, ``Run`` starts a
+        command and closes it, ``Show``, ``Hide`` and ``Toggle`` act on a Panel, any other name is
+        a module's ``@action``."""
         if handler.builtin:
             if handler.action == "Close":
                 self.close(op, "closed by its content")
+            elif handler.action == "Run":  # a confirmation: the command starts, the Popup is done
+                self._m.run_builtin(handler, raw)
+                self.close(op, "closed by the command it ran")
             elif handler.slots:  # the Data of Show: evaluated now, then the shell runs it
                 self._m._dispatch(handler, key, raw, op.record)
             else:

@@ -805,6 +805,10 @@ ACTION_DOCS: dict[str, str] = {
     "Hide": "Hides the Panel or strip named by Target.",
     "Toggle": "Shows the Panel or strip named by Target if it is hidden, else hides it.",
     "Close": "Closes the Popup that holds the block.",
+    "Run": "Starts a program written in the file: Command is a list of words (the program first, "
+    "then its arguments, run as they are with no shell and no expansion), Working_Directory an "
+    "optional folder. It starts in its own scope like an application, with no output kept. A "
+    "Popup with a button that runs it asks for a confirmation.",
     "Call": "Runs a module's @action: Target is Module.action, the other keys are its arguments.",
 }
 
