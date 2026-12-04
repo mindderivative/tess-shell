@@ -1199,6 +1199,9 @@ MODULE_NOTES: dict[str, str] = {
     "Slider": "A control that sets a value between a minimum and a maximum by dragging.",
     "Task_Item": "One button of the Tasks row: an application's icon and a window's title.",
     "Workspace_Item": "One button of the Workspaces row: a desktop's number or name.",
+    "Notes": "A quick note: a Bar button that opens a Popup with one editor, saved by itself to a "
+    "plain-text file.",
+    "Notes_Editor": "The content of the Notes Popup: an editor over a status line.",
     "Run_Button": "A button that runs a command written in the file (one string, run with no "
     "shell) and shows how it went: running, done or failed; optionally it asks first.",
     "Tasks": "The open windows as a row of buttons, from the shell's KWin script; a click "
@@ -1270,6 +1273,12 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Clock", "Week_Start"): "The first day of the calendar's week: AUTO (by the locale), "
     "MONDAY, SUNDAY or SATURDAY.",
     ("Clock", "Show_Week_Numbers"): "A column with the number of each week in the calendar.",
+    ("Notes", "Title"): "The accessible name of the button and of the Popup.",
+    ("Notes", "Icon"): "The icon of the button.",
+    ("Notes", "Placeholder"): "The text shown while the editor is empty.",
+    ("Notes", "Autosave_Ms"): "Milliseconds of quiet after the last change before the file is "
+    "written.",
+    ("Notes", "Max_Length"): "The most characters the editor takes; 0 is no limit.",
     ("Run_Button", "Label"): "The text of the button.",
     ("Run_Button", "Command"): "The program and its arguments as one string, split by quoting "
     '("backup-home --quiet") and run with no shell: no variable, no ~, no pipe.',

@@ -36,6 +36,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Meter_Face](#meter_face) | The look of the CPU, Memory and Disk meters; |
 | [Monitor](#monitor) | One field of a JSON source: |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
+| [Notes](#notes) | A quick note: |
+| [Notes_Editor](#notes_editor) | The content of the Notes Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Run_Button](#run_button) | A button that runs a command written in the file (one string, run with no shell) and shows how it went: |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
@@ -2543,6 +2545,107 @@ Actions a `Call` may run:
 | `Tray_Menu.pick(id, service, path, submenu?)` | A row was clicked: tell the application (`Event` with `clicked`); the menu closes. A row that opens a submenu (`submenu` is its Popup) is only opened by the click. |
 
 <!-- END generated: module:Tray_Menu -->
+
+## Notes
+
+A quick note: a Bar button that opens a small Popup with one editor and a status line. You type, and click away: nothing is lost whichever way the Popup closes. The text is **one plain-text file**, `notes.txt` in the shell's data folder (`$XDG_DATA_HOME/tesserae-shell/`, by default `~/.local/share/tesserae-shell/`), read at start and written `Autosave_Ms` after the last change (and once more when the shell stops), with a temporary file and a rename so a note is never half written. Every `Notes` in the shell shows the same note.
+
+The status line reads `Saved`, `Saving` or, when the file cannot be written, `Not saved` (the text stays in the editor, the log has one warning, and the next change tries again). To assistive technology the Popup is a dialog named by `Title`, which is not drawn. The Popup is `Notes_Popup`, which the shell provides (see [Popup](surfaces.md#popup)); write one of the same name to change its size or look.
+
+<!-- BEGIN generated: module:Notes -->
+A quick note: a Bar button that opens a Popup with one editor, saved by itself to a plain-text file.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Title` | string | `"Notes"` | The accessible name of the button and of the Popup. |
+| `Icon` | icon | `"mdi:note-text-outline"` | The icon of the button. |
+| `Placeholder` | string | `"Write a note"` | The text shown while the editor is empty. |
+| `Autosave_Ms` | number | `1000` | Milliseconds of quiet after the last change before the file is written. |
+| `Max_Length` | number | `0` | The most characters the editor takes; 0 is no limit. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Notes.edit(text)` | The editor's text changed: remember it and write it `Autosave_Ms` after the last change. |
+| `Notes.toggle()` |  |
+
+<!-- END generated: module:Notes -->
+
+<!-- BEGIN generated: example-set:05-modules/notes -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The volume keys change the volume through the Audio module in the Bar; the on-screen display
+# shows for a moment each time the volume or the mute changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Notes button in the Bar. It opens the Popup Notes_Popup, which the shell provides; the text is
+# saved by itself to ~/.local/share/tesserae-shell/notes.txt.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Notes { Title: "Quick notes", Placeholder: "Write a note", Autosave_Ms: 800 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/notes -->
+
+## Notes_Editor
+
+The content of the Notes Popup (the editor over its status line). It reads the Popup's data and is not used on its own.
+
+<!-- BEGIN generated: module:Notes_Editor -->
+The content of the Notes Popup: an editor over a status line.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Notes_Editor -->
 
 ## Run_Button
 

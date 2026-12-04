@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.58",
+  "schema_version": "1.59",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -31536,6 +31536,172 @@
       ],
       "actions": []
     },
+    "Notes": {
+      "doc": "A quick note: a Bar button that opens a Popup with one editor, saved by itself to a plain-text file.",
+      "params": {
+        "Title": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Notes\"",
+          "doc": "The accessible name of the button and of the Popup.",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:note-text-outline\"",
+          "doc": "The icon of the button.",
+          "required": false
+        },
+        "Placeholder": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Write a note\"",
+          "doc": "The text shown while the editor is empty.",
+          "required": false
+        },
+        "Autosave_Ms": {
+          "type": "number",
+          "kind": "number",
+          "default": "1000",
+          "doc": "Milliseconds of quiet after the last change before the file is written.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Max_Length": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "The most characters the editor takes; 0 is no limit.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "edit",
+          "doc": "The editor's text changed: remember it and write it ``Autosave_Ms`` after the last change.",
+          "args": [
+            {
+              "name": "text",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "toggle",
+          "doc": "",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Notes_Editor": {
+      "doc": "The content of the Notes Popup: an editor over a status line.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "ProgressBar": {
       "doc": "A bar that shows a value between a minimum and a maximum.",
       "params": {
@@ -33142,6 +33308,18 @@
           "unit": "px"
         },
         "doc": "The month the Clock opens when it is pressed (Calendar: true)."
+      },
+      "Notes_Popup": {
+        "shown_by": "Notes",
+        "content": "Notes_Editor",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 400,
+          "unit": "px"
+        },
+        "doc": "The note pad the Notes button opens: an editor over a status line."
       },
       "Audio_Outputs": {
         "shown_by": "Audio",

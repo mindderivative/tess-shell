@@ -785,6 +785,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Tray_Menu_2` | Tray | Tray_Menu | 60 % | The submenu of a row of Tray_Menu. |
 | `Tray_Menu_3` | Tray | Tray_Menu | 60 % | The submenu of a row of Tray_Menu_2. |
 | `Clock_Calendar` | Clock | Calendar | 400 px | The month the Clock opens when it is pressed (Calendar: true). |
+| `Notes_Popup` | Notes | Notes_Editor | 400 px | The note pad the Notes button opens: an editor over a status line. |
 | `Audio_Outputs` | Audio | Audio_Outputs | 400 px | The list of sound outputs the Audio module's secondary click opens. |
 
 <!-- END generated: shipped-popups -->

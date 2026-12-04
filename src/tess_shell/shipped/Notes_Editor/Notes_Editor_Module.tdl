@@ -1,0 +1,35 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Notes_Editor
+---
+
+# The content of the Notes Popup: a multi-line editor over a status line. Its values are the
+# Popup's `caller.data` (`title`, `placeholder`, `max_length`, `text` as the Popup opened, `status`):
+# the Notes module sends each change of the editor's text back with its action `edit`. The Popup is
+# a dialog named by `title`; the status is not live (nothing is said at each save).
+Module {
+    Style: Notes_Editor_Style.tdl
+
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: <| caller.data.title |>
+        Flex: VERTICAL
+        Padding: <| space.step_4 |>
+        Spacing: <| space.step_3 |>
+        Children {
+            TextEditor {
+                Name: Editor
+                Text: <| caller.data.text |>
+                Placeholder: <| caller.data.placeholder |>
+                Label: <| caller.data.title |>
+                Max_Length: <| caller.data.max_length |>
+                Lines: 8
+                Width: 296
+                On_Changed { Action: Call, Target: "Notes.edit", text: <| event.new |> }
+            }
+            Text { Name: Status, Class: notes_status, Text: <| caller.data.status |>, Wrap: NONE }
+        }
+    }
+}

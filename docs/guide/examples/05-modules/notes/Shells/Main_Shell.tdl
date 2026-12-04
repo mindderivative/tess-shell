@@ -1,0 +1,33 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Notes button in the Bar. It opens the Popup Notes_Popup, which the shell provides; the text is
+# saved by itself to ~/.local/share/tesserae-shell/notes.txt.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Notes { Title: "Quick notes", Placeholder: "Write a note", Autosave_Ms: 800 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
