@@ -873,6 +873,82 @@ Shell {
 * A disabled block opens no tooltip unless it has `Tooltip_When_Disabled: true`.
 * `Tooltip_When_Cut: true` on the block that has the tooltip opens it only while a `Text` inside the block is cut short (wider at its own width than the width it has). A `Text` raises no pointer events, so the key and the `Tooltip` go on the block around it; the Applications module uses it to show a cut name in full.
 
+A tooltip with the whole text of a name that is cut short (only the first one opens, the second fits):
+
+<!-- BEGIN generated: example-set:04-surfaces/cut-tooltip -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Tooltip_When_Cut: a tooltip with the whole text that opens only while the text is cut short. A Text
+# raises no pointer events, so the Tooltip and the key go on the FlexBox around it. The first name
+# does not fit its 140 pixels (it ends with an ellipsis and has a tooltip); the second fits and has none.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 16
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            FlexBox {
+                                Width: 140
+                                Tooltip: "quarterly-report-final-v2-really-final.pdf"
+                                Tooltip_When_Cut: true
+                                Children {
+                                    Text {
+                                        Text: "quarterly-report-final-v2-really-final.pdf"
+                                        Width: 140
+                                        Wrap: NONE
+                                        Overflow: ELLIPSIS
+                                    }
+                                }
+                            }
+                            FlexBox {
+                                Width: 140
+                                Tooltip: "notes.txt"
+                                Tooltip_When_Cut: true
+                                Children {
+                                    Text { Text: "notes.txt", Width: 140, Wrap: NONE, Overflow: ELLIPSIS }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:04-surfaces/cut-tooltip -->
+
 The keys of an inline `Tooltip` block (the ones a Popup has, all optional):
 
 <!-- BEGIN generated: surface:Tooltip -->

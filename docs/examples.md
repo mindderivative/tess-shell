@@ -57,6 +57,7 @@ Explained in [Surfaces](guide/surfaces.md).
 | `04-surfaces/frame` | A Frame, a ring around the screen: a strip that holds a Clock, a thin line, and a Panel melded into the bottom edge as a dock that rests as a tab | |
 | `04-surfaces/split` | A shell in several files: the dock is in its own file, brought in with `Import` on this Monitor | `Shells/Parts/Dock_Shell.tdl` |
 | `04-surfaces/tooltips` | Three ways to a tooltip: the short form, an inline `Tooltip` block, and a Popup with `Tooltip: true` | |
+| `04-surfaces/cut-tooltip` | `Tooltip_When_Cut`: a tooltip with the whole text that opens only while the text is cut short | |
 
 ## Modules
 
