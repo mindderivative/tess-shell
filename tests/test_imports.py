@@ -75,8 +75,17 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.schema",
         "tess_shell.services.api",
     },
-    # the shipped modules are module code: only the public names a module author may use
-    "shipped": {"tess_shell.Module", "tess_shell.action"},
+    # the resource meters' base and readers: pure, they need only the public ``Module``
+    "modules.meter": {"tess_shell.Module", "tess_shell.modules.context"},
+    "modules.sampling": set(),
+    # the shipped modules are module code: only the public names a module author may use (and the
+    # meters' base and readers, which are built on those names alone)
+    "shipped": {
+        "tess_shell.Module",
+        "tess_shell.action",
+        "tess_shell.modules.meter",
+        "tess_shell.modules.sampling",
+    },
     "watch": {"inotify_simple", "loguru"},
     # note_module_error makes a Finding (the record: standard library only)
     "logging": {"loguru", "tess_shell.schema.findings"},

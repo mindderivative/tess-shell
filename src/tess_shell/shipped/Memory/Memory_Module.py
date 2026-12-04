@@ -5,7 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tess_shell.modules.meter import MeterModule
+from tess_shell import Module
+from tess_shell.modules.meter import MeterMixin
 from tess_shell.modules.sampling import human_bytes, memory_used, parse_meminfo
 
 if TYPE_CHECKING:
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
 MEMINFO = Path("/proc/meminfo")
 
 
-class Memory(MeterModule):
+class Memory(MeterMixin, Module):
     default_label = "Memory"
 
     def __init__(self) -> None:

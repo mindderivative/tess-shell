@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tess_shell.modules.meter import MeterModule
+from tess_shell import Module
+from tess_shell.modules.meter import MeterMixin
 from tess_shell.modules.sampling import disk_used, human_bytes
 
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
 
 
-class Disk(MeterModule):
+class Disk(MeterMixin, Module):
     default_label = "Disk"
 
     def __init__(self) -> None:

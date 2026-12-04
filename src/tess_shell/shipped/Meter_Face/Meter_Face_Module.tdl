@@ -10,9 +10,9 @@ Name: Meter_Face
 # assistive technology. Parts: a level cue, the label, for Style BAR a track with a fill and two
 # tick marks, and the value text.
 #
-# The level is never told by colour alone: OK is a dot, UNKNOWN a hollow ring, WARNING a triangle
+# The level is never told by color alone: OK is a dot, UNKNOWN a hollow ring, WARNING a triangle
 # and CRITICAL an octagon (in BAR the fill is also longer or shorter against the tick marks). The
-# value text and the label are never in a status colour. The track is `$color.surface_raised` (the
+# value text and the label are never in a status color. The track is `$color.surface_raised` (the
 # shell theme has no `surface_variant` role; the ProgressBar track uses the same one).
 #
 # A module that uses it sends what it shows: the params are all of its derived values (see

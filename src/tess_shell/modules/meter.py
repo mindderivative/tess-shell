@@ -19,10 +19,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from tess_shell import Module
-
 if TYPE_CHECKING:
-    from tess_shell.modules.context import UseRecord
+    from tess_shell.modules.context import ModuleContext, UseRecord
 
 DASH = "\u2013"  # the en dash of an absent value
 OK, WARNING, CRITICAL, UNKNOWN = "OK", "WARNING", "CRITICAL", "UNKNOWN"
@@ -149,15 +147,19 @@ def announcement(derived: Mapping[str, Any], before: str | None) -> str | None:
     return f"{text}, normal" if level == OK else text
 
 
-class MeterModule(Module):
-    """A module that samples one number every ``Interval`` seconds on a thread of its own (never
-    the loop thread) and sends what :func:`derive` makes. A subclass gives ``read`` (called on the
-    thread; ``None`` when it cannot read) and the defaults.
+class MeterMixin:
+    """What a module that samples one number every ``Interval`` seconds on a thread of its own
+    (never the loop thread) needs: its start, stop and uses, sending what :func:`derive` makes. The
+    module is ``class CPU(MeterMixin, Module)`` (the mixin first, so these methods win over the
+    no-op ones of ``Module``; the module's own class still extends ``Module`` directly, which is
+    what the reader of a module's source looks for) and gives ``read`` (called on the thread;
+    ``None`` when it cannot read) and the defaults.
 
     Params of a use (names are the UX spec's, but ``Display`` for its ``Style``, which is the block
     key of a module call): ``Label``, ``Display`` (``TEXT`` or ``BAR``), ``Warn_At``,
     ``Critical_At`` and ``Interval`` (seconds, at least 0.5)."""
 
+    ctx: ModuleContext
     default_label = ""
     unit = "%"
     minimum = 0.0

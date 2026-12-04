@@ -5,7 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tess_shell.modules.meter import MeterModule
+from tess_shell import Module
+from tess_shell.modules.meter import MeterMixin
 from tess_shell.modules.sampling import CpuTimes, cpu_percent, parse_stat
 
 if TYPE_CHECKING:
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
 STAT = Path("/proc/stat")
 
 
-class CPU(MeterModule):
+class CPU(MeterMixin, Module):
     default_label = "CPU"
 
     def __init__(self) -> None:
