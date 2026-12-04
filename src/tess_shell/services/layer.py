@@ -496,7 +496,17 @@ class _Proxy:
         iface = self._interface(interface)
         helper, kind, layer = self._bus.helper, self._bus.kind, self._bus.helper.layer
         service = await layer.attach(helper, kind, self.name)
-        reply = await layer.call(service, self.path, iface, method, signature, args, timeout)
+        reply = await layer.call(
+            service,
+            self.path,
+            iface,
+            method,
+            signature,
+            args,
+            timeout,
+            # an optional service that is not there is nothing to warn about (as for its watch)
+            unavailable_level="DEBUG" if helper.is_optional(kind, self.name) else "WARNING",
+        )
         if not reply:
             return None
         return reply[0] if len(reply) == 1 else tuple(reply)

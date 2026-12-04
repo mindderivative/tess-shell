@@ -789,6 +789,20 @@ def test_an_optional_service_is_left_out_of_available_and_logs_at_debug(rig: Rig
     assert rig.warnings == []  # and it is an info line, not a warning
 
 
+def test_a_call_on_an_absent_optional_service_fails_without_a_warning(rig: Rig) -> None:
+    """The Brightness_OSD asks KDE power management for its level; on another desktop it is not
+    there, and that is not worth a warning."""
+    mod = rig.module()
+    optional = mod.dbus.session().proxy("org.test.Nobody", "/n", "org.test.Nobody", optional=True)
+    with pytest.raises(ServiceUnavailable):
+        run(rig, optional.call("Anything"))
+    assert rig.warnings == []
+    required = mod.dbus.session().proxy("org.test.Missing", "/m", "org.test.Missing")
+    with pytest.raises(ServiceUnavailable):
+        run(rig, required.call("Anything"))
+    assert len(rig.warnings) == 1
+
+
 def test_a_required_service_that_leaves_is_one_warning_and_one_that_is_absent_is_info(
     rig: Rig,
 ) -> None:

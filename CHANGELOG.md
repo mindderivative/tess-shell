@@ -458,3 +458,7 @@ The release in short: the shell gains a brightness on-screen display (`Brightnes
 - The held-modifier workaround of shortcut mode is gone: tre 0.6.14 (the engine floor) reports the held modifiers on a layer surface's key events, and the two private-KWin tests (Shift held across surfaces, the four-key exit chord) pass on it with the shell reading `event.shift` and the others directly.
 - The Launcher's results are in a `ScrollBox` limited to the room the Panel's `Max_Height` leaves under the field, so a large `max_results` scrolls instead of being clipped without a scrollbar.
 
+
+## Unreleased
+
+- A module's call on an optional D-Bus service that is not on the bus (the Brightness_OSD on a desktop without KDE power management) is a debug line, not a warning.
