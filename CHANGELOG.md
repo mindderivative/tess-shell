@@ -462,3 +462,4 @@ The release in short: the shell gains a brightness on-screen display (`Brightnes
 ## Unreleased
 
 - A module's call on an optional D-Bus service that is not on the bus (the Brightness_OSD on a desktop without KDE power management) is a debug line, not a warning.
+- Fixed: the tooltip of a cut Applications row (Tooltip_When_Cut) was a blank card: its text had the surface's light colour on the plain tooltip's light card. It now uses `$color.inverse_on_surface`, padding and a size limit like the other shipped tooltips.

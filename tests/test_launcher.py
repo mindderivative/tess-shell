@@ -587,3 +587,36 @@ def test_a_row_opens_its_tooltip_only_while_its_name_is_cut(tmp_path: Path) -> N
             d.window.simulate("pointer_leave", node=node)
             d.window.advance(300)
         assert sorted(opened) == [0, 1]  # one row's tooltip opened: the one that is cut
+
+
+def test_the_cut_name_tooltip_shows_the_whole_text_in_a_colour_that_reads_on_its_card(
+    tmp_path: Path,
+) -> None:
+    """The first version opened a card whose text had the surface's light colour on the plain
+    tooltip's light card: blank to the eye (owner's KWin check 4)."""
+    long_name = "An application whose name is far too long to fit the width of a launcher row " * 2
+    with launcher_desk(tmp_path, {long_name: {"Exec": "fake-app", "Comment": "some comment"}}) as d:
+        d.toggle()
+        (words,) = [n for k, n in d.panel.view.nodes.items() if k.split("/")[-1] == "Words"]
+        d.window.simulate("pointer_enter", node=words)
+        d.window.advance(600)
+        d.settle(lambda: True)
+        tip = d.w.manager.popups.current
+        assert tip is not None
+
+        def nodes(node: Any) -> list[Any]:
+            return [node, *(x for c in node.children() for x in nodes(c))]
+
+        found = nodes(tip.window.root)
+        (text,) = [n for n in found if n.get("kind") == "text"]
+        assert str(text.get("text")).endswith(", some comment") and long_name.strip() in str(
+            text.get("text")
+        )
+        card = [n.get("fill") for n in found if n.get("kind") == "box" and n.get("fill")]
+        assert card, "the tooltip has a card with a fill"
+        ink = text.get("fill")
+
+        def luma(c: Any) -> float:
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+        assert abs(luma(ink) - luma(card[0])) > 100, (ink, card[0])

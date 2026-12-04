@@ -87,8 +87,23 @@ Module {
                                                 # the whole name and comment, only while one of them is cut
                                                 Tooltip_When_Cut: true
                                                 Tooltip {
+                                                    Alignment: START
+                                                    Gap: 4
                                                     Children {
-                                                        Text { Text: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>, Wrap: WORD, Width: AUTO, Height: AUTO }
+                                                        FlexBox {
+                                                            Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                                                            Children {
+                                                                Text {
+                                                                    Text: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>
+                                                                    Wrap: WORD
+                                                                    Width: AUTO
+                                                                    Height: AUTO
+                                                                    Max_Width: 360
+                                                                    Font_Size: 14
+                                                                    Foreground: $color.inverse_on_surface
+                                                                }
+                                                            }
+                                                        }
                                                     }
                                                 }
                                                 Children {
