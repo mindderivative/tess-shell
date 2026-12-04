@@ -406,7 +406,13 @@ def test_the_icon_of_each_row_is_the_applications_and_the_fallback_until_it_is_r
         assert d.names() == ["Painter", "Plain"]
         # the worker reads the theme's SVG for the entry with an icon (a red square); the entry with
         # none keeps the shipped fallback; the row shows what the module has made
-        assert d.settle(lambda: "#ff0000" in module.icons.get(("painter.desktop", 24), ""))
+        # (both entries: the worker fills the icons of the rows one after another)
+        assert d.settle(
+            lambda: (
+                "#ff0000" in module.icons.get(("painter.desktop", 24), "")
+                and ("plain.desktop", 24) in module.icons
+            )
+        )
         assert module.icons[("plain.desktop", 24)] == "mdi:application-outline"
 
 
