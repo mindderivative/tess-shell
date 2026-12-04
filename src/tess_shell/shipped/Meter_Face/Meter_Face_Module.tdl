@@ -1,0 +1,201 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Meter_Face
+---
+
+# The look of a resource meter (UX spec Resource Meter; its `Style` key is `Display` here, `Style` being the block key of a call), used by CPU, Memory and Disk: a hover box
+# that carries the tooltip, and inside it the one accessibility node, a GROUP named for example
+# "CPU 80 percent, warning" with the tooltip text as its description. The parts are hidden from
+# assistive technology. Parts: a level cue, the label, for Style BAR a track with a fill and two
+# tick marks, and the value text.
+#
+# The level is never told by colour alone: OK is a dot, UNKNOWN a hollow ring, WARNING a triangle
+# and CRITICAL an octagon (in BAR the fill is also longer or shorter against the tick marks). The
+# value text and the label are never in a status colour. The track is `$color.surface_raised` (the
+# shell theme has no `surface_variant` role; the ProgressBar track uses the same one).
+#
+# A module that uses it sends what it shows: the params are all of its derived values (see
+# `tess_shell.modules.meter`), so this module has no Python of its own.
+Module {
+    Style: Meter_Face_Style.tdl
+
+    Params {
+        Caption { Type: string, Default: "" }
+        Display { Type: string, Default: "TEXT" }
+        Value_Text { Type: string, Default: "–" }
+        Fill { Type: number, Default: 0 }
+        Level { Type: string, Default: "UNKNOWN" }
+        Warn_Mark { Type: number, Default: -1 }
+        Critical_Mark { Type: number, Default: -1 }
+        Spoken { Type: string, Default: "" }
+        Hover { Type: string, Default: "" }
+    }
+
+    FlexBox {
+        Name: Root
+        Height: <| density.control_height |>
+        Min_Width: 24
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Padding: [0, 4, 0, 4]
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| params.Hover |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            FlexBox {
+                Name: Meter
+                Role: GROUP
+                Label: <| params.Spoken |>
+                Description: <| params.Hover |>
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| density.icon_label_gap |>
+                Children {
+                    FlexBox {
+                        Name: Cue
+                        Width: 14
+                        Height: 14
+                        Align_Items: CENTER
+                        Justify_Content: CENTER
+                        Children {
+                            Circle {
+                                Name: Dot
+                                Visible: <| params.Level == "OK" and params.Display == "TEXT" |>
+                                Diameter: 6
+                                Fill: $color.success
+                                A11y_Hidden: true
+                            }
+                            Circle {
+                                Name: Ring
+                                Visible: <| params.Level == "UNKNOWN" and params.Display == "TEXT" |>
+                                Diameter: 6
+                                Fill: "#00000000"
+                                Border_Width: 1
+                                Border_Color: $color.on_surface_muted
+                                A11y_Hidden: true
+                            }
+                            SVG {
+                                Name: Warn_Icon
+                                Visible: <| params.Level == "WARNING" |>
+                                Icon: "mdi:alert"
+                                Width: 14
+                                Height: 14
+                                Foreground: $color.warning
+                                A11y_Hidden: true
+                            }
+                            SVG {
+                                Name: Critical_Icon
+                                Visible: <| params.Level == "CRITICAL" |>
+                                Icon: "mdi:alert-octagon"
+                                Width: 14
+                                Height: 14
+                                Foreground: $color.error
+                                A11y_Hidden: true
+                            }
+                        }
+                    }
+                    If <| params.Caption != "" |> {
+                        Text {
+                            Name: Label
+                            Class: meter_label
+                            Text: <| params.Caption |>
+                            Wrap: NONE
+                            A11y_Hidden: true
+                        }
+                    }
+                    If <| params.Display == "BAR" |> {
+                        Box {
+                            Name: Gauge
+                            Width: 48
+                            Height: 10
+                            A11y_Hidden: true
+                            Children {
+                                Box {
+                                    Name: Track
+                                    Position: ABSOLUTE
+                                    Left: 0
+                                    Top: 3
+                                    Width: 48
+                                    Height: 4
+                                    Clip_Children: true
+                                    Children {
+                                        Rectangle { Width: 100%, Height: 100%, Fill: $color.surface_raised, Corner_Radius: 2 }
+                                        Rectangle {
+                                            Name: Fill_Ok
+                                            Visible: <| params.Level == "OK" |>
+                                            Width: <| round(params.Fill * 48) |>
+                                            Height: 100%
+                                            Fill: $color.success
+                                            Corner_Radius: 2
+                                        }
+                                        Rectangle {
+                                            Name: Fill_Warn
+                                            Visible: <| params.Level == "WARNING" |>
+                                            Width: <| round(params.Fill * 48) |>
+                                            Height: 100%
+                                            Fill: $color.warning
+                                            Corner_Radius: 2
+                                        }
+                                        Rectangle {
+                                            Name: Fill_Critical
+                                            Visible: <| params.Level == "CRITICAL" |>
+                                            Width: <| round(params.Fill * 48) |>
+                                            Height: 100%
+                                            Fill: $color.error
+                                            Corner_Radius: 2
+                                        }
+                                    }
+                                }
+                                Rectangle {
+                                    Name: Warn_Tick
+                                    Visible: <| params.Warn_Mark >= 0 |>
+                                    Position: ABSOLUTE
+                                    Left: <| round(params.Warn_Mark * 47) |>
+                                    Top: 0
+                                    Width: 1
+                                    Height: 10
+                                    Fill: $color.on_surface_muted
+                                }
+                                Rectangle {
+                                    Name: Critical_Tick
+                                    Visible: <| params.Critical_Mark >= 0 |>
+                                    Position: ABSOLUTE
+                                    Left: <| round(params.Critical_Mark * 47) |>
+                                    Top: 0
+                                    Width: 1
+                                    Height: 10
+                                    Fill: $color.on_surface_muted
+                                }
+                            }
+                        }
+                    }
+                    Text {
+                        Name: Value
+                        Class: meter_value
+                        Text: <| params.Value_Text |>
+                        Min_Width: 36
+                        Text_Align: END
+                        Wrap: NONE
+                        A11y_Hidden: true
+                    }
+                }
+            }
+        }
+    }
+}
