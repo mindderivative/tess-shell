@@ -242,6 +242,12 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.options",
         "tess_shell.services.kwin_package",
     },
+    # ``init`` writes the starter files into an empty configuration folder
+    "init_command": {
+        "tess_shell.config.paths",
+        "tess_shell.exit_codes",
+        "tess_shell.options",
+    },
     "commands": ANY,  # the shell's side of the control interface: it holds the model
     "scanner": ANY,
     "preview": ANY,  # the preview model: the whole pipeline, as plain data, for a drawing tool

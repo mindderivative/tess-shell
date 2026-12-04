@@ -164,7 +164,14 @@ Shell {
 
 <!-- END generated: example-set:00-start/starter -->
 
-Copy it into your configuration folder (only into an empty one: it replaces nothing you have) and start the shell. Everything in it is yours to change: the shell reloads a file about 200 ms after you save it, `tesserae-shell check` says what is wrong, and the pieces are explained on the pages for [surfaces](surfaces.md), [modules](modules.md), [keyboard and shortcuts](keyboard.md) and [settings](settings.md).
+Write it into your configuration folder with
+
+```sh
+tesserae-shell init
+tesserae-shell run
+```
+
+`init` writes the starter only into a folder that has no file in it (it says so and changes nothing otherwise, so it never replaces anything you have); `--config-dir PATH` picks another folder. Everything in it is yours to change: the shell reloads a file about 200 ms after you save it, `tesserae-shell check` says what is wrong, and the pieces are explained on the pages for [surfaces](surfaces.md), [modules](modules.md), [keyboard and shortcuts](keyboard.md) and [settings](settings.md).
 
 ## The steps
 

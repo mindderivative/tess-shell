@@ -109,6 +109,10 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also import your modules' Python in throwaway processes (runs its top-level code)",
     )
+    add(
+        "init",
+        "write the starter configuration into the configuration folder (only if it is empty)",
+    )
     add("version", "print versions")
     schema = add("schema", "print the schema of the shell's files as JSON (with --json)")
     schema.add_argument(
@@ -266,6 +270,10 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         return _schema(options, getattr(args, "out", None))
     if command == "migrate":
         return _migrate(args, options)
+    if command == "init":
+        from tess_shell import init_command
+
+        return init_command.run(options)
     if command == "install-session":
         return _install_session(args, options, runner)
     if command in _CONTROL:

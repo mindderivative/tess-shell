@@ -34,6 +34,7 @@ The commands, with the arguments and options each adds:
 | `tesserae-shell run` | none | start the shell (default) |
 | `tesserae-shell migrate` | `--check` `--force` | bring the configuration files to the current format (--check lists what would change) |
 | `tesserae-shell check` | `--strict` `--import-modules` | validate settings and shell files |
+| `tesserae-shell init` | none | write the starter configuration into the configuration folder (only if it is empty) |
 | `tesserae-shell version` | none | print versions |
 | `tesserae-shell schema` | `--out FILE` | print the schema of the shell's files as JSON (with --json) |
 | `tesserae-shell install-session` | `--print` `--enable` `--remove` `--force` | write the desktop file and the systemd user unit (--enable, --remove, --print) |
@@ -251,6 +252,8 @@ positional arguments:
     migrate             bring the configuration files to the current format
                         (--check lists what would change)
     check               validate settings and shell files
+    init                write the starter configuration into the configuration
+                        folder (only if it is empty)
     version             print versions
     schema              print the schema of the shell's files as JSON (with
                         --json)
@@ -335,6 +338,21 @@ options:
   --strict           a warning fails the check too (exit code 1)
   --import-modules   also import your modules' Python in throwaway processes
                      (runs its top-level code)
+```
+
+#### tesserae-shell init --help
+
+```text
+usage: tesserae-shell init [-h] [--config-dir PATH] [--json] [--quiet]
+                           [--timeout SECONDS]
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  how long a control command waits for the shell (default
+                     5)
 ```
 
 #### tesserae-shell version --help
