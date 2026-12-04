@@ -921,6 +921,7 @@ def _action_handler(
             )
             return None
         action_value, at = action_prop.value, action_prop.value_origin
+        is_run = isinstance(action_value, tess_dl.Word) and action_value.text == "Run"
         for e in value.entries:
             if isinstance(e, Block):
                 if e.type == "Data":
@@ -940,7 +941,7 @@ def _action_handler(
             if slot is not None:
                 slots[e.key] = slot
                 continue
-            plain = _plain(e.value)
+            plain = _plain(e.value, words=is_run and e.key == "Command")
             if plain is None:
                 ctx.add(
                     e.value_origin,
@@ -1171,13 +1172,13 @@ def _run(
     return m.Handler("Run", args, builtin=True, origin=ctx.origin(origin))
 
 
-def _plain(value: tess_dl.Value) -> object | None:
-    if isinstance(value, tess_dl.List):  # ``Run``'s Command: a list of words, kept as a tuple
-        words = tuple(
+def _plain(value: tess_dl.Value, words: bool = False) -> object | None:
+    if words and isinstance(value, tess_dl.List):  # ``Run``'s Command: a list of words, a tuple
+        found = tuple(
             i.value if isinstance(i, tess_dl.String | tess_dl.Number) else getattr(i, "text", None)
             for i in value.items
         )
-        return tuple(str(w) for w in words) if None not in words else None
+        return tuple(str(w) for w in found) if None not in found else None
     if isinstance(value, tess_dl.String):
         return value.value
     if isinstance(value, tess_dl.Number):
