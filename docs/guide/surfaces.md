@@ -1194,6 +1194,7 @@ A Panel, a Frame, a melded Panel and a strip that has a `Name` and a `Peek` can 
 | `Toggle` | `Target` (required), `Data` | Shows the Panel or strip named by Target if it is hidden, else hides it. |
 | `Close` | none | Closes the Popup that holds the block. |
 | `Call` | `Target` (required) | Runs a module's @action: Target is Module.action, the other keys are its arguments. |
+| `Run` | `Command` (required), `Working_Directory` | Starts a program written in the file: Command is a list of words (the program first, then its arguments, run as they are with no shell and no expansion), Working_Directory an optional folder. It starts in its own scope like an application, with no output kept. A Popup with a button that runs it asks for a confirmation. |
 
 <!-- END generated: actions -->
 
@@ -1229,7 +1230,106 @@ Blocks raise events when something happens to them. The ones a handler may be wr
 
 <!-- END generated: events -->
 
-A handler is written inside the block: `On_Click: name` or `On_Click { Action: ... }`. `Show`, `Hide`, `Toggle` and `Close` are the shell's own actions; `Call` runs a module's `@action` (`Target: "Audio.set_volume"`, with the other keys as arguments). Most events are raised by modules' blocks, so on [Modules](modules.md) each module lists the ones it takes.
+A handler is written inside the block: `On_Click: name` or `On_Click { Action: ... }`. `Show`, `Hide`, `Toggle`, `Close` and `Run` are the shell's own actions; `Call` runs a module's `@action` (`Target: "Audio.set_volume"`, with the other keys as arguments). Most events are raised by modules' blocks, so on [Modules](modules.md) each module lists the ones it takes.
+
+## Running a program
+
+`Action: Run` starts a program that you write in the file. `Command` is a list of words, the program first and then its arguments; each word reaches the program exactly as written, with **no shell**: no `$HOME`, no `~`, no `*`, no `;` or `&&`. A word with spaces stays one argument. The program is found on the `PATH` (or is a full path to an executable file); `Working_Directory` is an optional folder (it must exist, and no `~` is expanded). The program starts in a scope of its own like an application, detached, with no output kept; if it cannot start the shell logs one warning that names the file and line of the command.
+
+A command is **only written in a file**: a `<| |>` slot is refused, so nothing a module, a clipboard or a network reply produces can reach a command. To ask first, put the button that runs it in a Popup (the first button opens the Popup, the Popup's `Start` button runs the command and closes the Popup, `Cancel` closes it):
+
+<!-- BEGIN generated: example-set:04-surfaces/run-command -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Run starts a program written in the file. `Command` is a list of words: the program first, then its
+# arguments, each word as it is (no shell, no $HOME, no *). The first button runs at once; the second
+# asks first: its Popup holds the Run button, and running closes the Popup.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 8
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button {
+                                Text: "Say hello"
+                                On_Click { Action: Run, Command: ["notify-send", "Tesserae", "Hello from the bar"] }
+                            }
+                            Button { Text: "Backup", On_Click { Action: Show, Target: Confirm_Backup } }
+                        }
+                    }
+                }
+            }
+            Popup {
+                Name: Confirm_Backup
+                Attach: BOTTOM
+                Alignment: START
+                Gap: 4
+                Max_Width: 280
+                Style { Background: $color.surface_raised, Corner_Radius: 8, Elevation: 20% }
+                Children {
+                    FlexBox {
+                        Flex: VERTICAL
+                        Padding: 12
+                        Spacing: 8
+                        Children {
+                            TextBox { Text: "Start the backup now?", Width: 240 }
+                            FlexBox {
+                                Flex: HORIZONTAL
+                                Spacing: 8
+                                Children {
+                                    Button {
+                                        Text: "Start"
+                                        On_Click {
+                                            Action: Run
+                                            Command: ["backup-home", "--quiet"]
+                                            Working_Directory: "/var/tmp"
+                                        }
+                                    }
+                                    Button { Text: "Cancel", On_Click { Action: Close } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:04-surfaces/run-command -->
+
+The example's `notify-send` is the desktop's notifier (a package `libnotify`) and `backup-home` is a program of your own; change them to yours.
 
 ## The shipped Panel
 

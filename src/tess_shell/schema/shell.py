@@ -921,6 +921,7 @@ def _action_handler(
             )
             return None
         action_value, at = action_prop.value, action_prop.value_origin
+        is_run = isinstance(action_value, tess_dl.Word) and action_value.text == "Run"
         for e in value.entries:
             if isinstance(e, Block):
                 if e.type == "Data":
@@ -940,7 +941,7 @@ def _action_handler(
             if slot is not None:
                 slots[e.key] = slot
                 continue
-            plain = _plain(e.value)
+            plain = _plain(e.value, words=is_run and e.key == "Command")
             if plain is None:
                 ctx.add(
                     e.value_origin,
@@ -987,6 +988,8 @@ def _action_handler(
             return None
         if name == "Close":
             return _close(ctx, key, args, at, origin)
+        if name == "Run":
+            return _run(ctx, key, args, at, origin)
         target = args.get("Target")
         if not isinstance(target, str):
             ctx.add(
@@ -1124,7 +1127,58 @@ def _close(
     return m.Handler("Close", args, builtin=True, origin=ctx.origin(origin))
 
 
-def _plain(value: tess_dl.Value) -> object | None:
+_RUN_KEYS = ("Command", "Working_Directory")
+
+
+def _run(
+    ctx: _Ctx,
+    key: str,
+    args: dict[str, object],
+    at: tess_dl.Origin | None,
+    origin: tess_dl.Origin | None,
+) -> m.Handler | None:
+    """``Action: Run, Command: ["program", "arg", ...]``: a program and its arguments as a list of
+    words, run as they are (no shell, no expansion). It is written in a file, never made from a
+    value at run time, so a slot is refused (see the caller) and so is any other key."""
+    for k in args:
+        if k not in _RUN_KEYS:
+            ctx.add(
+                at,
+                "unknown-key",
+                f"Run takes {', '.join(_RUN_KEYS)}, not {k}",
+                "write Command: [...]",
+            )
+            return None
+    command = args.get("Command")
+    if (
+        not isinstance(command, tuple)
+        or not command
+        or not all(isinstance(w, str) for w in command)
+    ):
+        ctx.add(
+            at,
+            "missing-key",
+            "Run needs a Command: a list of words, the program first",
+            f'write {key} {{ Action: Run, Command: ["notify-send", "Hello"] }}',
+        )
+        return None
+    if not command[0]:
+        ctx.add(at, "bad-value", "the program of a Command is empty", "")
+        return None
+    folder = args.get("Working_Directory")
+    if folder is not None and not (isinstance(folder, str) and folder):
+        ctx.add(at, "bad-value", "Working_Directory is a folder name", "")
+        return None
+    return m.Handler("Run", args, builtin=True, origin=ctx.origin(origin))
+
+
+def _plain(value: tess_dl.Value, words: bool = False) -> object | None:
+    if words and isinstance(value, tess_dl.List):  # ``Run``'s Command: a list of words, a tuple
+        found = tuple(
+            i.value if isinstance(i, tess_dl.String | tess_dl.Number) else getattr(i, "text", None)
+            for i in value.items
+        )
+        return tuple(str(w) for w in found) if None not in found else None
     if isinstance(value, tess_dl.String):
         return value.value
     if isinstance(value, tess_dl.Number):

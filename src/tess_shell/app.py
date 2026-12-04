@@ -11,11 +11,11 @@ import os
 import socket
 import sys
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from importlib.metadata import version
 from pathlib import Path
 from types import TracebackType
-from typing import Any, NoReturn
+from typing import Any, NoReturn, cast
 
 from loguru import logger
 
@@ -538,7 +538,11 @@ def _run(options: Options, lock: InstanceLock, early: EarlyStop) -> ExitCode:
 
         def route(handler: Handler, key: str, raw: object) -> None:
             # a shell action (Show, Hide, Toggle) is the manager's; any other name is an @action
-            if handler.builtin:
+            if handler.builtin and handler.action == "Run":
+                folder = handler.args.get("Working_Directory")
+                words = [str(w) for w in cast(Sequence[object], handler.args["Command"])]
+                apps.run(words, str(folder) if folder else None, str(handler.origin))
+            elif handler.builtin:
                 manager.run_builtin(handler, raw)
             else:
                 host.dispatch(handler, key, raw)

@@ -1,0 +1,71 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Run starts a program written in the file. `Command` is a list of words: the program first, then its
+# arguments, each word as it is (no shell, no $HOME, no *). The first button runs at once; the second
+# asks first: its Popup holds the Run button, and running closes the Popup.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 8
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button {
+                                Text: "Say hello"
+                                On_Click { Action: Run, Command: ["notify-send", "Tesserae", "Hello from the bar"] }
+                            }
+                            Button { Text: "Backup", On_Click { Action: Show, Target: Confirm_Backup } }
+                        }
+                    }
+                }
+            }
+            Popup {
+                Name: Confirm_Backup
+                Attach: BOTTOM
+                Alignment: START
+                Gap: 4
+                Max_Width: 280
+                Style { Background: $color.surface_raised, Corner_Radius: 8, Elevation: 20% }
+                Children {
+                    FlexBox {
+                        Flex: VERTICAL
+                        Padding: 12
+                        Spacing: 8
+                        Children {
+                            TextBox { Text: "Start the backup now?", Width: 240 }
+                            FlexBox {
+                                Flex: HORIZONTAL
+                                Spacing: 8
+                                Children {
+                                    Button {
+                                        Text: "Start"
+                                        On_Click {
+                                            Action: Run
+                                            Command: ["backup-home", "--quiet"]
+                                            Working_Directory: "/var/tmp"
+                                        }
+                                    }
+                                    Button { Text: "Cancel", On_Click { Action: Close } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

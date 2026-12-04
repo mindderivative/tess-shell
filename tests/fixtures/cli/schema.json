@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.53",
+  "schema_version": "1.54",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -27877,6 +27877,28 @@
           "kind": "string",
           "required": true,
           "doc": "The module and its @action, \"Module.action\"."
+        }
+      ],
+      "built": true
+    },
+    {
+      "name": "Run",
+      "doc": "Starts a program written in the file: Command is a list of words (the program first, then its arguments, run as they are with no shell and no expansion), Working_Directory an optional folder. It starts in its own scope like an application, with no output kept. A Popup with a button that runs it asks for a confirmation.",
+      "args": [
+        {
+          "name": "Command",
+          "kind": "list",
+          "item_kind": "string",
+          "min_length": 1,
+          "one_or_list": false,
+          "required": true,
+          "doc": "The program and its arguments, one word each: run as they are, no shell."
+        },
+        {
+          "name": "Working_Directory",
+          "kind": "string",
+          "required": false,
+          "doc": "The folder the program starts in (the home folder when absent)."
         }
       ],
       "built": true

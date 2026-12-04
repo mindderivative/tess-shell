@@ -632,8 +632,8 @@ BLOCK_EVENTS["Panel"] = (
     "On_Anim_End",
 )
 # the shell's own actions (Events and Actions > A Handler); built with the Panel
-BUILTIN_ACTIONS = ("Show", "Hide", "Toggle", "Close", "Call")
-BUILTIN_BUILT = ("Show", "Hide", "Toggle", "Close", "Call")
+BUILTIN_ACTIONS = ("Show", "Hide", "Toggle", "Close", "Call", "Run")
+BUILTIN_BUILT = ("Show", "Hide", "Toggle", "Close", "Call", "Run")
 
 # A Panel's keys and kinds (Panel > Configuration); the placement keys the shell does not build
 # yet are errors, so a Panel never opens somewhere it was not asked to.

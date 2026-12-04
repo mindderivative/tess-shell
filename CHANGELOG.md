@@ -470,4 +470,5 @@ The release in short: four fixes found on the owner's real-KWin check of 0.3.3. 
 
 ## Unreleased
 
+- New action `Run` (schema export 1.54, additive): `On_Click { Action: Run, Command: ["program", "arg", ...], Working_Directory: "..." }` starts a program written in the file, as it is (no shell, no expansion; a `<| |>` slot is refused), in its own scope like an application. In a Popup it also closes the Popup, so a confirmation is a Popup with the Run button. Guide section "Running a program" and example `04-surfaces/run-command`. Config app: a new action Run with a list-of-words Command and an optional Working_Directory.
 - Guide: an example for `Tooltip_When_Cut` (`04-surfaces/cut-tooltip`, with a test of its markup).
