@@ -99,6 +99,9 @@ class LiveTree:
     # (the use that holds the call) and its ``node_id`` the use whose param it feeds
     dynamic_params: dict[str, dict[str, Any]] = field(default_factory=dict)
     param_links: list[Link] = field(default_factory=list)
+    # a tooltip's content is a tree of its own whose owner module's params were evaluated by the
+    # surface's tree (a param written as a slot: ``Hover: <| tooltip |>``): it reads them from here
+    inherited_params: Mapping[str, Mapping[str, Any]] | None = None
     errors: int = 0
     look: Look | None = None  # the theme tokens a ``$group.name`` reads
     # a Popup's content: the ``caller`` record its slots read (Events and Actions > caller.data)
@@ -212,6 +215,8 @@ class LiveTree:
         param that reads another call's param finds it. A Popup's own blocks read ``caller``."""
         self.param_links.clear()
         self.dynamic_params.clear()
+        for key, values in (self.inherited_params or {}).items():
+            self.dynamic_params[key] = dict(values)
         for use in uses:
             for name, (slot, kind) in use.slots.items():
                 link = self._compile(use.outer, use.key, "params", name, kind, slot)

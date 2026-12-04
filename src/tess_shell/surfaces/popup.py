@@ -689,7 +689,13 @@ class Popups:
         level = self._level(popup, surface, holder, found, parent)
         content = expanded or plan.expanded
         live = self._m.new_live(
-            self._m._all_uses, popup, density=level, caller=record, entries=content.entries
+            self._m._all_uses,
+            popup,
+            density=level,
+            caller=record,
+            entries=content.entries,
+            # a tooltip written inside a module reads the params its call gave that module
+            inherited_params=surface.live.dynamic_params if expanded is not None else None,
         )
         nodes = live.resolve(content)
         try:
