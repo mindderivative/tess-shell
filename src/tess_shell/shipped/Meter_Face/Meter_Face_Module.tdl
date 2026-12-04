@@ -12,8 +12,10 @@ Name: Meter_Face
 #
 # The level is never told by color alone: OK is a dot, UNKNOWN a hollow ring, WARNING a triangle
 # and CRITICAL an octagon (in BAR the fill is also longer or shorter against the tick marks). The
-# value text and the label are never in a status color. The track is `$color.surface_raised` (the
-# shell theme has no `surface_variant` role; the ProgressBar track uses the same one).
+# value text and the label are never in a status color. The track is `$color.surface_raised` with a 1 dp
+# `$color.outline` boundary (the shell theme has no `surface_variant` role; in High_Contrast the
+# track fill is black like the Bar, so the boundary is what shows the track: outline against surface is
+# at least 3 to 1 in every mode, `tests/test_contrast.py`).
 #
 # A module that uses it sends what it shows: the params are all of its derived values (see
 # `tess_shell.modules.meter`), so this module has no Python of its own.
@@ -135,7 +137,15 @@ Module {
                                     Height: 4
                                     Clip_Children: true
                                     Children {
-                                        Rectangle { Width: 100%, Height: 100%, Fill: $color.surface_raised, Corner_Radius: 2 }
+                                        Rectangle {
+                                            Name: Track_Line
+                                            Width: 100%
+                                            Height: 100%
+                                            Fill: $color.surface_raised
+                                            Border_Width: 1
+                                            Border_Color: $color.outline
+                                            Corner_Radius: 2
+                                        }
                                         Rectangle {
                                             Name: Fill_Ok
                                             Visible: <| params.Level == "OK" |>
