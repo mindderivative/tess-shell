@@ -1279,3 +1279,16 @@ def test_a_block_with_a_tooltip_key_has_it_as_a_slot_wherever_it_stands() -> Non
     ``Children { }`` holds."""
     keys = D["blocks"]["FlexBox"]["keys"]
     assert keys["Tooltip"]["slot"] is True
+
+
+def test_a_closed_set_of_words_is_an_enum_param_and_a_declared_key_is_not_also_a_common_key() -> (
+    None
+):
+    for name in ("CPU", "Memory", "Disk"):
+        display = D["modules"][name]["params"]["Display"]
+        assert (display["kind"], display["choices"]) == ("enum", ["TEXT", "BAR"])
+    fmt = D["modules"]["Monitor"]["params"]["Format"]
+    assert (fmt["kind"], fmt["choices"]) == ("enum", ["AUTO", "AGE", "DURATION"])
+    for name, module in D["modules"].items():
+        both = set(module["params"]) & set(module["common_keys"])
+        assert both == set(), (name, both)  # one row in a form, never two

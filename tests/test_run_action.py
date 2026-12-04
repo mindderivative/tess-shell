@@ -128,3 +128,20 @@ def test_a_run_button_in_a_popup_starts_the_command_and_closes_the_popup() -> No
     op.window.simulate("click", op.view.nodes["Item"])
     assert [h.args["Command"] for h in sent] == [("backup-home", "--quiet")]
     assert r.popups.current is None and op.closing
+
+
+def test_a_run_button_in_a_bar_binds_and_hands_the_command_to_the_shell() -> None:
+    """A Run has no Target: a Bar whose button runs a command must bind (the kit of the owner
+    found it did not) and the click must reach the sink with the command."""
+    from tests.widgets_live import running
+
+    run = 'On_Click { Action: Run, Command: ["echo", "hi there"], Working_Directory: "/var/tmp" }'
+    with running(f"FlexBox {{ Name: Go, Width: 40, Height: 20, {run} }}") as w:
+        sent: list[m.Handler] = []
+        w.manager.sink = lambda handler, key, raw: sent.append(handler)
+        assert not [x for x in w.lines if "| ERROR " in x], w.lines
+        w.window.simulate("click", node=w.view.nodes["Go"])
+        assert [(h.action, h.args["Command"], h.args["Working_Directory"]) for h in sent] == [
+            ("Run", ("echo", "hi there"), "/var/tmp")
+        ]
+        w.host.stop_all()

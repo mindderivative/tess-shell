@@ -91,6 +91,15 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
+## Upgrading from 0.3.4 to 0.4.0
+
+Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.4.0. Upgrade the package, run `tesserae-shell check`, restart the shell.
+
+* **The schema export** is 1.56, up from 1.53, all additive: 1.54 adds the action `Run` (`Command`, `Working_Directory`); 1.55 adds the modules `CPU`, `Memory`, `Disk` and `Meter_Face`; 1.56 adds the module `Monitor`. A program that reads the export (a configuration app) lists the new action and modules.
+* **New:** `Action: Run` starts a program written in your file (a list of words, no shell, never a slot); the resource meters `CPU`, `Memory` and `Disk`; and `Monitor`, which reads a URL or a file you name (`tesserae-shell check` lists every source as an `info` line, which never fails the check).
+* **Export details:** the params `Display` and `Format` list their choices, and a key a module declares as a param is no longer repeated in its `common_keys`; a program that reads the export should read the param.
+* **Behavior that changes:** nothing in your files. The bar track of a meter has an outline so it shows in High_Contrast.
+
 ## Upgrading from 0.3.3 to 0.3.4
 
 Nothing needs migrating: no key is added, deprecated or removed, and the schema export is still 1.53. Upgrade the package (`uv tool upgrade tesserae-shell` or `pip install -U tesserae-shell`), run `tesserae-shell check`, restart the shell. What changes is behaviour: the Launcher's keyboard selection scrolls into view, the tooltip of a cut Applications row is readable, the `Brightness_OSD` card keeps its size at every level, and a call on an optional D-Bus service that is absent is logged at debug level.

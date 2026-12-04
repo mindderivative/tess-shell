@@ -1500,6 +1500,15 @@ def _actions_of(source: str | None) -> list[Json]:
     return sorted(found, key=lambda action: str(action["name"]))
 
 
+# string params that take one of a few words: the export says so (a form offers a choice)
+PARAM_CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
+    ("CPU", "Display"): ("TEXT", "BAR"),
+    ("Memory", "Display"): ("TEXT", "BAR"),
+    ("Disk", "Display"): ("TEXT", "BAR"),
+    ("Monitor", "Format"): ("AUTO", "AGE", "DURATION"),
+}
+
+
 def _modules() -> dict[str, Json]:
     """The shipped modules: their params (read with ``read_module_params``), the events a call
     may handle, the common keys it may write and the actions ``Call`` may run."""
@@ -1510,8 +1519,11 @@ def _modules() -> dict[str, Json]:
         assert found is not None
         params: dict[str, Json] = {}
         for param, decl in found.params.items():
+            fields: Json
             if decl.type == "path":
                 kind, fields = "path", {"mode": "open", "filters": None}
+            elif (name, param) in PARAM_CHOICES:  # a string param with a closed set of words
+                kind, fields = "enum", {"choices": list(PARAM_CHOICES[(name, param)])}
             else:
                 kind, fields = _kind_fields(_PARAM_KINDS[decl.type], "Module", "", ())
             params[param] = {
@@ -1532,8 +1544,14 @@ def _modules() -> dict[str, Json]:
             "events": _module_events(modules[name][0], kind_of_root, keys),
             # ``Class`` of a call reaches the module's root block (a call takes it, whatever the
             # root block is)
+            # a key the module declares as a param (Label, Width...) is that param, not also a
+            # common key of the call
             "common_keys": [
-                *(k for k in blocks.COMMON if k not in blocks.A11Y_STATE and k in takes),
+                *(
+                    k
+                    for k in blocks.COMMON
+                    if k not in blocks.A11Y_STATE and k in takes and k not in params
+                ),
                 "Class",
             ],
             "actions": _actions_of(source),

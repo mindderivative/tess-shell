@@ -29776,7 +29776,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -29812,10 +29811,14 @@
         },
         "Display": {
           "type": "string",
-          "kind": "string",
+          "kind": "enum",
           "default": "\"TEXT\"",
           "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
-          "required": false
+          "required": false,
+          "choices": [
+            "TEXT",
+            "BAR"
+          ]
         },
         "Warn_At": {
           "type": "number",
@@ -29876,7 +29879,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -29951,7 +29953,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -30075,10 +30076,14 @@
         },
         "Display": {
           "type": "string",
-          "kind": "string",
+          "kind": "enum",
           "default": "\"TEXT\"",
           "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
-          "required": false
+          "required": false,
+          "choices": [
+            "TEXT",
+            "BAR"
+          ]
         },
         "Warn_At": {
           "type": "number",
@@ -30146,7 +30151,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -30525,7 +30529,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -30814,10 +30817,14 @@
         },
         "Display": {
           "type": "string",
-          "kind": "string",
+          "kind": "enum",
           "default": "\"TEXT\"",
           "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
-          "required": false
+          "required": false,
+          "choices": [
+            "TEXT",
+            "BAR"
+          ]
         },
         "Warn_At": {
           "type": "number",
@@ -30878,7 +30885,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -30938,7 +30944,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -31040,7 +31045,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -31225,10 +31229,15 @@
         },
         "Format": {
           "type": "string",
-          "kind": "string",
+          "kind": "enum",
           "default": "\"AUTO\"",
           "doc": "AUTO writes a number, a true or false and a string as they are; AGE shows a Unix time as its age (12 min ago); DURATION shows seconds as 3 d 4 h.",
-          "required": false
+          "required": false,
+          "choices": [
+            "AUTO",
+            "AGE",
+            "DURATION"
+          ]
         },
         "Divisor": {
           "type": "number",
@@ -31314,7 +31323,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -31587,7 +31595,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -32063,8 +32070,6 @@
         "Density",
         "Key",
         "Visible",
-        "Enabled",
-        "Width",
         "Height",
         "Min_Width",
         "Min_Height",
@@ -32076,7 +32081,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -32204,8 +32208,6 @@
         "Density",
         "Key",
         "Visible",
-        "Enabled",
-        "Width",
         "Height",
         "Min_Width",
         "Min_Height",
@@ -32217,7 +32219,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -32285,7 +32286,6 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
-        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",

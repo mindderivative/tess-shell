@@ -513,7 +513,7 @@ def _check_targets(expanded: Expanded, panels: set[str]) -> None:
     handler, with the nearest names."""
     for h in _handlers(expanded.nodes):
         target = h.args.get("Target")
-        if h.builtin and h.action != "Close" and target not in panels:
+        if h.builtin and h.action not in ("Close", "Run") and target not in panels:
             close = difflib.get_close_matches(str(target), sorted(panels), n=3, cutoff=0.5)
             hint = (
                 f"did you mean {', '.join(close)}?"

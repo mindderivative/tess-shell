@@ -422,9 +422,15 @@ def block_module_index(s: dict[str, Any]) -> str:
 
 
 def block_module_common_keys(s: dict[str, Any]) -> str:
-    keys = {tuple(m["common_keys"]) for m in s["modules"].values()}
-    assert len(keys) == 1, "the modules no longer share one list of common keys"
-    return names(list(keys.pop()))
+    # a module that declares a key as a param (Label, Width) does not list it again, so the list
+    # every module has is the longest one: the others are it without their own params
+    longest = max((m["common_keys"] for m in s["modules"].values()), key=len)
+    for name, m in s["modules"].items():
+        assert set(m["common_keys"]) <= set(longest), f"{name}: a common key the others lack"
+        assert set(longest) - set(m["common_keys"]) <= set(m["params"]), (
+            f"{name}: a common key is missing that is not one of its params"
+        )
+    return names(list(longest))
 
 
 def block_module(s: dict[str, Any], name: str) -> str:

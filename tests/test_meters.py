@@ -250,3 +250,14 @@ def test_a_bad_interval_or_style_is_reported_at_load(params: str) -> None:
     with shell(f"CPU {{ {params} }}") as w:
         assert [f.message for f in w.problems if "Interval" in f.message or "Display" in f.message]
         w.host.stop_all()
+
+
+def test_the_track_has_an_outline_that_shows_in_every_mode() -> None:
+    """In High_Contrast the surface and the raised surface are both black, so the track is told
+    by its 1 dp ``outline`` boundary; the theme test (``tests/test_contrast.py``) holds outline
+    against the surface at 3 to 1 in every mode, so what is checked here is that the track draws
+    it."""
+    text = (SHIPPED / "Meter_Face" / "Meter_Face_Module.tdl").read_text()
+    start = text.index("Name: Track_Line")
+    block = text[start : text.index("}", start)]
+    assert "Border_Color: $color.outline" in block and "Border_Width: 1" in block

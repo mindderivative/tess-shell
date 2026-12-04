@@ -3,12 +3,12 @@
 This guide is for a person who has installed `tesserae-shell` and wants a bar, a launcher or a few widgets on a KDE Plasma desktop. It does not explain how the shell is built; the design notes (design vault, private, not part of this site) do that.
 
 <!-- BEGIN generated: version-info -->
-This guide describes tesserae-shell 0.3.4 (schema version 1.56, the one `tesserae-shell schema --json` prints).
+This guide describes tesserae-shell 0.4.0 (schema version 1.56, the one `tesserae-shell schema --json` prints).
 
 <!-- END generated: version-info -->
 
 <!-- BEGIN generated: release-state -->
-The code this guide describes is a little **ahead of the 0.3.4 release** on PyPI: the CHANGELOG lists the difference under *Unreleased*. The pages mark what was added after 0.3.4; a package installed from PyPI at 0.3.4 does not have it until the next release.
+The code this guide describes is the released version, 0.4.0.
 
 <!-- END generated: release-state -->
 
