@@ -1,0 +1,105 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 10: a bottom bar with a Terminal button, and the drop-down terminal Panel.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Notes { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+            Bar {
+                Name: Bottom_Bar
+                Edge: BOTTOM
+                Width: EXPAND
+                Height: 32
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Text: "Terminal", On_Click { Action: Toggle, Target: Terminal_Drop } }
+                            Spacer { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Volume_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Volume_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 160]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Brightness_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Terminal_Drop
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 36, 0, 0]
+                Width: AUTO
+                Height: AUTO
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface }
+                Children {
+                    Terminal { Cols: 120, Rows: 24, Scrollback_Lines: 5000 }
+                }
+            }
+        }
+    }
+}

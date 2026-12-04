@@ -1,0 +1,14 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 9: the volume keys change the volume through the Audio module.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}

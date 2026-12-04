@@ -1,0 +1,8 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 6: nothing new in settings.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}

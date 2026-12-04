@@ -1,0 +1,34 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 2: the time at the right end (a Spacer takes the room in between).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 32
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Text { Text: "My shell" }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

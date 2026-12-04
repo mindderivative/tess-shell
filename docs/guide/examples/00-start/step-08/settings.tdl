@@ -1,0 +1,11 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 8: nothing new in settings.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+    }
+}

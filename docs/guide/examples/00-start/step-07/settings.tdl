@@ -1,0 +1,11 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 7: Settings names Toggle_Launcher, so the shell adds the launcher Panel.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+    }
+}

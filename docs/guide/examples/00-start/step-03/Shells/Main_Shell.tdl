@@ -1,0 +1,34 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 3: the same bar; what is new is settings.tdl.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Text { Text: "My shell" }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

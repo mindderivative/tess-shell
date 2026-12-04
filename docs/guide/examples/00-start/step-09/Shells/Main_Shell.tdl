@@ -1,0 +1,70 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 9: on-screen displays for the volume and the brightness (hidden Panels).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Notes { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Volume_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Volume_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 160]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Brightness_OSD { duration: 1500 } }
+            }
+        }
+    }
+}

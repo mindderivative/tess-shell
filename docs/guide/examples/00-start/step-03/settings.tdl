@@ -1,0 +1,8 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 3: Settings names the stylesheet; the bar's colors come from it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}

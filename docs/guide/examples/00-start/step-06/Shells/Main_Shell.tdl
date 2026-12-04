@@ -1,0 +1,41 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 6: sound, network and battery.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

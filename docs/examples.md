@@ -19,6 +19,16 @@ Explained in [Build your own shell](guide/build-your-own.md).
 | Set | What it shows | Other files |
 |---|---|---|
 | `00-start/starter` | A complete shell to start from: the top bar with the meters, sound, network, battery, notes and the clock with its calendar, a bottom bar with a Run_Button and two homelab status fields, the volume and brightness displays and a drop-down terminal | |
+| `00-start/step-01` | A bar with one line of text (no `settings.tdl`) | |
+| `00-start/step-02` | The time (no `settings.tdl`) | |
+| `00-start/step-03` | Settings and a stylesheet | |
+| `00-start/step-04` | Desktops and windows | |
+| `00-start/step-05` | Meters | |
+| `00-start/step-06` | Sound, network and battery | |
+| `00-start/step-07` | The launcher | |
+| `00-start/step-08` | Notes and the calendar | |
+| `00-start/step-09` | The volume and brightness displays | |
+| `00-start/step-10` | A drop-down terminal | |
 
 ## The configuration folder and the first Bar
 

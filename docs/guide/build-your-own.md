@@ -1,6 +1,6 @@
 # Build your own shell
 
-This chapter is for making a shell of your own, from nothing to a desktop you use every day. It starts from **the starter**: one folder with everything the shell ships, working together, to run as it is and then take apart.
+This chapter shows **the starter**, a complete shell to run as it is and take apart, and then builds it again from an empty folder in ten steps, each one a configuration folder you can run.
 
 ## The starter
 
@@ -165,3 +165,732 @@ Shell {
 <!-- END generated: example-set:00-start/starter -->
 
 Copy it into your configuration folder (only into an empty one: it replaces nothing you have) and start the shell. Everything in it is yours to change: the shell reloads a file about 200 ms after you save it, `tesserae-shell check` says what is wrong, and the pieces are explained on the pages for [surfaces](surfaces.md), [modules](modules.md), [keyboard and shortcuts](keyboard.md) and [settings](settings.md).
+
+## The steps
+
+Each step is a whole configuration folder you can copy and run, and each adds one thing to the one before it. The first line of each file says what is new.
+
+### Step 1: a bar with one line of text
+
+One file, `Shells/Main_Shell.tdl`: a Shell holds a Monitor, the Monitor a Bar, the Bar a row (a FlexBox) with a Text in it. Save it in the `Shells` folder of your configuration folder and start the shell: a bar appears along the top of every screen. This is the same bar as in [Your first Bar](first-bar.md).
+
+<!-- BEGIN generated: example-set:00-start/step-01 -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 1: the smallest shell, one Bar along the top with one line of text.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 32
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Text { Text: "My shell" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-01 -->
+
+### Step 2: the time
+
+A `Spacer` takes all the room that is left, which pushes the `Clock` to the right end.
+
+<!-- BEGIN generated: example-set:00-start/step-02 -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 2: the time at the right end (a Spacer takes the room in between).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 32
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Text { Text: "My shell" }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-02 -->
+
+### Step 3: settings and a stylesheet
+
+A `settings.tdl` next to the `Shells` folder names the stylesheet. The colors the bar uses (`$color.surface`) come from it; [Styling and themes](styling.md) says how to change them.
+
+<!-- BEGIN generated: example-set:00-start/step-03 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 3: Settings names the stylesheet; the bar's colors come from it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 3: the same bar; what is new is settings.tdl.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Text { Text: "My shell" }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-03 -->
+
+### Step 4: desktops and windows
+
+`Workspaces` shows the virtual desktops and `Tasks` the windows of the current one on this screen.
+
+<!-- BEGIN generated: example-set:00-start/step-04 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 4: nothing new in settings.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 4: the desktops and the windows on the left.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-04 -->
+
+### Step 5: meters
+
+`CPU`, `Memory` and `Disk` each show a small meter and a tooltip with the numbers.
+
+<!-- BEGIN generated: example-set:00-start/step-05 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 5: nothing new in settings.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 5: three meters (CPU, memory, disk) before the clock.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-05 -->
+
+### Step 6: sound, network and battery
+
+`Audio` has a volume you can scroll and a menu of outputs, `Network` shows the connection and `Battery` the charge (it hides itself on a machine with no battery).
+
+<!-- BEGIN generated: example-set:00-start/step-06 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 6: nothing new in settings.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 6: sound, network and battery.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-06 -->
+
+### Step 7: the launcher
+
+A button whose click toggles the Panel `Launcher`. Naming `Toggle_Launcher` in `settings.tdl` also makes the shell add that Panel (you write none) and gives Meta+Space to it. See [Keyboard and shortcuts](keyboard.md).
+
+<!-- BEGIN generated: example-set:00-start/step-07 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 7: Settings names Toggle_Launcher, so the shell adds the launcher Panel.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 7: a button that shows and hides the launcher (Meta+Space does too).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-07 -->
+
+### Step 8: notes and the calendar
+
+`Notes` opens a note pad from the bar; `Calendar: true` makes a click on the clock open a month calendar.
+
+<!-- BEGIN generated: example-set:00-start/step-08 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 8: nothing new in settings.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 8: a note pad, and the clock opens a calendar.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Notes { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-08 -->
+
+### Step 9: the volume and brightness displays
+
+Two hidden Panels that hold `Volume_OSD` and `Brightness_OSD`: each shows itself for a moment when the value changes, and the volume keys (named in `settings.tdl`) change the volume through the `Audio` module. The bars get `Keyboard: ON_DEMAND` so that a button in them can be reached with Tab.
+
+<!-- BEGIN generated: example-set:00-start/step-09 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 9: the volume keys change the volume through the Audio module.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 9: on-screen displays for the volume and the brightness (hidden Panels).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Notes { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Volume_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Volume_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 160]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Brightness_OSD { duration: 1500 } }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-09 -->
+
+### Step 10: a drop-down terminal
+
+A `Terminal` block in a Panel at the top, a bottom bar with a button that toggles it, and F12 in the settings. While the terminal has the keyboard, Ctrl+Shift+Escape hides it again.
+
+<!-- BEGIN generated: example-set:00-start/step-10 -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Step 10: F12 shows and hides the drop-down terminal.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+        Toggle_Terminal_Drop: "F12"
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Step 10: a bottom bar with a Terminal button, and the drop-down terminal Panel.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Workspaces { }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Disk { }
+                            Audio { }
+                            Network { }
+                            Battery { }
+                            Notes { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+            Bar {
+                Name: Bottom_Bar
+                Edge: BOTTOM
+                Width: EXPAND
+                Height: 32
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 10
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Text: "Terminal", On_Click { Action: Toggle, Target: Terminal_Drop } }
+                            Spacer { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Volume_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Volume_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 160]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Brightness_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Terminal_Drop
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 36, 0, 0]
+                Width: AUTO
+                Height: AUTO
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface }
+                Children {
+                    Terminal { Cols: 120, Rows: 24, Scrollback_Lines: 5000 }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:00-start/step-10 -->
+
+### Step 11: the starter
+
+The [starter](#the-starter) above is step 10 plus a `Run_Button` and two status fields in the bottom bar. Run it as it is, or take away what you do not want.
+
+## Open it in the configuration app
+
+When the bar works, open the configuration folder in the configuration app. It builds its forms from the shell's schema (`tesserae-shell schema --json`) and draws a mockup from the [preview model](preview.md), so you can change a color, a size or a module's setting and see the result before you save. The files stay the ones you wrote: the shell reloads them when you save, and `tesserae-shell check` still tells you what is wrong.
