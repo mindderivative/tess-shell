@@ -1039,6 +1039,13 @@ class SurfaceManager:
             return bool(self.mode.on_key(e)) or copy_selection(window, e)
 
         window.root.on("key_down", surface_key)
+
+        # a focused Terminal's leave chord (Ctrl+Shift+Escape) hides the Panel that holds it, so a
+        # drop-down terminal has a way out that is not a click (the engine only moves the focus)
+        def terminal_left(e: Any, name: str = bar.name) -> None:
+            self.leave_terminal(name)
+
+        window.root.on("terminal_escape", terminal_left)
         # ... and by a scroll (Tooltip > AC-TIP-6)
         window.root.on("wheel", lambda e: self.popups.dismiss_tooltip("a scroll"))
 
@@ -1927,6 +1934,14 @@ class SurfaceManager:
                 return False, f"{name} stays {'shown' if shown else 'hidden'}: see the log"
         now = [i for i in self.surface_infos() if i.name == name]
         return True, f"{name} is {'shown' if all(i.shown for i in now) else 'hidden'}"
+
+    def leave_terminal(self, name: str) -> None:
+        """The leave chord of a Terminal in the Panel ``name``: hide that Panel (a Bar or a
+        Popup keeps its place: the engine's own move of the focus is all that happens)."""
+        for s in self.surfaces:
+            if s.name == name and s.planned and _kind(s.planned.bar) == "Panel" and not s.hidden:
+                self.hide(s)
+                return
 
     def run_builtin(self, handler: Handler, raw: Any = None) -> None:
         """A shell action (``Show``, ``Hide``, ``Toggle``) on the Panel or the Popup it names;

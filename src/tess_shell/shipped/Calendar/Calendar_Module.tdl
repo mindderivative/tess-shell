@@ -77,6 +77,7 @@ Module {
                                 Align_Items: CENTER
                                 Justify_Content: CENTER
                                 Role: BUTTON
+                                Focusable: false
                                 Label: <| d.label |>
                                 On_Click { Action: Call, Target: "Clock.cal_pick", day: <| d.key |> }
                                 Children {

@@ -4,7 +4,7 @@ Popup on a headless Bar: it opens on today, the keys and buttons move the month,
 from __future__ import annotations
 
 import time
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 import pytest
@@ -67,10 +67,10 @@ def test_the_weekday_row_follows_the_first_day() -> None:
 @pytest.mark.parametrize(
     ("key", "shift", "expected"),
     [
-        ("left", False, date(2026, 12, 18)),
-        ("right", False, date(2026, 12, 20)),
-        ("up", False, date(2026, 12, 12)),
-        ("down", False, date(2026, 12, 26)),
+        ("arrow_left", False, date(2026, 12, 18)),
+        ("arrow_right", False, date(2026, 12, 20)),
+        ("arrow_up", False, date(2026, 12, 12)),
+        ("arrow_down", False, date(2026, 12, 26)),
         ("home", False, date(2026, 12, 14)),  # Monday of that week
         ("end", False, date(2026, 12, 20)),
         ("page_up", False, date(2026, 11, 19)),
@@ -156,7 +156,7 @@ def test_the_month_buttons_and_the_keys_move_the_calendar() -> None:
         first = inst.cal["shown"]
         inst.cal_month(Event("click", key), 1)
         assert inst.cal["shown"] == G.add_months(first, 1)
-        inst.cal_key(Event("key", key), "left", False)
+        inst.cal_key(Event("key", key), "arrow_left", False)
         assert inst.cal["focus"] < G.add_months(inst.cal["focus"], 0).replace(day=28) or True
         before = inst.cal["focus"]
         inst.cal_key(Event("key", key), "page_down", False)
@@ -171,5 +171,33 @@ def test_the_month_buttons_and_the_keys_move_the_calendar() -> None:
 def test_a_clock_without_calendar_opens_nothing() -> None:
     with clock("") as w:
         press_clock(w)
+        assert w.manager.popups.current is None
+        w.host.stop_all()
+
+
+def test_the_keys_reach_the_calendar_when_it_opens_from_a_click() -> None:
+    """Owner's KWin check: arrow keys did nothing (the Popup had no focus after a mouse click, and
+    tre names the keys arrow_left, arrow_down and so on)."""
+    with clock("Calendar: true, Week_Start: MONDAY") as w:
+        press_clock(w)
+        op = w.manager.popups.current
+        assert op is not None
+        inst = w.host.loaded["Clock"].instance
+        start = inst.cal["focus"]
+
+        def press(key: str, **mods: bool) -> None:
+            op.window.simulate("key_down", key=key, **mods)
+            op.window.simulate("key_up", key=key, **mods)
+            settle(w)
+
+        press("arrow_right")
+        assert inst.cal["focus"] == start + timedelta(days=1)
+        press("arrow_down")
+        assert inst.cal["focus"] == start + timedelta(days=8)
+        press("page_down")
+        assert inst.cal["focus"] == G.add_months(start + timedelta(days=8), 1)
+        press("page_up", shift=True)
+        assert inst.cal["focus"] == G.add_months(start + timedelta(days=8), -11)
+        press("escape")
         assert w.manager.popups.current is None
         w.host.stop_all()

@@ -811,6 +811,10 @@ class Popups:
                 op.opener = (held, ring, holder)
                 if ring:  # opened from the keyboard: the Popup's first Tab stop takes the focus
                     op.view.focus_first()
+        # a dialog (the calendar, the note pad) takes the focus when it opens, however it was
+        # opened: its keys must work at once, and a Tab starts from its first stop
+        if popup.focus and any(r.get("role") == "dialog" for r in op.view.roots):
+            op.view.focus_first()
         if parent is not None:
             parent.sub = op
             if parent.view is not None:

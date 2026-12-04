@@ -49,3 +49,23 @@ def test_a_terminal_is_sized_by_its_grid_not_by_width_or_height(key: str) -> Non
     shell, findings = read(SHELL % (f"Terminal {{ {key} }}", ""))
     assert shell is None or any(f.severity == "error" for f in findings)
     assert any("Width" in f.message or "Height" in f.message for f in findings), findings
+
+
+def test_the_leave_chord_hides_the_panel_that_holds_the_terminal() -> None:
+    """Owner's KWin check: Ctrl+Shift+Escape did not leave a drop-down terminal (the engine only
+    moves the focus, and a Panel with just the terminal has nowhere to move it to)."""
+    body = (
+        "Shell { Monitor { Name: Main, Index: 0, Children { "
+        "Bar { Name: Top_Bar, Edge: TOP, Width: EXPAND, Height: 32, Children { Spacer { } } } "
+        "Panel { Name: Term, Layer: OVERLAY, Anchor: [TOP], Keyboard: EXCLUSIVE, Width: AUTO, "
+        'Height: AUTO, Children { Terminal { Name: T, Cols: 40, Rows: 8, Shell: "/bin/sh" } } } '
+        "} } }"
+    )
+    with running("", body=body, home="Term") as w:
+        settle(w)
+        assert w.surface("Term").hidden is False
+        w.view.nodes["T"].focus()
+        w.window.simulate("key_down", key="escape", ctrl=True, shift=True)
+        settle(w)
+        assert w.surface("Term").hidden is True
+        w.host.stop_all()

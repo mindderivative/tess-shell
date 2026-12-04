@@ -55,13 +55,13 @@ def move(day: date, key: str, shift: bool, week_start: str) -> date | None:
     ``None`` for any other key. Shift with Page Up or Down moves a year."""
     first = week_of(day, week_start)
     match key:
-        case "left":
+        case "arrow_left":
             return day - timedelta(days=1)
-        case "right":
+        case "arrow_right":
             return day + timedelta(days=1)
-        case "up":
+        case "arrow_up":
             return day - timedelta(days=7)
-        case "down":
+        case "arrow_down":
             return day + timedelta(days=7)
         case "home":
             return first

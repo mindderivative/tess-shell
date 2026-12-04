@@ -79,6 +79,11 @@ def event_record(key: str, raw: object) -> dict[str, Any]:
         ("text", "text"),
         ("value", "value"),
         ("delta", "delta"),
+        ("key", "key"),  # an On_Key_Down: the key as tre names it and the held modifiers
+        ("shift", "shift"),
+        ("ctrl", "ctrl"),
+        ("alt", "alt"),
+        ("meta", "meta"),
     ):
         value = getattr(raw, attr, None)
         if isinstance(value, bool | int | float | str):
