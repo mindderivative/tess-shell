@@ -42,6 +42,7 @@ PAGE_NAMES = (
     "session.md",
     "security.md",
     "writing-a-module.md",
+    "build-your-own.md",
 )
 FENCE = re.compile(r"^```")
 

@@ -1,0 +1,79 @@
+"""The starter configuration (``src/tess_shell/starter``): a folder that is a complete shell. It is
+what ``tesserae-shell init`` writes and what the guide shows, so the guide's copy must be the same
+files; it passes ``check``; and every piece it promises is in it."""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from tess_shell.cli import main
+from tess_shell.preview import VirtualOutput, preview
+from tests import guide_tables as g
+
+STARTER = Path(__file__).resolve().parent.parent / "src" / "tess_shell" / "starter"
+GUIDE = g.EXAMPLES / "00-start" / "starter"
+
+
+def files(root: Path) -> dict[str, str]:
+    return {
+        p.relative_to(root).as_posix(): p.read_text()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
+
+
+def test_the_guide_shows_the_files_the_package_ships() -> None:
+    assert files(GUIDE) == files(STARTER)
+    assert sorted(files(STARTER)) == ["Shells/Main_Shell.tdl", "settings.tdl"]
+
+
+def run_check(tmp_path: Path) -> dict[str, object]:
+    config = tmp_path / "config"
+    shutil.copytree(STARTER, config)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = main(["check", "--json", "--config-dir", str(config)])
+    report: dict[str, object] = json.loads(out.getvalue())
+    assert code == 0 and report["ok"] is True, report
+    return report
+
+
+def test_the_starter_passes_check_and_only_says_where_it_reads_from(tmp_path: Path) -> None:
+    report = run_check(tmp_path)
+    findings = report["errors"]
+    assert isinstance(findings, list)
+    assert {f["rule"] for f in findings} == {"monitor-source"}, findings
+    assert report["files"] == 1
+
+
+def test_every_piece_the_starter_promises_is_in_it() -> None:
+    shell = (STARTER / "Shells" / "Main_Shell.tdl").read_text()
+    for piece in (
+        "Workspaces {", "Tasks {", "CPU {", "Memory {", "Disk {", "Audio {", "Network {",
+        "Battery {", "Notes {", "Clock { Calendar: true }", "Run_Button {", "Monitor {",
+        "Volume_OSD {", "Brightness_OSD {", "Terminal {", "Name: Top_Bar", "Name: Bottom_Bar",
+        "Name: Terminal_Drop", "Target: Launcher",
+    ):  # fmt: skip
+        assert piece in shell, piece
+    settings = (STARTER / "settings.tdl").read_text()
+    for piece in ("Toggle_Launcher", "Toggle_Terminal_Drop", "Audio.step", "Audio.toggle_mute"):
+        assert piece in settings, piece
+
+
+def test_the_preview_of_the_starter_has_no_findings() -> None:
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)]).to_dict()
+    assert result["findings"] == []
+
+
+@pytest.mark.parametrize(
+    "name", ["Top_Bar", "Bottom_Bar", "Volume_Panel", "Brightness_Panel", "Terminal_Drop"]
+)
+def test_the_starter_names_its_surfaces(name: str) -> None:
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)]).to_dict()
+    assert name in json.dumps(result["surfaces"]), name

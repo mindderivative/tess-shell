@@ -3,6 +3,7 @@ nav:
   - Installation: guide/install.md
   - Getting Started: guide/first-bar.md
   - Tutorial: guide/tutorial.md
+  - Build Your Own Shell: guide/build-your-own.md
   - Guide:
       - Overview: guide/index.md
       - The Configuration Folder: guide/configuration-folder.md

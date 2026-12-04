@@ -12,6 +12,14 @@ tesserae-shell run --config-dir /tmp/try
 
 The files of a set are shown in full on the page that explains it. The paths below are relative to the repository's `docs/guide/examples/` folder. A set holds `settings.tdl` and `Shells/Main_Shell.tdl` unless the table lists other files.
 
+## The starter
+
+Explained in [Build your own shell](guide/build-your-own.md).
+
+| Set | What it shows | Other files |
+|---|---|---|
+| `00-start/starter` | A complete shell to start from: the top bar with the meters, sound, network, battery, notes and the clock with its calendar, a bottom bar with a Run_Button and two homelab status fields, the volume and brightness displays and a drop-down terminal | |
+
 ## The configuration folder and the first Bar
 
 Explained in [The configuration folder](guide/configuration-folder.md) and [Your first Bar](guide/first-bar.md).

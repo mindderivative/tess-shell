@@ -27,6 +27,7 @@ Everything here is what the code does today. Where something is built but has no
 9. [The command line](command-line.md): every command and its exit codes.
 10. [Troubleshooting](troubleshooting.md): the messages the shell prints and what to do.
 11. [The preview model](preview.md): what the shell would show for a configuration, as plain data, for a tool that draws a mockup.
+12. [Build your own shell](build-your-own.md): a complete starter to run and take apart, and how to make it yours.
 
 ## How the guide is kept true
 
