@@ -589,6 +589,45 @@ def test_a_row_opens_its_tooltip_only_while_its_name_is_cut(tmp_path: Path) -> N
         assert sorted(opened) == [0, 1]  # one row's tooltip opened: the one that is cut
 
 
+def test_the_keyboard_selection_scrolls_into_view_in_a_list_taller_than_the_box(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Owner's KWin check 3: Down moved the selection but the list clipped at the twelfth row and
+    the selected one was out of sight."""
+    from tests import launcher_rig
+
+    monkeypatch.setattr(
+        launcher_rig,
+        "BODY",
+        launcher_rig.BODY.replace("Applications { }", "Applications { max_results: 30 }"),
+    )
+    many = {f"App {n:02d}": {"Exec": "fake-app"} for n in range(40)}
+    with launcher_desk(tmp_path, many) as d:
+        d.toggle()
+        (box,) = [n for k, n in d.panel.view.nodes.items() if k.split("/")[-1] == "scroller"]
+
+        def visible() -> bool:
+            (row,) = [r for r, name in zip(d.rows(), d.names(), strict=True) if name == chosen[0]]
+            top = float(box.get("layout_y"))
+            y = float(row.get("layout_y"))
+            return (
+                top - 1 <= y
+                and y + float(row.get("layout_height")) <= top + float(box.get("layout_height")) + 1
+            )
+
+        chosen = [""]
+        for step in range(1, 26):
+            d.press("arrow_down")
+            d.settle(lambda: True)
+            chosen[0] = d.selected()[0]
+            assert visible(), f"after {step} Down the selected row {chosen[0]} is out of sight"
+        for step in range(25):
+            d.press("arrow_up")
+            d.settle(lambda: True)
+            chosen[0] = d.selected()[0]
+            assert visible(), f"after {step + 1} Up the selected row {chosen[0]} is out of sight"
+
+
 def test_the_cut_name_tooltip_shows_the_whole_text_in_a_colour_that_reads_on_its_card(
     tmp_path: Path,
 ) -> None:

@@ -245,10 +245,18 @@ class Select(Control):
         value = self.view.dynamic.get(entry.typed.name or "", {}).get("Chosen")
         value = value if value is not None else entry.typed.props.get("Chosen")
         param = value.value if isinstance(value, Text) else ""
+        moved = self.base is not None and param != self.base
         if self.base is None or param != self.base:
             self.base = param
             self.chosen = param
         self.apply()
+        if moved and param:
+            # the choice came from outside (a module moved it with the keys of a field that
+            # keeps the keyboard): the entry scrolls into view as it does for a choice of the
+            # user's
+            for key, child in self.keys():
+                if key == param and child.tre is not None:
+                    child.tre.scroll_into_view()
 
     def apply(self) -> None:
         for key, child in self.keys():
