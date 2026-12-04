@@ -1,6 +1,6 @@
-"""Every shipped module's tooltip shows its text, readable, on a card of a usable size. The owner's
-KWin run of 0.4.0 found the meters' tooltips blank and 18 by 24 pixels: the text was a param the
-call gave as a slot, which the tooltip's own tree did not see."""
+"""Every shipped module's tooltip shows its text, readable, on a card of a usable size. A real
+KWin run found the meters' tooltips blank and 18 by 24 pixels: the text was a param the call gave
+as a slot, which the tooltip's own tree did not see."""
 
 from __future__ import annotations
 
