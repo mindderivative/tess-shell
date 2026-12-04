@@ -34,3 +34,17 @@ def test_a_text_that_fits_opens_none() -> None:
 
 def test_without_the_key_a_text_that_fits_still_opens_it() -> None:
     assert hovered(block("ok", flag="")) == [(True, "hover")]
+
+
+def test_the_short_form_of_the_guide_example_opens_for_the_cut_name_only() -> None:
+    """The example `04-surfaces/cut-tooltip`: a 140 px FlexBox with the short-form Tooltip."""
+
+    def box(text: str) -> str:
+        return (
+            f'FlexBox {{ Name: Tip, Width: 140, Tooltip: "{text}", Tooltip_When_Cut: true, '
+            f'Children {{ Text {{ Text: "{text}", Width: 140, Wrap: NONE, '
+            "Overflow: ELLIPSIS } } }"
+        )
+
+    assert hovered(box("quarterly-report-final-v2-really-final.pdf")) == [(True, "hover")]
+    assert hovered(box("notes.txt")) == []
