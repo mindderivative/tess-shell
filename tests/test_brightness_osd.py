@@ -225,3 +225,32 @@ def test_a_bad_duration_is_reported_at_load(duration: str) -> None:
     with desk() as d:
         with osd(d, shell_text(params=f"duration: {duration}")) as v:
             assert [f.message for f in v.w.problems if "duration" in f.message], v.w.problems
+
+
+@needs_daemon
+def test_the_card_and_its_bar_keep_their_size_at_every_level() -> None:
+    """Owner's KWin check 6: above about 85 % the bar and the card grew for half a second (the bar
+    was a flex item that sized itself from its fill). Sizes are read frame by frame while the fill
+    eases to each level."""
+    with desk() as d:
+        fake = power(d, level=10)
+        fake.service.up()
+        with osd(d) as v:
+            assert v.settle(lambda: v.values()["percent"] == 10)
+            seen: set[tuple[float, ...]] = set()
+            for level in (0, 25, 50, 84, 85, 86, 90, 95, 100, 40, 100):
+                fake.set(level)
+                assert v.settle(lambda level=level: v.values()["percent"] == level and v.shown)
+                for _ in range(40):  # the fill eases over the medium duration
+                    v.run(16)
+                    parts = [
+                        v.w.of_use("ProgressBar", "Root"),
+                        v.w.of_use("Brightness_OSD", "Root"),
+                        v.w.of_use("Brightness_OSD", "Glyph"),
+                        v.w.of_use("Brightness_OSD", "Value"),
+                    ]
+                    seen.add(tuple(float(p.get("layout_width")) for p in parts))
+            assert len(seen) == 1, sorted(seen)
+            bar, root, glyph, value = seen.pop()
+            assert (root, glyph, value) == (300.0, 24.0, 64.0)  # nothing shrinks or grows
+            assert bar > 100  # and the bar takes what is left

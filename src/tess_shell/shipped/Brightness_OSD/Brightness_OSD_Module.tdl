@@ -55,7 +55,7 @@ Module {
                 Label: "Brightness"
                 Value: <| bar |>
                 Max: 100
-                Width: 100%
+                Width: 0
                 Flex_Grow: 1
             }
             Text {
