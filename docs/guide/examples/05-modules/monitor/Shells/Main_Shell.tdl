@@ -1,0 +1,40 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Fields of a server's JSON status document (the same URL: one request every 15 seconds serves all
+# of them). Write your own host; `tesserae-shell check` lists the source. The pointers are the
+# document's own: /cpu/percent, /memory/used_percent, /forgejo_up (a boolean), /state (a string)
+# and /generated_at (a Unix time, shown as its age).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 4
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Monitor { Source: "http://homelab.lan:9100/status.json", Source_Path: "/cpu/percent", Label: "CPU", Unit: "%", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/status.json", Source_Path: "/memory/used_percent", Label: "RAM", Unit: "%", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/status.json", Source_Path: "/uptime_seconds", Format: DURATION, Label: "Up", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/forgejo.json", Source_Path: "/forgejo_up", Label: "Forgejo", True_Text: "up", False_Text: "down", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/forgejo.json", Source_Path: "/last_run/finished_at", Format: AGE, Label: "Last CI", Interval: 15 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1189,6 +1189,9 @@ MODULE_NOTES: dict[str, str] = {
     "Media": "What a media player plays, with previous, play or pause and next buttons.",
     "Menu": "The content of a Popup: a column of menu items.",
     "MenuItem": "A row of a menu: text, an icon, a key hint, a rule or a submenu.",
+    "Monitor": "One field of a JSON source: a label and a value read from a URL or a file by a "
+    "JSON pointer, quiet when the source goes stale or offline; fields with one source share "
+    "one request.",
     "Network": "How the machine is connected, as NetworkManager reports it.",
     "ProgressBar": "A bar that shows a value between a minimum and a maximum.",
     "Slider": "A control that sets a value between a minimum and a maximum by dragging.",
@@ -1244,6 +1247,20 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ): "Where the critical tick sits on the bar, 0 to 1, or -1 for none.",
     ("Meter_Face", "Spoken"): "The accessible name of the meter.",
     ("Meter_Face", "Hover"): "The tooltip text, also the accessible description.",
+    ("Monitor", "Source"): "A URL (http or https, GET only, no redirect) or the path of a JSON "
+    "file; written in your file only (tesserae-shell check lists it).",
+    ("Monitor", "Source_Path"): "A JSON pointer into the document, for example /cpu/percent.",
+    ("Monitor", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("Monitor", "Unit"): "Shown after the value, for example % or MB.",
+    ("Monitor", "Format"): "AUTO writes a number, a true or false and a string as they are; AGE "
+    "shows a Unix time as its age (12 min ago); DURATION shows seconds as 3 d 4 h.",
+    ("Monitor", "Divisor"): "A number is divided by this before it is written.",
+    ("Monitor", "Decimals"): "Places after the point; -1 is none for a whole number, else one.",
+    ("Monitor", "True_Text"): "What a JSON true is shown as.",
+    ("Monitor", "False_Text"): "What a JSON false is shown as.",
+    ("Monitor", "Interval"): "Seconds between two requests of the source (at least 1).",
+    ("Monitor", "Stale_After_Ms"): "Milliseconds after which the last read value is stale; 0 is "
+    "never.",
     ("Audio", "show_percent"): "Shows the volume as a number next to the icon.",
     ("Audio", "announce"): "Says aloud, politely, mute and unmute and a new volume once it has "
     "settled (off by default).",

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.55",
+  "schema_version": "1.56",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -31141,6 +31141,152 @@
           "default": "\"\"",
           "doc": "The tooltip text, also the accessible description.",
           "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Monitor": {
+      "doc": "One field of a JSON source: a label and a value read from a URL or a file by a JSON pointer, quiet when the source goes stale or offline; fields with one source share one request.",
+      "params": {
+        "Source": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "A URL (http or https, GET only, no redirect) or the path of a JSON file; written in your file only (tesserae-shell check lists it).",
+          "required": false
+        },
+        "Source_Path": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "A JSON pointer into the document, for example /cpu/percent.",
+          "required": false
+        },
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The name shown before the value; empty shows the value alone.",
+          "required": false
+        },
+        "Unit": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "Shown after the value, for example % or MB.",
+          "required": false
+        },
+        "Format": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"AUTO\"",
+          "doc": "AUTO writes a number, a true or false and a string as they are; AGE shows a Unix time as its age (12 min ago); DURATION shows seconds as 3 d 4 h.",
+          "required": false
+        },
+        "Divisor": {
+          "type": "number",
+          "kind": "number",
+          "default": "1",
+          "doc": "A number is divided by this before it is written.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Decimals": {
+          "type": "number",
+          "kind": "number",
+          "default": "-1",
+          "doc": "Places after the point; -1 is none for a whole number, else one.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "True_Text": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Yes\"",
+          "doc": "What a JSON true is shown as.",
+          "required": false
+        },
+        "False_Text": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"No\"",
+          "doc": "What a JSON false is shown as.",
+          "required": false
+        },
+        "Interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "10",
+          "doc": "Seconds between two requests of the source (at least 1).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Stale_After_Ms": {
+          "type": "number",
+          "kind": "number",
+          "default": "30000",
+          "doc": "Milliseconds after which the last read value is stale; 0 is never.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
         }
       },
       "root_block": "FlexBox",

@@ -78,6 +78,7 @@ STANDARD = (
     "CPU",
     "Memory",
     "Disk",
+    "Monitor",
 )
 THEME = (SHIPPED / "Themes" / "Default_Theme.tdl").read_text()
 DEFAULT_SHEET = (SHIPPED / "Stylesheets" / "Default_Stylesheet.tdl").read_text()

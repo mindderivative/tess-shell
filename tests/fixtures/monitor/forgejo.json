@@ -1,0 +1,21 @@
+{
+ "age_seconds": 1,
+ "failed_runs_24h": 39,
+ "failed_tasks_24h": 41,
+ "forgejo_up": true,
+ "generated_at": 1796353999,
+ "last_run": {
+  "finished_at": 1796353507,
+  "ref": "refs/heads/main",
+  "repo": "tess-ux",
+  "run_id": 173,
+  "state": "success"
+ },
+ "mirrors_failing": 0,
+ "queue_length": 3,
+ "runner_up": true,
+ "running_jobs": 4,
+ "stale": false,
+ "state": "busy",
+ "succeeded_runs_24h": 44
+}

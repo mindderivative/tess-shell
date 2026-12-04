@@ -29,8 +29,9 @@ SETS = g.example_sets()
 IDS = [s.relative_to(g.EXAMPLES).as_posix() for s in SETS]
 SCHEMA = schema_dict()
 
-# the examples that have a warning, by set, with the rules the page explains: none
-ALLOWED: dict[str, set[str]] = {}
+# the examples that have a finding, by set, with the rules the page explains: the Monitor example
+# reads URLs, and ``check`` says so
+ALLOWED: dict[str, set[str]] = {"05-modules/monitor": {"monitor-source"}}
 
 SUFFIXES = ("_Shell.tdl", "_Module.tdl", "_Style.tdl", "_Theme.tdl", "_Stylesheet.tdl")
 

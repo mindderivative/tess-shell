@@ -1,0 +1,126 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Monitor
+---
+
+# One field of a JSON monitor (UX spec Monitor Field): a label and a value read from a JSON source,
+# as text in a Bar or a Panel. `Source` is a URL (http or https, GET only) or the path of a file,
+# `Source_Path` a JSON pointer into it (`/cpu/percent`); fields with the same `Source` share one
+# request each `Interval`. The sources are written in your files only and `tesserae-shell check`
+# lists them.
+#
+# The field is OK, STALE (the last successful read is older than `Stale_After_Ms`: the last value
+# stays, with a clock glyph and its age) or OFFLINE (the source cannot be read: an en dash); it
+# never shows an alert, a toast or a dialog. In STALE and OFFLINE the tooltip says why (also the
+# group's description). In OK there is no tooltip.
+#
+# The Python sends `label`, `value`, `unit`, `status`, `ok`, `stale`, `offline`, `age`, `name` (the
+# accessible name), `reason` (the tooltip and the description), `has_label` and `has_unit`. The two
+# value boxes exist from the start and one is shown (a Tooltip cannot be switched off), as the
+# Battery does for its levels.
+Module {
+    Style: Monitor_Style.tdl
+
+    Params {
+        # a URL (http or https) or the path of a JSON file
+        Source { Type: string, Default: "" }
+        # a JSON pointer into it, for example /memory/used_percent
+        Source_Path { Type: string, Default: "" }
+        Label { Type: string, Default: "" }
+        Unit { Type: string, Default: "" }
+        # AUTO (a number is written, a boolean is True_Text or False_Text, a string stands), AGE (a
+        # Unix time shown as its age) or DURATION (seconds shown as 3 d 4 h)
+        Format { Type: string, Default: "AUTO" }
+        # a number is divided by this before it is written (bytes to gigabytes: 1000000000)
+        Divisor { Type: number, Default: 1 }
+        # places after the point; -1 is none for a whole number and one otherwise
+        Decimals { Type: number, Default: -1 }
+        True_Text { Type: string, Default: "Yes" }
+        False_Text { Type: string, Default: "No" }
+        # seconds between two requests (at least 1)
+        Interval { Type: number, Default: 10 }
+        # the last value is STALE after this many milliseconds without a read; 0 is never
+        Stale_After_Ms { Type: number, Default: 30000 }
+    }
+
+    FlexBox {
+        Name: Root
+        Role: GROUP
+        Label: <| name |>
+        Description: <| reason |>
+        Height: <| density.row_height |>
+        Padding: <| [0, density.row_padding_x, 0, density.row_padding_x] |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| density.icon_label_gap |>
+        Children {
+            If <| has_label |> {
+                Text {
+                    Name: Label
+                    Class: monitor_label
+                    Text: <| label |>
+                    Wrap: NONE
+                    A11y_Hidden: true
+                }
+            }
+            FlexBox {
+                Name: Box_Ok
+                Visible: <| ok |>
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_2 |>
+                Min_Height: 24
+                Children {
+                    Text { Name: Value_Ok, Class: monitor_value, Text: <| value |>, Wrap: NONE, A11y_Hidden: true }
+                    If <| has_unit |> {
+                        Text { Name: Unit_Ok, Class: monitor_label, Text: <| unit |>, Wrap: NONE, A11y_Hidden: true }
+                    }
+                }
+            }
+            FlexBox {
+                Name: Box_Info
+                Visible: <| not ok |>
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_2 |>
+                Min_Height: 24
+                Tooltip {
+                    Alignment: CENTER
+                    Gap: 4
+                    Children {
+                        FlexBox {
+                            Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                            Children {
+                                Text {
+                                    Text: <| reason |>
+                                    Width: AUTO
+                                    Height: AUTO
+                                    Font_Size: 14
+                                    Foreground: $color.inverse_on_surface
+                                }
+                            }
+                        }
+                    }
+                }
+                Children {
+                    Text { Name: Value_Info, Class: monitor_value_dim, Text: <| value |>, Wrap: NONE, A11y_Hidden: true }
+                    If <| has_unit |> {
+                        Text { Name: Unit_Info, Class: monitor_label, Text: <| unit |>, Wrap: NONE, A11y_Hidden: true }
+                    }
+                    If <| stale |> {
+                        SVG {
+                            Name: Stale_Icon
+                            Icon: "mdi:clock-outline"
+                            Width: 16
+                            Height: 16
+                            Foreground: $color.on_surface_muted
+                            A11y_Hidden: true
+                        }
+                        Text { Name: Age, Class: monitor_age, Text: <| age |>, Wrap: NONE, A11y_Hidden: true }
+                    }
+                }
+            }
+        }
+    }
+}

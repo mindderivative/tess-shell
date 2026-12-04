@@ -1,0 +1,391 @@
+{
+ "age_seconds": 1,
+ "backups": {
+  "nas_restic": {
+   "age_seconds": 58014,
+   "last_result": "success",
+   "last_success_at": 1796295980,
+   "state": "ok",
+   "timer_active": "active"
+  },
+  "offsite_b2": {
+   "age_seconds": 58014,
+   "last_run_at": 1796295980,
+   "last_success_at": 1796295980,
+   "state": "ok"
+  }
+ },
+ "boot": {
+  "kernel_release": "7.3.6-1-cachyos-server",
+  "mode": "ok",
+  "on_server_kernel": true,
+  "probation_expect": "server",
+  "probation_mode": "ok",
+  "probation_note": "armed",
+  "probation_since": 1796200621
+ },
+ "cpu": {
+  "load_15m": 1.583984375,
+  "load_1m": 2.7099609375,
+  "load_5m": 1.4892578125,
+  "per_core_percent": [
+   8.9,
+   36.0,
+   28.9,
+   21.1,
+   3.8,
+   11.2,
+   7.6,
+   4.6,
+   4.8,
+   2.6,
+   5.8,
+   3.0,
+   3.9,
+   50.7,
+   56.8,
+   17.5,
+   3.8,
+   6.4,
+   2.8,
+   2.0,
+   2.8,
+   1.2,
+   1.2,
+   2.4
+  ],
+  "percent": 12.1,
+  "percent_avg_1m": 12.7,
+  "threads": 24
+ },
+ "disks": {
+  "boot": {
+   "free_bytes": 3579740160,
+   "path": "/boot",
+   "total_bytes": 4286570496,
+   "used_percent": 16.5
+  },
+  "root": {
+   "free_bytes": 473412825088,
+   "path": "/",
+   "total_bytes": 507813089280,
+   "used_percent": 6.8
+  }
+ },
+ "forgejo": {
+  "ci": {
+   "failed_24h": 39,
+   "failed_tasks_24h": 41,
+   "last_run": {
+    "finished_at": 1796353507,
+    "ref": "refs/heads/main",
+    "repo": "tess-ux",
+    "run_id": 173,
+    "state": "success"
+   },
+   "latest_main_run": [
+    {
+     "finished_at": 1796198172,
+     "repo": "tess-behavior",
+     "run_id": 59,
+     "status": "success"
+    },
+    {
+     "finished_at": 1796198136,
+     "repo": "tess-dl",
+     "run_id": 56,
+     "status": "success"
+    },
+    {
+     "finished_at": 1796198160,
+     "repo": "tess-el",
+     "run_id": 57,
+     "status": "success"
+    },
+    {
+     "finished_at": 1796216958,
+     "repo": "tess-re",
+     "run_id": 78,
+     "status": "success"
+    },
+    {
+     "finished_at": 1796353039,
+     "repo": "tess-shell",
+     "run_id": 170,
+     "status": "failure"
+    },
+    {
+     "finished_at": 1796341161,
+     "repo": "tess-ui",
+     "run_id": 149,
+     "status": "success"
+    },
+    {
+     "finished_at": 1796198120,
+     "repo": "tess-utils",
+     "run_id": 55,
+     "status": "success"
+    },
+    {
+     "finished_at": 1796353507,
+     "repo": "tess-ux",
+     "run_id": 173,
+     "status": "success"
+    }
+   ],
+   "queue_length": 3,
+   "recent_failures": [
+    {
+     "at": 1796353092,
+     "ref": "refs/pull/250/head",
+     "repo": "tess-shell",
+     "run_id": 172,
+     "title": "Run: only Command takes a list"
+    },
+    {
+     "at": 1796352716,
+     "ref": "refs/heads/main",
+     "repo": "tess-shell",
+     "run_id": 170,
+     "title": "Guide: a Tooltip_When_Cut example (#249)"
+    },
+    {
+     "at": 1796352023,
+     "ref": "refs/pull/249/head",
+     "repo": "tess-shell",
+     "run_id": 169,
+     "title": "Test: line length"
+    },
+    {
+     "at": 1796351098,
+     "ref": "refs/heads/main",
+     "repo": "tess-shell",
+     "run_id": 167,
+     "title": "Record the attended 0.3.3 and 0.3.4 results (#248)"
+    },
+    {
+     "at": 1796350427,
+     "ref": "refs/pull/248/head",
+     "repo": "tess-shell",
+     "run_id": 166,
+     "title": "Record the attended 0.3.3 and 0.3.4 results"
+    }
+   ],
+   "running": 1,
+   "running_jobs": 4,
+   "runs_24h": {
+    "canceled": 8,
+    "failure": 39,
+    "running": 1,
+    "success": 44
+   },
+   "succeeded_24h": 44,
+   "waiting": 0
+  },
+  "healthy": true,
+  "issues": {
+   "closed_24h": 0,
+   "open": 7,
+   "opened_24h": 1
+  },
+  "pull_requests": {
+   "closed_unmerged_24h": 1,
+   "merged_24h": 32,
+   "open": 2,
+   "opened_24h": 35
+  },
+  "repositories": 11,
+  "runner": {
+   "online": true,
+   "runners": [
+    {
+     "last_online_at": 1796353994,
+     "name": "homelab-podman",
+     "online": true
+    }
+   ]
+  }
+ },
+ "generated_at": 1796353999,
+ "gpu": {
+  "busy_percent": 0.0,
+  "name": "AMD Radeon RX 6600",
+  "power_w": 3.0,
+  "runtime_state": "active",
+  "temp_c": 46.0,
+  "vram_total_bytes": 8573157376,
+  "vram_used_bytes": 16527360
+ },
+ "host": "vault-server",
+ "intervals_seconds": {
+  "fast": 5,
+  "slow": 15
+ },
+ "memory": {
+  "available_bytes": 29644517376,
+  "swap_total_bytes": 33519824896,
+  "swap_used_bytes": 3842048,
+  "total_bytes": 33520521216,
+  "used_bytes": 3876003840,
+  "used_percent": 11.6
+ },
+ "mirrors": [
+  {
+   "age_seconds": 9371,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796344623,
+   "ok": true,
+   "repo": "tess-behavior",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 9373,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796344621,
+   "ok": true,
+   "repo": "tess-dl",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 9372,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796344622,
+   "ok": true,
+   "repo": "tess-el",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 11774,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796342220,
+   "ok": true,
+   "repo": "tess-re",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 2775,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796351219,
+   "ok": true,
+   "repo": "tess-sdf",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 2174,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796351820,
+   "ok": true,
+   "repo": "tess-sdf-design",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 110,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796353884,
+   "ok": true,
+   "repo": "tess-shell",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 11775,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796342219,
+   "ok": true,
+   "repo": "tess-shell-design",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 12972,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796341022,
+   "ok": true,
+   "repo": "tess-ui",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 9374,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796344620,
+   "ok": true,
+   "repo": "tess-utils",
+   "sync_on_commit": true
+  },
+  {
+   "age_seconds": 493,
+   "interval_seconds": 28800,
+   "last_error": null,
+   "last_update_at": 1796353501,
+   "ok": true,
+   "repo": "tess-ux",
+   "sync_on_commit": true
+  }
+ ],
+ "nas": {
+  "free_bytes": 1805606977536,
+  "reachable": true,
+  "total_bytes": 3926105128960,
+  "used_percent": 54.0
+ },
+ "network": {
+  "interface": "enp7s0",
+  "rx_bytes": 30137783422,
+  "rx_bytes_per_s": 509,
+  "tx_bytes": 257590274,
+  "tx_bytes_per_s": 62
+ },
+ "problems": [],
+ "services": {
+  "forgejo": {
+   "active_state": "active",
+   "restarts": 0,
+   "sub_state": "running"
+  },
+  "forgejo-runner": {
+   "active_state": "active",
+   "restarts": 0,
+   "sub_state": "running"
+  },
+  "nfsv4-exportd": {
+   "active_state": "active",
+   "restarts": 0,
+   "sub_state": "running"
+  },
+  "nfsv4-server": {
+   "active_state": "active",
+   "restarts": 0,
+   "sub_state": "exited"
+  },
+  "sshd": {
+   "active_state": "active",
+   "restarts": 0,
+   "sub_state": "running"
+  },
+  "ufw": {
+   "active_state": "active",
+   "restarts": 0,
+   "sub_state": "exited"
+  }
+ },
+ "stale": false,
+ "state": "green",
+ "temperatures": {
+  "cpu_ccd_max_c": 82.5,
+  "cpu_tctl_c": 86.2,
+  "nvme_c": 57.9
+ },
+ "updated_at": {
+  "fast": 1796353999.6936414,
+  "slow": 1796353994.6988752
+ },
+ "uptime_seconds": 153392
+}

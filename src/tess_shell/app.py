@@ -46,6 +46,7 @@ from tess_shell.modproc.probe import module_findings
 from tess_shell.modproc.supervisor import ModuleProcesses
 from tess_shell.modules.host import ModuleHost, report
 from tess_shell.modules.ticks import TimeSource
+from tess_shell.monitor_sources import monitor_notes
 from tess_shell.notify import READY, STOPPING, notify
 from tess_shell.options import Options
 from tess_shell.recovery import Recovery, Start
@@ -97,6 +98,7 @@ def check(options: Options) -> int:
         findings = [
             *findings,
             *module_findings(result.modules.values(), import_modules=options.import_modules),
+            *monitor_notes(result.shells),
         ]
     # ``--strict``: a warning (``insecure-permissions``, ``image-not-found``, ...) fails it too
     failed = any(

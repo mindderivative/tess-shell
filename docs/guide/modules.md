@@ -33,6 +33,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Menu](#menu) | The content of a Popup: |
 | [MenuItem](#menuitem) | A row of a menu: |
 | [Meter_Face](#meter_face) | The look of the CPU, Memory and Disk meters; |
+| [Monitor](#monitor) | One field of a JSON source: |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
@@ -1522,6 +1523,103 @@ One button of the Workspaces row: a desktop's number or name.
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
 <!-- END generated: module:Workspace_Item -->
+
+## Monitor
+
+One **field** of a JSON document: a label and a value read from a URL or a file, for a number you want to see at a glance (a server's load, a build queue, a temperature). Write one `Monitor` for each value:
+
+* `Source` is where it reads: a URL (`http` or `https`, GET only, no redirect, at most 1 MB) or the path of a file. It is **written in your file only**: nothing a module, the clipboard or a network reply produces can change it, and `tesserae-shell check` lists every source (`info: Monitor reads the URL ... every 10 s`). Fields with the same `Source` share one request each `Interval`.
+* `Source_Path` is a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901) into the document: `/cpu/percent`, `/disks/root/used_percent`, `/cpu/per_core_percent/0`. A number is written as it is (whole when it is whole, else one place; `Decimals` and `Divisor` change that), a JSON `true` or `false` is `True_Text` or `False_Text` (`Yes` and `No`), a string stands, and `Format: AGE` shows a Unix time as its age (`12 min ago`) and `Format: DURATION` seconds as `3 d 4 h`.
+
+The field is **quiet** when things go wrong and never raises an alert, a toast or a dialog. It is `OK`; or `STALE` when the last successful read is older than `Stale_After_Ms` (the last value stays, with a clock glyph and its age); or `OFFLINE` when the source cannot be read (an en dash). In `STALE` and `OFFLINE` a tooltip says why (`Last value 2 min ago`, `No data from CPU for 3 min`); in `OK` there is none. Neither state is told by color alone: the glyph and the age, or the dash, and the words in the accessible name (`CPU: 62 %, stale`, `CPU: no value, offline`). Going offline and coming back are each said once, politely (`Monitor CPU offline`, `Monitor CPU back`), at most once a minute, and not at all for a field that never showed a value.
+
+<!-- BEGIN generated: module:Monitor -->
+One field of a JSON source: a label and a value read from a URL or a file by a JSON pointer, quiet when the source goes stale or offline; fields with one source share one request.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Source` | string | `""` | A URL (http or https, GET only, no redirect) or the path of a JSON file; written in your file only (tesserae-shell check lists it). |
+| `Source_Path` | string | `""` | A JSON pointer into the document, for example /cpu/percent. |
+| `Label` | string | `""` | The name shown before the value; empty shows the value alone. |
+| `Unit` | string | `""` | Shown after the value, for example % or MB. |
+| `Format` | string | `"AUTO"` | AUTO writes a number, a true or false and a string as they are; AGE shows a Unix time as its age (12 min ago); DURATION shows seconds as 3 d 4 h. |
+| `Divisor` | number | `1` | A number is divided by this before it is written. |
+| `Decimals` | number | `-1` | Places after the point; -1 is none for a whole number, else one. |
+| `True_Text` | string | `"Yes"` | What a JSON true is shown as. |
+| `False_Text` | string | `"No"` | What a JSON false is shown as. |
+| `Interval` | number | `10` | Seconds between two requests of the source (at least 1). |
+| `Stale_After_Ms` | number | `30000` | Milliseconds after which the last read value is stale; 0 is never. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Monitor -->
+
+<!-- BEGIN generated: example-set:05-modules/monitor -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The volume keys change the volume through the Audio module in the Bar; the on-screen display
+# shows for a moment each time the volume or the mute changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Fields of a server's JSON status document (the same URL: one request every 15 seconds serves all
+# of them). Write your own host; `tesserae-shell check` lists the source. The pointers are the
+# document's own: /cpu/percent, /memory/used_percent, /forgejo_up (a boolean), /state (a string)
+# and /generated_at (a Unix time, shown as its age).
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 4
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Monitor { Source: "http://homelab.lan:9100/status.json", Source_Path: "/cpu/percent", Label: "CPU", Unit: "%", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/status.json", Source_Path: "/memory/used_percent", Label: "RAM", Unit: "%", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/status.json", Source_Path: "/uptime_seconds", Format: DURATION, Label: "Up", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/forgejo.json", Source_Path: "/forgejo_up", Label: "Forgejo", True_Text: "up", False_Text: "down", Interval: 15 }
+                            Monitor { Source: "http://homelab.lan:9100/forgejo.json", Source_Path: "/last_run/finished_at", Format: AGE, Label: "Last CI", Interval: 15 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/monitor -->
 
 ## Network
 
