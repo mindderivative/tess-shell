@@ -467,3 +467,7 @@ The release in short: four fixes found on the owner's real-KWin check of 0.3.3. 
 - Fixed: in the Launcher (and any list whose choice a module moves from outside) the keyboard selection scrolls into view: Down and Up moved the selection past the end of the visible rows without the list following. A `Select` block now scrolls the entry it is given into view when its `Chosen`/`Selected` value changes from outside, as it already did for a click or a key on the list itself.
 - Fixed: the Brightness_OSD card and bar grew for about half a second at 85 % and above (the bar was a flex item that sized itself from its fill, so the icon and the percent shrank to make room). The bar now has a basis of 0 and grows into what is left, so nothing moves at any level.
 - Fixed: the tooltip of a cut Applications row (Tooltip_When_Cut) was a blank card: its text had the surface's light colour on the plain tooltip's light card. It now uses `$color.inverse_on_surface`, padding and a size limit like the other shipped tooltips.
+
+## Unreleased
+
+- New action `Run` (schema export 1.54, additive): `On_Click { Action: Run, Command: ["program", "arg", ...], Working_Directory: "..." }` starts a program written in the file, as it is (no shell, no expansion; a `<| |>` slot is refused), in its own scope like an application. In a Popup it also closes the Popup, so a confirmation is a Popup with the Run button. Guide section "Running a program" and example `04-surfaces/run-command`. Config app: a new action Run with a list-of-words Command and an optional Working_Directory.

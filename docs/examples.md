@@ -52,6 +52,7 @@ Explained in [Surfaces](guide/surfaces.md).
 | `04-surfaces/monitors` | A slim Bar on the laptop screen picked by its connector, a taller one with the time on every other monitor (`Index: default`) | |
 | `04-surfaces/panels` | A button in the Bar that shows and hides a Panel; `Volume_OSD`, an overlay that hides itself | |
 | `04-surfaces/popups` | A Button that opens a Popup under itself, closed by its own button, a click outside or Escape | |
+| `04-surfaces/run-command` | `Action: Run`: a button that starts a program at once, and one that asks first in a Popup | |
 | `04-surfaces/desktop-widget` | A Panel on the bottom layer with a Clock that you can drag; the shell remembers its place | |
 | `04-surfaces/attached-panel` | A Panel placed against another surface with `Attach_To`: under the Bar, 8 pixels away, at its right end | |
 | `04-surfaces/frame` | A Frame, a ring around the screen: a strip that holds a Clock, a thin line, and a Panel melded into the bottom edge as a dock that rests as a tab | |

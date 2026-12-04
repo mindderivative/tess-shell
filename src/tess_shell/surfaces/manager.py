@@ -1931,6 +1931,10 @@ class SurfaceManager:
     def run_builtin(self, handler: Handler, raw: Any = None) -> None:
         """A shell action (``Show``, ``Hide``, ``Toggle``) on the Panel or the Popup it names;
         ``raw`` is the event of the block that raised it (a Popup opens beside that block)."""
+        if handler.action == "Run":  # not a surface action: the shell's sink starts the command
+            if self.sink is not None:
+                self.sink(handler, "", raw)
+            return
         if handler.action == "Close":  # a Popup's own blocks close it (Popups); this one is not
             logger.warning(f"{handler.origin}: Close: the block is not in a Popup; nothing closed")
             return

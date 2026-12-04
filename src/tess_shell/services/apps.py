@@ -38,7 +38,7 @@ import shutil
 import subprocess
 import threading
 import unicodedata
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -358,6 +358,51 @@ class LaunchError(Exception):
     """An application that cannot be started; the text is the reason."""
 
 
+def build_run(
+    argv: Sequence[str],
+    cwd: str | None,
+    runner: Runner,
+    env: Mapping[str, str],
+    home: str,
+    scope: bool,
+) -> StartSpec:
+    """The start of a command a config file wrote (the ``Run`` action): ``argv`` as it is (no shell,
+    no expansion: a word with a space or a ``$`` reaches the program unchanged), the program checked
+    on the path or as an executable file, the working folder (``cwd`` when it is a folder, else the
+    user's home) and, with ``scope``, ``systemd-run --user --scope`` in front. Raises
+    :class:`LaunchError`."""
+    if not argv or not argv[0]:
+        raise LaunchError("the command is empty")
+    program = argv[0]
+    if "/" in program:
+        if not (os.path.isfile(program) and os.access(program, os.X_OK)):
+            raise LaunchError(f"{program} is not an executable file")
+    elif runner.which(program) is None:
+        raise LaunchError(f"{program} is not on the path")
+    folder = home
+    if cwd:
+        if not os.path.isdir(cwd):
+            raise LaunchError(f"Working_Directory {cwd} is no folder")
+        folder = cwd
+    name = None
+    full = list(argv)
+    if scope:
+        safe = re.sub(r"[^A-Za-z0-9:_.\\-]", "_", os.path.basename(program)) or "command"
+        name = f"run-{safe}-{secrets.token_hex(4)}.scope"
+        full = [
+            SYSTEMD_RUN,
+            "--user",
+            "--scope",
+            "--quiet",
+            "--collect",
+            f"--unit={name}",
+            f"--description={os.path.basename(program)}",
+            "--",
+            *argv,
+        ]
+    return StartSpec(tuple(full), clean_environment(env), folder, name)
+
+
 def build_command(
     entry: DesktopEntry,
     runner: Runner,
@@ -665,6 +710,38 @@ class AppService:
             pool.submit(self._launch, entry_id, token, on_done)
         except RuntimeError:
             self._finish(on_done, LaunchResult(False, "the shell is stopping", ""))
+
+    def run(self, argv: Sequence[str], cwd: str | None = None, origin: str = "") -> None:
+        """Start the command a config file wrote (the ``Run`` action) on the worker, in its own
+        scope like an application; a failure is one warning naming where the command is written."""
+        with self._lock:
+            if self._pool is None:
+                self._pool = concurrent.futures.ThreadPoolExecutor(
+                    max_workers=1, thread_name_prefix="apps"
+                )
+            pool = self._pool
+        try:
+            pool.submit(self._run, tuple(argv), cwd, origin)
+        except RuntimeError:
+            logger.warning(f"{origin}: Run: the shell is stopping; nothing started")
+
+    def _run(self, argv: tuple[str, ...], cwd: str | None, origin: str) -> None:
+        try:
+            scope = self._runner.scope_available()
+            spec = build_run(argv, cwd, self._runner, self._env, self._home, scope)
+            try:
+                self._runner.spawn(spec)
+            except SpawnRefused:
+                raise
+            except OSError as exc:
+                if not scope:
+                    raise
+                logger.debug(f"applications: systemd-run failed ({exc}): a plain start instead")
+                spec = build_run(argv, cwd, self._runner, self._env, self._home, False)
+                self._runner.spawn(spec)
+            logger.info(f"applications: Run {argv[0]} started")
+        except (LaunchError, OSError) as exc:
+            logger.warning(f"{origin}: Run: {exc}")
 
     def _finish(self, on_done: Callable[[LaunchResult], None] | None, result: LaunchResult) -> None:
         if on_done is not None:
