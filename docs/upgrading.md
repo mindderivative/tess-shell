@@ -91,6 +91,14 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
+## Upgrading from 0.4.0 to 0.5.0
+
+Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.5.0. Upgrade the package, run `tesserae-shell check`, restart the shell.
+
+* **The schema export** is 1.60, up from 1.56, all additive: 1.57 adds the Clock's `Calendar`, `Week_Start` and `Show_Week_Numbers`, the module `Calendar` and the shipped Popup `Clock_Calendar`; 1.58 adds the module `Run_Button`; 1.59 adds the modules `Notes` and `Notes_Editor` and the shipped Popup `Notes_Popup`; 1.60 adds the block `Terminal`. A program that reads the export (a configuration app) lists them.
+* **New:** `Clock { Calendar: true }` opens a month when pressed; `Run_Button` runs a command (one string, no shell) and shows running, done or failed; `Notes` keeps one plain-text note in `$XDG_DATA_HOME/tesserae-shell/notes.txt`; the `Terminal` block runs your login shell in a grid of cells (a drop-down terminal is a Panel that holds one).
+* **Behavior that changes:** nothing in your files.
+
 ## Upgrading from 0.3.4 to 0.4.0
 
 Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.4.0. Upgrade the package, run `tesserae-shell check`, restart the shell.
