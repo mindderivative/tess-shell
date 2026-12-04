@@ -91,22 +91,13 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
-## Upgrading from 0.4.0 to 0.5.0
+## Upgrading from 0.3.4 to 0.4.1
 
-Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.5.0. Upgrade the package, run `tesserae-shell check`, restart the shell.
+Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.4.1. Upgrade the package, run `tesserae-shell check`, restart the shell.
 
-* **The schema export** is 1.60, up from 1.56, all additive: 1.57 adds the Clock's `Calendar`, `Week_Start` and `Show_Week_Numbers`, the module `Calendar` and the shipped Popup `Clock_Calendar`; 1.58 adds the module `Run_Button`; 1.59 adds the modules `Notes` and `Notes_Editor` and the shipped Popup `Notes_Popup`; 1.60 adds the block `Terminal`. A program that reads the export (a configuration app) lists them.
-* **New:** `Clock { Calendar: true }` opens a month when pressed; `Run_Button` runs a command (one string, no shell) and shows running, done or failed; `Notes` keeps one plain-text note in `$XDG_DATA_HOME/tesserae-shell/notes.txt`; the `Terminal` block runs your login shell in a grid of cells (a drop-down terminal is a Panel that holds one).
+* **The schema export** is 1.60, up from 1.53, all additive: 1.54 adds the action `Run` (`Command`, `Working_Directory`); 1.55 the modules `CPU`, `Memory`, `Disk` and `Meter_Face`; 1.56 the module `Monitor`; 1.57 the Clock's `Calendar`, `Week_Start` and `Show_Week_Numbers`, the module `Calendar` and the shipped Popup `Clock_Calendar`; 1.58 the module `Run_Button`; 1.59 the modules `Notes` and `Notes_Editor` and the shipped Popup `Notes_Popup`; 1.60 the block `Terminal`. The params `Display` and `Format` list their choices, and a key a module declares as a param is no longer repeated in its `common_keys`. A program that reads the export (a configuration app) lists all of this.
+* **New:** `Action: Run` starts a program written in your file (a list of words, no shell, never a slot); `CPU`, `Memory` and `Disk` are resource meters; `Monitor` reads a URL or a file you name (`tesserae-shell check` lists every source as an `info` line, which never fails the check); `Run_Button` runs a command (one string, no shell) and shows running, done or failed; `Notes` keeps one plain-text note in `$XDG_DATA_HOME/tesserae-shell/notes.txt`; `Clock { Calendar: true }` opens a month when pressed; the `Terminal` block runs your login shell in a grid of cells (a drop-down terminal is a Panel that holds one).
 * **Behavior that changes:** nothing in your files.
-
-## Upgrading from 0.3.4 to 0.4.0
-
-Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.4.0. Upgrade the package, run `tesserae-shell check`, restart the shell.
-
-* **The schema export** is 1.56, up from 1.53, all additive: 1.54 adds the action `Run` (`Command`, `Working_Directory`); 1.55 adds the modules `CPU`, `Memory`, `Disk` and `Meter_Face`; 1.56 adds the module `Monitor`. A program that reads the export (a configuration app) lists the new action and modules.
-* **New:** `Action: Run` starts a program written in your file (a list of words, no shell, never a slot); the resource meters `CPU`, `Memory` and `Disk`; and `Monitor`, which reads a URL or a file you name (`tesserae-shell check` lists every source as an `info` line, which never fails the check).
-* **Export details:** the params `Display` and `Format` list their choices, and a key a module declares as a param is no longer repeated in its `common_keys`; a program that reads the export should read the param.
-* **Behavior that changes:** nothing in your files. The bar track of a meter has an outline so it shows in High_Contrast.
 
 ## Upgrading from 0.3.3 to 0.3.4
 
