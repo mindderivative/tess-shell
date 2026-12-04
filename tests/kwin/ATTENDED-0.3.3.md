@@ -24,3 +24,11 @@ real shell.
    left it (`registry.json`, key `Main@<output>`).
 5. **Still open from earlier releases:** the hardware unplug of a monitor (UC10) and the first frame
    of the Launcher (B16).
+
+## Results (owner, 2026-12-03)
+
+Run with a kit built from the released 0.3.3 (`tests/kwin/0.3.3`, since removed).
+
+* Pass: start, Launcher first frame (B16), Launcher wheel scroll, short row opens no tooltip, brightness keys (UC3), desktop widget drag and its place after a restart (UC5), monitor power-off and on until KDED reported the display disconnected, the same message as an HDMI unplug (UC10).
+* Found and fixed in 0.3.4, then re-checked (`tests/kwin/0.3.4`, since removed) and passed 3 of 3: the Launcher's keyboard selection did not scroll into view (#244); the tooltip of a cut Applications row was a blank card (#242); the Brightness_OSD card and bar grew at 85 % and above (#243).
+* The desktop widget sits behind windows by design (`Layer: BOTTOM`; `Layer: TOP` puts it above, stated in the guide).
