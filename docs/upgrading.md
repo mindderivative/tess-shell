@@ -91,6 +91,10 @@ A key, block, parameter or command that is renamed or replaced keeps working und
 
 **Nothing is deprecated in 0.3.0.** A removed key is an error, `removed-key`, whose hint says what to do; today that is a Bar's `Reveal_Key`.
 
+## Upgrading from 0.3.3 to 0.3.4
+
+Nothing needs migrating: no key is added, deprecated or removed, and the schema export is still 1.53. Upgrade the package (`uv tool upgrade tesserae-shell` or `pip install -U tesserae-shell`), run `tesserae-shell check`, restart the shell. What changes is behaviour: the Launcher's keyboard selection scrolls into view, the tooltip of a cut Applications row is readable, the `Brightness_OSD` card keeps its size at every level, and a call on an optional D-Bus service that is absent is logged at debug level.
+
 ## Upgrading from 0.3.2 to 0.3.3
 
 Nothing needs migrating: no key is deprecated or removed, and `tesserae-shell migrate` has no step for 0.3.3. Upgrade the package, run `tesserae-shell check`, restart the shell.

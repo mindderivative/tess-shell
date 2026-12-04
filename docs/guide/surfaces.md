@@ -534,7 +534,7 @@ Shell {
 
 On a monitor you would see a thin Bar across the top with a `Notes` button; pressing it slides a rounded, raised card in under the Bar at the left, and `Close` slides it away. `Volume_OSD` starts hidden: `tesserae-shell show Volume_OSD` shows a small rounded card with a speaker icon and a bar near the bottom of the screen, which hides itself after 1.5 seconds. Because of `Input_Region: []` clicks pass through it.
 
-A desktop widget is a Panel on the `BOTTOM` layer (under the windows, over the wallpaper) with `Movable: true`: drag it with the pointer and the shell puts it there at the next start. `Anchor` and `Inset` give the place it has until it is first moved.
+A desktop widget is a Panel on the `BOTTOM` layer (under the windows, over the wallpaper) with `Movable: true`: drag it with the pointer and the shell puts it there at the next start. `Anchor` and `Inset` give the place it has until it is first moved. The widget is under the windows by design; `Layer: TOP` puts it above them.
 
 <!-- BEGIN generated: example-set:04-surfaces/desktop-widget -->
 File `settings.tdl`:

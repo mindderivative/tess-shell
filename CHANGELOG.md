@@ -459,7 +459,9 @@ The release in short: the shell gains a brightness on-screen display (`Brightnes
 - The Launcher's results are in a `ScrollBox` limited to the room the Panel's `Max_Height` leaves under the field, so a large `max_results` scrolls instead of being clipped without a scrollbar.
 
 
-## Unreleased
+## 0.3.4 - 2026-12-03
+
+The release in short: four fixes found on the owner's real-KWin check of 0.3.3. The Launcher's keyboard selection scrolls into view, the tooltip of a cut Applications row is readable, the Brightness_OSD card keeps its size at every level, and an absent optional D-Bus service is a debug line, not a warning. No schema change (the export stays at 1.53), no key added, deprecated or removed; nothing needs migrating.
 
 - A module's call on an optional D-Bus service that is not on the bus (the Brightness_OSD on a desktop without KDE power management) is a debug line, not a warning.
 - Fixed: in the Launcher (and any list whose choice a module moves from outside) the keyboard selection scrolls into view: Down and Up moved the selection past the end of the visible rows without the list following. A `Select` block now scrolls the entry it is given into view when its `Chosen`/`Selected` value changes from outside, as it already did for a click or a key on the list itself.

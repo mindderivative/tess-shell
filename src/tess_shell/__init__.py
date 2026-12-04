@@ -1,4 +1,4 @@
-__version__ = "0.3.3"
+__version__ = "0.3.4"
 
 from tess_shell.module import Event, Module, action  # noqa: E402
 from tess_shell.services.api import (  # noqa: E402
