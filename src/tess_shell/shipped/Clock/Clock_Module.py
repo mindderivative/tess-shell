@@ -8,13 +8,15 @@ import locale
 import os
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from tess_shell import Module
+from tess_shell import Module, action
+from tess_shell.modules import calendar_grid as grid
 
 if TYPE_CHECKING:
+    from tess_shell.module import Event
     from tess_shell.modules.context import UseRecord
 
 FALLBACK = "--:--"
@@ -95,6 +97,7 @@ def time_names(spelling: str | None) -> Iterator[None]:
 
 class Clock(Module):
     def __init__(self) -> None:
+        self.cal: dict[str, Any] = {}  # the open calendar: its use, the month shown, the day
         self._spellings: dict[str, str | None] = {}  # locale name -> its installed spelling
 
     def spelling(self, name: str) -> str | None:
@@ -172,7 +175,99 @@ class Clock(Module):
         for use in self.ctx.uses.values():
             self.show(use, now)
 
+    # -- the calendar (UX spec Calendar Popup) -----------------------------------------------------
+
+    POPUP = "Clock_Calendar"
+
+    def today_of(self, use: UseRecord) -> date:
+        zone = ZoneInfo(use.params["timezone"]) if use.params["timezone"] else None
+        return datetime.now(zone).date() if zone else datetime.now().astimezone().date()
+
+    def week_start_of(self, use: UseRecord) -> str:
+        chosen = str(use.params["Week_Start"])
+        if chosen in grid.WEEK_STARTS:
+            return chosen
+        return grid.default_week_start(use.params["locale"] or environment_locale())
+
+    def cal_data(self, use: UseRecord) -> dict[str, Any]:
+        state = self.cal
+        week_start = self.week_start_of(use)
+        with time_names(self.spelling(use.params["locale"])):
+            weeks = grid.month_grid(
+                state["shown"],
+                state["focus"],
+                self.today_of(use),
+                week_start,
+                lambda d: d.strftime("%A"),
+                lambda d: d.strftime("%A, %d %B %Y"),
+            )
+            weekdays = grid.weekday_row(week_start, lambda i: date(2001, 1, 1 + i).strftime("%A"))
+            title = state["shown"].strftime("%B %Y")
+        return {
+            "title": title,
+            "weekdays": weekdays,
+            "weeks": weeks,
+            "week_numbers": bool(use.params["Show_Week_Numbers"]),
+        }
+
+    def cal_use(self) -> UseRecord | None:
+        key = self.cal.get("use")
+        return self.ctx.uses.get(key) if isinstance(key, str) else None
+
+    def cal_show(self) -> None:
+        use = self.cal_use()
+        if use is not None and self.ctx.is_popup_open(self.POPUP):
+            self.ctx.update_popup(self.POPUP, self.cal_data(use))
+
+    @action
+    def show_calendar(self, event: Event) -> None:
+        """A press on the clock: the Popup opens on today (or closes when it is open)."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or not use.params["calendar"]:
+            return
+        today = self.today_of(use)
+        self.cal = {"use": use.key, "shown": today, "focus": today}
+        self.ctx.popup(self.POPUP, data=self.cal_data(use), use=use)
+
+    @action
+    def cal_month(self, event: Event, step: int) -> None:
+        """The previous or next month button: the month moves, the day the keys are on with it."""
+        if self.cal_use() is None:
+            return
+        self.cal["shown"] = grid.add_months(self.cal["shown"], int(step))
+        self.cal["focus"] = grid.add_months(self.cal["focus"], int(step))
+        self.cal_show()
+
+    @action
+    def cal_pick(self, event: Event, day: str) -> None:
+        """A day pressed: it is the day the keys are on, and the Popup closes."""
+        if self.cal_use() is None:
+            return
+        self.cal["focus"] = date.fromisoformat(day)
+        self.ctx.close_popup(self.POPUP)
+
+    @action
+    def cal_key(self, event: Event, key: str, shift: bool = False) -> None:
+        """A key in the Popup: the grid keys move the day, Enter or Space picks it, Escape
+        closes."""
+        use = self.cal_use()
+        if use is None:
+            return
+        if key in ("enter", "space"):
+            self.ctx.close_popup(self.POPUP)
+            return
+        if key == "escape":
+            self.ctx.close_popup(self.POPUP)
+            return
+        moved = grid.move(self.cal["focus"], key, bool(shift), self.week_start_of(use))
+        if moved is None:
+            return
+        self.cal["focus"] = moved
+        self.cal["shown"] = moved.replace(day=1)
+        self.cal_show()
+
     def tick_seconds(self) -> None:
+
         now = datetime.now().astimezone()
         for use in self.ctx.uses.values():
             if "%S" in pattern(use.params):

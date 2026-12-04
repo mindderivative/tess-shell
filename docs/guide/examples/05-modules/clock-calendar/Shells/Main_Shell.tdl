@@ -1,0 +1,33 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Clock with a calendar: a press on it opens the month (the Popup Clock_Calendar, which the shell
+# provides). The week starts on Monday here and the week numbers are shown.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Clock { calendar: true, Week_Start: MONDAY, Show_Week_Numbers: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

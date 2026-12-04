@@ -62,7 +62,7 @@ def test_the_status_fixtures_show_what_a_tool_has_to_handle() -> None:
         "Launcher": "panel",
         "Top_Bar": "bar",
     }
-    assert running["modules"] == ["Clock"]
+    assert running["modules"] == ["Button", "Calendar", "Clock"]  # and the modules of its Popup
     assert running["version"]["shell"] == "<shell>"
     assert "/home" not in json.dumps(running) and "/tmp" not in json.dumps(running)
     gone = json.loads((FIXTURES / "status_not_running.json").read_text())

@@ -19,8 +19,9 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
 | [Button](#button) | A pressable control with an optional icon and text |
 | [CPU](#cpu) | The processor load as a meter: |
+| [Calendar](#calendar) | The month of the Clock's calendar: |
 | [Checkbox](#checkbox) | A box that is checked or not, with an optional text beside it |
-| [Clock](#clock) | The time, with a tooltip that shows the date |
+| [Clock](#clock) | The time, with a tooltip that shows the date and, with calendar: |
 | [Disk](#disk) | The used share of the file system of a folder as a meter, sampled on a thread of its own; |
 | [Expander](#expander) | A block that shows or hides its content with an animation |
 | [Icon](#icon) | An icon from an icon set or a file, sized by one number |
@@ -75,8 +76,10 @@ The common keys of every module use are:
 
 The time, with a tooltip that shows the date. With no `format` the shell uses `%H:%M`, or `%I:%M %p` when `hour_cycle` is `12`; `desktop` (the default) follows the locale: 12 hours when the time format of the Clock's locale counts to 12 (`en_US` does, `de_DE` and `en_GB` do not), else 24. The locale is the `locale` param, or, when that is empty, the one the environment names (`LC_ALL`, then `LC_TIME`, then `LANG`); with none set, `C` or one the system lacks, it is 24 hours. The shell reads no 12/24-hour switch of System Settings (the Settings portal values it follows are appearance ones: colour scheme, accent, fonts, icon theme, animations). A `locale` the system lacks is warned about once and ignored (see `locale -a` for the ones you have). A format with seconds (`%S`) makes it update every second, otherwise once a minute.
 
+**A calendar.** With `calendar: true` a press (or Enter) on the clock opens the Popup `Clock_Calendar`, which the shell provides: the month as six weeks of seven days, a previous and a next month button, and the weekday names from the first day of the week (`Week_Start`: `AUTO` follows the locale, or `MONDAY`, `SUNDAY`, `SATURDAY`; `Show_Week_Numbers` adds a column of ISO week numbers). It opens on today. Today has a ring and the word *today* in its name, the day the keys are on is a filled circle and *selected*; days of the neighboring months are dimmed and still days. The keys: the arrows move a day or a week, Home and End the ends of the week, Page Up and Page Down a month (with Shift a year), Enter or Space picks the day and closes the Popup, Escape closes it. The calendar shows dates and picks none for anything yet: it is a quick look. Not built: events, a year list and a typed date.
+
 <!-- BEGIN generated: module:Clock -->
-The time, with a tooltip that shows the date.
+The time, with a tooltip that shows the date and, with calendar: true, a month calendar that a press opens.
 
 | Param | Type | Default | What it does |
 |---|---|---|---|
@@ -85,8 +88,20 @@ The time, with a tooltip that shows the date.
 | `hour_cycle` | string | `"desktop"` | desktop, 12 or 24. desktop is 12 hours when the time format of the locale (the locale param, else LC_ALL, LC_TIME or LANG) counts to 12, as en_US does, and 24 otherwise or when no locale is set. |
 | `timezone` | string | `""` | An IANA zone such as Europe/Berlin; empty is the local zone. |
 | `tooltip_format` | string | `"%A, %d %B %Y"` | A strftime pattern for the text of the tooltip the pointer opens on the clock. |
+| `calendar` | boolean | `false` | A press on the clock opens a calendar of the month (the Popup Clock_Calendar). |
+| `Week_Start` | string | `"AUTO"` | The first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY. |
+| `Show_Week_Numbers` | boolean | `false` | A column with the number of each week in the calendar. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Clock.cal_key(key, shift?)` | A key in the Popup: the grid keys move the day, Enter or Space picks it, Escape closes. |
+| `Clock.cal_month(step)` | The previous or next month button: the month moves, the day the keys are on with it. |
+| `Clock.cal_pick(day)` | A day pressed: it is the day the keys are on, and the Popup closes. |
+| `Clock.show_calendar()` | A press on the clock: the Popup opens on today (or closes when it is open). |
 
 <!-- END generated: module:Clock -->
 
@@ -2333,6 +2348,79 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/meters -->
+
+## Calendar
+
+The month of the Clock's calendar: the content of the Popup `Clock_Calendar`. It draws what the Clock sends and is not used on its own.
+
+<!-- BEGIN generated: example-set:05-modules/clock-calendar -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The volume keys change the volume through the Audio module in the Bar; the on-screen display
+# shows for a moment each time the volume or the mute changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Clock with a calendar: a press on it opens the month (the Popup Clock_Calendar, which the shell
+# provides). The week starts on Monday here and the week numbers are shown.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Clock { calendar: true, Week_Start: MONDAY, Show_Week_Numbers: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/clock-calendar -->
+
+<!-- BEGIN generated: module:Calendar -->
+The month of the Clock's calendar: the content of the Popup the Clock opens.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Calendar -->
 
 ## Tray
 

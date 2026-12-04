@@ -1161,6 +1161,7 @@ PREFERRED_TOKENS: dict[str, tuple[str, ...]] = {
 # -- the shipped modules ----------------------------------------------------------------------
 
 MODULE_NOTES: dict[str, str] = {
+    "Calendar": "The month of the Clock's calendar: the content of the Popup the Clock opens.",
     "Applications": "The launcher: a text field over a list of the installed applications that "
     "narrows as you type; Down and Up move the selection, Enter or a click starts it, Escape "
     "clears the field and then hides the Panel. The shipped Panel Launcher holds it.",
@@ -1179,7 +1180,8 @@ MODULE_NOTES: dict[str, str] = {
     "own; optionally with a thin bar.",
     "Meter_Face": "The look of the CPU, Memory and Disk meters; it takes the values they send and "
     "is not used on its own.",
-    "Clock": "The time, with a tooltip that shows the date.",
+    "Clock": "The time, with a tooltip that shows the date and, with calendar: true, a month "
+    "calendar that a press opens.",
     "Expander": "A block that shows or hides its content with an animation.",
     "Icon": "An icon from an icon set or a file, sized by one number.",
     "Image": "A picture from a file, with a placeholder while it loads.",
@@ -1261,6 +1263,11 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Monitor", "Interval"): "Seconds between two requests of the source (at least 1).",
     ("Monitor", "Stale_After_Ms"): "Milliseconds after which the last read value is stale; 0 is "
     "never.",
+    ("Clock", "calendar"): "A press on the clock opens a calendar of the month (the Popup "
+    "Clock_Calendar).",
+    ("Clock", "Week_Start"): "The first day of the calendar's week: AUTO (by the locale), "
+    "MONDAY, SUNDAY or SATURDAY.",
+    ("Clock", "Show_Week_Numbers"): "A column with the number of each week in the calendar.",
     ("Audio", "show_percent"): "Shows the volume as a number next to the icon.",
     ("Audio", "announce"): "Says aloud, politely, mute and unmute and a new volume once it has "
     "settled (off by default).",

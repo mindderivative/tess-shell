@@ -191,7 +191,7 @@ def test_hovering_the_shipped_clock_opens_a_tooltip_with_the_text_the_clock_sent
         store,
         build_look(result, settings, Appearance()),
     )
-    (use,) = manager.plan(shell)
+    use = next(u for u in manager.plan(shell) if u.module == "Clock")  # (the calendar Popup too)
     store.send("Clock", use.key, "time", "14:05")
     store.send("Clock", use.key, "tooltip", "Friday, 06 November 2026")
     store.flush()

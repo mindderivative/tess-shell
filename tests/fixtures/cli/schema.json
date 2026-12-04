@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.56",
+  "schema_version": "1.57",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -29902,6 +29902,58 @@
       ],
       "actions": []
     },
+    "Calendar": {
+      "doc": "The month of the Clock's calendar: the content of the Popup the Clock opens.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Checkbox": {
       "doc": "A box that is checked or not, with an optional text beside it.",
       "params": {
@@ -29977,7 +30029,7 @@
       "actions": []
     },
     "Clock": {
-      "doc": "The time, with a tooltip that shows the date.",
+      "doc": "The time, with a tooltip that shows the date and, with calendar: true, a month calendar that a press opens.",
       "params": {
         "format": {
           "type": "string",
@@ -30012,6 +30064,27 @@
           "kind": "string",
           "default": "\"%A, %d %B %Y\"",
           "doc": "A strftime pattern for the text of the tooltip the pointer opens on the clock.",
+          "required": false
+        },
+        "calendar": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "A press on the clock opens a calendar of the month (the Popup Clock_Calendar).",
+          "required": false
+        },
+        "Week_Start": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"AUTO\"",
+          "doc": "The first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY.",
+          "required": false
+        },
+        "Show_Week_Numbers": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "A column with the number of each week in the calendar.",
           "required": false
         }
       },
@@ -30062,7 +30135,51 @@
         "Tab_Index",
         "Class"
       ],
-      "actions": []
+      "actions": [
+        {
+          "name": "cal_key",
+          "doc": "A key in the Popup: the grid keys move the day, Enter or Space picks it, Escape closes.",
+          "args": [
+            {
+              "name": "key",
+              "required": true
+            },
+            {
+              "name": "shift",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "cal_month",
+          "doc": "The previous or next month button: the month moves, the day the keys are on with it.",
+          "args": [
+            {
+              "name": "step",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "cal_pick",
+          "doc": "A day pressed: it is the day the keys are on, and the Popup closes.",
+          "args": [
+            {
+              "name": "day",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "show_calendar",
+          "doc": "A press on the clock: the Popup opens on today (or closes when it is open).",
+          "args": [],
+          "kwargs": false
+        }
+      ]
     },
     "Disk": {
       "doc": "The used share of the file system of a folder as a meter, sampled on a thread of its own; optionally with a thin bar.",
@@ -32908,6 +33025,18 @@
           "unit": "%"
         },
         "doc": "The submenu of a row of Tray_Menu_2."
+      },
+      "Clock_Calendar": {
+        "shown_by": "Clock",
+        "content": "Calendar",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 400,
+          "unit": "px"
+        },
+        "doc": "The month the Clock opens when it is pressed (calendar: true)."
       },
       "Audio_Outputs": {
         "shown_by": "Audio",

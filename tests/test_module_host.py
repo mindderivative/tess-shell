@@ -189,7 +189,16 @@ def test_the_shipped_clock_loads_with_the_real_module_file(tmp_path: Path) -> No
         style,  # type: ignore[arg-type]
     )
     assert mod is not None and findings == []
-    assert set(mod.params) == {"format", "locale", "hour_cycle", "timezone", "tooltip_format"}
+    assert set(mod.params) == {
+        "format",
+        "locale",
+        "hour_cycle",
+        "timezone",
+        "tooltip_format",
+        "calendar",
+        "Week_Start",
+        "Show_Week_Numbers",
+    }
     rig = Rig(tmp_path)
     rig.store.add_use("Clock", "Clock@u1")
     params = {

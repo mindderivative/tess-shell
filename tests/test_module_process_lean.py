@@ -149,6 +149,8 @@ def test_the_module_files_with_python_of_their_own_run_in_processes_and_the_rest
     expected = DEFAULT_SHELL - STAYS[rule]
     with M.running(sandbox, cell, "default") as (shell, ready, root):
         decided = M.read_decisions(root / "decisions.log")
+        # (the Clock's calendar Popup brings the TDL-only Calendar, which stays in the shell)
+        decided.pop("Calendar", None)
         assert set(decided) == DEFAULT_SHELL  # every file of the default shell was decided once
         assert {n for n, where in decided.items() if where == "shell"} == STAYS[rule]
         assert R.child_names(shell.pid) == sorted(expected)  # the processes that really run

@@ -1,0 +1,116 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Calendar
+---
+
+# The month of the Clock's calendar (UX spec Calendar Popup): the content of the Popup
+# `Clock_Calendar`, which the shell provides and the Clock opens when it is pressed (`calendar:
+# true`). A header (the month and year, a previous and a next month button), the seven weekday
+# names, and six weeks of days; today has a ring and the word "today", the day the keys are on is a
+# filled circle and "selected". Days of the neighboring months are dimmed and still real days.
+#
+# Its values are the Popup's `caller.data` (made by the Clock: `title`, `weekdays`, `weeks`,
+# `week_numbers`); every press and key goes back to the Clock with `Call`. Keys: the arrows move a
+# day or a week, Home and End the week's ends, Page Up and Page Down a month (with Shift a year),
+# Enter or Space picks the day, Escape closes the Popup.
+Module {
+    Style: Calendar_Style.tdl
+
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Calendar"
+        Focusable: true
+        Flex: VERTICAL
+        Padding: <| space.step_4 |>
+        On_Key_Down { Action: Call, Target: "Clock.cal_key", key: <| event.key |>, shift: <| event.shift |> }
+        Children {
+            FlexBox {
+                Name: Header
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Height: <| density.control_height |>
+                Children {
+                    Text { Name: Title, Class: cal_title, Text: <| caller.data.title |>, Wrap: NONE, Flex_Grow: 1 }
+                    Button { Name: Previous, Icon: "mdi:chevron-left", Label: "Previous month", On_Click { Action: Call, Target: "Clock.cal_month", step: -1 } }
+                    Button { Name: Next, Icon: "mdi:chevron-right", Label: "Next month", On_Click { Action: Call, Target: "Clock.cal_month", step: 1 } }
+                }
+            }
+            FlexBox {
+                Name: Weekdays
+                Flex: HORIZONTAL
+                Children {
+                    If <| caller.data.week_numbers |> {
+                        FlexBox { Width: <| density.control_height |>, Height: <| density.control_height |> }
+                    }
+                    For w In <| caller.data.weekdays |> Key <| w.name |> {
+                        FlexBox {
+                            Width: <| density.control_height |>
+                            Height: <| density.control_height |>
+                            Align_Items: CENTER
+                            Justify_Content: CENTER
+                            Label: <| w.name |>
+                            Children { Text { Class: cal_weekday, Text: <| w.initial |>, A11y_Hidden: true } }
+                        }
+                    }
+                }
+            }
+            For week In <| caller.data.weeks |> Key <| week.days[0].key |> {
+                FlexBox {
+                    Flex: HORIZONTAL
+                    Children {
+                        If <| caller.data.week_numbers |> {
+                            FlexBox {
+                                Width: <| density.control_height |>
+                                Height: <| density.control_height |>
+                                Align_Items: CENTER
+                                Justify_Content: CENTER
+                                Label: <| "Week " + str(week.week) |>
+                                Children { Text { Class: cal_weekday, Text: <| str(week.week) |>, A11y_Hidden: true } }
+                            }
+                        }
+                        For d In <| week.days |> Key <| d.key |> {
+                            FlexBox {
+                                Width: <| density.control_height |>
+                                Height: <| density.control_height |>
+                                Align_Items: CENTER
+                                Justify_Content: CENTER
+                                Role: BUTTON
+                                Label: <| d.label |>
+                                On_Click { Action: Call, Target: "Clock.cal_pick", day: <| d.key |> }
+                                Children {
+                                    Circle {
+                                        Name: Focus_Fill
+                                        Visible: <| d.focus |>
+                                        Position: ABSOLUTE
+                                        Left: 2
+                                        Top: 2
+                                        Diameter: <| density.control_height - 4 |>
+                                        Fill: $color.primary
+                                        A11y_Hidden: true
+                                    }
+                                    Circle {
+                                        Name: Today_Ring
+                                        Visible: <| d.today and not d.focus |>
+                                        Position: ABSOLUTE
+                                        Left: 2
+                                        Top: 2
+                                        Diameter: <| density.control_height - 4 |>
+                                        Fill: "#00000000"
+                                        Border_Width: 1
+                                        Border_Color: $color.primary
+                                        A11y_Hidden: true
+                                    }
+                                    Text { Name: Num_Focus, Visible: <| d.focus |>, Class: cal_num_focus, Text: <| str(d.number) |>, A11y_Hidden: true }
+                                    Text { Name: Num_Outside, Visible: <| d.outside and not d.focus |>, Class: cal_num_outside, Text: <| str(d.number) |>, A11y_Hidden: true }
+                                    Text { Name: Num, Visible: <| not d.outside and not d.focus |>, Class: cal_num, Text: <| str(d.number) |>, A11y_Hidden: true }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -784,6 +784,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Tray_Menu` | Tray | Tray_Menu | 60 % | The menu of a tray item: its entries, below the clicked icon. |
 | `Tray_Menu_2` | Tray | Tray_Menu | 60 % | The submenu of a row of Tray_Menu. |
 | `Tray_Menu_3` | Tray | Tray_Menu | 60 % | The submenu of a row of Tray_Menu_2. |
+| `Clock_Calendar` | Clock | Calendar | 400 px | The month the Clock opens when it is pressed (calendar: true). |
 | `Audio_Outputs` | Audio | Audio_Outputs | 400 px | The list of sound outputs the Audio module's secondary click opens. |
 
 <!-- END generated: shipped-popups -->
