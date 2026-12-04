@@ -143,6 +143,7 @@ A Bar (or a Panel, Popup or Frame strip) holds **blocks**. The shipped modules a
 | `Rectangle` | A filled rectangle with an optional border and rounded corners. | `Transition`, `Duration`, `Easing`, `Fill`, `Border_Width`, `Border_Color`, `Corner_Radius`, `Margin`, `Opacity`, `Elevation`, `Shadows`, `Outline_Width`, `Outline_Offset`, `Outline_Color` |
 | `ScrollBox` | A clipped viewport that scrolls its one content child. | `Transition`, `Duration`, `Easing`, `Opacity`, `Elevation`, `Shadows`, `Outline_Width`, `Outline_Offset`, `Outline_Color`, `Scrollbar_Width`, `Scrollbar_Hit_Width`, `Scrollbar_Margin`, `Scrollbar_Min_Length`, `Scrollbar_Gutter`, `Scrollbar_Radius`, `Scrollbar_Opacity`, `Scrollbar_Opacity_Hover`, `Scrollbar_Opacity_Drag`, `Scrollbar_Fill`, `Scrollbar_Fill_Hover`, `Scrollbar_Fill_Drag`, `Scrollbar_Track_Fill`, `Scroll_Wheel_Notch`, `Scroll_Key_Line`, `Scroll_Page_Fraction`, `Scrollbar_Show` |
 | `Spacer` | Takes the free space between its siblings in a flex container. | none |
+| `Terminal` | A terminal emulator running a shell in a grid of Cols by Rows cells. | none |
 | `SVG` | An SVG image from a file or an icon set; it takes the Foreground colour. | `Transition`, `Duration`, `Easing`, `Foreground`, `Opacity` |
 | `Bitmap` | A raster image from a file. | `Transition`, `Duration`, `Easing`, `Opacity` |
 | `Circle` | A filled circle sized by its Diameter. | `Transition`, `Duration`, `Easing`, `Fill`, `Border_Width`, `Border_Color`, `Margin`, `Opacity` |

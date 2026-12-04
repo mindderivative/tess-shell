@@ -10,6 +10,7 @@ written in ``Style`` it wins over the property (Block Reference, R2).
 from __future__ import annotations
 
 import dataclasses
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -311,6 +312,23 @@ _ROWS: dict[str, BlockRow] = {
     ),
     # Takes the free space along its parent's main axis.
     "Spacer": BlockRow("box", keys=_COMMON, style={}, defaults={"flex_grow": 1}),
+    # a terminal emulator (the engine's): sized by its grid, so it takes no Width or Height; the
+    # shell, the grid and the scrollback are fixed when it is made. The shell is the user's login
+    # shell (``$SHELL``) unless ``Shell`` names a program.
+    "Terminal": BlockRow(
+        "terminal",
+        keys={
+            **_COMMON_NO_SIZE,
+            "Shell": _k("shell", "text"),
+            "Cols": _k("cols", "whole"),
+            "Rows": _k("rows", "whole"),
+            "Scrollback_Lines": _k("scrollback_lines", "whole"),
+            "Font_Family": _k("font_family", "font_family"),
+            "Font_Size": _k("font_size", "positive"),
+        },
+        style={},
+        defaults={"cols": 80, "rows": 24, "shell": os.environ.get("SHELL") or "/bin/sh"},
+    ),
     "SVG": BlockRow(
         "svg",
         keys={

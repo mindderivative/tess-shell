@@ -1,0 +1,9 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# F12 shows and hides the Panel Terminal_Drop from anywhere (a global shortcut, registered with KDE).
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts { Toggle_Terminal_Drop: "F12" }
+}

@@ -1,0 +1,49 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A drop-down terminal: a Panel at the top edge, over the windows, that takes every key while it is
+# shown (Keyboard: EXCLUSIVE) and starts hidden. The Terminal block is the engine's terminal
+# emulator running your login shell in a grid of 120 by 24 cells. F12 (Settings) and the Bar's
+# button toggle it.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Button { Text: "Terminal", On_Click { Action: Toggle, Target: Terminal_Drop } }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Terminal_Drop
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 36, 0, 0]
+                Width: AUTO
+                Height: AUTO
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface }
+                Children {
+                    Terminal { Cols: 120, Rows: 24, Scrollback_Lines: 5000 }
+                }
+            }
+        }
+    }
+}

@@ -125,6 +125,10 @@ def _text(kind: str, key_row: KeyRow, values: Sequence[Any]) -> str | None:
     return None
 
 
+# props tre takes when a node is made and does not give back
+CREATION_ONLY = frozenset({"shell", "scrollback_lines"})
+
+
 @functools.cache
 def tre_defaults() -> dict[tuple[str, str], str]:
     """``(block, key)`` -> the default tre gives the key of a bare block, as TDL text."""
@@ -145,6 +149,8 @@ def tre_defaults() -> dict[tuple[str, str], str]:
                 (root,) = view.roots
                 for key, key_row in {**row.keys, **row.style}.items():
                     if not key_row.tre or key in needed or (block, key) in out:
+                        continue
+                    if key_row.tre[0] in CREATION_ONLY:  # a terminal's shell is not readable
                         continue
                     text = _text(key_row.convert, key_row, [root.get(n) for n in key_row.tre])
                     if text is not None:

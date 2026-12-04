@@ -1333,6 +1333,85 @@ Shell {
 
 The example's `notify-send` is the desktop's notifier (a package `libnotify`) and `backup-home` is a program of your own; change them to yours.
 
+## A drop-down terminal
+
+The `Terminal` block is the engine's terminal emulator: it runs `Shell` (your login shell, `$SHELL`, when you write none) in a grid of `Cols` by `Rows` cells (80 by 24 by default), keeps `Scrollback_Lines` lines of history, and takes the keyboard when it is focused. Its size is its grid and the font's cell, so it takes no `Width` or `Height`. `Shell`, `Cols`, `Rows` and `Scrollback_Lines` are fixed when the terminal is made; a change in the file needs a restart of the shell to take effect.
+
+A **drop-down terminal** is a Panel that holds one: at the top edge, on the overlay layer, `Keyboard: EXCLUSIVE` (it takes every key while it is shown), starting hidden, and a key to show and hide it. The terminal takes every key but the engine's own **leave chord**, Ctrl+Shift+Escape, which moves the focus out of it; the toggle key is the other way out, so there is no keyboard trap. In a Panel that is not `EXCLUSIVE` the terminal takes the keys after you click it.
+
+<!-- BEGIN generated: example-set:04-surfaces/terminal -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# F12 shows and hides the Panel Terminal_Drop from anywhere (a global shortcut, registered with KDE).
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts { Toggle_Terminal_Drop: "F12" }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A drop-down terminal: a Panel at the top edge, over the windows, that takes every key while it is
+# shown (Keyboard: EXCLUSIVE) and starts hidden. The Terminal block is the engine's terminal
+# emulator running your login shell in a grid of 120 by 24 cells. F12 (Settings) and the Bar's
+# button toggle it.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Button { Text: "Terminal", On_Click { Action: Toggle, Target: Terminal_Drop } }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Terminal_Drop
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 36, 0, 0]
+                Width: AUTO
+                Height: AUTO
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface }
+                Children {
+                    Terminal { Cols: 120, Rows: 24, Scrollback_Lines: 5000 }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:04-surfaces/terminal -->
+
+The terminal runs the program you start the shell with, as you: nothing here is a sandbox, and the file that names `Shell` is yours. Not built: resizing the grid with the Panel, a size in percent of the output, and announcing that the terminal was shown or hidden.
+
 ## The shipped Panel
 
 The shell can add one Panel to your shell by itself, when you name it and write none of that name:

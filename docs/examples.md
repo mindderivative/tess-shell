@@ -54,6 +54,7 @@ Explained in [Surfaces](guide/surfaces.md).
 | `04-surfaces/popups` | A Button that opens a Popup under itself, closed by its own button, a click outside or Escape | |
 | `04-surfaces/run-command` | `Action: Run`: a button that starts a program at once, and one that asks first in a Popup | |
 | `04-surfaces/desktop-widget` | A Panel on the bottom layer with a Clock that you can drag; the shell remembers its place | |
+| `04-surfaces/terminal` | A drop-down terminal: a Panel at the top with a `Terminal` block, toggled by F12 and a button | |
 | `04-surfaces/attached-panel` | A Panel placed against another surface with `Attach_To`: under the Bar, 8 pixels away, at its right end | |
 | `04-surfaces/frame` | A Frame, a ring around the screen: a strip that holds a Clock, a thin line, and a Panel melded into the bottom edge as a dock that rests as a tab | |
 | `04-surfaces/split` | A shell in several files: the dock is in its own file, brought in with `Import` on this Monitor | `Shells/Parts/Dock_Shell.tdl` |

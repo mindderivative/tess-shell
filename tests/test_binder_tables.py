@@ -114,6 +114,8 @@ def test_every_convert_name_exists() -> None:
 
 @pytest.mark.parametrize(("block", "scope", "key", "value"), cases())
 def test_every_key_row_builds_a_node(block: str, scope: str, key: str, value: Value) -> None:
+    if block == "Terminal" and key == "Shell":
+        value = Text("/bin/sh")  # a terminal starts the program it names: "x" would not start
     window = Window(120, 60)
     props: dict[str, Value] = {
         k: v for k, v in REQUIRED_PROPS.get(block, {}).items() if k != key and k != "Icon"
@@ -132,6 +134,8 @@ def test_every_key_row_builds_a_node(block: str, scope: str, key: str, value: Va
         key_row = table[key]
         converted = CONVERTERS[key_row.convert](value, key_row.tre, key_row.choices)
         for name, expected in converted.items():
+            if name in ("shell", "scrollback_lines"):  # set when a terminal is made, not readable
+                continue
             if name == "line_height":  # pixels in the file, a multiple of the font size in tre
                 expected = expected / 16  # no font size: tre's own
             got = root.get(name)

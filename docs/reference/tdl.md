@@ -432,7 +432,7 @@ One class: Kind names the block type it is for, and the style keys of that block
 
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
-| `Kind` | `Box` `FlexBox` `Text` `Rectangle` `ScrollBox` `Spacer` `SVG` `Bitmap` `Circle` `Ring` `Path` `Marquee` `TextField` | none | yes | The block type this class is for; its style keys are that block's. |
+| `Kind` | `Box` `FlexBox` `Text` `Rectangle` `ScrollBox` `Spacer` `Terminal` `SVG` `Bitmap` `Circle` `Ring` `Path` `Marquee` `TextField` | none | yes | The block type this class is for; its style keys are that block's. |
 
 ### Module
 
@@ -573,7 +573,7 @@ A `Style { }` block of a Box takes:
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`.
 
-Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
+Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `Terminal`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
 
 ### FlexBox
 
@@ -682,7 +682,7 @@ A `Style { }` block of a FlexBox takes:
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`.
 
-Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
+Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `Terminal`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
 
 ### Text
 
@@ -971,7 +971,7 @@ A `Style { }` block of a ScrollBox takes:
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`.
 
-Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
+Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `Terminal`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
 
 ### Spacer
 
@@ -1041,6 +1041,76 @@ Spacer { }
 | `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`.
+
+### Terminal
+
+A terminal emulator running a shell in a grid of Cols by Rows cells.
+
+```tdl
+Terminal { Cols: 100, Rows: 24 }
+```
+
+| Key | Value | Default | Required | What it does |
+|---|---|---|---|---|
+| `Name` | name | none |  | The unique name of this block in the shell: letters, digits and _, starting with a letter. Actions and Attach_To refer to it. |
+| `Part` | name | none |  | In a module's layout: names a part of the module that a stylesheet addresses as Module::part; unique in the module. |
+| `Class` | list of name | none |  | One style class name, or a list of them; the rules of those classes apply to the block. |
+| `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes its own Density, else its opener's, else the app density. |
+| `Key` | text | none |  | The name of an entry of a list in a module's layout; an entry of a For has its repeater's key unless it writes one. A For may name several variables (For i, item In &lt;\| enumerate(items) \|>): each item is unpacked over them. |
+| `Visible` | true or false | `true` |  | False hides the block from everyone, assistive technology included, and it takes no space. |
+| `Enabled` | true or false | `true` |  | False disables the block: it ignores input, takes the disabled style state and is announced as disabled. |
+| `Min_Width` | length | none |  | The least width the block may resolve to, in pixels or a percentage. |
+| `Min_Height` | length | none |  | The least height the block may resolve to, in pixels or a percentage. |
+| `Max_Width` | length | none |  | The greatest width the block may resolve to, in pixels or a percentage. |
+| `Max_Height` | length | none |  | The greatest height the block may resolve to, in pixels or a percentage. |
+| `Aspect_Ratio` | number | none |  | The width over the height, above 0; the other side follows from it. |
+| `Margin` | sides | `0` |  | Transparent space around the block: one number or four (left, top, right, bottom). |
+| `Flex_Grow` | number | `0` |  | How much of the free space along the parent's flex axis the block takes, relative to its siblings. |
+| `Flex_Shrink` | number | `1` |  | How much the block gives up, relative to its siblings, when the parent is too small. |
+| `Align_Self` | `START` `CENTER` `END` `STRETCH` | none |  | Where this block sits across its parent's flex axis, replacing the parent's Align_Items. |
+| `Z_Index` | whole number | `0` |  | The paint order among siblings; a higher number paints later, on top. |
+| `Label` | text | none |  | The name assistive technology reads aloud; a text node's words are not exposed alone, so the block carries the label. |
+| `Tooltip_When_Disabled` | true or false | none |  | Lets a disabled block open its tooltip; without it a disabled block opens none. |
+| `Tooltip_When_Cut` | true or false | none |  | Opens the block's tooltip only while a Text inside it is cut short (it does not fit its width); put it, with the Tooltip, on the block around the Text, since a Text raises no pointer events. |
+| `A11y_Hidden` | true or false | `false` |  | Hides the block from assistive technology while it stays visible. |
+| `Opacity` | number | `1` |  | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
+| `Position` | `RELATIVE` `ABSOLUTE` | `RELATIVE` |  | RELATIVE lays the block out in its parent; ABSOLUTE takes it out of the layout and places it by Left, Top, Right and Bottom. |
+| `Left` | length | `AUTO` |  | The inset of an absolute block from its parent's left side. |
+| `Top` | length | `AUTO` |  | The inset of an absolute block from its parent's top side. |
+| `Right` | length | `AUTO` |  | The inset of an absolute block from its parent's right side. |
+| `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
+| `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
+| `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
+| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
+| `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
+| `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | `TEXTBOX` |  | What assistive technology announces the block as. |
+| `Description` | text | none |  | A longer description for assistive technology; the text of a Tooltip (the text form, or the one Text of an inline Tooltip { }) is also the description, because the open tip is hidden from assistive technology. |
+| `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
+| `Focusable` | true or false | `true` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
+| `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
+| `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
+| `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
+| `Value_Step` | number | none |  | The step of a control's value, for assistive technology; set by a module. |
+| `Value_Text` | text | none |  | The value of a control in words for assistive technology ('45 percent', '1:23 of 3:45'); set by a module. |
+| `Checked` | true or false | none |  | Whether the block is checked, for a toggle or a checkbox; set by a module. |
+| `Selected` | true or false | none |  | Whether the block is the selected entry of a list; set by a module. |
+| `Expanded` | true or false | none |  | Whether the block's submenu or section is open; set by a module. |
+| `Toggles` | true or false | `false` |  | Makes a click flip Checked and raise On_Changed: the block acts as a toggle or a checkbox. |
+| `Selection_Mode` | `NONE` `SINGLE` `MULTIPLE` | `NONE` |  | SINGLE makes the block's children the entries of a list of which one is chosen; MULTIPLE lets any set be chosen (the engine's container selection, tre 0.6.13); NONE is a plain block. |
+| `Chosen` | text | none |  | The Key of the chosen entry of a list; the Keys of the chosen entries, joined by a comma, of a MULTIPLE one. |
+| `Active_Descendant` | text | none |  | The node id of the list whose chosen entry a screen reader reads as the current item of this text field (the keyboard stays in the field). A module writes the List's Name on the TextInput call; the shell turns it into the id. |
+| `Slides` | `NONE` `HORIZONTAL` `VERTICAL` | `NONE` |  | Makes the block a slider along its axis: HORIZONTAL or VERTICAL; NONE is a plain block. |
+| `Reveals` | `NONE` `OPEN` `CLOSED` | `NONE` |  | Makes the block an expander: OPEN or CLOSED is the state the module wants; the block raises On_Changed (event.value true or false) when its size has finished easing there. NONE is a plain block. |
+| `Menu_Item` | true or false | `false` |  | Makes the block take the pointer as a menu item. |
+| `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
+| `Shell` | text | none |  | The program a Terminal runs: your login shell ($SHELL) when absent. |
+| `Cols` | whole number | `80` |  | The columns of a Terminal's grid (default 80). |
+| `Rows` | whole number | `24` |  | The rows of a Terminal's grid (default 24). |
+| `Scrollback_Lines` | whole number | none |  | How many lines a Terminal keeps above the grid. |
+| `Font_Family` | font | `"Hack Nerd Font Mono"` |  | A font family name, or a list of them in the order of fallback. |
+| `Font_Size` | number | `14` |  | The size of the type, above 0. |
 
 ### SVG
 

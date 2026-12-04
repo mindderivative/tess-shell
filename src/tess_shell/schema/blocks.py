@@ -301,6 +301,20 @@ BLOCKS: dict[str, tuple[dict[str, str], dict[str, str]]] = {
         },
     ),
     "Spacer": (COMMON, {}),
+    # a terminal emulator (the engine's own): it runs ``Shell`` (the user's login shell when absent)
+    # in a grid of ``Cols`` by ``Rows`` cells and takes the keyboard when it is focused
+    "Terminal": (
+        {
+            **COMMON_NO_SIZE,
+            "Shell": "text",
+            "Cols": "whole",
+            "Rows": "whole",
+            "Scrollback_Lines": "whole",
+            "Font_Family": "font_family",
+            "Font_Size": "positive",
+        },
+        {},
+    ),
     "SVG": (
         {**COMMON, "Source": "svg_source", "Icon": "icon", "Color": "color"},
         {**MOTION_STYLE, "Foreground": "color", "Opacity": "number"},
