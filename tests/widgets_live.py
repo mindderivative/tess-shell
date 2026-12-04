@@ -74,6 +74,10 @@ STANDARD = (
     "Applications",
     "Volume_OSD",
     "Brightness_OSD",
+    "Meter_Face",
+    "CPU",
+    "Memory",
+    "Disk",
 )
 THEME = (SHIPPED / "Themes" / "Default_Theme.tdl").read_text()
 DEFAULT_SHEET = (SHIPPED / "Stylesheets" / "Default_Stylesheet.tdl").read_text()

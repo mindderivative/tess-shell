@@ -1171,6 +1171,14 @@ MODULE_NOTES: dict[str, str] = {
     "Battery": "The battery's charge as an icon and a number, with a tooltip; hides without one.",
     "Button": "A pressable control with an optional icon and text.",
     "Checkbox": "A box that is checked or not, with an optional text beside it.",
+    "CPU": "The processor load as a meter: a label, a level cue and the busy share of all cores "
+    "(37 %), sampled on a thread of its own; optionally with a thin bar.",
+    "Memory": "The memory in use as a meter (what the kernel says is not available), sampled on a "
+    "thread of its own; optionally with a thin bar.",
+    "Disk": "The used share of the file system of a folder as a meter, sampled on a thread of its "
+    "own; optionally with a thin bar.",
+    "Meter_Face": "The look of the CPU, Memory and Disk meters; it takes the values they send and "
+    "is not used on its own.",
     "Clock": "The time, with a tooltip that shows the date.",
     "Expander": "A block that shows or hides its content with an animation.",
     "Icon": "An icon from an icon set or a file, sized by one number.",
@@ -1208,6 +1216,34 @@ MODULE_NOTES: dict[str, str] = {
 
 # (module, param) -> one line
 PARAM_DOCS: dict[tuple[str, str], str] = {
+    ("CPU", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("CPU", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+    ("CPU", "Warn_At"): "The level WARNING starts at this value (in percent) and goes up.",
+    ("CPU", "Critical_At"): "The level CRITICAL starts at this value (in percent) and goes up.",
+    ("CPU", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
+    ("Memory", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("Memory", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+    ("Memory", "Warn_At"): "The level WARNING starts at this value (in percent) and goes up.",
+    ("Memory", "Critical_At"): "The level CRITICAL starts at this value (in percent) and goes up.",
+    ("Memory", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
+    ("Disk", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("Disk", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+    ("Disk", "Warn_At"): "The level WARNING starts at this value (in percent) and goes up.",
+    ("Disk", "Critical_At"): "The level CRITICAL starts at this value (in percent) and goes up.",
+    ("Disk", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
+    ("Disk", "Mount"): "The folder whose file system is measured (default /).",
+    ("Meter_Face", "Caption"): "The label text.",
+    ("Meter_Face", "Display"): "TEXT or BAR.",
+    ("Meter_Face", "Value_Text"): "The value as shown (37 %, or an en dash).",
+    ("Meter_Face", "Fill"): "How full the bar is, 0 to 1.",
+    ("Meter_Face", "Level"): "OK, WARNING, CRITICAL or UNKNOWN.",
+    ("Meter_Face", "Warn_Mark"): "Where the warning tick sits on the bar, 0 to 1, or -1 for none.",
+    (
+        "Meter_Face",
+        "Critical_Mark",
+    ): "Where the critical tick sits on the bar, 0 to 1, or -1 for none.",
+    ("Meter_Face", "Spoken"): "The accessible name of the meter.",
+    ("Meter_Face", "Hover"): "The tooltip text, also the accessible description.",
     ("Audio", "show_percent"): "Shows the volume as a number next to the icon.",
     ("Audio", "announce"): "Says aloud, politely, mute and unmute and a new volume once it has "
     "settled (off by default).",

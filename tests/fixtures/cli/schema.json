@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.54",
+  "schema_version": "1.55",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -29800,6 +29800,106 @@
       ],
       "actions": []
     },
+    "CPU": {
+      "doc": "The processor load as a meter: a label, a level cue and the busy share of all cores (37 %), sampled on a thread of its own; optionally with a thin bar.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"CPU\"",
+          "doc": "The name shown before the value; empty shows the value alone.",
+          "required": false
+        },
+        "Display": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"TEXT\"",
+          "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+          "required": false
+        },
+        "Warn_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "75",
+          "doc": "The level WARNING starts at this value (in percent) and goes up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Critical_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "90",
+          "doc": "The level CRITICAL starts at this value (in percent) and goes up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "2",
+          "doc": "Seconds between two readings (at least 0.5, default 2).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Checkbox": {
       "doc": "A box that is checked or not, with an optional text beside it.",
       "params": {
@@ -29911,6 +30011,113 @@
           "kind": "string",
           "default": "\"%A, %d %B %Y\"",
           "doc": "A strftime pattern for the text of the tooltip the pointer opens on the clock.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Disk": {
+      "doc": "The used share of the file system of a folder as a meter, sampled on a thread of its own; optionally with a thin bar.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Disk\"",
+          "doc": "The name shown before the value; empty shows the value alone.",
+          "required": false
+        },
+        "Display": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"TEXT\"",
+          "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+          "required": false
+        },
+        "Warn_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "75",
+          "doc": "The level WARNING starts at this value (in percent) and goes up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Critical_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "90",
+          "doc": "The level CRITICAL starts at this value (in percent) and goes up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "2",
+          "doc": "Seconds between two readings (at least 0.5, default 2).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Mount": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"/\"",
+          "doc": "The folder whose file system is measured (default /).",
           "required": false
         }
       },
@@ -30595,6 +30802,106 @@
         }
       ]
     },
+    "Memory": {
+      "doc": "The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; optionally with a thin bar.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Memory\"",
+          "doc": "The name shown before the value; empty shows the value alone.",
+          "required": false
+        },
+        "Display": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"TEXT\"",
+          "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+          "required": false
+        },
+        "Warn_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "75",
+          "doc": "The level WARNING starts at this value (in percent) and goes up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Critical_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "90",
+          "doc": "The level CRITICAL starts at this value (in percent) and goes up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "2",
+          "doc": "Seconds between two readings (at least 0.5, default 2).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Menu": {
       "doc": "The content of a Popup: a column of menu items.",
       "params": {
@@ -30705,6 +31012,134 @@
           "kind": "string",
           "default": "\"\"",
           "doc": "A text the row carries for the code that built the menu; shown nowhere. A submenu reads it as caller.use.params.Id.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Meter_Face": {
+      "doc": "The look of the CPU, Memory and Disk meters; it takes the values they send and is not used on its own.",
+      "params": {
+        "Caption": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The label text.",
+          "required": false
+        },
+        "Display": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"TEXT\"",
+          "doc": "TEXT or BAR.",
+          "required": false
+        },
+        "Value_Text": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\\u2013\"",
+          "doc": "The value as shown (37 %, or an en dash).",
+          "required": false
+        },
+        "Fill": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "How full the bar is, 0 to 1.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Level": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"UNKNOWN\"",
+          "doc": "OK, WARNING, CRITICAL or UNKNOWN.",
+          "required": false
+        },
+        "Warn_Mark": {
+          "type": "number",
+          "kind": "number",
+          "default": "-1",
+          "doc": "Where the warning tick sits on the bar, 0 to 1, or -1 for none.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Critical_Mark": {
+          "type": "number",
+          "kind": "number",
+          "default": "-1",
+          "doc": "Where the critical tick sits on the bar, 0 to 1, or -1 for none.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Spoken": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The accessible name of the meter.",
+          "required": false
+        },
+        "Hover": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The tooltip text, also the accessible description.",
           "required": false
         }
       },

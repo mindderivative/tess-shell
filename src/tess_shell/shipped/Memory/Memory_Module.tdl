@@ -1,0 +1,31 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Memory
+---
+
+# The Memory meter (UX spec Resource Meter; its `Style` key is `Display` here, `Style` being the block key of a call): samples on a thread of its own every `Interval` seconds and
+# shows the reading with the shared look of `Meter_Face`. Params: `Label`, `Display` (TEXT or BAR),
+# `Warn_At`, `Critical_At` (the level starts at the value, not at a share of the range) and
+# `Interval`. Nothing is shown aloud but a change of level (polite).
+Module {
+    Params {
+        Label { Type: string, Default: "Memory" }
+        Display { Type: string, Default: "TEXT" }
+        Warn_At { Type: number, Default: 75 }
+        Critical_At { Type: number, Default: 90 }
+        Interval { Type: number, Default: 2 }
+    }
+
+    Meter_Face {
+        Display: <| params.Display |>
+        Caption: <| label |>
+        Value_Text: <| value_text |>
+        Fill: <| fill |>
+        Level: <| level |>
+        Warn_Mark: <| warn_mark |>
+        Critical_Mark: <| critical_mark |>
+        Spoken: <| name |>
+        Hover: <| tooltip |>
+    }
+}

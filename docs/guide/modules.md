@@ -18,8 +18,10 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
 | [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
 | [Button](#button) | A pressable control with an optional icon and text |
+| [CPU](#cpu) | The processor load as a meter: |
 | [Checkbox](#checkbox) | A box that is checked or not, with an optional text beside it |
 | [Clock](#clock) | The time, with a tooltip that shows the date |
+| [Disk](#disk) | The used share of the file system of a folder as a meter, sampled on a thread of its own; |
 | [Expander](#expander) | A block that shows or hides its content with an animation |
 | [Icon](#icon) | An icon from an icon set or a file, sized by one number |
 | [Image](#image) | A picture from a file, with a placeholder while it loads |
@@ -27,8 +29,10 @@ Each section below says what the module shows, lists its parameters (generated f
 | [List](#list) | A list of entries of which one, or a set, can be chosen |
 | [Marquee_Text](#marquee_text) | A line of text that scrolls when it is wider than its box |
 | [Media](#media) | What a media player plays, with previous, play or pause and next buttons |
+| [Memory](#memory) | The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; |
 | [Menu](#menu) | The content of a Popup: |
 | [MenuItem](#menuitem) | A row of a menu: |
+| [Meter_Face](#meter_face) | The look of the CPU, Memory and Disk meters; |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
@@ -2018,6 +2022,219 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/brightness-osd -->
+
+## CPU
+
+The processor load. `CPU`, `Memory` and `Disk` are three **resource meters** and share everything below: they show one machine resource as a small meter: a cue for the level, the label and the value (`37 %`), or with `Display: BAR` a thin bar with two tick marks at the thresholds. Each one samples on a thread of its own (the CPU from `/proc/stat`, the memory from `/proc/meminfo` as the kernel's `MemAvailable` counts it, the disk with `statvfs` as `df` counts it) every `Interval` seconds, never on the loop that draws.
+
+The **level** is `OK` below `Warn_At`, `WARNING` from `Warn_At` up and `CRITICAL` from `Critical_At` up, compared with the value as read (74.6 is `OK` although it shows `75 %`). No reading (before the first one, or a disk that cannot be read) is `UNKNOWN`: the value is an en dash. The level is never told by color alone: `OK` is a dot, `UNKNOWN` a hollow ring, `WARNING` a triangle, `CRITICAL` an octagon; the value and the label are never in a status color. A `Warn_At` above `Critical_At`, or a `Max` at or below `Min`, is replaced by the defaults (75 and 90, 0 and 100) with one warning in the log.
+
+To assistive technology a meter is one group named for example `CPU 80 percent, warning` (the level only for `WARNING` and `CRITICAL`; `CPU unknown` without a value), with the tooltip text (`CPU 80.4 %, warning`) as its description. A **change of level** is said once, politely (`CPU 95 percent, critical`; `..., normal` for the return to `OK`); the first level after start, a change of the value alone and a change into or out of `UNKNOWN` are not said. Not built: a sparkline, and a meter whose low values are bad.
+
+The names of the keys are those of the UX specification (`Label`, `Warn_At`, `Critical_At`), except `Display` for its `Style`: `Style` on a module call is the block key of the call.
+
+<!-- BEGIN generated: module:CPU -->
+The processor load as a meter: a label, a level cue and the busy share of all cores (37 %), sampled on a thread of its own; optionally with a thin bar.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"CPU"` | The name shown before the value; empty shows the value alone. |
+| `Display` | string | `"TEXT"` | TEXT shows a level cue, the label and the value; BAR adds a thin bar. |
+| `Warn_At` | number | `75` | The level WARNING starts at this value (in percent) and goes up. |
+| `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
+| `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:CPU -->
+
+## Memory
+
+The memory in use, as the kernel's `MemAvailable` counts it; the tooltip says how much of how much. See [CPU](#cpu) for the level, the texts and the keys.
+
+<!-- BEGIN generated: module:Memory -->
+The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; optionally with a thin bar.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"Memory"` | The name shown before the value; empty shows the value alone. |
+| `Display` | string | `"TEXT"` | TEXT shows a level cue, the label and the value; BAR adds a thin bar. |
+| `Warn_At` | number | `75` | The level WARNING starts at this value (in percent) and goes up. |
+| `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
+| `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Memory -->
+
+## Disk
+
+The used share of the file system of `Mount` (default `/`), as `df` counts it; a folder that cannot be read is `UNKNOWN`. See [CPU](#cpu) for the level, the texts and the keys.
+
+<!-- BEGIN generated: module:Disk -->
+The used share of the file system of a folder as a meter, sampled on a thread of its own; optionally with a thin bar.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"Disk"` | The name shown before the value; empty shows the value alone. |
+| `Display` | string | `"TEXT"` | TEXT shows a level cue, the label and the value; BAR adds a thin bar. |
+| `Warn_At` | number | `75` | The level WARNING starts at this value (in percent) and goes up. |
+| `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
+| `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
+| `Mount` | string | `"/"` | The folder whose file system is measured (default /). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Disk -->
+
+<!-- BEGIN generated: example-set:05-modules/meters -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The volume keys change the volume through the Audio module in the Bar; the on-screen display
+# shows for a moment each time the volume or the mute changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Three resource meters in a Bar: the CPU as text, the memory with a thin bar, and the disk of a
+# folder with its own thresholds. Each samples on a thread of its own every `Interval` seconds.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            CPU { }
+                            Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
+                            Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/meters -->
+
+## Meter_Face
+
+The look the three meters share. It has no Python of its own and is not used on its own: the meters send it what to show.
+
+<!-- BEGIN generated: module:Meter_Face -->
+The look of the CPU, Memory and Disk meters; it takes the values they send and is not used on its own.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Caption` | string | `""` | The label text. |
+| `Display` | string | `"TEXT"` | TEXT or BAR. |
+| `Value_Text` | string | `"\u2013"` | The value as shown (37 %, or an en dash). |
+| `Fill` | number | `0` | How full the bar is, 0 to 1. |
+| `Level` | string | `"UNKNOWN"` | OK, WARNING, CRITICAL or UNKNOWN. |
+| `Warn_Mark` | number | `-1` | Where the warning tick sits on the bar, 0 to 1, or -1 for none. |
+| `Critical_Mark` | number | `-1` | Where the critical tick sits on the bar, 0 to 1, or -1 for none. |
+| `Spoken` | string | `""` | The accessible name of the meter. |
+| `Hover` | string | `""` | The tooltip text, also the accessible description. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Meter_Face -->
+
+<!-- BEGIN generated: example-set:05-modules/meters -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The volume keys change the volume through the Audio module in the Bar; the on-screen display
+# shows for a moment each time the volume or the mute changes, whatever changed it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts {
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Three resource meters in a Bar: the CPU as text, the memory with a thin bar, and the disk of a
+# folder with its own thresholds. Each samples on a thread of its own every `Interval` seconds.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            CPU { }
+                            Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
+                            Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/meters -->
 
 ## Tray
 
