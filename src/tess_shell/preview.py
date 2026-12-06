@@ -373,6 +373,27 @@ def _monitors(
                 "status": "ok" if indices else "skipped: matches no output",
             }
         )
+        if not indices:
+            ctx.findings.append(
+                Finding(
+                    monitor.origin.file,
+                    monitor.origin.line,
+                    monitor.origin.column,
+                    "warning",
+                    "preview-monitor-skipped",
+                    f"Monitor {monitor.name} matches no output, so its surfaces are not shown",
+                    "it names "
+                    + (
+                        f"Connector {monitor.connector}"
+                        if monitor.connector
+                        else f"Description {monitor.description}"
+                        if monitor.description
+                        else f"Index {monitor.index}"
+                    )
+                    + "; the outputs given are "
+                    + (", ".join(o.name for o in outputs) or "none"),
+                )
+            )
         for i in indices:
             out = outputs[i]
             hosts = {

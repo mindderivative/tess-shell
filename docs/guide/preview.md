@@ -35,7 +35,7 @@ only_bar = preview(config, shell="Shells/Bar_Shell.tdl")     # one file
 both = preview(config, shells=["Shells/Bar_Shell.tdl", "Shells/Main_Shell.tdl"])
 ```
 
-Every monitor, surface and popup has a `shell` tag (`{"name": ..., "file": ...}`) and `desktop` has one entry per shell and output: the area is worked out for each shell alone, never as a union, because the real shell runs one main shell and showing several is a mockup convenience. A file made to be imported (surface blocks and no `Monitor`) is shown as one Monitor on every output. A name that is no shell file is a `preview-shell-unknown` warning in `findings`. The `shells` key of the model lists every shell file and marks the ones it shows (`selected`).
+Every monitor, surface and popup has a `shell` tag (`{"name": ..., "file": ...}`) and `desktop` has one entry per shell and output: the area is worked out for each shell alone, never as a union, because the real shell runs one main shell and showing several is a mockup convenience. A file made to be imported (surface blocks and no `Monitor`) is shown as one Monitor on every output. A name that is no shell file is a `preview-shell-unknown` warning in `findings`. A Monitor that matches none of the outputs given (its `Connector`, `Description` or `Index`) has `status: "skipped: matches no output"`, shows no surface and gives a `preview-monitor-skipped` warning that names what it asks for and the outputs the preview had, so a front end can offer an output that matches. The `shells` key of the model lists every shell file and marks the ones it shows (`selected`).
 
 A Bar is its own surface and a Frame is another, drawn only when the shell file has a `Frame` block: a shell file with a Bar and no Frame is a bar only. A surface has a `label` such as `Bar (Top_Bar)`, `Panel (Dock)` or `Frame (Ring)`.
 
@@ -85,6 +85,7 @@ bar["blocks"][0]["layout"]           # {"x": 0, "y": 0, "width": 1920, "height":
 * A surface that the content sizes (`AUTO`) gets its real `rect`; `content_sized` stays so you can tell.
 * The measurement reads the `overrides` you give, not only the saved files.
 * A module's blocks are what its layout says; what its Python would put in them (the clock's time) is not known, so an empty text of a module is measured with a sample (`12:34` for the Clock) and the block has `placeholder: true`; a module's `resolved` has its `texts` and `icons`.
+* A module is not running, so an icon it would send is a sample circle (as its text is a sample text) and the surface is still laid out.
 * A surface that cannot be laid out keeps the declared sizes and `findings` has a `preview-measure-failed` warning.
 
 Without `measure` every `layout` is `null`. Either way a block has `density` (the level after the cascade: `default`, `compact` or `dense`), `text` (a Text's text) and `colors` (`fill` and `foreground` as `#RRGGBB`, after the theme and the stylesheets, when it has them). A Popup has `open` (`attach`, `alignment`, `gap`, `adjust`, `grab`) and, measured, the `size` of its card: place it beside the rectangle of the block that opens it. The Popup's density here is its own or the app's; the density of the block that opens it is known only at the call.

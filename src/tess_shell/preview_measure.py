@@ -162,6 +162,18 @@ def measure(
     return Measured(box, tuple(view.entries), window, uses, frozenset(samples))  # type: ignore[arg-type]
 
 
+SAMPLE_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+    '<circle cx="12" cy="12" r="9"/></svg>'
+)
+
+
+def _filled(props: Mapping[str, Any], key: str) -> bool:
+    """The block has ``key`` and it is not an empty text (an unanswered slot is one)."""
+    value = props.get(key)
+    return value is not None and not (isinstance(value, m.Text) and value.value == "")
+
+
 def _sample(node: Any, uses: Mapping[str, Any], samples: set[int]) -> Any:
     """``node`` with a sample text in each empty ``Text`` that belongs to a module (``samples``
     gets the ids of the blocks that were changed)."""
@@ -180,6 +192,15 @@ def _sample(node: Any, uses: Mapping[str, Any], samples: set[int]) -> Any:
                 "Text": m.Text(SAMPLES.get(owner.module, owner.module), origin=origin),
             }
             sampled = True
+    if (
+        node.kind == "SVG"
+        and owner is not None
+        and not (_filled(props, "Source") or _filled(props, "Icon"))
+    ):
+        # the icon comes from the module's Python (an SVG it sends): a sample, as for the text
+        props = {k: v for k, v in props.items() if k not in ("Source", "Icon")}
+        props["Source"] = m.Text(SAMPLE_SVG, origin=node.origin)
+        sampled = True
     children = tuple(_sample(c, uses, samples) for c in node.children)
     new = dataclasses.replace(node, props=props, children=children)
     if sampled:

@@ -90,6 +90,15 @@ def test_an_output_size_changes_the_placement_and_a_monitor_that_matches_none_is
     none = preview(CONFIG, {SHELL: HEADER + RICH.replace("Index: 0", "Connector: DP-9")}).to_dict()
     assert none["monitors"][0]["status"] == "skipped: matches no output"
     assert none["surfaces"] == [] and none["desktop"][0]["height"] == 1080
+    skipped = [f for f in none["findings"] if f["rule"] == "preview-monitor-skipped"]
+    assert len(skipped) == 1 and skipped[0]["severity"] == "warning"
+    assert "Connector DP-9" in skipped[0]["hint"] and skipped[0]["file"] == "Shells/Main_Shell.tdl"
+    assert not [f for f in data_of_matching(RICH) if f["rule"] == "preview-monitor-skipped"]
+
+
+def data_of_matching(body: str) -> list[dict[str, Any]]:
+    """The findings of a preview whose Monitor matches the one default output."""
+    return list(preview(CONFIG, {SHELL: HEADER + body}).to_dict()["findings"])
 
 
 def test_a_surface_that_gets_no_geometry_says_why_and_the_others_are_still_drawn() -> None:

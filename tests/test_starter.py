@@ -77,3 +77,12 @@ def test_the_preview_of_the_starter_has_no_findings() -> None:
 def test_the_starter_names_its_surfaces(name: str) -> None:
     result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)]).to_dict()
     assert name in json.dumps(result["surfaces"]), name
+
+
+def test_every_surface_of_the_starter_is_laid_out_in_a_measured_preview() -> None:
+    """A module that is not running sends no icon: the measure gives its SVG a sample, as it gives
+    its Text one, so a front end sees real sizes and no ``preview-measure-failed``."""
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)], measure=True).to_dict()
+    assert result["findings"] == []
+    unmeasured = [s["name"] for s in result["surfaces"] if not s["measured"]]
+    assert unmeasured == []
