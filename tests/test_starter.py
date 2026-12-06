@@ -86,3 +86,28 @@ def test_every_surface_of_the_starter_is_laid_out_in_a_measured_preview() -> Non
     assert result["findings"] == []
     unmeasured = [s["name"] for s in result["surfaces"] if not s["measured"]]
     assert unmeasured == []
+
+
+def test_every_module_use_of_the_starter_has_a_place_in_the_measured_preview() -> None:
+    """A module whose layout is another module (CPU, Memory and Disk are a Meter_Face) owns its
+    entries under the outer use, so the run of entries found for it was empty and the whole row
+    of the Top_Bar lost its rectangles: the View drew no module and selected none."""
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)], measure=True).to_dict()
+
+    def uses(block: dict[str, object]) -> list[dict[str, object]]:
+        found = [block] if block.get("type") == "module" else []
+        for child in block.get("children", []):  # type: ignore[attr-defined]
+            found += uses(child)
+        return found
+
+    placed: dict[str, dict[str, object]] = {}
+    for surface in result["surfaces"]:
+        for block in surface["blocks"]:
+            for use in uses(block):
+                assert use["layout"] is not None, (surface["name"], use["module"])
+                placed.setdefault(f"{surface['name']}/{use['module']}", use)
+    for name in ("CPU", "Memory", "Disk", "Audio", "Network", "Battery", "Notes", "Clock"):
+        layout = placed[f"Top_Bar/{name}"]["layout"]
+        assert layout["width"] > 0 and layout["height"] > 0, name  # type: ignore[index]
+    assert placed["Top_Bar/CPU"]["resolved"]["texts"], "a sample of what the meter says"  # type: ignore[index]
+    assert placed["Top_Bar/CPU"]["source"]["line"] > 0  # type: ignore[index]

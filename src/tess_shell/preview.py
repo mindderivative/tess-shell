@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -832,6 +833,26 @@ def _measure(
         return None
 
 
+_USE_SEGMENT = re.compile(r"^(?P<module>\w+)_\d+$")
+
+
+def _use_prefix(owner: str, module: str) -> str | None:
+    """The path of the use of ``module`` an entry's owner key (``Inner@Shell.Bar.CPU_1.Inner_1``)
+    sits under: ``Shell.Bar.CPU_1``. ``None`` when the key has no such segment."""
+    path = owner.split("@", 1)[1] if "@" in owner else ""
+    parts = path.split(".")
+    for i, part in enumerate(parts):
+        found = _USE_SEGMENT.match(part)
+        if found and found["module"] == module:
+            return ".".join(parts[: i + 1])
+    return None
+
+
+def _under(owner: str | None, prefix: str) -> bool:
+    path = owner.split("@", 1)[1] if owner and "@" in owner else ""
+    return path == prefix or path.startswith(prefix + ".")
+
+
 def _runs(children: Sequence[Any], at: _At) -> list[list[Entry]] | None:
     """The built entries of each of ``children``: a block has its own, a module call the run of
     entries its layout made (they belong to the module's use). ``None`` when they do not line
@@ -848,10 +869,18 @@ def _runs(children: Sequence[Any], at: _At) -> list[list[Entry]] | None:
         elif isinstance(child, m.UseNode):
             run: list[Entry] = []
             first = entries[at_i].typed.owner if at_i < len(entries) else None
-            if first and first != at.owner and first.startswith(f"{child.module}@"):
-                while at_i < len(entries) and entries[at_i].typed.owner == first:
-                    run.append(entries[at_i])
-                    at_i += 1
+            if first and first != at.owner:
+                prefix = _use_prefix(first, child.module)
+                if prefix is not None:
+                    # a module whose layout is another module (CPU is a Meter_Face) owns its
+                    # entries under the outer use's path: every entry below that path is its run
+                    while at_i < len(entries) and _under(entries[at_i].typed.owner, prefix):
+                        run.append(entries[at_i])
+                        at_i += 1
+                elif first.startswith(f"{child.module}@"):
+                    while at_i < len(entries) and entries[at_i].typed.owner == first:
+                        run.append(entries[at_i])
+                        at_i += 1
             runs.append(run)
         else:
             return None

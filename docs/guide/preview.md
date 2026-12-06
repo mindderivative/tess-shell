@@ -84,7 +84,7 @@ bar["blocks"][0]["layout"]           # {"x": 0, "y": 0, "width": 1920, "height":
 * Every block of a measured surface has `layout` (`x`, `y`, `width`, `height`) in logical pixels, origin at the top left corner of the surface's body (the surface without its transparent margin). It is one origin for every block of a surface, of a melded Panel, of an edge strip and of a Popup. A module call's `layout` is the box its blocks take.
 * A surface that the content sizes (`AUTO`) gets its real `rect`; `content_sized` stays so you can tell.
 * The measurement reads the `overrides` you give, not only the saved files.
-* A module's blocks are what its layout says; what its Python would put in them (the clock's time) is not known, so an empty text of a module is measured with a sample (`12:34` for the Clock) and the block has `placeholder: true`; a module's `resolved` has its `texts` and `icons`.
+* A module's blocks are what its layout says; what its Python would put in them (the clock's time) is not known, so an empty text of a module is measured with a sample (`12:34` for the Clock) and the block has `placeholder: true`; a module's `resolved` has its `texts` and `icons`. A module whose layout is another module (CPU, Memory and Disk draw a `Meter_Face`) has the rectangle of the whole of it. A module with nothing to draw until it runs (Workspaces and Tasks list your desktops and windows) has a `layout` of width 0 at the place it would start.
 * A module is not running, so an icon it would send is a sample circle (as its text is a sample text) and the surface is still laid out.
 * A surface that cannot be laid out keeps the declared sizes and `findings` has a `preview-measure-failed` warning.
 
