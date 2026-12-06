@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 DASH = "\u2013"
@@ -198,10 +199,19 @@ def span_text(seconds: float) -> str:
     return f"{int(seconds // 86400)} d"
 
 
+def source_host(source: str) -> str:
+    """Where a source comes from, for a tooltip: the host (and port) of a URL, the file name of a
+    path. Never the path of the URL or the folders of the file, which can say too much."""
+    if source.startswith(("http://", "https://")):
+        return urllib.parse.urlsplit(source).netloc.rpartition("@")[2]
+    return Path(source).name
+
+
 def derive(
     *,
     label: str,
     source: str,
+    host: str = "",
     unit: str,
     shown: Shown,
     status: str,
@@ -224,7 +234,17 @@ def derive(
         body = f"{ident}: {value} {unit}".strip() if present else f"{ident}: no value"
         reason = f"Last value {age}" if status == STALE else ""
         said = f"{body}, stale" if status == STALE else body
+    state = {OK: "OK", STALE: "Stale", OFFLINE: "Offline"}.get(status, status)
+    read = "Not read yet" if last_ok is None else f"Last read {age_text(now - last_ok)}"
+    lines = [
+        f"{ident}: {value} {unit}".strip() if present else f"{ident}: no value",
+        f"Status: {state}",
+        read,
+    ]
+    if host:
+        lines.append(f"Source: {host}")
     return {
+        "tip": "\n".join(lines),
         "label": label,
         "value": value,
         "unit": unit if present else "",

@@ -179,6 +179,7 @@ class MonitorMixin:
         derived = J.derive(
             label=label,
             source=_text(use, "Source_Path") or _text(use, "Source"),
+            host=J.source_host(_text(use, "Source")),
             unit=_text(use, "Unit"),
             shown=shown,
             status=status,

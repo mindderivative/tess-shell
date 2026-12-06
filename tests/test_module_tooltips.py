@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import time
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -56,7 +57,15 @@ def nodes(node: Any) -> list[Any]:
     return [node, *(x for c in node.children() for x in nodes(c))]
 
 
+FIXTURE = Path(__file__).parent / "fixtures" / "monitor" / "status.json"
+
 CASES = [
+    (  # a field that reads fine has a tooltip too: value, status, last read, source
+        f'Monitor {{ Source: "{FIXTURE}", Source_Path: "/cpu/percent", Label: "CPU" }}',
+        "Monitor@",
+        "/Box_Ok",
+        "CPU: ",
+    ),
     ("CPU { Interval: 0.5 }", "Meter_Face@", "/Root", "CPU "),
     ("Memory { Interval: 0.5 }", "Meter_Face@", "/Root", "Memory "),
     ("Disk { Interval: 0.5 }", "Meter_Face@", "/Root", "Disk "),
@@ -65,7 +74,13 @@ CASES = [
         'Monitor { Source: "/nonexistent.json", Label: "Gone", Interval: 1 }',
         "Monitor@",
         "/Box_Info",
-        "No data",
+        "Gone: no value\nStatus: Offline",
+    ),
+    (
+        'Monitor { Source: "http://192.168.4.202:9100/x.json", Label: "Up", Interval: 1 }',
+        "Monitor@",
+        "/Label_Box",
+        "Up: no value\nStatus: Offline",
     ),
 ]
 

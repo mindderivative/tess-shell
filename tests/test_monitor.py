@@ -136,6 +136,33 @@ def test_the_texts_of_the_three_states() -> None:
     assert (empty["value"], empty["name"]) == (J.DASH, "CPU temperature: no value")
 
 
+def test_the_tooltip_text_says_value_status_last_read_and_where_from() -> None:
+    def tip(status: str, last_ok: float | None, host: str = "box.lan:9100") -> str:
+        got = J.derive(
+            label="CPU",
+            source="/cpu",
+            host=host,
+            unit="%",
+            shown=J.show(42.0, "AUTO", 120.0),
+            status=status,
+            last_ok=last_ok,
+            now=120.0,
+        )
+        return str(got["tip"])
+
+    assert tip(J.OK, 110.0) == "CPU: 42 %\nStatus: OK\nLast read 10 s ago\nSource: box.lan:9100"
+    assert (
+        tip(J.STALE, 0.0) == "CPU: 42 %\nStatus: Stale\nLast read 2 min ago\nSource: box.lan:9100"
+    )
+    assert tip(J.OFFLINE, None, "") == "CPU: no value\nStatus: Offline\nNot read yet"
+
+
+def test_the_source_of_a_tooltip_is_a_host_or_a_file_name_never_a_path() -> None:
+    assert J.source_host("http://u:pw@192.168.4.202:9100/status.json?k=1") == "192.168.4.202:9100"
+    assert J.source_host("https://example.org/a/b.json") == "example.org"
+    assert J.source_host("/home/me/private/status.json") == "status.json"
+
+
 def test_a_field_without_a_label_is_named_by_its_path() -> None:
     got = J.derive(
         label="",

@@ -12,13 +12,13 @@ Name: Monitor
 #
 # The field is OK, STALE (the last successful read is older than `Stale_After_Ms`: the last value
 # stays, with a clock glyph and its age) or OFFLINE (the source cannot be read: an en dash); it
-# never shows an alert, a toast or a dialog. In STALE and OFFLINE the tooltip says why (also the
-# group's description). In OK there is no tooltip.
+# never shows an alert, a toast or a dialog. The tooltip (every state; on the label and on the value, as a Text takes no pointer events) says
+# the label and value, the status, how long ago the last read was and where the source is (its
+# host, or the file name). In STALE and OFFLINE `reason` is also the group's description.
 #
 # The Python sends `label`, `value`, `unit`, `status`, `ok`, `stale`, `offline`, `age`, `name` (the
-# accessible name), `reason` (the tooltip and the description), `has_label` and `has_unit`. The two
-# value boxes exist from the start and one is shown (a Tooltip cannot be switched off), as the
-# Battery does for its levels.
+# accessible name), `reason` (the description), `tip` (the tooltip text), `has_label` and `has_unit`. The two
+# value boxes exist from the start and one is shown, as the Battery does for its levels.
 Module {
     Style: Monitor_Style.tdl
 
@@ -56,12 +56,38 @@ Module {
         Spacing: <| density.icon_label_gap |>
         Children {
             If <| has_label |> {
-                Text {
-                    Name: Label
-                    Class: monitor_label
-                    Text: <| label |>
-                    Wrap: NONE
-                    A11y_Hidden: true
+                FlexBox {
+                    Name: Label_Box
+                    Flex: HORIZONTAL
+                    Align_Items: CENTER
+                    Min_Height: 24
+                    Tooltip {
+                        Alignment: CENTER
+                        Gap: 4
+                        Children {
+                            FlexBox {
+                                Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                                Children {
+                                    Text {
+                                        Text: <| tip |>
+                                        Width: AUTO
+                                        Height: AUTO
+                                        Font_Size: 14
+                                        Foreground: $color.inverse_on_surface
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Children {
+                        Text {
+                            Name: Label
+                            Class: monitor_label
+                            Text: <| label |>
+                            Wrap: NONE
+                            A11y_Hidden: true
+                        }
+                    }
                 }
             }
             FlexBox {
@@ -71,6 +97,24 @@ Module {
                 Align_Items: CENTER
                 Spacing: <| space.step_2 |>
                 Min_Height: 24
+                Tooltip {
+                    Alignment: CENTER
+                    Gap: 4
+                    Children {
+                        FlexBox {
+                            Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                            Children {
+                                Text {
+                                    Text: <| tip |>
+                                    Width: AUTO
+                                    Height: AUTO
+                                    Font_Size: 14
+                                    Foreground: $color.inverse_on_surface
+                                }
+                            }
+                        }
+                    }
+                }
                 Children {
                     Text { Name: Value_Ok, Class: monitor_value, Text: <| value |>, Wrap: NONE, A11y_Hidden: true }
                     If <| has_unit |> {
@@ -93,7 +137,7 @@ Module {
                             Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
                             Children {
                                 Text {
-                                    Text: <| reason |>
+                                    Text: <| tip |>
                                     Width: AUTO
                                     Height: AUTO
                                     Font_Size: 14
