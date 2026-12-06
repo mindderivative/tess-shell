@@ -78,6 +78,24 @@ def _plain(value: m.Value) -> Any:
     raise TypeError(f"not a param value: {value!r}")
 
 
+SAMPLED_HIDDEN = m.Origin("<hidden in a sampled state>", 0, 0)
+
+
+class _Falsy:
+    """A scope in which a value nobody sent is false (a preview of a module that is not running)."""
+
+    __slots__ = ("_known",)
+
+    def __init__(self, known: Any) -> None:
+        self._known = known
+
+    def lookup(self, name: str) -> Any:
+        try:
+            return self._known.lookup(name)
+        except KeyError:
+            return False
+
+
 def _pos(origin: m.Origin) -> tess_el.Origin:
     return tess_el.Origin(origin.file, origin.line, origin.column)
 
@@ -104,6 +122,10 @@ class LiveTree:
     inherited_params: Mapping[str, Mapping[str, Any]] | None = None
     errors: int = 0
     look: Look | None = None  # the theme tokens a ``$group.name`` reads
+    # a preview with no module running: a ``Visible`` slot that reads values nobody sent is worked
+    # out again with each of them false, so a module's states show their usual one (``not low``)
+    # and not all at once
+    sample_states: bool = False
     # a Popup's content: the ``caller`` record its slots read (Events and Actions > caller.data)
     caller: Mapping[str, Any] | None = None
     _owner: Mapping[str, str] = field(default_factory=dict)
@@ -414,6 +436,11 @@ class LiveTree:
             if holder is not None:
                 where = holder.scope
         typed = self._evaluate(link, where)
+        if typed is None and key == "Visible" and self.sample_states:
+            known = self._scope(owner)
+            typed = self._evaluate(link, _Falsy(known))
+            if isinstance(typed, m.Bool) and not typed.value:
+                typed = m.Bool(False, origin=SAMPLED_HIDDEN)  # the preview may show it after all
         if not ctx.dynamic and name is not None:
             self.links.append(link)
             self.by_use.setdefault(owner, []).append(link)

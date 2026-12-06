@@ -22,7 +22,7 @@ from tess_shell.appearance import Appearance  # noqa: F401  (the Look carries it
 from tess_shell.binder import model as m
 from tess_shell.binder.build import Entry, build
 from tess_shell.model.expand import expand
-from tess_shell.model.live import LiveTree
+from tess_shell.model.live import SAMPLED_HIDDEN, LiveTree
 from tess_shell.model.look import Look, apply_rules
 from tess_shell.model.store import ValueStore
 from tess_shell.schema.model import ModuleDef
@@ -128,10 +128,10 @@ def measure(
     uses = {u.key: u for u in expanded.uses}
     logger.disable("tess_shell")  # a module that is not running leaves its slots unanswered
     try:
-        live = LiveTree(store, uses, look=look)
+        live = LiveTree(store, uses, look=look, sample_states=True)
         nodes = live.resolve(expanded)
         samples: set[int] = set()
-        nodes = [_sample(n, uses, samples) for n in nodes]
+        nodes = list(_one_shown(tuple(_sample(n, uses, samples) for n in nodes)))
         width, height = size
         window = Window(width=max(int(width), 1), height=max(int(height), 1))
         window.root.set(padding_top=0, padding_right=0, padding_bottom=0, padding_left=0)
@@ -168,6 +168,32 @@ SAMPLE_SVG = (
 )
 
 
+def _one_shown(children: tuple[Any, ...]) -> tuple[Any, ...]:
+    """A module that is not running has its states worked out with every value it would send
+    false (``not low``: the usual state shows, the others hide). When that hides every block of
+    a module at one level (``Visible: <| available |>`` on its root), the first is shown anyway:
+    the preview draws what the module looks like, not that it has nothing to say yet."""
+    hidden = [
+        i
+        for i, c in enumerate(children)
+        if isinstance(c, m.Node)
+        and getattr(c.props.get("Visible"), "origin", None) == SAMPLED_HIDDEN
+    ]
+    if not hidden:
+        return children
+    out = list(children)
+    owners = {(c.owner or "") for c in children if isinstance(c, m.Node)}
+    for owner in owners:
+        mine = [c for c in children if isinstance(c, m.Node) and (c.owner or "") == owner]
+        marked = [i for i in hidden if (children[i].owner or "") == owner]
+        if marked and len(marked) == len(mine):  # every block of this module here is hidden
+            c = children[marked[0]]
+            out[marked[0]] = dataclasses.replace(
+                c, props={k: v for k, v in c.props.items() if k != "Visible"}
+            )
+    return tuple(out)
+
+
 def _filled(props: Mapping[str, Any], key: str) -> bool:
     """The block has ``key`` and it is not an empty text (an unanswered slot is one)."""
     value = props.get(key)
@@ -201,7 +227,7 @@ def _sample(node: Any, uses: Mapping[str, Any], samples: set[int]) -> Any:
         props = {k: v for k, v in props.items() if k not in ("Source", "Icon")}
         props["Source"] = m.Text(SAMPLE_SVG, origin=node.origin)
         sampled = True
-    children = tuple(_sample(c, uses, samples) for c in node.children)
+    children = _one_shown(tuple(_sample(c, uses, samples) for c in node.children))
     new = dataclasses.replace(node, props=props, children=children)
     if sampled:
         samples.add(id(new))

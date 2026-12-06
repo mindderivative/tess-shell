@@ -945,6 +945,9 @@ def _texts(entries: Sequence[Entry], at: _At) -> Json:
     def walk(e: Entry) -> None:
         nonlocal sampled
         props = e.typed.props
+        hidden = props.get("Visible")
+        if isinstance(hidden, m.Bool) and not hidden.value:
+            return  # a state of the module that is not the one shown: it says nothing
         text = props.get("Text")
         if e.typed.kind == "Text" and isinstance(text, m.Text) and text.value:
             texts.append(text.value[:80])

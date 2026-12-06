@@ -111,3 +111,23 @@ def test_every_module_use_of_the_starter_has_a_place_in_the_measured_preview() -
         assert layout["width"] > 0 and layout["height"] > 0, name  # type: ignore[index]
     assert placed["Top_Bar/CPU"]["resolved"]["texts"], "a sample of what the meter says"  # type: ignore[index]
     assert placed["Top_Bar/CPU"]["source"]["line"] > 0  # type: ignore[index]
+
+
+def test_a_module_with_several_states_shows_one_of_them_in_the_measured_preview() -> None:
+    """Battery has a normal, a low and a critical box and Run_Button an idle and an asking one;
+    with no module running the View got all of them (``100% 100% 100%``, a confirmation next to
+    the button). Their ``Visible`` slots are worked out with every value false: one state shows."""
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)], measure=True).to_dict()
+    texts: dict[str, list[str]] = {}
+
+    def collect(block: dict[str, object]) -> None:
+        if block.get("type") == "module" and block.get("resolved"):
+            texts.setdefault(str(block["module"]), block["resolved"]["texts"])  # type: ignore[index]
+        for child in block.get("children", []):  # type: ignore[attr-defined]
+            collect(child)
+
+    for surface in result["surfaces"]:
+        for block in surface["blocks"]:
+            collect(block)
+    assert texts["Battery"] == ["100%"]
+    assert texts["Run_Button"] == ["Hello"]
