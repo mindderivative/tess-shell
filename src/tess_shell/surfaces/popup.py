@@ -26,7 +26,7 @@ from tess_shell.binder import convert
 from tess_shell.binder import model as m
 from tess_shell.binder.build import View, Wire, build
 from tess_shell.binder.controls import plain
-from tess_shell.binder.convert import CONVERTERS
+from tess_shell.binder.convert import CONVERTERS, is_blank
 from tess_shell.binder.model import BindError, BindFailed, Handler
 from tess_shell.binder.shadow import DEFAULT_MAX, style_bleed, style_shadows
 from tess_shell.binder.tables import BLOCKS
@@ -74,6 +74,32 @@ ANCHORS: dict[tuple[str, str], tuple[str, str]] = {
 PROBE = 4096  # the side of the headless window the content is measured in
 GRAB_DENIED_MS = 150  # a focused popup dismissed this soon after it opened lost its grab
 SWALLOW_MS = 1000  # how long the click that closed a popup is still its own
+
+
+_CONTENT_KINDS = frozenset({"SVG", "Image"})  # blocks that say something with no text
+
+
+def tooltip_is_blank(nodes: Sequence[Any]) -> bool:
+    """A tooltip that has a ``Text`` and says nothing: every ``Text`` is empty or only blank, and
+    no SVG or Image is there to say it instead. Owner rule: such a tooltip is not shown at all (a
+    module's unset param, a field with no label, a value not read yet leave one). A tooltip with
+    no ``Text`` at all (a picture, a named Popup of any content) is not judged."""
+    found_text = False
+
+    def walk(node: Any) -> bool:
+        nonlocal found_text
+        if not isinstance(node, m.Node):
+            return False  # a use of a module, an If or a For: content this cannot judge
+        if node.kind in _CONTENT_KINDS:
+            return False
+        if node.kind == "Text":
+            found_text = True
+            value = node.props.get("Text")
+            if not isinstance(value, m.Text) or not is_blank(value.value):
+                return False
+        return all(walk(c) for c in node.children)
+
+    return all(walk(n) for n in nodes) and found_text
 
 
 def placement(attach: str, alignment: str, gap: float) -> tuple[str, str, tuple[int, int]]:
@@ -654,6 +680,7 @@ class Popups:
         parent: OpenPopup | None = None,
         node: TreNode | None = None,
         given: Rect | None = None,
+        tooltip: bool = False,
     ) -> OpenPopup | None:
         """Open ``plan`` beside the block ``node_id`` of ``surface`` (or the block ``node``, which
         has no id). ``expanded`` is the content when it is not the plan's own (an inline tooltip).
@@ -698,6 +725,9 @@ class Popups:
             inherited_params=surface.live.dynamic_params if expanded is not None else None,
         )
         nodes = live.resolve(content)
+        if tooltip and tooltip_is_blank(nodes):
+            self._m.settle_dynamic()  # the uses its entries made end with it
+            return None  # no card, no timer left behind: a tooltip with no text is not shown
         try:
             size = measure(
                 self._meter_window(),
@@ -1233,7 +1263,7 @@ class Popups:
             return
         use = surface.expanded.owner.get(block, "")
         module = use.split("@", 1)[0] if use else ""
-        op = self.open(plan, surface, block, use, module, content)
+        op = self.open(plan, surface, block, use, module, content, tooltip=True)
         if op is not None:
             op.block = block
             self.tooltip_log.append((True, self._open_why))

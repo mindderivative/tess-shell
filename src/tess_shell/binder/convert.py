@@ -278,8 +278,15 @@ def selection(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = (
 
 def text(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = ()) -> Converted:
     if isinstance(value, Text):
+        if names == ("description",) and is_blank(value.value):
+            return {}  # a blank accessible description is none (a tooltip with no text has none)
         return {names[0]: value.value} if names else {}
     raise _bad(value, "a string")
+
+
+def is_blank(text: str) -> bool:
+    """Empty, or only white space: spaces, tabs, newlines, no-break spaces and zero-width ones."""
+    return not text.replace("\u200b", "").replace("\ufeff", "").strip()
 
 
 def color(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = ()) -> Converted:

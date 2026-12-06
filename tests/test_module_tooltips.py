@@ -37,6 +37,24 @@ def test_the_text_of_a_shipped_tooltip_has_the_inverse_color(path: Any) -> None:
             assert "Foreground: $color.inverse_on_surface" in block, (path.parent.name, block[:80])
 
 
+@pytest.mark.parametrize("path", TDL, ids=[p.parent.name for p in TDL])
+def test_no_shipped_tooltip_has_a_literal_blank_text(path: Any) -> None:
+    """A tooltip whose text is empty or blank is not shown (``tests/test_blank_tooltip.py`` proves
+    the gate); a shipped layout never writes one on purpose, so the only blank text a tooltip can
+    have is a slot that is empty at run time, which the gate catches."""
+    text = path.read_text()
+    for match in re.finditer(r"\bTooltip \{", text):
+        depth, i = 0, match.end() - 1
+        while True:
+            depth += text[i] == "{"
+            depth -= text[i] == "}"
+            if depth == 0:
+                break
+            i += 1
+        block = text[match.start() : i]
+        assert not re.search(r'Text:\s*"\s*"', block), (path.parent.name, block[:80])
+
+
 def luma(c: Any) -> float:
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
 

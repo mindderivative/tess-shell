@@ -1963,10 +1963,15 @@ def _tooltip_text(ctx: _Ctx, entry: Property) -> m.TooltipRef | None:
     value: m.Value
     if slot is not None:
         value = slot
-    elif isinstance(entry.value, tess_dl.String) and entry.value.value:
+    elif isinstance(entry.value, tess_dl.String) and entry.value.value.strip():
         value = m.Text(entry.value.value, origin=o)
     else:
-        ctx.add(entry.value_origin, "bad-value", "a Tooltip text is a string that is not empty", "")
+        ctx.add(
+            entry.value_origin,
+            "bad-value",
+            "a Tooltip text is a string that is not empty or blank",
+            "",
+        )
         return None
 
     def token(path: str, kind: str) -> m.TokenRef:
