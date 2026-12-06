@@ -158,3 +158,22 @@ def test_a_module_that_is_not_running_gives_the_view_something_to_draw() -> None
     for quiet in ("Workspaces", "Tasks"):
         assert top[quiet]["texts"] == [quiet] and top[quiet]["placeholder"] is True
     assert top["Clock"]["texts"] == ["12:34"]  # a sample that was there stays
+
+
+def test_the_view_gets_the_button_text_and_the_label_of_a_field() -> None:
+    """Run_Button lists only its visible text (its confirmation is a state that is hidden), and a
+    Monitor with a Label is that Label, not the module's name."""
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)], measure=True).to_dict()
+    bottom = next(s for s in result["surfaces"] if s["name"] == "Bottom_Bar")
+    found: list[tuple[str, list[str]]] = []
+
+    def collect(block: dict[str, object]) -> None:
+        if block.get("type") == "module" and block.get("resolved"):
+            found.append((str(block["module"]), block["resolved"]["texts"]))  # type: ignore[index]
+        for child in block.get("children", []):  # type: ignore[attr-defined]
+            collect(child)
+
+    for block in bottom["blocks"]:
+        collect(block)
+    assert ("Run_Button", ["Hello"]) in found
+    assert [t for m, t in found if m == "Monitor"] == [["Server CPU"], ["Forgejo"]]

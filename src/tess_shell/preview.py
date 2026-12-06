@@ -964,7 +964,8 @@ def _resolved(
     got = _texts(run, at)
     params = _params(node, ctx)
     label = params.get("Label")
-    if isinstance(label, str) and label and got["texts"] == [DASH]:
+    if isinstance(label, str) and label and got["texts"] in ([DASH], [node.module]):
+        # the meter's dash, or the module's name the measure sampled: the field's own Label
         got = {**got, "texts": [label], "placeholder": True}
     drawn = any(_svg(e) for e in run)
     if not got["icons"] and (
