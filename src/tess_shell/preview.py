@@ -935,6 +935,72 @@ def _colors(node: m.Node, ctx: _Ctx) -> Json:
     return out
 
 
+# the icon a module draws when it is not running and no icon is given: what the View can draw in
+# its place (a name the icon sets know)
+SAMPLE_ICONS = {
+    "Audio": "mdi:volume-high",
+    "Network": "mdi:wifi",
+    "Notes": "mdi:note-text-outline",
+    "Battery": "mdi:battery",
+    "Media": "mdi:music",
+    "Applications": "mdi:apps",
+    "Volume_OSD": "mdi:volume-high",
+    "Brightness_OSD": "mdi:brightness-6",
+    "Button": "mdi:gesture-tap-button",
+}
+GENERIC_ICON = "mdi:shape-outline"
+DASH = "\u2013"
+
+
+def _resolved(
+    node: m.UseNode, run: Sequence[Entry] | None, at: _At | None, ctx: _Ctx
+) -> Json | None:
+    """What a module that is not running would show, for a View to draw in its place: its texts
+    (a sample where its Python would fill them; a meter's ``Label`` in place of the dash it has
+    until it has a value; the module's name when it draws nothing at all, like Workspaces) and
+    its icons (the names in its layout, else its default icon, else a generic one)."""
+    if not run or at is None:
+        return None
+    got = _texts(run, at)
+    params = _params(node, ctx)
+    label = params.get("Label")
+    if isinstance(label, str) and label and got["texts"] == [DASH]:
+        got = {**got, "texts": [label], "placeholder": True}
+    drawn = any(_svg(e) for e in run)
+    if not got["icons"] and (
+        any(_sampled_icon(e, at) for e in run) or (drawn and not got["texts"])
+    ):
+        given = params.get("Icon")
+        got = {
+            **got,
+            "icons": [
+                given
+                if isinstance(given, str) and given
+                else SAMPLE_ICONS.get(node.module, GENERIC_ICON)
+            ],
+            "placeholder": True,
+        }
+    box = _layout(at, run)
+    if (
+        not got["texts"]
+        and not got["icons"]
+        and (box is None or not box["width"] or not box["height"])
+    ):
+        got = {**got, "texts": [node.module], "placeholder": True}  # Workspaces, Tasks: a name
+    return got
+
+
+def _svg(entry: Entry) -> bool:
+    return entry.typed.kind == "SVG" or any(_svg(child) for child in entry.children)
+
+
+def _sampled_icon(entry: Entry, at: _At) -> bool:
+    """An SVG of the layout that got the measure's sample (its icon is the module's to send)."""
+    if entry.typed.kind == "SVG" and id(entry.typed) in at.measured.placeholders:
+        return True
+    return any(_sampled_icon(child, at) for child in entry.children)
+
+
 def _texts(entries: Sequence[Entry], at: _At) -> Json:
     """What a module's blocks say once laid out: its texts (a sample where the module's Python would
     fill them) and the icon names it uses."""
@@ -1004,7 +1070,7 @@ def _block(
             "label": _label(node, ctx),
             "density": level,
             "layout": _layout(at, run),
-            "resolved": _texts(run, at) if run and at is not None else None,
+            "resolved": _resolved(node, run, at, ctx),
             "params": _params(node, ctx),
             "common": {k: _plain(v, ctx) for k, v in sorted(node.common.items())},
             "tooltip": _tooltip(node.tooltip, ctx),

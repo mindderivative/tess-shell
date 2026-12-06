@@ -131,3 +131,30 @@ def test_a_module_with_several_states_shows_one_of_them_in_the_measured_preview(
             collect(block)
     assert texts["Battery"] == ["100%"]
     assert texts["Run_Button"] == ["Hello"]
+
+
+def test_a_module_that_is_not_running_gives_the_view_something_to_draw() -> None:
+    """The View drew a dash for the meters, a tiny text for the icon modules and an empty box for
+    Workspaces and Tasks: a meter's sample is its Label, an icon module has its icon's name and a
+    module that draws nothing until it runs has its name."""
+    result = preview(STARTER, {}, [VirtualOutput("P", 1920, 1080)], measure=True).to_dict()
+    resolved: dict[str, dict[str, object]] = {}
+
+    def collect(block: dict[str, object], surface: str) -> None:
+        if block.get("type") == "module" and block.get("resolved"):
+            resolved.setdefault(f"{surface}/{block['module']}", block["resolved"])  # type: ignore[arg-type]
+        for child in block.get("children", []):  # type: ignore[attr-defined]
+            collect(child, surface)
+
+    for surface in result["surfaces"]:
+        for block in surface["blocks"]:
+            collect(block, surface["name"])
+    top = {name.split("/")[1]: value for name, value in resolved.items() if name.startswith("Top_")}
+    for meter in ("CPU", "Memory", "Disk"):
+        assert top[meter]["texts"] == [meter] and top[meter]["placeholder"] is True
+    for icon_module in ("Audio", "Network", "Notes", "Battery"):
+        icons = top[icon_module]["icons"]
+        assert icons and all(str(i).startswith("mdi:") for i in icons), icon_module  # type: ignore[attr-defined]
+    for quiet in ("Workspaces", "Tasks"):
+        assert top[quiet]["texts"] == [quiet] and top[quiet]["placeholder"] is True
+    assert top["Clock"]["texts"] == ["12:34"]  # a sample that was there stays
