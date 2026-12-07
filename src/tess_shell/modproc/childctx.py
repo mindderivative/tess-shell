@@ -395,6 +395,10 @@ class ProxySurfacePort:
         sid = self._c.register(once, "raw")
         self._c.cmd("surface.token", use_key, sid)
 
+    def emit_module_event(self, use_key: str, name: str, data: Mapping[str, Any]) -> bool:
+        self._c.cmd("surface.emit", use_key, name, dict(data))  # fire and forget, in order
+        return True
+
     def announce(self, use_keys: Sequence[str], text: str, politeness: str) -> bool:
         self._c.cmd("surface.announce", list(use_keys), text, politeness)
         return True

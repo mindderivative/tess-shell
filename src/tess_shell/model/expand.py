@@ -62,6 +62,10 @@ class Expanded:
     dynamic_tooltips: dict[str, ExpandedTooltip] = field(default_factory=dict)
     # the ``For`` entries a tooltip's own content reads (a tooltip opened from a block of a For)
     entries: tuple[Any, ...] = ()
+    # the events of a module call that the module declares (``Timer { On_Finished: ... }``): a use's
+    # key -> ``On_<Name>`` -> the handler written on the call. The module raises them with
+    # ``ctx.emit``; no block does, so they do not go to the root block
+    module_events: dict[str, dict[str, m.Handler]] = field(default_factory=dict)
     # the modules called inside a ``For`` (and the modules those call): a use of one is made for
     # each entry while the shell runs, so the module has to be loaded though nothing uses it yet
     dynamic_modules: set[str] = field(default_factory=set)
@@ -484,6 +488,17 @@ class _Expander:
                 )
             )
         content = self._walk(call.children, path, outer, stack) if call.children else []
+        declared = {
+            k: h for k, h in call.handlers.items() if k.removeprefix("On_") in module.events
+        }
+        if declared:  # raised by the module itself (ctx.emit), not by a block
+            self.out.module_events[key] = {
+                k: dataclasses.replace(h, use=outer.key if outer else "", forwarded=True)
+                for k, h in declared.items()
+            }
+            call = dataclasses.replace(
+                call, handlers={k: h for k, h in call.handlers.items() if k not in declared}
+            )
         layout = (
             self._forward(call, module.children, outer, module.receives)
             if call.handlers or call.common or call.classes

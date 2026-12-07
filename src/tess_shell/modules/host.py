@@ -326,6 +326,7 @@ class ModuleHost:
             lambda: self.surfaces,
             self.callbacks,
         )
+        ctx.declared_events = frozenset(definition.events)
         instance = classes[0].__new__(classes[0])
         instance.ctx = ctx
         try:

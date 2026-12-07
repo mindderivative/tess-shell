@@ -169,6 +169,42 @@ The object is frozen. A field that does not apply to the event is `None` (`False
 
 Which events exist, which blocks raise them and which of them are not raised yet (`On_Focus`, `On_Unfocus`, `On_Change`) is in the table in [Surfaces](../guide/surfaces.md#showing-hiding-and-toggling) and in each module's section of [Modules](../guide/modules.md). The built-in actions of a handler (`Show`, `Hide`, `Toggle`, `Close`, `Call`) are in the same place.
 
+### Events a module raises
+
+A module can tell the layout that something happened. It declares the event in its file, inside `Module { }`:
+
+```tdl
+Module {
+    Events {
+        Finished { Description: "The timer reached zero" }
+    }
+    ...
+}
+```
+
+and raises it with `ctx.emit`:
+
+```python
+ctx.emit("Finished", use=use, data={"label": use.params["Label"]})
+```
+
+| Argument | Meaning |
+|---|---|
+| `name` | A name the module declared. An undeclared name raises `ValueError` naming the module and the name. |
+| `use` | The use (a `UseRecord` or its key) the event belongs to; without it, every use of the module hears it. |
+| `data` | Plain values only (text, numbers, true or false, lists and mappings of them): a copy is taken. Anything else raises `ValueError` naming the path; so does data over 4 KB. |
+
+The call never blocks and can be made from any thread: the handler runs on the loop thread, in order with the module's other calls. More than 100 events a second are dropped, with one warning a minute. It works the same in a module of your own, which runs in a process: the shell checks the name, the data and the use again when the message arrives.
+
+The user binds the event on the call, like a pointer event, as `On_` and the name; the handler forms are those of [Events and actions](../guide/surfaces.md#showing-hiding-and-toggling):
+
+```tdl
+Timer { On_Finished { Action: Show, Target: Tea_Panel } }
+Timer { On_Finished { Action: Call, Target: "Notifier.say", text: <| event.data.label |> } }
+```
+
+`event.data` is readable in the slots of the handler, read-only. A use with no handler for an event does nothing when it is raised (that is not an error); an `On_` key for an event the module did not declare is an error. The handler is written only in the user's file, never by the module: the shell does not build a command from `data`.
+
 ## The context
 
 `self.ctx` is a `ModuleContext`. It is the module's whole view of the shell.

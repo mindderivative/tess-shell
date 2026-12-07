@@ -65,7 +65,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.62"
+SCHEMA_VERSION = "1.63"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -604,6 +604,14 @@ def _text(value: tess_dl.Value | tess_dl.Block) -> str:
 # -- the specs ------------------------------------------------------------------------------------
 
 
+# the blocks that write their inner blocks directly (``Shell { Monitor { } }``,
+# ``Stylesheet { Rule { } }``); every other block holds them in ``Children { }``
+DIRECT_FORM = frozenset(
+    {"Shell", "Imported_Shell", "Stylesheet", "Shadows", "Edges", "Classes", "Params", "Receives"}
+    | {"Module", "Style"}
+)
+
+
 def _spec(
     spec: str,
     *,
@@ -626,6 +634,9 @@ def _spec(
         "required": required or [],
         "repeatable": repeatable,
         "allowed_children": allowed_children or [],
+        # where the inner blocks are written: ``direct`` (inside the block itself) or ``children``
+        # (inside its ``Children { }``): a block reads ``allowed_children`` from there
+        "children_form": "direct" if spec in DIRECT_FORM else "children",
         "module_calls": module_calls,
         "example": docs.EXAMPLES.get(spec),
         "not_built": not_built or [],
@@ -1445,6 +1456,24 @@ def _module_events(document: tess_dl.Document, kind: str, keys: set[str]) -> lis
             out.extend(
                 e.key for e in entry.entries if isinstance(e, tess_dl.Property) and e.key not in out
             )
+    out.extend(f"On_{name}" for name in _declared_events(document))
+    return out
+
+
+def _declared_events(document: tess_dl.Document) -> dict[str, str]:
+    """The events a module declares in ``Events { Finished { Description: "..." } }`` (and raises
+    with ``ctx.emit``), by name: a call binds one as ``On_<name>``."""
+    out: dict[str, str] = {}
+    for entry in document.root.entries:
+        if isinstance(entry, tess_dl.Block) and entry.type == "Events":
+            for event in entry.entries:
+                if isinstance(event, tess_dl.Block):
+                    text = ""
+                    for item in event.entries:
+                        if isinstance(item, tess_dl.Property) and item.key == "Description":
+                            value = getattr(item.value, "value", "")
+                            text = value if isinstance(value, str) else ""
+                    out[event.type] = text
     return out
 
 
@@ -1543,6 +1572,10 @@ def _modules() -> dict[str, Json]:
             "params": params,
             "root_block": kind_of_root,
             "events": _module_events(modules[name][0], kind_of_root, keys),
+            # the events the module raises itself (ctx.emit), bound on a call as ``On_<name>``
+            "declared_events": [
+                {"name": n, "doc": d} for n, d in _declared_events(modules[name][0]).items()
+            ],
             # ``Class`` of a call reaches the module's root block (a call takes it, whatever the
             # root block is)
             # a key the module declares as a param (Label, Width...) is that param, not also a

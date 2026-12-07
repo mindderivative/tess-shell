@@ -1856,6 +1856,18 @@ class SurfaceManager:
                 return s.window
         return open_surfaces[0].window if open_surfaces else None
 
+    def emit_module_event(self, use_key: str, name: str, data: Mapping[str, Any]) -> bool:
+        """``ctx.emit``: the handler the user wrote on the module call for the event the module
+        raised (``On_<name>``) runs, with ``event.data`` the plain data given. Nothing runs, and
+        nothing is wrong, when the call has no handler for it. On the loop thread."""
+        key = f"On_{name}"
+        for p in self._planned:
+            handler = p.expanded.module_events.get(use_key, {}).get(key)
+            if handler is not None:
+                self._dispatch(handler, key, args.Emitted(data))
+                return True
+        return False
+
     def announce(self, use_keys: Sequence[str], text: str, politeness: str) -> bool:
         """``ctx.announce``: one announcement, on :meth:`announce_window` whichever module (and
         use) asked, so two uses of a module on two Bars are not read twice and the order of the

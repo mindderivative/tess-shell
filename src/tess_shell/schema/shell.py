@@ -605,7 +605,10 @@ def _use(ctx: _Ctx, block: Block) -> m.UseNode | None:
             elif key.startswith("On_"):
                 # the module's root block raises it; the model checks that it can (the layout is
                 # not read yet when a call is, so the module's root block is not known here)
-                handler = _handler(ctx, "", key, entry.key_origin, entry.value)
+                if key.removeprefix("On_") in module.events:  # an event the module declares
+                    handler = _action_handler(ctx, key, entry.key_origin, entry.value)
+                else:
+                    handler = _handler(ctx, "", key, entry.key_origin, entry.value)
                 if handler is not None:
                     handlers[key] = handler
             elif key == "Class":
@@ -632,7 +635,10 @@ def _use(ctx: _Ctx, block: Block) -> m.UseNode | None:
         elif isinstance(entry, Block) and entry.type == "Children":
             children = _children(ctx, entry, lambda b: _block(ctx, b))
         elif isinstance(entry, Block) and entry.type.startswith("On_"):
-            handler = _handler(ctx, "", entry.type, entry.origin, entry)
+            if entry.type.removeprefix("On_") in module.events:
+                handler = _action_handler(ctx, entry.type, entry.origin, entry)
+            else:
+                handler = _handler(ctx, "", entry.type, entry.origin, entry)
             if handler is not None:
                 handlers[entry.type] = handler
         elif isinstance(entry, Block):
@@ -3255,9 +3261,12 @@ def read_module(
     style_seen = False
     style_file = ""
     receives: dict[str, tuple[str, m.Origin]] = {}
+    events: dict[str, str] = {}
     for entry in root.entries:
         if isinstance(entry, Block):
-            if entry.type == "Params":
+            if entry.type == "Events":
+                events = _event_decls(ctx, entry)
+            elif entry.type == "Params":
                 params = _param_decls(ctx, entry)
             elif entry.type == "Receives":
                 receives = _receives(ctx, entry)
@@ -3326,9 +3335,51 @@ def read_module(
     if any(f.severity == "error" for f in ctx.findings):
         return None, ctx.findings
     definition = ModuleDef(
-        name, file, ctx.origin(root.origin), params, styled, style_file, parts, receives
+        name, file, ctx.origin(root.origin), params, styled, style_file, parts, receives, events
     )
     return definition, ctx.findings
+
+
+def _event_decls(ctx: _Ctx, block: Block) -> dict[str, str]:
+    """``Events { Finished { Description: "The timer reached zero" } }``: the events a module may
+    raise. A name is a capitalized word that no built-in event (``On_Click``...) already has."""
+    out: dict[str, str] = {}
+    for entry in block.entries:
+        if not isinstance(entry, Block):
+            ctx.add(
+                getattr(entry, "origin", block.origin),
+                "bad-value",
+                'Events holds blocks: Finished { Description: "..." }',
+                "",
+            )
+            continue
+        if not _NAME.match(entry.type) or not entry.type[0].isupper():
+            ctx.add(
+                entry.origin, "bad-name", f"{entry.type} is not an event name", "write Finished"
+            )
+            continue
+        if f"On_{entry.type}" in blocks.EVENT_KEYS:
+            ctx.add(
+                entry.origin,
+                "event-clash",
+                f"On_{entry.type} is a built-in event of the shell",
+                "choose another name",
+            )
+            continue
+        text = ""
+        for item in entry.entries:
+            if isinstance(item, Property) and item.key == "Description":
+                value = getattr(item.value, "value", None)
+                text = value if isinstance(value, str) else ""
+            else:
+                ctx.add(
+                    getattr(item, "key_origin", None) or getattr(item, "origin", entry.origin),
+                    "unknown-key",
+                    "an event has a Description",
+                    "",
+                )
+        out[entry.type] = text
+    return out
 
 
 def _receives(ctx: _Ctx, block: Block) -> dict[str, tuple[str, m.Origin]]:

@@ -253,6 +253,9 @@ class ModuleDef:
     # ``Receives { On_Changed: Field }``: the event of a call -> the Name of the block of the layout
     # that raises it (and where it was written); an event not named goes to the root block
     receives: Mapping[str, tuple[str, Origin]] = field(default_factory=dict)
+    # ``Events { Finished { Description: "..." } }``: the events the module may raise with
+    # ``ctx.emit``, by name (``Finished``; a call binds it as ``On_Finished``) -> its description
+    events: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

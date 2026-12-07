@@ -132,3 +132,24 @@ def test_the_shipped_modules_are_never_imported_by_check(
     monkeypatch.setattr(probe, "import_findings", spy)
     check(capsys, config(tmp_path, GOOD), "--import-modules")
     assert seen == ["Mine_Module.py"], "only the user's own module, not the 22 that ship"
+
+
+def test_an_event_the_python_raises_and_the_layout_does_not_declare_is_found_without_running_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = (
+        "from tess_shell import Module\nclass Mine(Module):\n"
+        "    def start(self):\n        self.ctx.emit('Finished')\n"
+    )
+    cfg = config(tmp_path, code)
+    status, report = check(capsys, cfg)
+    assert status == 1 and rules(report) == ["undeclared-event"]
+    found = report["errors"][0]
+    assert found["line"] == 4 and "Finished" in found["message"]
+    layout = cfg / "Modules" / "Mine" / "Mine_Module.tdl"
+    layout.write_text(
+        HEADER.format(name="Mine")
+        + "Module { Events { Finished { } } Rectangle { Width: 10, Height: 10 } }\n"
+    )
+    layout.chmod(0o600)
+    assert check(capsys, cfg)[0] == 0

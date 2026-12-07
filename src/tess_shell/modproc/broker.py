@@ -22,6 +22,7 @@ another module's Panel or send it a value.
 from __future__ import annotations
 
 import concurrent.futures
+import json
 from collections.abc import Callable
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
@@ -128,6 +129,23 @@ def surface_token(c: ProcessHandle, use: str, sid: int) -> None:
 @serve("surface.announce", "loop")
 def surface_announce(c: ProcessHandle, keys: list[str], text: str, politeness: str) -> None:
     _surfaces(c).announce([own_use(c, k) for k in keys], text, politeness)
+
+
+@serve("surface.emit", "loop")
+def surface_emit(c: ProcessHandle, use: str, name: str, data: Any) -> None:
+    """An event of the module (``ctx.emit``): the shell checks everything again, as it does not take
+    the process's word: the use is the module's, the name is one its file declares, the data is
+    plain and small."""
+    from tess_shell.modules.context import EMIT_MAX_BYTES
+    from tess_shell.plain import copy_plain
+
+    loaded = c.host.loaded.get(c.name)
+    if loaded is None or not isinstance(name, str) or name not in loaded.definition.events:
+        raise ValueError(f"module {c.name} does not declare the event {name!r}")
+    plain = copy_plain(data if isinstance(data, dict) else {}, "data")
+    if len(json.dumps(plain)) > EMIT_MAX_BYTES:
+        raise ValueError(f"the data of {name} is over {EMIT_MAX_BYTES} bytes")
+    _surfaces(c).emit_module_event(own_use(c, use), name, plain)
 
 
 # -- applications -------------------------------------------------------------------------------

@@ -228,6 +228,7 @@ class ProcessHandle:
                 "py": str(py),
                 "config": dict(ctx.config),
                 "uses": [use_dict(u) for u in ctx.uses.values()],
+                "events": sorted(ctx.declared_events),
                 "level": sup.level(),
             }
         )

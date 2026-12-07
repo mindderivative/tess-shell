@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.62",
+  "schema_version": "1.63",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -618,6 +618,7 @@
       "allowed_children": [
         "Monitor"
       ],
+      "children_form": "direct",
       "module_calls": false,
       "example": "Shell {\n    Monitor { Name: Main, Index: default, Children { } }\n}",
       "not_built": []
@@ -698,6 +699,7 @@
         "Popup",
         "Frame"
       ],
+      "children_form": "children",
       "module_calls": false,
       "example": "Monitor {\n    Name: Main\n    Index: default\n    Children {\n        Bar { Name: Top_Bar, Edge: TOP, Width: EXPAND, Height: 32 }\n    }\n}",
       "not_built": []
@@ -718,6 +720,7 @@
         "Popup",
         "Frame"
       ],
+      "children_form": "direct",
       "module_calls": false,
       "example": "Shell {\n    Bar { Name: Bottom_Bar, Edge: BOTTOM, Width: EXPAND, Height: 24 }\n    Import: More_Shell.tdl\n}",
       "not_built": []
@@ -1378,6 +1381,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": "Bar {\n    Name: Top_Bar\n    Edge: TOP\n    Width: EXPAND\n    Height: 32\n    Style { Background: $color.surface }\n    Children { Text { Text: \"Hello\" } }\n}",
       "not_built": [
@@ -2218,6 +2222,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": "Panel {\n    Name: Launcher\n    Anchor: [TOP, LEFT]\n    Inset: [8, 40, 0, 0]\n    Width: 320\n    Height: 400\n    Visible: false\n    Children { Text { Text: \"Apps\" } }\n}",
       "not_built": [
@@ -2796,6 +2801,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": "Popup {\n    Name: Tray_Menu\n    Attach: BOTTOM\n    Alignment: START\n    Children { Text { Text: \"Menu\" } }\n}",
       "not_built": [
@@ -3340,6 +3346,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": null,
       "not_built": [
@@ -3907,6 +3914,7 @@
       ],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Frame {\n    Name: Screen_Frame\n    Thickness: 8\n    Corner_Radius: 12\n    Style { Background: $color.surface }\n}",
       "not_built": [
@@ -3934,6 +3942,7 @@
         "Right",
         "Bottom"
       ],
+      "children_form": "direct",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -4082,6 +4091,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": null,
       "not_built": []
@@ -4148,6 +4158,7 @@
       ],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Inner_Border { Width: 2, Color: \"#ffffff22\" }",
       "not_built": []
@@ -4198,6 +4209,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Animation { Type: SLIDE, Duration: 200 }",
       "not_built": []
@@ -4336,6 +4348,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Peek { Size: 24, Enter_Delay: 150, Exit_Delay: 300, Trigger: HOVER }",
       "not_built": []
@@ -4456,6 +4469,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -4543,6 +4557,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -4560,6 +4575,7 @@
       "allowed_children": [
         "Shadow"
       ],
+      "children_form": "direct",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -4669,6 +4685,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -4686,6 +4703,7 @@
       "allowed_children": [
         "Rule"
       ],
+      "children_form": "direct",
       "module_calls": false,
       "example": "Stylesheet {\n    Rule { Selector: \"Text\", Foreground: $color.on_surface }\n}",
       "not_built": []
@@ -5955,6 +5973,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Rule { Selector: \"Text\", Foreground: $color.on_surface }",
       "not_built": []
@@ -5986,6 +6005,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "direct",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -6001,6 +6021,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "direct",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -6049,6 +6070,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -6083,6 +6105,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "direct",
       "module_calls": true,
       "example": null,
       "not_built": []
@@ -6098,6 +6121,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "direct",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -6113,6 +6137,7 @@
       "required": [],
       "repeatable": false,
       "allowed_children": [],
+      "children_form": "direct",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -6165,6 +6190,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -7930,6 +7956,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": "Box {\n    Width: 100\n    Height: 24\n    Style { Background: $color.surface_raised }\n}",
       "not_built": []
@@ -9816,6 +9843,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": "FlexBox {\n    Flex: HORIZONTAL\n    Spacing: 8\n    Align_Items: CENTER\n    Children { Text { Text: \"One\" }, Text { Text: \"Two\" } }\n}",
       "not_built": []
@@ -11388,6 +11416,7 @@
       "required": [],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Text { Text: \"Battery\", Font_Size: 14 }",
       "not_built": []
@@ -13203,6 +13232,7 @@
       "required": [],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Rectangle { Width: 40, Height: 4, Fill: $color.primary, Corner_Radius: 2 }",
       "not_built": []
@@ -15061,6 +15091,7 @@
         "Marquee",
         "TextField"
       ],
+      "children_form": "children",
       "module_calls": true,
       "example": null,
       "not_built": []
@@ -16220,6 +16251,7 @@
       "required": [],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Spacer { }",
       "not_built": []
@@ -17440,6 +17472,7 @@
       "required": [],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Terminal { Cols: 100, Rows: 24 }",
       "not_built": []
@@ -18775,6 +18808,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "SVG { Icon: \"mdi:account\", Width: 16, Height: 16 }",
       "not_built": []
@@ -20068,6 +20102,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -21543,6 +21578,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Circle { Diameter: 12, Fill: $color.error }",
       "not_built": []
@@ -22968,6 +23004,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Ring { Diameter: 12, Border_Width: 2, Border_Color: $color.primary }",
       "not_built": []
@@ -24564,6 +24601,7 @@
       ],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -26103,6 +26141,7 @@
       "required": [],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": "Marquee { Text: \"A long title\", Width: 120, Speed: 30 }",
       "not_built": []
@@ -28195,6 +28234,7 @@
       "required": [],
       "repeatable": true,
       "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -30417,6 +30457,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -30544,6 +30585,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -30670,6 +30712,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -30771,6 +30814,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -30831,6 +30875,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -30895,6 +30940,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -30990,6 +31036,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31093,6 +31140,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31144,6 +31192,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31219,6 +31268,7 @@
         "On_Changed",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31333,6 +31383,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31488,6 +31539,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31573,6 +31625,7 @@
         "On_Changed",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31644,6 +31697,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31720,6 +31774,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31774,6 +31829,7 @@
       },
       "root_block": "Text",
       "events": [],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31866,6 +31922,7 @@
         "On_Scroll",
         "On_Changed"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -31967,6 +32024,7 @@
         "On_Middle_Click",
         "On_Scroll"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32066,6 +32124,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32222,6 +32281,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32281,6 +32341,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32382,6 +32443,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32509,6 +32571,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32660,6 +32723,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32726,6 +32790,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32822,6 +32887,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32892,6 +32958,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -32977,6 +33044,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33059,6 +33127,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33145,6 +33214,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33226,6 +33296,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33364,6 +33435,7 @@
         "On_Released",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33430,6 +33502,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33566,6 +33639,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33676,6 +33750,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33800,6 +33875,7 @@
       },
       "root_block": "Text",
       "events": [],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -33931,6 +34007,7 @@
         "On_Text_Commit",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34069,6 +34146,7 @@
         "On_Submit",
         "On_Text_Commit"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34151,6 +34229,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34242,6 +34321,7 @@
         "On_Changed",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34323,6 +34403,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34489,6 +34570,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34553,6 +34635,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34648,6 +34731,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34722,6 +34806,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",
@@ -34782,6 +34867,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "declared_events": [],
       "common_keys": [
         "Density",
         "Key",

@@ -7,6 +7,9 @@ and ``surface``.
 
 from __future__ import annotations
 
+import json
+import time
+from collections import deque
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -16,6 +19,7 @@ from loguru import logger
 from tess_shell.logging import note_module_error
 from tess_shell.modules.running import CallbackRecord, entry_name
 from tess_shell.modules.ticks import Cancellable, TickSource
+from tess_shell.plain import copy_plain
 from tess_shell.services.api import (
     AppInfo,
     AppsPort,
@@ -73,6 +77,10 @@ class FocusPort(Protocol):
     def set_default(self, name: str | None, who: str = ...) -> None: ...
 
     def set_mode(self, name: str, value: bool, who: str = ...) -> bool: ...
+
+
+EMIT_MAX_BYTES = 4096
+EMIT_PER_SECOND = 100
 
 
 class ModuleFocus:
@@ -284,12 +292,75 @@ class ModuleContext:
         self._send = send
         self._ticks = ticks
         self._subscriptions: list[Cancellable] = []
+        self.declared_events: frozenset[str] = frozenset()  # ``Events { }`` of the module's file
+        self._emitted: deque[float] = deque()
+        self._flood_warned = 0.0
 
     def send(self, key: str, value: object, use: UseRecord | str | None = None) -> None:
         """Send one value, for one use or (with no ``use``) for every use of this module. Thread
         safe, coalesced, never blocks."""
         use_key = use.key if isinstance(use, UseRecord) else use
         self._send(use_key, key, value)
+
+    def emit(
+        self,
+        name: str,
+        *,
+        use: UseRecord | str | None = None,
+        data: Mapping[str, Any] | None = None,
+    ) -> None:
+        """Raise an event the module declares (``Events { Finished { Description: "..." } }``): the
+        handler the user wrote on the call (``Timer { On_Finished: ... }``) runs on the loop
+        thread, with ``data`` readable as ``event.data``. Nothing runs when the call has none.
+        Never blocks; safe from any thread, delivered in order with the other calls that hop to
+        the loop. ``use`` is one use (default: every use of the module). An undeclared ``name``,
+        a ``data`` that is not plain values (text, numbers, true or false, lists and mappings of
+        them) and one over 4 KB raise ``ValueError``; more than 100 events a second are dropped,
+        with one warning a minute."""
+        if name not in self.declared_events:
+            declared = ", ".join(sorted(self.declared_events)) or "none"
+            raise ValueError(
+                f"module {self.name} does not declare the event {name!r} (declared: {declared}); "
+                f"add Events {{ {name} {{ }} }} to its file"
+            )
+        plain = copy_plain({} if data is None else dict(data), "data")
+        if len(json.dumps(plain)) > EMIT_MAX_BYTES:
+            raise ValueError(f"the data of {name} is over {EMIT_MAX_BYTES} bytes")
+        now = time.monotonic()
+        while self._emitted and now - self._emitted[0] > 1.0:
+            self._emitted.popleft()
+        if len(self._emitted) >= EMIT_PER_SECOND:
+            if now - self._flood_warned > 60.0:
+                self._flood_warned = now
+                self.log.warning(
+                    f"more than {EMIT_PER_SECOND} events a second: the rest are dropped"
+                )
+            return
+        self._emitted.append(now)
+        if use is None:
+            keys = list(self.uses)
+        else:
+            keys = [use.key if isinstance(use, UseRecord) else use]
+        port = self._surfaces() if self._surfaces else None
+        if port is None or not keys:
+            self.log.debug(f"ctx.emit({name!r}): no surface to deliver it to")
+            return
+
+        def deliver() -> None:
+            if self._closed:
+                return
+            for key in keys:
+                try:
+                    port.emit_module_event(key, name, plain)
+                except Exception as exc:
+                    self.log.opt(exception=True).error(f"the handler of {name} raised")
+                    note_module_error(self.name, f"event {name}", exc)
+
+        hop = self._call_soon() if self._call_soon else None
+        if hop is None:
+            deliver()
+        else:
+            hop(deliver)
 
     def popup(
         self,

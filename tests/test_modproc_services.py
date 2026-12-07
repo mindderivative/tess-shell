@@ -90,6 +90,10 @@ class FakeSurfaces:
         self.calls.append(("announce", list(use_keys), text, politeness))
         return True
 
+    def emit_module_event(self, use_key: str, name: str, data: Mapping[str, Any]) -> bool:
+        self.calls.append(("emit", use_key, name, dict(data)))
+        return True
+
 
 class FakeFocus:
     def __init__(self) -> None:

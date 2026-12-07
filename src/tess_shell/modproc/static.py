@@ -44,6 +44,8 @@ class FileInfo:
 
     classes: tuple[ClassInfo, ...] = ()
     problems: tuple[Problem, ...] = ()
+    # the event names the file raises as literals (``ctx.emit("Finished")``) and their lines
+    emits: tuple[tuple[str, int], ...] = ()
 
 
 def no_class(path: Path | str) -> str:
@@ -207,11 +209,35 @@ def inspect_source(source: str, path: Path | str) -> FileInfo:
             )
         )
     classes = read_tree(tree)
+    emits = literal_emits(tree)
     if len(classes) == 1:
-        return FileInfo(classes)
+        return FileInfo(classes, emits=emits)
     names = sorted(c.name for c in classes)
     message = no_class(path) if not classes else many_classes(path, names)
-    return FileInfo(classes, (Problem("module-classes", message),))
+    return FileInfo(classes, (Problem("module-classes", message),), emits)
+
+
+def literal_emits(tree: ast.Module) -> tuple[tuple[str, int], ...]:
+    """``ctx.emit("Finished", ...)`` and ``self.ctx.emit("Finished", ...)`` with a text for the
+    name: the names the file raises that a reader can see without running it, with their lines."""
+    found: list[tuple[str, int]] = []
+    for node in ast.walk(tree):
+        if not (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "emit"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            continue
+        owner = node.func.value
+        named = (isinstance(owner, ast.Name) and owner.id == "ctx") or (
+            isinstance(owner, ast.Attribute) and owner.attr == "ctx"
+        )
+        if named:
+            found.append((node.args[0].value, node.lineno))
+    return tuple(sorted(found, key=lambda item: item[1]))
 
 
 def inspect_module_file(path: Path) -> FileInfo:

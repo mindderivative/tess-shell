@@ -20,6 +20,7 @@ import tess_el
 
 from tess_shell.binder import model as m
 from tess_shell.model.uses import MapScope
+from tess_shell.plain import copy_plain
 
 TEL_LANGUAGE = "0.1"
 
@@ -66,6 +67,16 @@ def check(handler: m.Handler) -> list[tess_el.TelError]:
     return found
 
 
+class Emitted:
+    """What a handler of a module's own event (``On_Finished``, raised by ``ctx.emit``) gets as the
+    raw event: the plain ``data`` the module gave, which a slot reads as ``event.data``."""
+
+    __slots__ = ("data",)
+
+    def __init__(self, data: Mapping[str, Any]) -> None:
+        self.data = data
+
+
 def event_record(key: str, raw: object) -> dict[str, Any]:
     """The event as a slot reads it (``event.name``, ``event.x``): plain values only; a field the
     event does not have is left out."""
@@ -88,6 +99,8 @@ def event_record(key: str, raw: object) -> dict[str, Any]:
         value = getattr(raw, attr, None)
         if isinstance(value, bool | int | float | str):
             record[name] = value
+    if isinstance(raw, Emitted):
+        record["data"] = copy_plain(raw.data)  # a copy: a handler cannot change what was sent
     return record
 
 
@@ -101,27 +114,6 @@ def plain(value: object) -> bool:
     if isinstance(value, Mapping):
         return all(isinstance(k, str) and plain(v) for k, v in value.items())
     return False
-
-
-def copy_plain(value: object, where: str = "data") -> Any:
-    """A deep copy of plain data with tuples turned into lists, so what a Popup reads cannot be
-    changed by, or follow, the caller's own objects. Raises ``ValueError`` naming the path of the
-    first value that is not plain."""
-    if isinstance(value, str | int | float | bool):
-        return value
-    if isinstance(value, list | tuple):
-        return [copy_plain(v, f"{where}[{i}]") for i, v in enumerate(value)]
-    if isinstance(value, Mapping):
-        out: dict[str, Any] = {}
-        for k, v in value.items():
-            if not isinstance(k, str):
-                raise ValueError(f"{where}: a key is text, found {type(k).__name__}")
-            out[k] = copy_plain(v, f"{where}.{k}")
-        return out
-    raise ValueError(
-        f"{where}: {type(value).__name__} is not plain data (text, a number, true or false, a "
-        "list or a mapping of them)"
-    )
 
 
 def evaluate(handler: m.Handler, scope: Any) -> dict[str, object]:

@@ -61,6 +61,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.binder.model",
         "tess_shell.binder.focus",
         "tess_shell.binder.shadow",
+        "tess_shell.plain",
         "tess_shell.schema",
         "tess_shell.model",
     },
@@ -72,6 +73,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.module",
         "tess_shell.model",
         "tess_shell.modules",
+        "tess_shell.plain",
         "tess_shell.schema",
         "tess_shell.services.api",
     },
@@ -175,6 +177,7 @@ RULES: dict[str, set[str] | None] = {
     "surfaces.popup": {
         "tess_re",
         "loguru",
+        "tess_shell.plain",
         "tess_shell.binder",
         "tess_shell.model",
         "tess_shell.schema.default_popups",  # the Popups the shell provides
@@ -219,7 +222,10 @@ RULES: dict[str, set[str] | None] = {
         "dbus_fast",  # a ``v`` argument of a D-Bus call is rebuilt from its signature
         "loguru",
         "tess_shell.modproc",
+        "tess_shell.modules.context",  # the caps of ``ctx.emit``, checked again here
+        "tess_shell.plain",
     },
+    "plain": set(),  # plain data: standard library only (a module process imports it)
     "modproc.static": set(),
     "modproc.wire": set(),
     # the module process imports nothing of the shell's services, binder, surfaces or the engine:

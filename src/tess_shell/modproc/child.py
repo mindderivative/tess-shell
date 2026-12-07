@@ -321,6 +321,7 @@ class Child:
             lambda: surfaces,
             self.record,
         )
+        ctx.declared_events = frozenset(msg.get("events", ()))
         link.run_callback = ctx.run_callback
         self.ctx = ctx
         what = "import"

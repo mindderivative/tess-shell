@@ -122,6 +122,19 @@ def module_findings(modules: Iterable[OwnModule], *, import_modules: bool = Fals
         if mf.shipped:
             continue
         info = inspect_module_file(mf.python)
+        out.extend(
+            Finding(
+                str(mf.python),
+                line,
+                1,
+                "error",
+                "undeclared-event",
+                f"{mf.definition.name} raises the event {name}, which its file does not declare",
+                f"add Events {{ {name} {{ }} }} to {mf.definition.file}",
+            )
+            for name, line in info.emits
+            if name not in mf.definition.events
+        )
         if info.problems:
             out.extend(finding_for(mf.definition, mf.python, p) for p in info.problems)
         elif import_modules:

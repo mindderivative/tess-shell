@@ -30,11 +30,11 @@ from tess_shell.binder.convert import CONVERTERS, is_blank
 from tess_shell.binder.model import BindError, BindFailed, Handler
 from tess_shell.binder.shadow import DEFAULT_MAX, style_bleed, style_shadows
 from tess_shell.binder.tables import BLOCKS
-from tess_shell.model import args
 from tess_shell.model.expand import Expanded, ExpandedTooltip, expand
 from tess_shell.model.live import LiveTree
 from tess_shell.model.look import Look, apply_rules, resolve_style, scrollbar_style
 from tess_shell.model.uses import Use
+from tess_shell.plain import copy_plain
 from tess_shell.schema.default_popups import default_popups
 from tess_shell.schema.model import ModuleDef, PopupDef, ShellDef
 from tess_shell.surfaces.bar import Rect, surface_rect
@@ -544,7 +544,7 @@ class Popups:
             # it (Events and Actions > caller.data); a copy, so neither can change the other
             data = parent.caller.data
         try:
-            copy = args.copy_plain(data or {}, "data")
+            copy = copy_plain(data or {}, "data")
         except ValueError as exc:
             logger.error(f"{module}: {how or 'Show ' + name}: {exc}; the Popup was not opened")
             return
@@ -575,7 +575,7 @@ class Popups:
         if not chain or chain[0].popup.name != name:
             return False
         try:
-            copy = args.copy_plain(data, "data")
+            copy = copy_plain(data, "data")
         except ValueError as exc:
             logger.error(f"ctx.update_popup({name!r}): {exc}; the Popup keeps its data")
             return True
