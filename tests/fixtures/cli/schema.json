@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.61",
+  "schema_version": "1.62",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -32933,6 +32933,173 @@
       ],
       "actions": []
     },
+    "Power_Menu": {
+      "doc": "A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine.",
+      "params": {
+        "Actions": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down\"",
+          "doc": "The actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is left out.",
+          "required": false
+        },
+        "Confirm": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Log_Out, Hibernate, Restart, Shut_Down\"",
+          "doc": "The actions that ask first, comma separated.",
+          "required": false
+        },
+        "Confirm_Timeout": {
+          "type": "number",
+          "kind": "number",
+          "default": "10",
+          "doc": "Seconds before a question goes back to the list, 0 to 120; 0 is never.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:power\"",
+          "doc": "The icon of the button.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "cancel",
+          "doc": "No: back to the list.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "choose",
+          "doc": "An entry of the menu: runs it, or asks first for the ones that confirm.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "confirm",
+          "doc": "Yes, do the action that asked.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the menu (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Power_Menu_List": {
+      "doc": "The content of the Power_Menu Popup: the actions, or the question of one.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "ProgressBar": {
       "doc": "A bar that shows a value between a minimum and a maximum.",
       "params": {
@@ -34738,6 +34905,18 @@
           "unit": "px"
         },
         "doc": "The note pad the Notes button opens: an editor over a status line."
+      },
+      "Power_Menu_Popup": {
+        "shown_by": "Power_Menu",
+        "content": "Power_Menu_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 400,
+          "unit": "px"
+        },
+        "doc": "The menu the Power_Menu button opens: the actions, or the question of one."
       },
       "Audio_Outputs": {
         "shown_by": "Audio",

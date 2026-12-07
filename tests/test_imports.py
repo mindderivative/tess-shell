@@ -82,6 +82,8 @@ RULES: dict[str, set[str] | None] = {
     "modules.calendar_grid": set(),
     # the Stopwatch and the Timer: the clock and the counting (standard library only)
     "modules.countdown": set(),
+    # the Power Menu: logind and KDE calls, the menu state (standard library only)
+    "modules.power": set(),
     # the Monitor's reader and base: standard library only (urllib, json)
     "modules.jsonsource": set(),
     "modules.monitor": {"tess_shell.modules"},
@@ -95,6 +97,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.monitor",
         "tess_shell.modules.calendar_grid",
         "tess_shell.modules.countdown",
+        "tess_shell.modules.power",
     },
     "watch": {"inotify_simple", "loguru"},
     # note_module_error makes a Finding (the record: standard library only)

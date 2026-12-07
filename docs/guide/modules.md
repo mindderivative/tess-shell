@@ -38,6 +38,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [Notes](#notes) | A quick note: |
 | [Notes_Editor](#notes_editor) | The content of the Notes Popup: |
+| [Power_Menu](#power_menu) | A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine |
+| [Power_Menu_List](#power_menu_list) | The content of the Power_Menu Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Run_Button](#run_button) | A button that runs a command written in the file (one string, run with no shell) and shows how it went: |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
@@ -2648,6 +2650,92 @@ This module has no params of its own.
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
 <!-- END generated: module:Notes_Editor -->
+
+## Power_Menu
+
+A button that opens a menu of session and power actions: **Lock**, **Log out**, **Suspend**, **Hibernate**, **Restart** and **Shut down**. The shell asks systemd-logind what the machine can do when the menu opens and offers only that: Hibernate is there only where logind answers for it, and an action logind cannot do is left out even when you list it. The ones that end the session or the machine (`Confirm`, by default Log out, Hibernate, Restart and Shut down) ask first, in the menu itself: a question with **Cancel** first and the action's name second, going back to the list after `Confirm_Timeout` seconds (0 is never). Escape in the question returns to the list; Escape in the list closes the menu.
+
+Lock asks logind to lock your session (the same as `loginctl lock-session`), so the desktop's own lock screen shows. Log out on a KDE session (`XDG_CURRENT_DESKTOP` has KDE) goes through KDE's own logout so the session saves its state, and otherwise ends the session with logind (`loginctl terminate-session`). The others call logind with `interactive` on, so polkit may ask you. A failed call returns to the list with the reason, said aloud once. `Actions` and `Confirm` are comma separated lists of names (`"Lock, Shut_Down"`); an unknown name is an error at load. Linux with systemd and logind only.
+
+<!-- BEGIN generated: module:Power_Menu -->
+A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Actions` | string | `"Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down"` | The actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is left out. |
+| `Confirm` | string | `"Log_Out, Hibernate, Restart, Shut_Down"` | The actions that ask first, comma separated. |
+| `Confirm_Timeout` | number | `10` | Seconds before a question goes back to the list, 0 to 120; 0 is never. |
+| `Icon` | icon | `"mdi:power"` | The icon of the button. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Power_Menu.cancel()` | No: back to the list. |
+| `Power_Menu.choose(id)` | An entry of the menu: runs it, or asks first for the ones that confirm. |
+| `Power_Menu.confirm()` | Yes, do the action that asked. |
+| `Power_Menu.open()` | Open the menu (or close it when it is open). |
+
+<!-- END generated: module:Power_Menu -->
+
+## Power_Menu_List
+
+The content of the menu's Popup `Power_Menu_Popup`, which the shell provides: the list of actions, or the question of the one that asks first. It is a layout only; the `Power_Menu` that opened it keeps the state and does the work. You do not write it.
+
+<!-- BEGIN generated: module:Power_Menu_List -->
+The content of the Power_Menu Popup: the actions, or the question of one.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Power_Menu_List -->
+
+<!-- BEGIN generated: example-set:05-modules/power-menu -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Two Power_Menus: the full one (Hibernate shows only where the machine can do it) and a short one
+# with only Lock and Shut down, where Shut down asks first. The shell asks systemd-logind what the
+# machine can do when the menu opens, and offers only that.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Power_Menu { Actions: "Lock, Shut_Down", Confirm: "Shut_Down", Confirm_Timeout: 5 }
+                            Power_Menu { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/power-menu -->
 
 ## Run_Button
 

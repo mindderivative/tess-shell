@@ -1212,6 +1212,10 @@ MODULE_NOTES: dict[str, str] = {
     "Notes": "A quick note: a Bar button that opens a Popup with one editor, saved by itself to a "
     "plain-text file.",
     "Notes_Editor": "The content of the Notes Popup: an editor over a status line.",
+    "Power_Menu": "A button that opens a menu of session and power actions (lock, log out, "
+    "suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones "
+    "that end the session or the machine.",
+    "Power_Menu_List": "The content of the Power_Menu Popup: the actions, or the question of one.",
     "Run_Button": "A button that runs a command written in the file (one string, run with no "
     "shell) and shows how it went: running, done or failed; optionally it asks first.",
     "Stopwatch": "A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.",
@@ -1292,6 +1296,13 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Notes", "Autosave_Ms"): "Milliseconds of quiet after the last change before the file is "
     "written.",
     ("Notes", "Max_Length"): "The most characters the editor takes; 0 is no limit.",
+    ("Power_Menu", "Actions"): "The actions and their order, comma separated: Lock, Log_Out, "
+    "Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is "
+    "left out.",
+    ("Power_Menu", "Confirm"): "The actions that ask first, comma separated.",
+    ("Power_Menu", "Confirm_Timeout"): "Seconds before a question goes back to the list, 0 to "
+    "120; 0 is never.",
+    ("Power_Menu", "Icon"): "The icon of the button.",
     ("Run_Button", "Label"): "The text of the button.",
     ("Run_Button", "Command"): "The program and its arguments as one string, split by quoting "
     '("backup-home --quiet") and run with no shell: no variable, no ~, no pipe.',

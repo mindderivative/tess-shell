@@ -84,6 +84,8 @@ STANDARD = (
     "Run_Button",
     "Stopwatch",
     "Timer",
+    "Power_Menu",
+    "Power_Menu_List",
     "Notes",
     "Notes_Editor",
 )

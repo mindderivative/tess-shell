@@ -1,0 +1,38 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Power_Menu
+---
+
+# A button that opens a menu of session and power actions: Lock, Log out, Suspend, Hibernate,
+# Restart, Shut down. It asks systemd-logind what the machine can do and shows only that (Hibernate
+# only where logind says it can). The actions that end the session or the machine ask first, in
+# the menu itself, with Cancel as the first button. Linux with systemd only.
+# The Popup is the shell's own, Power_Menu_Popup.
+Module {
+    Params {
+        # the actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart,
+        # Shut_Down; one logind says the machine cannot do is left out
+        Actions { Type: string, Default: "Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down" }
+        # which of them ask first
+        Confirm { Type: string, Default: "Log_Out, Hibernate, Restart, Shut_Down" }
+        # seconds before a question goes back to the list; 0 is never (0 to 120)
+        Confirm_Timeout { Type: number, Default: 10 }
+        # the icon of the button
+        Icon { Type: icon, Default: "mdi:power" }
+    }
+
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Children {
+            Button {
+                Name: Open
+                Icon: <| params.Icon |>
+                Label: "Power menu"
+                On_Click: open
+            }
+        }
+    }
+}

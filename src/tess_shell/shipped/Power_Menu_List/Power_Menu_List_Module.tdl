@@ -1,0 +1,51 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Power_Menu_List
+---
+
+# The content of the Popup Power_Menu_Popup (Power Menu): the list of actions, or the question of
+# the one that asks first, with Cancel before the button that does it. It reads `caller.data`
+# (state, items, question, confirm_text, error); the Power_Menu module keeps the state and does
+# the work (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Power menu"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Children {
+            If <| caller.data.state == "LIST" |> {
+                Menu {
+                    Label: "Session"
+                    Children {
+                        For a In <| caller.data.items |> Key <| a.id |> {
+                            MenuItem {
+                                Text: <| a.name |>
+                                Icon: <| a.icon |>
+                                Label: <| a.name |>
+                                On_Click { Action: Call, Target: "Power_Menu.choose", id: <| a.id |> }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.state == "CONFIRM" |> {
+                Text { Name: Question, Text: <| caller.data.question |>, Wrap: NONE }
+                FlexBox {
+                    Flex: HORIZONTAL
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        Button { Name: Cancel, Text: "Cancel", On_Click { Action: Call, Target: "Power_Menu.cancel" } }
+                        Button { Name: Confirm, Text: <| caller.data.confirm_text |>, On_Click { Action: Call, Target: "Power_Menu.confirm" } }
+                    }
+                }
+            }
+            If <| caller.data.error != "" |> {
+                Text { Name: Failure, Text: <| caller.data.error |>, Wrap: NONE, Foreground: $color.error }
+            }
+        }
+    }
+}

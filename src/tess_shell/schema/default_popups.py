@@ -47,6 +47,13 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
             f"{_LOOK}, Children {{ Notes_Editor {{ }} }} }}",
         ),
     ),
+    "Power_Menu": (
+        (
+            "Power_Menu_Popup",
+            f"Popup {{ Name: Power_Menu_Popup, Attach: BOTTOM, Gap: 4, {_LOOK}, "
+            "Children { Power_Menu_List { } } }",
+        ),
+    ),
     "Audio": (
         (
             "Audio_Outputs",
@@ -127,6 +134,8 @@ DOCS: dict[str, str] = {
     "Audio_Outputs": "The list of sound outputs the Audio module's secondary click opens.",
     "Clock_Calendar": "The month the Clock opens when it is pressed (Calendar: true).",
     "Notes_Popup": "The note pad the Notes button opens: an editor over a status line.",
+    "Power_Menu_Popup": "The menu the Power_Menu button opens: the actions, or the question of "
+    "one.",
 }
 MONITORS = (
     "every Monitor with a Bar, Panel or Frame that shows the module in shown_by, on each output "
