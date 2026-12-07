@@ -12,14 +12,14 @@ A node property set in window B during a callback of window A (a timer, an event
 
 ## What tre Does Today
 
-`tests/kwin/repro_cross_window_redraw.py` uses only `tess_re`. It opens a bar A and a card B (two `LayerWindow`s). A timer of A sets B's card fill (between two opaque colours) once every 1.5 s, six times with a plain `set`, then six times with `set` followed by `handle.call_soon(lambda: None)`; B's `frame` events are timestamped. Milliseconds from each change to B's next frame, on a private sway (three runs):
+`tests/kwin/repro_cross_window_redraw.py` uses only `tess_re`. It opens a bar A and a card B (two `LayerWindow`s). A timer of A sets B's card fill (between two opaque colors) once every 1.5 s, six times with a plain `set`, then six times with `set` followed by `handle.call_soon(lambda: None)`; B's `frame` events are timestamped. Milliseconds from each change to B's next frame, on a private sway (three runs):
 
 | Variant | Run 1 | Run 2 | Run 3 |
 |---|---|---|---|
 | `set` | 1501, 1, 1, 2, 1, 2 | 3001, 1501, 1500, 1500, 1499, 1501 | 3001, 1501, 1500, 1500, 1501, 1499 |
 | `set` then `call_soon` | 2, 2, 2, 2, 1, 1 | 1, 1, 1, 1, 1, 1 | 1, 1, 1, 1, 1, 1 |
 
-A change followed by no wake is drawn when the loop next wakes for an unrelated reason (here A's next timer, 1.5 s later; 3001 ms means two wakes were missed). It sometimes draws at once (run 1), so the behaviour is inconsistent as well as late.
+A change followed by no wake is drawn when the loop next wakes for an unrelated reason (here A's next timer, 1.5 s later; 3001 ms means two wakes were missed). It sometimes draws at once (run 1), so the behavior is inconsistent as well as late.
 
 `tests/kwin/probe_hide.py` (six buttons, six cards, toggles made from the buttons' click handlers, so a different window's callback) on KWin 6.8.2, the maintainer's machine, time to the card's first frame:
 
@@ -35,7 +35,7 @@ A change followed by no wake is drawn when the loop next wakes for an unrelated 
 
 The same pattern shows in `tess-shell`'s own log: with a hidden Panel kept mapped (root not visible), the 2026-11-05 KWin log had `a frame 1 ms after it was hidden` on every hide and **no frame after a show** until the shell's own 250 ms debug timer woke the loop; with a `call_soon` wake added after each change (2026-11-06) every one of about 60 toggles drew in 1 to 2 ms.
 
-Two observations that may help: a window that has its own recurring timer (`b.every(5000, ...)`) draws promptly after the change, while one with a single pending `after` does not; and changing alpha sometimes draws at once where changing an opaque colour does not. So what draws B depends on what else keeps the loop awake.
+Two observations that may help: a window that has its own recurring timer (`b.every(5000, ...)`) draws promptly after the change, while one with a single pending `after` does not; and changing alpha sometimes draws at once where changing an opaque color does not. So what draws B depends on what else keeps the loop awake.
 
 ## Why It Belongs in the Engine
 
@@ -61,7 +61,7 @@ The shell keeps its wake after every change it makes to its windows (`SurfaceMan
 
 ## Open Questions
 
-1. [ ] Whether tre treats this as a bug or as documented behaviour.
+1. [ ] Whether tre treats this as a bug or as documented behavior.
 2. [ ] Whether the same happens for `Window` (xdg toplevel) windows as for layer surfaces (the shell has layer surfaces only).
 3. [ ] Why a window with a recurring timer draws promptly after such a change and one without does not.
 

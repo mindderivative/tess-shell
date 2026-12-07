@@ -8,7 +8,7 @@ Two runs, both honest:
 
 * strict: every expectation checked. The shell has no cancelable change request (``before_change``),
   so every case that opens or closes the tooltip by input fails on that one event;
-* behaviour: the same cases with ``events`` ignored (a diagnostic, NOT a conformance run), so the
+* behavior: the same cases with ``events`` ignored (a diagnostic, NOT a conformance run), so the
   other differences (state, focus, parts, tree, consumed) show. These are the genuine gaps."""
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ NO_BEFORE_CHANGE = (
     "before_change event (its `change` is the tooltip_log entry, reason and detail included)"
 )
 
-#: Behaviour run (events ignored): case -> (status, why). Not listed: pass.
+#: Behavior run (events ignored): case -> (status, why). Not listed: pass.
 GAPS: dict[str, tuple[str, str]] = {
     "escape-closes-and-stays-closed": (
         FAIL,

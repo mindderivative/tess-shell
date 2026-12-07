@@ -66,7 +66,7 @@ function onReply(reply) {
 // The window the user is working in. A click on one of the shell's own surfaces that takes the
 // keyboard (a Bar written Keyboard: ON_DEMAND) makes that surface KWin's active window, and with
 // it no application window would be the active one: a click on the active window's task could
-// never minimise it. Such a surface (a normal window the task list skips) is not the user's
+// never minimize it. Such a surface (a normal window the task list skips) is not the user's
 // window: the application window that was active before it still is.
 let lastActive = null;
 

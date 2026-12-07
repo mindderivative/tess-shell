@@ -31,7 +31,7 @@ EASINGS: Mapping[str, Any] = {
     "EMPHASIZED": (0.2, 0.0, 0.0, 1.0),
     "LINEAR": "linear",
 }
-# the tre properties that animate to a number or a colour
+# the tre properties that animate to a number or a color
 ANIMATABLE = frozenset(
     {
         "fill",

@@ -167,9 +167,9 @@ For a folder named here the order is: the folders you list, in order, then the o
 |---|---|---|---|
 | `Theme` | text | none | The Name of the theme to use; the shell's Default theme when left out. |
 | `Stylesheets` | list of text | `[Default]` | The Name of a stylesheet or a list of them, lowest priority first. Left out, it is [Default], the shipped stylesheet; write [] for none (the text field and the list then have the engine's black text). |
-| `Follow_Desktop` | true or false | `true` | Follows the desktop's colour scheme, accent, contrast and reduced-motion settings. |
+| `Follow_Desktop` | true or false | `true` | Follows the desktop's color scheme, accent, contrast and reduced-motion settings. |
 | `Density` | `DEFAULT` `COMPACT` `DENSE` | `COMPACT` | The density level of the shell's own sizes: DEFAULT (40 px controls), COMPACT (32 px, the default) or DENSE (28 px). A surface can set its own with Density. See Spacing and Density. |
-| `Scheme` | `DEFAULT` `LIGHT` `DARK` | `DEFAULT` | The colour scheme: DEFAULT follows the desktop (the Settings portal), LIGHT or DARK always uses that one and ignores a change of the desktop's. |
+| `Scheme` | `DEFAULT` `LIGHT` `DARK` | `DEFAULT` | The color scheme: DEFAULT follows the desktop (the Settings portal), LIGHT or DARK always uses that one and ignores a change of the desktop's. |
 
 <!-- END generated: settings:Appearance -->
 
@@ -226,7 +226,7 @@ Switches for finding a fault, and a few choices that were left open so they coul
 <!-- END generated: settings:Debug -->
 
 * `Panel_Hide`: `KEEP` leaves a hidden Panel's window mapped and draws nothing, so it keeps its state; `CLOSE` destroys the window and makes a new one when it is shown.
-* `Frame_Join` and `Frame_Blend` choose how a melded Panel's join with the Frame, and the Frame's ring, are drawn. `Frame_Blend: LINEAR` (the default) draws the ring in one shader that blends in linear light, so a light border is as wide on a curve as on a straight; the shell falls back to drawing with paths, with one warning saying why, for a Frame the shader cannot draw (a translucent colour, an `Opacity` below 1, a Panel with `FADE`, more than eight melded bodies). `SRGB` draws paths throughout.
+* `Frame_Join` and `Frame_Blend` choose how a melded Panel's join with the Frame, and the Frame's ring, are drawn. `Frame_Blend: LINEAR` (the default) draws the ring in one shader that blends in linear light, so a light border is as wide on a curve as on a straight; the shell falls back to drawing with paths, with one warning saying why, for a Frame the shader cannot draw (a translucent color, an `Opacity` below 1, a Panel with `FADE`, more than eight melded bodies). `SRGB` draws paths throughout.
 * `Mode_Keyboard` is the keyboard mode the surface in shortcut mode asks the compositor for: `EXCLUSIVE` (the default; on Wayland a layer surface cannot take the keyboard without a click or an exclusive request) or `ON_DEMAND`, for a compositor that hands focus over after a global key. On KWin `EXCLUSIVE` works (a surface written `ON_DEMAND` goes through `NONE` first, which is what makes KWin give it the keyboard); `ON_DEMAND` there never takes the keyboard from an application, so leave the default unless the compositor needs the other.
 
 * `User_Modules_In_Process` (default `false`): your own modules' Python (a module file in your configuration folder, not one that ships with the shell) runs in a process of its own, so a module that hangs or crashes does not freeze the bars ([The configuration folder](configuration-folder.md#trust-and-security)). `true` keeps it in the shell's own process, as before: for a module that needs `Event.stop()`, or to find out whether the process is the cause of a problem. A restart applies it.

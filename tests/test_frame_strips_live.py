@@ -81,7 +81,7 @@ def test_a_module_in_a_strip_runs_and_its_text_is_drawn(
         while time.monotonic() < deadline and not found:
             time.sleep(0.3)
             shot = screenshot(private_sway)
-            # the Clock's text is drawn light on the blue band: some pixel is not the band colour
+            # the Clock's text is drawn light on the blue band: some pixel is not the band color
             found = any(pixel(shot, x, y) != BLUE for x in range(0, 200) for y in range(2, 26))
         assert found, "the Clock drew nothing in the strip"
         text = "".join(shell.seen)

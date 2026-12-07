@@ -1,8 +1,8 @@
 """Read a theme and a stylesheet (Style Schema > Theme Tokens and Stylesheet Selectors).
 
 A theme file holds token groups; each token keeps its written value and is read by the key that
-refers to it (``$color.surface`` in a ``Foreground`` is read as a colour). Values are checked here
-by their group, so a bad colour in a theme is reported at the theme's own line. A stylesheet holds
+refers to it (``$color.surface`` in a ``Foreground`` is read as a color). Values are checked here
+by their group, so a bad color in a theme is reported at the theme's own line. A stylesheet holds
 ``Rule`` blocks; a selector is a type name, a ``.class`` or a ``#name``. Selectors with a state
 (``:hovered``) or a part (``::track``) are read and skipped with a warning: they need the events
 layer.
@@ -36,7 +36,7 @@ SYSTEM_FONT = "type.system.font_family"  # the desktop's UI font family (Portals
 # the family tre's bundled font has and text uses when no ``Font_Family`` is set (the shell ships
 # no font of its own): what ``type.system.font_family`` holds while the desktop names none
 DEFAULT_FONT = "Roboto"
-DESKTOP = "DESKTOP"  # ``Accent: DESKTOP`` asks for the desktop's accent colour
+DESKTOP = "DESKTOP"  # ``Accent: DESKTOP`` asks for the desktop's accent color
 
 # the kind a token's written value is checked as, by its place in the theme
 _TYPE_LEAF = {
@@ -211,7 +211,7 @@ def _effective(theme: ThemeDef, appearance: Appearance) -> dict[str, Token]:
         and isinstance(accent.value, tess_dl.Word)
         and accent.value.text == DESKTOP
     ):
-        # ``Accent: DESKTOP`` follows the desktop; with no desktop accent it is the primary colour
+        # ``Accent: DESKTOP`` follows the desktop; with no desktop accent it is the primary color
         if appearance.accent is not None:
             r, g, b = appearance.accent
             written: tess_dl.Value = tess_dl.String(f"#{r:02x}{g:02x}{b:02x}", "")

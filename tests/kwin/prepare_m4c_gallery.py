@@ -7,7 +7,7 @@ every M4c widget in each state it has: Button (text, icon and text, icon at the 
 disabled), Toggle and Checkbox (off, on, disabled off, disabled on), Slider (horizontal, stepped,
 disabled, vertical), a List with a selected entry, and a Menu opened from a Button with a
 separator, a disabled item, an item that reads ``caller.data`` and two levels of submenu. A ``Probe``
-test module prints the last event the widgets raised. Colours are theme tokens (the Default
+test module prints the last event the widgets raised. Colors are theme tokens (the Default
 stylesheet), so the gallery follows Plasma's light and dark. The state directory is
 ``/tmp/tess-kwin-m4c-widgets/state``, never the real one.
 """
@@ -261,13 +261,13 @@ BODY = (
 )
 
 CHECKLIST = """M4c interactive widgets gallery: one look each.  Start it with /tmp/tess-kwin-m4c-widgets/run.sh.
-Do these in light and in dark (Plasma's colour scheme; every colour is a theme token). Two Panels:
+Do these in light and in dark (Plasma's color scheme; every color is a theme token). Two Panels:
 "M4c controls" at the left, "M4c list and menu" to its right.  The last line of the Probe says what
 each widget raised.
 
  1  Button: "Save"; "Open" with a house icon before the text; "Next" with a chevron after the text;
     an icon-only account button; a faint "Off". Point at "Save": its border turns blue; hold the
-    button on it: the fill is greyer and the border stays blue; release: the Probe says
+    button on it: the fill is grayer and the border stays blue; release: the Probe says
     "Save clicked". Press on "Save", move out and release outside: no click is reported. The faint
     "Off" does nothing when pressed.
  2  Toggle: four switches, off, on (blue track, thumb at the right), faint off, faint on. Click the
@@ -285,8 +285,8 @@ each widget raised.
     pointer well outside the slider (above it, below it, outside the Panel): that line still comes,
     once. A click on the track gives one "Volume: ..." line and then one "released" line; a click on
     the handle without moving gives only the "released" line, with the same two values.
-    The handle shows a grey ring when pointed at and a thicker white ring while pressed. The third
-    is faint with a grey handle and does not react.
+    The handle shows a gray ring when pointed at and a thicker white ring while pressed. The third
+    is faint with a gray handle and does not react.
  5  Vertical sliders: the first is at 40 (the fill is from the bottom); dragging up raises it to 100
     at the top. The second is faint.
  6  List: ten entries in a 150 px box, "Entry number 2" outlined in blue (selected). Turn the

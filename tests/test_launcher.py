@@ -637,7 +637,7 @@ def test_the_keyboard_selection_scrolls_into_view_in_a_list_taller_than_the_box(
 def test_the_cut_name_tooltip_shows_the_whole_text_in_a_colour_that_reads_on_its_card(
     tmp_path: Path,
 ) -> None:
-    """The first version opened a card whose text had the surface's light colour on the plain
+    """The first version opened a card whose text had the surface's light color on the plain
     tooltip's light card: blank to the eye (owner's KWin check 4)."""
     long_name = "An application whose name is far too long to fit the width of a launcher row " * 2
     with launcher_desk(tmp_path, {long_name: {"Exec": "fake-app", "Comment": "some comment"}}) as d:

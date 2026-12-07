@@ -1,5 +1,5 @@
 """A new desktop look (light or dark) reaches everything a peek draws: the Frame's fill and border,
-a melded Panel's content and text, a strip's content, and the handles (their colour comes from the
+a melded Panel's content and text, a strip's content, and the handles (their color comes from the
 Frame's inner border). Headless; the test theme's Surface and On_Surface change with the mode."""
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ def test_a_new_desktop_look_repaints_the_frame_the_panel_the_strip_and_the_handl
 
 
 def test_a_look_that_arrives_during_a_slide_settles_it_in_the_new_colours() -> None:
-    """A join in flight holds the old colours, so the slide ends at once and the ring draws it."""
+    """A join in flight holds the old colors, so the slide ends at once and the ring draws it."""
     m = themed()
     act(m, "Show")
     advance(m, 100)
@@ -118,7 +118,7 @@ def test_the_pixels_of_the_band_the_tab_and_the_body_follow_a_new_look() -> None
 def test_a_button_in_an_open_body_runs_its_action_and_does_not_toggle_the_peek(
     trigger: str,
 ) -> None:
-    """The KWin demo's bodies (``prepare_m3c_strips.body``): a labelled FlexBox with an On_Click
+    """The KWin demo's bodies (``prepare_m3c_strips.body``): a labeled FlexBox with an On_Click
     that Toggles another Panel. Its click reaches it, not the peek's own trigger."""
     from tests.kwin.prepare_m3c_strips import body
     from tests.test_frame_peek import point

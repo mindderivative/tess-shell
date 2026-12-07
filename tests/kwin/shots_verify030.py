@@ -3,7 +3,7 @@
 ``python -m tests.kwin.shots_verify030 KIT_DIR`` starts the kit's configs on a PRIVATE headless
 sway (1920x1080, software rendering) and writes ``KIT_DIR/expected/*.png`` with ``grim``. It is
 what the shell draws on a test compositor: on KWin the fonts and shadows differ a little, so the
-pictures show WHAT to look for (layout, state, colour), not pixels. Pointer and key states are
+pictures show WHAT to look for (layout, state, color), not pixels. Pointer and key states are
 reached by ``swaymsg`` and ``wtype``; the places to point at come from the preview model's
 measured layout (``tess_shell.preview``), not from guesses. Nothing real is touched."""
 

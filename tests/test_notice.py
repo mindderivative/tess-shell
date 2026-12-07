@@ -1,13 +1,13 @@
 """The NOTICE file lists every third-party asset and dependency, and the built package carries it.
 
-NOTICE is written by hand (a licence is read by a person), so these tests make it complete by
+NOTICE is written by hand (a license is read by a person), so these tests make it complete by
 construction of a check, from the three places a new third-party thing can come in:
 
-- a file in the package that is not source code (an icon, an image, a font, a licence text) must be
+- a file in the package that is not source code (an icon, an image, a font, a license text) must be
   named in NOTICE by its path;
 - a runtime dependency, direct (pyproject.toml) or transitive (the installed metadata of the
   dependency closure), must have an entry in NOTICE section 3 with its version range and the
-  licence its installed release declares, and a native library a dependency's wheel bundles
+  license its installed release declares, and a native library a dependency's wheel bundles
   (``*.libs/``) must be named;
 - the built wheel carries NOTICE in ``dist-info/licenses`` and the sdist at its root.
 
@@ -39,7 +39,7 @@ PACKAGE = REPO / "src" / "tess_shell"
 NOTICE = REPO / "NOTICE"
 
 # What this project writes itself and ships as source: everything else in the package is an asset
-# (or the licence text of one) and NOTICE has to name it.
+# (or the license text of one) and NOTICE has to name it.
 SOURCE_SUFFIXES = {".py", ".tdl", ".js", ".desktop", ".service"}
 SOURCE_FILES = {"py.typed", "kwin/TesseraeShell/metadata.json"}
 
@@ -130,7 +130,7 @@ def runtime_closure() -> tuple[dict[str, md.Distribution], list[str]]:
 
 
 def declared_license(dist: md.Distribution) -> str | None:
-    """The licence an installed release declares: ``License-Expression``, a short ``License``
+    """The license an installed release declares: ``License-Expression``, a short ``License``
     field, or the "License ::" classifier (without its trailing " License")."""
     meta = dist.metadata
     expression = meta.get("License-Expression")
@@ -162,7 +162,7 @@ def test_every_asset_file_of_the_package_is_named_in_notice() -> None:
     assets = asset_files(package_files())
     assert "shipped/Icons/mdi.json" in assets  # the walk finds the set it exists for
     missing = [path for path in assets if path not in text]
-    assert not missing, f"not named in NOTICE section 1 (with licence and source): {missing}"
+    assert not missing, f"not named in NOTICE section 1 (with license and source): {missing}"
 
 
 def test_every_asset_path_notice_names_exists() -> None:
@@ -207,15 +207,15 @@ def test_an_entry_names_the_licence_the_installed_release_declares() -> None:
     for name, dist in closure.items():
         licence = declared_license(dist)
         assert licence is not None, (
-            f"{name} declares no licence: say so in NOTICE, extend this test"
+            f"{name} declares no license: say so in NOTICE, extend this test"
         )
         if name not in entry:
             continue  # test_every_runtime_dependency_has_an_entry_in_notice reports it
-        # the entry reads "name range: LICENCE. url"; the licence must follow the colon, so the
+        # the entry reads "name range: LICENSE. url"; the license must follow the colon, so the
         # same word elsewhere in the entry's prose does not count
         if not re.search(rf": {re.escape(licence)}(?![\w-])", entry[name]):
             wrong.append(f"{name} {dist.version} declares {licence!r}")
-    assert not wrong, f"NOTICE section 3 does not carry the declared licence of: {wrong}"
+    assert not wrong, f"NOTICE section 3 does not carry the declared license of: {wrong}"
 
 
 def test_every_entry_carries_a_project_url_from_the_metadata() -> None:

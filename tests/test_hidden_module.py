@@ -1,5 +1,5 @@
 """A hidden module takes no space in the Bar: its root is ``Visible: false``, which tre leaves out
-of the layout, so the Spacing between its neighbours is the gap of the two and no more (Battery
+of the layout, so the Spacing between its neighbors is the gap of the two and no more (Battery
 Module and Workspaces Module > Hiding). Measured on the nodes' layout rectangles, headless."""
 
 from __future__ import annotations

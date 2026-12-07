@@ -41,8 +41,8 @@ def test_an_imported_file_outside_the_trees_is_noticed_only_once_it_is_named(
         top.write_text("y")
         assert rig.saw() and rig.calls == [{top}]
         other.write_text("x")
-        assert not rig.saw(0.5)  # a neighbour that nothing imports stays quiet
-        # a later reload imports the neighbour too: both are noticed now
+        assert not rig.saw(0.5)  # a neighbor that nothing imports stays quiet
+        # a later reload imports the neighbor too: both are noticed now
         rig.watcher.watch_files(by_directory([other]))
         other.write_text("y")
         assert rig.saw()

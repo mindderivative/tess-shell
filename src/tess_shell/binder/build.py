@@ -303,7 +303,7 @@ class Wire:
     ) -> None:
         """The node's ``Enabled`` and that of the blocks above it, as they are now. A node that
         becomes blocked while the pointer is on it is cleared at once (its stored pre-state values
-        come back) and its ``leave`` and ``up`` hooks run, so a pending tooltip is cancelled.
+        come back) and its ``leave`` and ``up`` hooks run, so a pending tooltip is canceled.
         Becoming enabled again changes nothing but the look: the state is taken up again with the
         next pointer event (tre sends no event for a pointer that is already there)."""
         was = self.blocked
@@ -456,7 +456,7 @@ class Wire:
             out.update(self.states.get("pressed", {}))
         if self.focused and not self.blocked:  # a disabled block shows no ring
             out.update(self.states.get("focused", {}))
-        if self.invalid:  # over hovered and focused: an invalid field stays in the error colour
+        if self.invalid:  # over hovered and focused: an invalid field stays in the error color
             out.update(self.states.get("invalid", {}))
         if self.disabled or (self.part and self.inherited):
             out.update(self.states.get("disabled", {}))

@@ -3,7 +3,7 @@ pytest).
 
 Run from the repo root: ``uv run python tests/kwin/prepare_m5b_gallery.py``. It writes a scratch
 config and scripts under ``/tmp/tess-kwin-m5b`` and starts nothing. The Bar shows two Workspaces
-(names and numbers), two Batteries (with and without the number) and the Clock, all coloured by theme
+(names and numbers), two Batteries (with and without the number) and the Clock, all colored by theme
 tokens, so it follows Plasma's light and dark.
 
 * ``run.sh``: the shell on your real session bus and real system bus. Workspaces reads KWin; **a
@@ -75,7 +75,7 @@ Shell {
 """
 
 CHECKLIST = """M5b Battery and Workspaces: one list, every line to run.  Do it in light and in dark
-(Plasma's colour scheme; every colour is a theme token).  The Bar shows, from the left: Workspaces
+(Plasma's color scheme; every color is a theme token).  The Bar shows, from the left: Workspaces
 with names, Workspaces with numbers, then at the right Battery with the number, Battery with the
 icon only, and the Clock.
 
@@ -88,9 +88,9 @@ real virtual desktop.
     The log has no WARNING or ERROR line about the Battery or UPower
     (`grep -E "WARNING|ERROR"` on the shell's output; the `dbus: org.freedesktop.UPower.PowerProfiles`
     line, if you see it, is DEBUG).
- 2  Workspaces with names: one button per virtual desktop, in KWin's order, labelled with each
-    desktop's name; the current desktop's button is raised and outlined in the primary colour.
- 3  Workspaces with numbers: the same buttons labelled 1, 2, 3 ...; the same one is marked.
+ 2  Workspaces with names: one button per virtual desktop, in KWin's order, labeled with each
+    desktop's name; the current desktop's button is raised and outlined in the primary color.
+ 3  Workspaces with numbers: the same buttons labeled 1, 2, 3 ...; the same one is marked.
  4  Switch desktop with the keyboard (Ctrl+F2 or your shortcut) and with Plasma's pager: the mark
     moves to the new desktop in both rows within a frame, the old one loses it.  No flicker of the
     other buttons.
@@ -122,14 +122,14 @@ Workspaces still read your real KWin (the same reads as part 1; do not click for
 13  `battery-set.sh 100 full`: the plain full battery, the tooltip "100 %, fully charged".
 14  `battery-set.sh 55 discharging`: the 50 % icon and "55 %".  `battery-set.sh 24 discharging`:
     the 20 % icon.  `battery-set.sh 9 discharging`: the alert icon (an exclamation mark).
-15  `battery-set.sh 15 discharging low`: the number is the theme's warning colour (amber) and the
+15  `battery-set.sh 15 discharging low`: the number is the theme's warning color (amber) and the
     icon is amber, and a round amber dot sits right of the battery drawing (the dot is part of the
     icon's own picture); the icon-only Battery shows the amber icon with the dot too, and its
     tooltip still opens when you point at it.  (If the icon is missing here: run the probe
     /tmp/tess-kwin-m5b-dot/run.sh and report which letters lose the icon.)
-16  `battery-set.sh 5 discharging critical`: the number, the icon and the dot are the error colour
+16  `battery-set.sh 5 discharging critical`: the number, the icon and the dot are the error color
     (red-ish); the icon is the alert one.  `battery-set.sh 15 discharging low` again: back to amber.
-    `battery-set.sh 60 discharging`: no dot, normal colour, the icon is drawn.
+    `battery-set.sh 60 discharging`: no dot, normal color, the icon is drawn.
 17  `battery-set.sh 0 empty`: the outlined alert battery, "0 %, empty".
 18  `battery-set.sh 0 unknown absent`: both Batteries vanish with no placeholder and no gap (as in
     line 1; the Clock moves right by the Batteries' width and the Spacing beside them).  `battery-set.sh 64 discharging present`: they come back.

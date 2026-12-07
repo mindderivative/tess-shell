@@ -182,7 +182,7 @@ def test_a_middle_press_and_release_on_the_block_is_a_middle_click_with_the_posi
     raw = seen[0][2]
     assert raw.button == "middle"  # type: ignore[attr-defined]
     box = view.nodes["A"]
-    centre = tuple(  # the pointer is at the block's centre
+    centre = tuple(  # the pointer is at the block's center
         float(box.get(a)) + float(box.get(b)) / 2
         for a, b in (("layout_x", "layout_width"), ("layout_y", "layout_height"))
     )

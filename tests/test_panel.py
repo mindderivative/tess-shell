@@ -104,7 +104,7 @@ def test_the_defaults_are_the_top_layer_no_keyboard_whole_surface_shown() -> Non
             "not-built",
             "rect",
         ),
-        ("Panel { Name: P, Width: 10, Height: 10, Colour: 1 }", "unknown-key", "Panel"),
+        ("Panel { Name: P, Width: 10, Height: 10, Color: 1 }", "unknown-key", "Panel"),
         ("Panel { Name: P, Width: 10, Height: 10, Hide_Aftr: 5 }", "unknown-key", "Hide_After"),
     ],
 )

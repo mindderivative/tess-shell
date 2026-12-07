@@ -198,7 +198,7 @@ def test_a_rebuild_that_changes_the_base_under_a_state_does_not_show_through() -
     window.simulate("pointer_enter", node=view.nodes["B"])
     fresh = Color(5, 5, 5, 255)
     view.rebuild([button({"Background": HOVER}, base={"Background": fresh})])
-    assert shown(view) == rgba(HOVER)  # the state still holds the colour
+    assert shown(view) == rgba(HOVER)  # the state still holds the color
     window.simulate("pointer_leave")
     assert shown(view) == rgba(fresh)  # and the node ends on the new base
 

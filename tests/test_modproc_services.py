@@ -521,7 +521,7 @@ class Tk(Module):
     shell.rig.pump(lambda: not shell.rig.ticks._subs)
     time.sleep(1.3)
     shell.rig.pump(lambda: True)
-    assert shell.rig.value("Tk@u1", "ticks") == 2, "a cancelled subscription ticks no more"
+    assert shell.rig.value("Tk@u1", "ticks") == 2, "a canceled subscription ticks no more"
     with pytest.raises(ValueError, match="'second' or 'minute'"):
         shell.rig.host.loaded["Tk"].ctx.on_tick("hour", lambda: None)
 

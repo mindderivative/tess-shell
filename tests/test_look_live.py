@@ -141,7 +141,7 @@ def test_the_shadow_margin_takes_no_pointer_input_and_a_removed_shadow_gives_it_
 
 
 def hoverable(appearance: Appearance) -> SurfaceManager:
-    """A Bar with a FlexBox named Btn; the sheet gives it a hovered and a pressed colour."""
+    """A Bar with a FlexBox named Btn; the sheet gives it a hovered and a pressed color."""
     doc = tess_dl.parse(THEME, path="T_Theme.tdl").document
     assert doc is not None
     theme, _ = read_theme(doc, "T_Theme.tdl")

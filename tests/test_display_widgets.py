@@ -44,7 +44,7 @@ def test_progressbar_follows_its_value_with_role_and_range() -> None:
         assert root.get("role") == "progressbar" and root.get("label") == "Upload"
         assert (root.get("value"), root.get("value_min"), root.get("value_max")) == (25, 0, 50)
         assert w.of_use("ProgressBar", "Fill").get("width") == "50%"
-        # the parts take the Default stylesheet's colours
+        # the parts take the Default stylesheet's colors
         assert w.of_use("ProgressBar", "Fill").get("fill") == (91, 151, 201, 255)
 
 

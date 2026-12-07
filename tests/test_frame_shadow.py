@@ -37,7 +37,7 @@ def test_the_spread_grows_the_ring_and_a_shadow_never_covers_the_ring_itself() -
     i = 10
     assert b[i][3] > a[i][3]
     ring = pixel(snap(started(FRAME % spread)), 5, 150)
-    assert ring[:3] == (0x1E, 0x1E, 0x2E) and ring[3] == 255  # the band keeps its own colour
+    assert ring[:3] == (0x1E, 0x1E, 0x2E) and ring[3] == 255  # the band keeps its own color
 
 
 def test_an_elevation_percentage_scales_the_themes_maximum() -> None:

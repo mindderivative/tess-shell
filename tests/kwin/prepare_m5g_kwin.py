@@ -5,7 +5,7 @@ and starts nothing. Then ``/tmp/tess-kwin-m5g/run-all.sh`` runs every step that 
 a PRIVATE KWin (its own kwinrc, kwinrulesrc and script folder) inside a private ``dbus-run-session``
 (``tests/kitlib.py``) and writes ``results.txt``: the names the code could only confirm from KWin's
 files (``/Scripting``), the shell's script loaded in mode R with a window list that follows open,
-retitle, activate, minimise, un-minimise, close and fullscreen of a client window, ``KWin { Script:
+retitle, activate, minimize, un-minimize, close and fullscreen of a client window, ``KWin { Script:
 OFF }``, the ``kwin script`` and ``kwin rule`` commands, and an answer to whether the layer rule
 applies to a layer-shell surface. The suite never loads anything into a real KWin and neither does
 this kit; ``checklist.txt`` holds only what a session cannot do.
@@ -181,7 +181,7 @@ def steps() -> list[Step]:
             "a click on a task button reacts in under 100 ms; middle click closes; the wheel cycles",
             kind="manual",
             reason=(
-                "a person's click and eye: the actions themselves (activate, minimise, close, cycle) "
+                "a person's click and eye: the actions themselves (activate, minimize, close, cycle) "
                 "run in step 3 through `tesserae-shell call Tasks ...`, but the pointer route from a "
                 "button to the action and the felt latency need a real pointer on your real bar; "
                 "[not converted: the private KWin's fake input could click a button once its "

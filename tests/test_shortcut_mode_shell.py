@@ -705,7 +705,7 @@ def test_coming_back_to_a_surface_shows_the_ring_on_its_first_control_and_never_
 def test_tab_in_the_mode_moves_the_surface_and_does_not_also_move_focus_inside_the_old_one(
     rig: Make,
 ) -> None:
-    """Run 2: the key the mode uses still ran tre's own Tab traversal (it cannot be cancelled from a
+    """Run 2: the key the mode uses still ran tre's own Tab traversal (it cannot be canceled from a
     listener), so the next control of the surface the keyboard was leaving got the focus ring for
     a moment: the ring of the surface that is left is hidden at once."""
     r = rig()

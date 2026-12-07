@@ -12,7 +12,7 @@ surface and two actions that share a key are found at load, before anything is r
   matches none is a warning naming the nearest, and the action is not declared.
 * A surface's own key and a ``Shortcuts`` entry for the same action: the entry wins, with one
   warning.
-* Two actions with the same key (after normalisation: any case, order or alias): one warning naming
+* Two actions with the same key (after normalization: any case, order or alias): one warning naming
   both with ``file:line:column``; the shell starts, and neither gets the key (it stays declared
   with no key, so the user can pick one in System Settings).
 

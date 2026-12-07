@@ -2,7 +2,7 @@
 (Panel > Position and Attachment).
 
 Pure functions over :mod:`tess_shell.binder.model`. A Panel is anchored (to an edge or a corner,
-placed by ``Inset``) or floating (no anchor: the compositor centres it). A shadow makes the
+placed by ``Inset``) or floating (no anchor: the compositor centers it). A shadow makes the
 surface larger than the body by a transparent margin (ADR-0010): the body keeps the place the
 ``Inset`` gives it, so each anchored side's margin shrinks by the bleed there.
 """
@@ -140,7 +140,7 @@ def panel_geometry(
                 body[side] = (
                     want[side]
                     if low in anchors or high in anchors
-                    else max(want[low], want[high])  # centred: the same margin both sides
+                    else max(want[low], want[high])  # centerd: the same margin both sides
                 )
                 if side in anchors:
                     margin[side] = round(inset[side]) - body[side]
@@ -163,7 +163,7 @@ def panel_geometry(
         elif low in anchors or high in anchors:
             body[low], body[high] = want[low], want[high]
             size.append(round(length) + want[low] + want[high])
-        else:  # centred by the compositor: the same margin both sides keeps it centred
+        else:  # centerd by the compositor: the same margin both sides keeps it centerd
             both = max(want[low], want[high])
             body[low] = body[high] = both
             size.append(round(length) + 2 * both)

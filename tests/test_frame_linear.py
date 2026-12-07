@@ -121,7 +121,7 @@ ARC = math.pi / 2 * 16  # the length of that corner's outer edge, in px
 def test_the_borders_outer_edge_loses_no_brightness_on_a_curve_where_the_paths_lose_it(
     scale: float,
 ) -> None:
-    """Over a desktop that is the border's own colour the border's inner edge cannot show, so the
+    """Over a desktop that is the border's own color the border's inner edge cannot show, so the
     corner's brightness (the sum of linear light over the corner square, in px^2) is the exact
     area of the lit disc less what the fill/border edge loses; divided by the edge's length that
     is the width the edge lost, in px: a few hundredths for the shader, more than a tenth for tre's
@@ -218,7 +218,7 @@ BARE = 'Frame { Name: F, Thickness: 12, Style { Background: "#336699" } }'
 def test_at_rest_the_ring_is_the_path_ring_everywhere_but_at_the_curves(
     frame: str, curved: bool, scale: float
 ) -> None:
-    """Colours, positions, margins, thicknesses and seams: every pixel that is not within 3 px of
+    """Colors, positions, margins, thicknesses and seams: every pixel that is not within 3 px of
     a rounded corner is the one the paths draw (to 3 levels; the edges of a straight run on the
     pixel grid are whole pixels)."""
     paths, shader = started(frame, blend="SRGB"), started(frame, blend="LINEAR")
@@ -284,8 +284,8 @@ def advance(manager: SurfaceManager, ms: int) -> None:
 
 
 def differing(a: tuple[bytes, int, int], b: tuple[bytes, int, int], levels: int = 60) -> int:
-    """How many pixels differ by more than ``levels`` over a grey desktop (a nearly transparent
-    pixel has a colour that does not show)."""
+    """How many pixels differ by more than ``levels`` over a gray desktop (a nearly transparent
+    pixel has a color that does not show)."""
     count = 0
     for i in range(0, len(a[0]), 4):
         wa, wb = a[0][i + 3] / 255, b[0][i + 3] / 255
@@ -728,13 +728,13 @@ FALLBACKS = {
         RING.replace('"#0000ff"', '"#0000ff80"'),
         tab(),
         "PARAM",
-        "its Background colour is translucent",
+        "its Background color is translucent",
     ),
     "a translucent border": (
         RING.replace('"#00ff00"', '"#00ff0080"'),
         tab(),
         "PARAM",
-        "its Inner_Border colour is translucent",
+        "its Inner_Border color is translucent",
     ),
     "an Opacity below 1": (
         RING.replace(

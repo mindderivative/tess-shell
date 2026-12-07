@@ -22,7 +22,7 @@ The shell uses, in this order:
   Shells/             *_Shell.tdl       what is on the screen: Monitors, Bars, Panels, ...
   Modules/            *_Module.tdl      your own modules (a layout, with a .py beside it)
   Styles/             *_Style.tdl       style files that a module of yours names
-  Themes/             *_Theme.tdl       colours, type and other tokens
+  Themes/             *_Theme.tdl       colors, type and other tokens
   Stylesheets/        *_Stylesheet.tdl  rules that give blocks their look
   Icons/              *.json            icon sets of your own
 ```
@@ -30,7 +30,7 @@ The shell uses, in this order:
 How the shell finds a file:
 
 * **By its ending.** A file in `Shells/` is a shell file only if its name ends in `_Shell.tdl`; the other folders work the same way with their own ending. Other files (`notes.tdl`, `Main_Shell.tdl.bak`, an editor's `~` and `.swp` files, anything that starts with a dot) are ignored. Sub-folders are searched too, except `schemas`, `logs` and `backups` and any folder that starts with a dot.
-* **The shell's own files come last.** The shell ships its modules (the ones in [Modules](modules.md)), a `Default` theme, a `Default` stylesheet and the `mdi` icon set. A file of yours with the same name overrides the shipped one; this is how you change a module's look or behaviour. Two files of your own with the same `Name` in their metadata are an error (`name-duplicate`).
+* **The shell's own files come last.** The shell ships its modules (the ones in [Modules](modules.md)), a `Default` theme, a `Default` stylesheet and the `mdi` icon set. A file of yours with the same name overrides the shipped one; this is how you change a module's look or behavior. Two files of your own with the same `Name` in their metadata are an error (`name-duplicate`).
 * **The main shell.** The shell that is shown is the file named by `Main_Shell` in [`settings.tdl`](settings.md); it is `Main_Shell.tdl` if you write nothing. Every other `*_Shell.tdl` is still checked, but not shown.
 * **More folders.** `Directories { Shells: ..., Modules: ... }` in `settings.tdl` adds folders to search for each kind of file (an absolute path or one starting with `~`, which must exist); the folder in the configuration folder is always searched as well.
 
@@ -59,7 +59,7 @@ A `#` starts a comment that runs to the end of the line.
 
 ## Identifiers and backups
 
-The first time the shell registers one of your shell files or module files, it adds a `UID:` line to the file's metadata block. The line holds a unique identifier that the shell uses to recognise the file after you rename or move things. It changes nothing else in the file, byte for byte, and it never touches the files the shell ships. Themes, stylesheets and `settings.tdl` get none.
+The first time the shell registers one of your shell files or module files, it adds a `UID:` line to the file's metadata block. The line holds a unique identifier that the shell uses to recognize the file after you rename or move things. It changes nothing else in the file, byte for byte, and it never touches the files the shell ships. Themes, stylesheets and `settings.tdl` get none.
 
 Before the shell edits a file it copies it to its state folder, `$XDG_STATE_HOME/tesserae-shell/backups` (`~/.local/state/tesserae-shell/backups` by default), as `<path inside the configuration folder>.<YYYYMMDDTHHMMSS>`. The backup is outside your configuration folder on purpose, so it is never read as a shell file. If the write fails (a read-only file, say) the shell logs a `uid-write` warning, keeps the identifier in `registry.json` and leaves your file as it was. The shell's own write does not cause a reload.
 
@@ -69,7 +69,7 @@ The state folder also holds `launcher-counts.json`, how many times you started e
 
 ## A configuration folder with a module of your own
 
-The shell finds a module in `Modules/` by its `Name`, and a shell file uses it like a shipped one. A module is a layout in a `_Module.tdl` file and, if it has any behaviour, a Python file of the same name beside it. This one greets you by the time of day:
+The shell finds a module in `Modules/` by its `Name`, and a shell file uses it like a shipped one. A module is a layout in a `_Module.tdl` file and, if it has any behavior, a Python file of the same name beside it. This one greets you by the time of day:
 
 <!-- BEGIN generated: example-set:02-config-folder/my-config -->
 File `settings.tdl`:

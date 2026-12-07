@@ -85,7 +85,7 @@ Shell {
 
 <!-- END generated: example-set:11-tutorial/step-1-bar -->
 
-`settings.tdl` names the `Default` stylesheet, which gives text and the shipped modules their look. `Shells/Main_Shell.tdl` is the file the shell looks for first. A `Monitor` with `Index: default` covers every monitor. Its `Bar` sits on the top edge, 32 pixels thick, and holds a `FlexBox` (a row) with an empty `Spacer` that pushes the `Clock` to the right. The Bar's background is `$color.surface`, a token of the theme and not a fixed colour; step 4 uses that.
+`settings.tdl` names the `Default` stylesheet, which gives text and the shipped modules their look. `Shells/Main_Shell.tdl` is the file the shell looks for first. A `Monitor` with `Index: default` covers every monitor. Its `Bar` sits on the top edge, 32 pixels thick, and holds a `FlexBox` (a row) with an empty `Spacer` that pushes the `Clock` to the right. The Bar's background is `$color.surface`, a token of the theme and not a fixed color; step 4 uses that.
 
 Run `check`, then `run`. You should see a 32-pixel strip along the top of each monitor with the time as `HH:MM` at the right, and your windows should start below it. Change `"%H:%M"` to `"%H:%M:%S"` and save: the clock changes without a restart.
 
@@ -288,7 +288,7 @@ The detail: [Surfaces: Popup](surfaces.md#popup), [Modules: Tray](modules.md#tra
 
 ## Step 4: a style of your own
 
-You will give the shell its own colours in a dark and a light look, and a rule that styles one block. Two files are new and two change:
+You will give the shell its own colors in a dark and a light look, and a rule that styles one block. Two files are new and two change:
 
 <!-- BEGIN generated: example-set:11-tutorial/step-4-style -->
 File `settings.tdl`:
@@ -393,7 +393,7 @@ TDL: 0.2
 Name: Mine
 ---
 # Only what differs from the Default theme. The base values are the dark look; Modes.Light
-# changes them when the desktop is in its light colour scheme.
+# changes them when the desktop is in its light color scheme.
 Theme {
     Color {
         Surface: "#14211f"
@@ -435,12 +435,12 @@ Stylesheet {
 
 What is new:
 
-* `Themes/Mine_Theme.tdl` holds only the tokens that differ from the `Default` theme; the rest come from there. The values at the top are the dark look, and `Modes { Light { ... } }` overrides them for the light colour scheme. `Accent: DESKTOP` makes the accent colour follow the desktop's.
+* `Themes/Mine_Theme.tdl` holds only the tokens that differ from the `Default` theme; the rest come from there. The values at the top are the dark look, and `Modes { Light { ... } }` overrides them for the light color scheme. `Accent: DESKTOP` makes the accent color follow the desktop's.
 * `Stylesheets/Mine_Stylesheet.tdl` has two rules for blocks with `Class: chip`, written from tokens (`$color.surface_raised`, `$shape.full`), so they follow the mode too.
 * `settings.tdl` names both: `Theme: Mine`, `Stylesheets: [Default, Mine]` (lowest priority first) and `Follow_Desktop: true`, so the shell follows the desktop live.
 * In the shell file the clock sits in a `FlexBox` with `Class: chip`. A class may go on a block or on a module call such as `Clock` (the module's root block takes it); here it goes on the box, so the chip is the box around the clock.
 
-You should see the Bar and the Panels in dark green with a mint primary colour, and the clock in a pill that fills with the primary colour under the pointer. Switch Plasma between its light and dark colour scheme and the shell follows without a restart. (Changing `Follow_Desktop` itself needs a restart.)
+You should see the Bar and the Panels in dark green with a mint primary color, and the clock in a pill that fills with the primary color under the pointer. Switch Plasma between its light and dark color scheme and the shell follows without a restart. (Changing `Follow_Desktop` itself needs a restart.)
 
 ![The shell after step 4: the styled bar with the clock in a pill](../img/styled.png)
 
@@ -611,7 +611,7 @@ TDL: 0.2
 Name: Mine
 ---
 # Only what differs from the Default theme. The base values are the dark look; Modes.Light
-# changes them when the desktop is in its light colour scheme.
+# changes them when the desktop is in its light color scheme.
 Theme {
     Color {
         Surface: "#14211f"

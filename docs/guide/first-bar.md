@@ -45,8 +45,8 @@ Line by line:
 * `Monitor { ... }` is one monitor's share of the shell. `Name: Main` is the block's own name (every `Monitor`, surface and named block has a unique `Name`). `Index: default` says "every monitor that no other `Monitor` block asks for": with only one `Monitor` block, every monitor gets a Bar. To pick monitors, see [Surfaces](surfaces.md#monitor).
 * `Children { ... }` holds what is on that monitor: Bars, Panels, Popups and Frames.
 * `Bar { ... }` is the Bar. `Name: Top_Bar` names it; `Edge: TOP` puts it along the top edge; `Width: EXPAND` makes it run edge to edge along that edge; `Height: 32` is its thickness in pixels.
-* `Style { Background: "#1b222b" }` gives it a background colour. A colour is a quoted `"#RRGGBB"` (also `#RRGGBBAA`, `#RGB` and `#RGBA`) or `rgba(r g b a)`.
-* `Children { Text { ... } }` is what is inside the Bar. `Text { Text: "Hello, shell" }` is a line of text; `Foreground` is its colour and `Margin: [12, 8, 0, 0]` moves it 12 pixels from the left and 8 from the top (a list of four is left, top, right, bottom).
+* `Style { Background: "#1b222b" }` gives it a background color. A color is a quoted `"#RRGGBB"` (also `#RRGGBBAA`, `#RGB` and `#RGBA`) or `rgba(r g b a)`.
+* `Children { Text { ... } }` is what is inside the Bar. `Text { Text: "Hello, shell" }` is a line of text; `Foreground` is its color and `Margin: [12, 8, 0, 0]` moves it 12 pixels from the left and 8 from the top (a list of four is left, top, right, bottom).
 
 Before you start it, ask `check` (it needs no compositor):
 
@@ -122,11 +122,11 @@ Shell {
 
 What is new:
 
-* `Style { Background: $color.surface }`: `$color.surface` is a **token**, a named value from the theme. The Bar takes the theme's surface colour, so it follows light and dark mode with the desktop. [Styling and themes](styling.md) lists the tokens.
-* `FlexBox { ... }` lays its children out in a row (`Flex: HORIZONTAL`), centred vertically (`Align_Items: CENTER`), with 12 pixels of space at each end (`Padding: [12, 0, 12, 0]`). `Width: EXPAND` makes it as wide as the Bar.
+* `Style { Background: $color.surface }`: `$color.surface` is a **token**, a named value from the theme. The Bar takes the theme's surface color, so it follows light and dark mode with the desktop. [Styling and themes](styling.md) lists the tokens.
+* `FlexBox { ... }` lays its children out in a row (`Flex: HORIZONTAL`), centerd vertically (`Align_Items: CENTER`), with 12 pixels of space at each end (`Padding: [12, 0, 12, 0]`). `Width: EXPAND` makes it as wide as the Bar.
 * `Spacer { }` takes all the free space between the blocks around it, which pushes the clock to the right end.
 * `Clock { format: "%H:%M" }` is the module. `format` is a `strftime` pattern; the other [Clock parameters](modules.md#clock) are `locale`, `hour_cycle`, `timezone` and `tooltip_format`. The Clock shows the date as a tooltip when the pointer rests on it.
-* `settings.tdl` names the `Default` stylesheet. A stylesheet holds the rules that give blocks their colours and type; the shell's `Default` one gives text the theme's text colour and the standard modules their look. Name it in every configuration you write ([Settings](settings.md#appearance)).
+* `settings.tdl` names the `Default` stylesheet. A stylesheet holds the rules that give blocks their colors and type; the shell's `Default` one gives text the theme's text color and the standard modules their look. Name it in every configuration you write ([Settings](settings.md#appearance)).
 
 While the shell runs, change `Height: 32` to `Height: 40` or the `Background` and save: the Bar changes in place after a moment. If you make a mistake the shell keeps what it shows and prints the error.
 
@@ -144,7 +144,7 @@ A Bar (or a Panel, Popup or Frame strip) holds **blocks**. The shipped modules a
 | `ScrollBox` | A clipped viewport that scrolls its one content child. | `Transition`, `Duration`, `Easing`, `Opacity`, `Elevation`, `Shadows`, `Outline_Width`, `Outline_Offset`, `Outline_Color`, `Scrollbar_Width`, `Scrollbar_Hit_Width`, `Scrollbar_Margin`, `Scrollbar_Min_Length`, `Scrollbar_Gutter`, `Scrollbar_Radius`, `Scrollbar_Opacity`, `Scrollbar_Opacity_Hover`, `Scrollbar_Opacity_Drag`, `Scrollbar_Fill`, `Scrollbar_Fill_Hover`, `Scrollbar_Fill_Drag`, `Scrollbar_Track_Fill`, `Scroll_Wheel_Notch`, `Scroll_Key_Line`, `Scroll_Page_Fraction`, `Scrollbar_Show` |
 | `Spacer` | Takes the free space between its siblings in a flex container. | none |
 | `Terminal` | A terminal emulator running a shell in a grid of Cols by Rows cells. | none |
-| `SVG` | An SVG image from a file or an icon set; it takes the Foreground colour. | `Transition`, `Duration`, `Easing`, `Foreground`, `Opacity` |
+| `SVG` | An SVG image from a file or an icon set; it takes the Foreground color. | `Transition`, `Duration`, `Easing`, `Foreground`, `Opacity` |
 | `Bitmap` | A raster image from a file. | `Transition`, `Duration`, `Easing`, `Opacity` |
 | `Circle` | A filled circle sized by its Diameter. | `Transition`, `Duration`, `Easing`, `Fill`, `Border_Width`, `Border_Color`, `Margin`, `Opacity` |
 | `Ring` | A circle drawn as a border only; Border_Width is its thickness. | `Transition`, `Duration`, `Easing`, `Border_Width`, `Border_Color`, `Margin`, `Opacity` |

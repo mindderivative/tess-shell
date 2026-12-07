@@ -1,4 +1,4 @@
-"""A Panel's Animation, its own events and Movable (Panel > Behaviour), headless: tre's
+"""A Panel's Animation, its own events and Movable (Panel > Behavior), headless: tre's
 ``advance`` runs the engine's animations and timers without a compositor."""
 
 from __future__ import annotations
@@ -231,7 +231,7 @@ def test_a_floating_movable_panel_starts_centred_and_is_anchored_top_left() -> N
     floating = "Panel { Name: Widget, Width: 200, Height: 100, Movable: true }"
     s = surface(manager(panel=floating, hide_mode="KEEP"), "Widget")
     assert s.geometry.anchor == ("top", "left")
-    assert s.geometry.margin == (350, 0, 0, 400)  # centred on the 1000 x 800 output
+    assert s.geometry.margin == (350, 0, 0, 400)  # centerd on the 1000 x 800 output
 
 
 def test_the_end_of_a_drag_is_saved_as_an_inset_and_read_back_on_the_next_plan() -> None:

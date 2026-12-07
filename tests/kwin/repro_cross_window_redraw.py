@@ -4,7 +4,7 @@ Not collected by pytest; it uses only ``tess_re``. It needs a Wayland compositor
 (KWin, sway). Run ``python repro_cross_window_redraw.py``.
 
 It opens two layer surfaces: A, a bar, and B, a card. A timer of A changes B's card (its fill
-between two opaque colours) once every 1.5 s, six times with a plain ``set`` and then six times
+between two opaque colors) once every 1.5 s, six times with a plain ``set`` and then six times
 with a ``set`` followed by ``LoopHandle.call_soon(lambda: None)``. B's ``frame`` events are
 timestamped; at the end the script prints, for each change, the time to B's next frame.
 

@@ -7,12 +7,12 @@ A 2 px band (outer corner radius 16, inner 14: the shape of the Frame's inner bo
 is drawn on #1e1e2e. On the straight sides the band covers whole pixels. On the corner the
 band's edges cut pixels: the coverage tre computes is right (the sum of coverage across the band
 is 2.0 on both), but an edge pixel is the *sRGB-encoded* mix ``dark + a * (light - dark)``, which
-in linear light is much darker than ``a`` of the way to the light colour (a = 0.5 gives 0.31 of
+in linear light is much darker than ``a`` of the way to the light color (a = 0.5 gives 0.31 of
 the light). So the band's visible width, measured as the sum of linear-light brightness across
 it, is 2.00 on the straight and less on the curve (this script's ray at 45 degrees: 1.63 at
 scale 1.0, 1.84 at 1.5; the mean over the whole corner is 1.70 and 1.80): "the border looks
 thinner where it rounds". Wanted (a request, not a defect of the coverage): blend
-the anti-aliased edge in linear light, or an option for it (colours and the surface format are
+the anti-aliased edge in linear light, or an option for it (colors and the surface format are
 8-bit sRGB throughout, tre docs/design/gaps.md).
 """
 
@@ -86,7 +86,7 @@ def main() -> None:
         )
         rgba, width, _ = window.snapshot(scale=scale)
         side = across(rgba, width, scale, (11, 40), (1, 0))
-        # the 45 degree point of the corner whose centre is (26, 26): radius 15 from it
+        # the 45 degree point of the corner whose center is (26, 26): radius 15 from it
         c = 26 - 15 * math.sqrt(0.5)
         corner = across(rgba, width, scale, (c, c), (math.sqrt(0.5), math.sqrt(0.5)))
         print(

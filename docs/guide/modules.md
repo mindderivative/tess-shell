@@ -14,7 +14,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Applications](#applications) | The launcher: |
 | [Audio](#audio) | The default sound output: |
 | [Audio_Outputs](#audio_outputs) | The content of the Audio module's outputs Popup: |
-| [Badge](#badge) | A pill with a count, or a dot, in the error colour |
+| [Badge](#badge) | A pill with a count, or a dot, in the error color |
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
 | [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
 | [Button](#button) | A pressable control with an optional icon and text |
@@ -83,7 +83,7 @@ The common keys of every module use are:
 
 ## Clock
 
-The time, with a tooltip that shows the date. With no `format` the shell uses `%H:%M`, or `%I:%M %p` when `hour_cycle` is `12`; `desktop` (the default) follows the locale: 12 hours when the time format of the Clock's locale counts to 12 (`en_US` does, `de_DE` and `en_GB` do not), else 24. The locale is the `locale` param, or, when that is empty, the one the environment names (`LC_ALL`, then `LC_TIME`, then `LANG`); with none set, `C` or one the system lacks, it is 24 hours. The shell reads no 12/24-hour switch of System Settings (the Settings portal values it follows are appearance ones: colour scheme, accent, fonts, icon theme, animations). A `locale` the system lacks is warned about once and ignored (see `locale -a` for the ones you have). A format with seconds (`%S`) makes it update every second, otherwise once a minute.
+The time, with a tooltip that shows the date. With no `format` the shell uses `%H:%M`, or `%I:%M %p` when `hour_cycle` is `12`; `desktop` (the default) follows the locale: 12 hours when the time format of the Clock's locale counts to 12 (`en_US` does, `de_DE` and `en_GB` do not), else 24. The locale is the `locale` param, or, when that is empty, the one the environment names (`LC_ALL`, then `LC_TIME`, then `LANG`); with none set, `C` or one the system lacks, it is 24 hours. The shell reads no 12/24-hour switch of System Settings (the Settings portal values it follows are appearance ones: color scheme, accent, fonts, icon theme, animations). A `locale` the system lacks is warned about once and ignored (see `locale -a` for the ones you have). A format with seconds (`%S`) makes it update every second, otherwise once a minute.
 
 **A calendar.** With `Calendar: true` a press (or Enter) on the clock opens the Popup `Clock_Calendar`, which the shell provides: the month as six weeks of seven days, a previous and a next month button, and the weekday names from the first day of the week (`Week_Start`: `AUTO` follows the locale, or `MONDAY`, `SUNDAY`, `SATURDAY`; `Show_Week_Numbers` adds a column of ISO week numbers). It opens on today. Today has a ring and the word *today* in its name, the day the keys are on is a filled circle and *selected*; days of the neighboring months are dimmed and still days. The keys: the arrows move a day or a week, Home and End the ends of the week, Page Up and Page Down a month (with Shift a year), Enter or Space picks the day and closes the Popup, Escape closes it. The calendar shows dates and picks none for anything yet: it is a quick look. Not built: events, a year list and a typed date.
 
@@ -237,7 +237,7 @@ Shell {
 
 ## Icon
 
-An icon, sized by one number. `Icon` is a name (`mdi:home`, from the shell's `mdi` set, then the desktop's icon theme, then your `Icons/` folder) or a file written relative to the file that names it: an `.svg` (it takes the text colour) or a `.png`, `.jpg`, `.gif` or `.webp` (drawn as it is). A name that no set has shows the broken-image icon, with one warning in the log. An icon is decoration and hidden from assistive technology unless the use has a `Label`. See [Styling and themes](styling.md#icons).
+An icon, sized by one number. `Icon` is a name (`mdi:home`, from the shell's `mdi` set, then the desktop's icon theme, then your `Icons/` folder) or a file written relative to the file that names it: an `.svg` (it takes the text color) or a `.png`, `.jpg`, `.gif` or `.webp` (drawn as it is). A name that no set has shows the broken-image icon, with one warning in the log. An icon is decoration and hidden from assistive technology unless the use has a `Label`. See [Styling and themes](styling.md#icons).
 
 <!-- BEGIN generated: module:Icon -->
 An icon from an icon set or a file, sized by one number.
@@ -306,7 +306,7 @@ Shell {
 
 ## Image
 
-A picture from a `.png`, `.jpg`, `.gif` or `.webp` file (the first frame of a gif). The shell decodes it and caches it by path and modification time. A file larger than 4096 by 4096 pixels, or one that cannot be read, shows an error picture and logs one warning. The box is 96 by 96 pixels unless the use writes a `Width` or `Height`. `Fit` is `CONTAIN` (all of it, inside the box), `COVER` (the box is full, the picture cropped), `FILL` (stretched) or `NONE` (its own size). `Placeholder` shows while there is no `Source`: a colour such as `"#334455"` or an icon name.
+A picture from a `.png`, `.jpg`, `.gif` or `.webp` file (the first frame of a gif). The shell decodes it and caches it by path and modification time. A file larger than 4096 by 4096 pixels, or one that cannot be read, shows an error picture and logs one warning. The box is 96 by 96 pixels unless the use writes a `Width` or `Height`. `Fit` is `CONTAIN` (all of it, inside the box), `COVER` (the box is full, the picture cropped), `FILL` (stretched) or `NONE` (its own size). `Placeholder` shows while there is no `Source`: a color such as `"#334455"` or an icon name.
 
 <!-- BEGIN generated: module:Image -->
 A picture from a file, with a placeholder while it loads.
@@ -315,7 +315,7 @@ A picture from a file, with a placeholder while it loads.
 |---|---|---|---|
 | `Source` | path | `""` | The file to show, relative to the file that names it. |
 | `Fit` | string | `"CONTAIN"` | How the picture fits its box: CONTAIN, COVER, FILL or NONE. |
-| `Placeholder` | icon | `""` | A colour or an icon shown while the picture loads or fails. |
+| `Placeholder` | icon | `""` | A color or an icon shown while the picture loads or fails. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
@@ -341,7 +341,7 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# logo.png sits beside this file; the second Image has no Source and shows its Placeholder colour.
+# logo.png sits beside this file; the second Image has no Source and shows its Placeholder color.
 Shell {
     Monitor {
         Name: Main
@@ -378,10 +378,10 @@ The folder also holds `Shells/logo.png`, which are not shown.
 
 ## Badge
 
-A count, or a dot, in the error colour, to sit on the corner of something else. `Count` shows nothing when it is 0 (unless `Show_Zero`), and a count above `Max` reads `99+`. Place it with the common keys: `Position: ABSOLUTE, Right: 0, Top: 0` inside a box. A Badge is decoration, hidden from assistive technology: put the information in the name of the thing it sits on (`Label: "Mail, 3 unread"`). Parts: `Badge::dot`.
+A count, or a dot, in the error color, to sit on the corner of something else. `Count` shows nothing when it is 0 (unless `Show_Zero`), and a count above `Max` reads `99+`. Place it with the common keys: `Position: ABSOLUTE, Right: 0, Top: 0` inside a box. A Badge is decoration, hidden from assistive technology: put the information in the name of the thing it sits on (`Label: "Mail, 3 unread"`). Parts: `Badge::dot`.
 
 <!-- BEGIN generated: module:Badge -->
-A pill with a count, or a dot, in the error colour.
+A pill with a count, or a dot, in the error color.
 
 | Param | Type | Default | What it does |
 |---|---|---|---|
@@ -874,7 +874,7 @@ Shell {
                 Style { Background: $color.surface, Corner_Radius: 8 }
                 Children {
                     List {
-                        Label: "Colours"
+                        Label: "Colors"
                         Selected: "green"
                         Width: 240
                         Height: 140
@@ -1036,7 +1036,7 @@ A single-line text field.
 | `Width` | number | `240` | The width in pixels. |
 | `Active_Descendant` | string | `""` | The Name of a List called in the same layout: a screen reader reads that List's chosen entry as the current item of the field while the keyboard stays in it. Empty: none. |
 | `Helper` | string | `""` | A line of help under the field; the error replaces it. |
-| `Error` | string | `""` | A refusal message under the field, with an alert icon, in the error colour. It marks the field invalid and is its accessible description. Empty: none. |
+| `Error` | string | `""` | A refusal message under the field, with an alert icon, in the error color. It marks the field invalid and is its accessible description. Empty: none. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Changed`, `On_Submit`, `On_Text_Commit`.
 
@@ -1389,7 +1389,7 @@ Shell {
 
 ## Battery
 
-The charge of the machine's battery: an icon, an optional number (`82 %`) and a tooltip with the state and the time left. It reads UPower's display device on the system bus, with no timer. At UPower's own low and critical warning levels the icon, a dot beside it and the number take the theme's warning and error colours, and the icon changes shape (colour is never the only sign). It hides itself when there is no battery or no UPower, so on a desktop machine both Batteries in the example are hidden.
+The charge of the machine's battery: an icon, an optional number (`82 %`) and a tooltip with the state and the time left. It reads UPower's display device on the system bus, with no timer. At UPower's own low and critical warning levels the icon, a dot beside it and the number take the theme's warning and error colors, and the icon changes shape (color is never the only sign). It hides itself when there is no battery or no UPower, so on a desktop machine both Batteries in the example are hidden.
 
 <!-- BEGIN generated: module:Battery -->
 The battery's charge as an icon and a number, with a tooltip; hides without one.
@@ -1460,7 +1460,7 @@ Shell {
 
 ## Workspaces
 
-KWin's virtual desktops as a row of buttons. The current desktop's button is marked (the style state `:selected`, which the `Default` stylesheet colours with the theme's primary colour) and a click on another switches to it. `label: name` shows each desktop's name (its number when it has none), `label: number` shows 1, 2, 3. It follows KWin's own signals, with no timer, and hides itself when KWin is not on the session bus. **A click really switches your desktop.**
+KWin's virtual desktops as a row of buttons. The current desktop's button is marked (the style state `:selected`, which the `Default` stylesheet colors with the theme's primary color) and a click on another switches to it. `label: name` shows each desktop's name (its number when it has none), `label: number` shows 1, 2, 3. It follows KWin's own signals, with no timer, and hides itself when KWin is not on the session bus. **A click really switches your desktop.**
 
 <!-- BEGIN generated: module:Workspaces -->
 The virtual desktops as buttons: the current one is marked, a click switches.
@@ -1647,7 +1647,7 @@ Shell {
 
 ## Network
 
-How the machine is connected, as NetworkManager reports it, read only, from the system bus. An icon for the kind of connection (Ethernet, Wi-Fi with four signal steps, mobile, Bluetooth, other) and its state, a second icon while a VPN is up, an optional connection name, and a tooltip such as `Home-WiFi, Wi-Fi 70 %, connected`. A connection with no internet or one that wants a sign-in takes the theme's warning colour; disconnected or networking off takes the muted colour, and the icon changes shape too. It stays visible when disconnected and hides only when NetworkManager is absent. It announces a change between connected and not connected.
+How the machine is connected, as NetworkManager reports it, read only, from the system bus. An icon for the kind of connection (Ethernet, Wi-Fi with four signal steps, mobile, Bluetooth, other) and its state, a second icon while a VPN is up, an optional connection name, and a tooltip such as `Home-WiFi, Wi-Fi 70 %, connected`. A connection with no internet or one that wants a sign-in takes the theme's warning color; disconnected or networking off takes the muted color, and the icon changes shape too. It stays visible when disconnected and hides only when NetworkManager is absent. It announces a change between connected and not connected.
 
 <!-- BEGIN generated: module:Network -->
 How the machine is connected, as NetworkManager reports it.
@@ -1797,7 +1797,7 @@ Shell {
 
 ## Audio
 
-The default sound output, through the shell's own client of the PulseAudio protocol (`pipewire-pulse` or PulseAudio): an icon for the kind of output (speaker, headphones, HDMI, Bluetooth) and the level, in the muted colour and shape when muted, and a crossed microphone while the input is muted. A **click mutes**, the **wheel** changes the volume by `step` percent (up for a scroll up), and a **secondary click** opens a menu of outputs, the [Popup `Audio_Outputs`](#audio_outputs). The slider writes at most 20 times a second while you drag. Hidden when there is no sound server, back when it starts. Its actions are what the [volume shortcuts](keyboard.md#global-shortcuts) call.
+The default sound output, through the shell's own client of the PulseAudio protocol (`pipewire-pulse` or PulseAudio): an icon for the kind of output (speaker, headphones, HDMI, Bluetooth) and the level, in the muted color and shape when muted, and a crossed microphone while the input is muted. A **click mutes**, the **wheel** changes the volume by `step` percent (up for a scroll up), and a **secondary click** opens a menu of outputs, the [Popup `Audio_Outputs`](#audio_outputs). The slider writes at most 20 times a second while you drag. Hidden when there is no sound server, back when it starts. Its actions are what the [volume shortcuts](keyboard.md#global-shortcuts) call.
 
 <!-- BEGIN generated: module:Audio -->
 The default sound output: an icon for its kind and level, mute on a click, the volume on the wheel, an optional percent and slider, and a menu of outputs.
@@ -1962,7 +1962,7 @@ Shell {
 
 ## Volume_OSD
 
-The volume on-screen display: when the default output's **volume or mute changes**, a small card appears for a moment with an icon, the output's name, a bar and the percent (or the word *Muted*), and goes away by itself. It reads the sound server itself, so it shows what changed the volume (a volume key, the Audio module's wheel, `pavucontrol`, another program) and needs no Audio module beside it. It shows **nothing at start**, for the first reading of the server, when the default output is switched (the new output's volume is the starting point) or when the microphone or the list of outputs changes. Muted is told by the word, by the icon's shape (a crossed speaker) and by the dimmed bar, never by colour alone.
+The volume on-screen display: when the default output's **volume or mute changes**, a small card appears for a moment with an icon, the output's name, a bar and the percent (or the word *Muted*), and goes away by itself. It reads the sound server itself, so it shows what changed the volume (a volume key, the Audio module's wheel, `pavucontrol`, another program) and needs no Audio module beside it. It shows **nothing at start**, for the first reading of the server, when the default output is switched (the new output's volume is the starting point) or when the microphone or the list of outputs changes. Muted is told by the word, by the icon's shape (a crossed speaker) and by the dimmed bar, never by color alone.
 
 The module goes in a **Panel** that you write: `Visible: false` (it starts hidden), `Input_Region: []` (clicks pass through it) and `Keyboard: NONE` (it never takes the keyboard), on `Layer: OVERLAY` so it shows over other windows. The module shows that Panel when something changes and hides it `duration` milliseconds after the last change (a change in that time starts the time again); this `duration` replaces the Panel's own `Hide_After`. The Panel gives the size, the place and the card (`Style`); the module fills it. A `Volume_OSD` in a Bar has no Panel to show: the shell says so once in its log. In a Panel that does not start hidden the card is on screen from the start until the first change and the time after it.
 
@@ -3018,10 +3018,10 @@ Shell {
 
 ## Tasks
 
-The open windows as a row of buttons, one for each window with its application's icon and, with `show_title`, its title. A click on a window that is not active activates it (un-minimising it); a click on the active window minimises it; a middle click asks it to close; the wheel over the row activates the next or previous window. The list comes from the shell's own **KWin script** (KWin has no call that lists windows), so `Tasks` needs `KWin { Script: RUNTIME }` (the default) or `PERSISTENT`; with `OFF` it stays hidden, and it is hidden too with no KWin or no window. The active window takes the `:selected` look, a minimised one is dimmed, and one that wants attention shows a small mark in the warning colour.
+The open windows as a row of buttons, one for each window with its application's icon and, with `show_title`, its title. A click on a window that is not active activates it (un-minimizing it); a click on the active window minimizes it; a middle click asks it to close; the wheel over the row activates the next or previous window. The list comes from the shell's own **KWin script** (KWin has no call that lists windows), so `Tasks` needs `KWin { Script: RUNTIME }` (the default) or `PERSISTENT`; with `OFF` it stays hidden, and it is hidden too with no KWin or no window. The active window takes the `:selected` look, a minimized one is dimmed, and one that wants attention shows a small mark in the warning color.
 
 <!-- BEGIN generated: module:Tasks -->
-The open windows as a row of buttons, from the shell's KWin script; a click activates, minimises or closes a window.
+The open windows as a row of buttons, from the shell's KWin script; a click activates, minimizes or closes a window.
 
 | Param | Type | Default | What it does |
 |---|---|---|---|
@@ -3039,7 +3039,7 @@ Actions a `Call` may run:
 
 | Action | What it does |
 |---|---|
-| `Tasks.activate(id)` | A click on a button: the active window is minimised, any other is activated (un-minimising it). The row changes when KWin has acted and the script reports. |
+| `Tasks.activate(id)` | A click on a button: the active window is minimized, any other is activated (un-minimizing it). The row changes when KWin has acted and the script reports. |
 | `Tasks.close(id)` | A middle click: ask the window to close. |
 | `Tasks.cycle(delta?)` | The wheel over a row: activate the next (`delta` > 0, a step down) or the previous window of that row, wrapping round. |
 | `Tasks.key(id)` | A key on a focused task: Delete closes its window (the middle click's keyboard twin). |
@@ -3115,8 +3115,8 @@ One button of the Tasks row: an application's icon and a window's title.
 | `max_width` | number | `180` | The button's width when it shows a title, in pixels. |
 | `icon_size` | number | `0` | The icon's size in pixels; 0 is the density level's. |
 | `active` | boolean | `false` | The window is the active one: the block takes the :selected look. |
-| `minimized` | boolean | `false` | The window is minimised: the button is drawn dimmed. |
-| `attention` | boolean | `false` | The window wants attention: a small mark in the warning colour. |
+| `minimized` | boolean | `false` | The window is minimized: the button is drawn dimmed. |
+| `attention` | boolean | `false` | The window wants attention: a small mark in the warning color. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 

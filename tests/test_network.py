@@ -407,7 +407,7 @@ def test_a_portal_and_a_limited_connection_show_the_alert_icons_in_the_warning_c
             net.manager.set("State", 60)
             net.manager.set("State", 70)
             assert d.settle(w, lambda: icon_of(w) == "wifi-strength-3")
-            assert glyph(w).get("svg_color") == (*TEXT, 255)  # back to the text colour
+            assert glyph(w).get("svg_color") == (*TEXT, 255)  # back to the text color
 
 
 @needs_daemon
@@ -722,7 +722,7 @@ def near(px: tuple[int, ...], want: tuple[int, ...], tol: int = 40) -> bool:
 
 
 def glyph_pixels(w: Widgets, want: tuple[int, ...], which: int = 0) -> int:
-    """How many pixels of the colour ``want`` the Bar's drawing has inside the shown icon's box."""
+    """How many pixels of the color ``want`` the Bar's drawing has inside the shown icon's box."""
     node = icons(w)[which]
     x, y, gw, gh = (
         int(node.get(k)) for k in ("layout_x", "layout_y", "layout_width", "layout_height")

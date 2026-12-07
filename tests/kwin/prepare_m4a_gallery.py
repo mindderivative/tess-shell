@@ -10,7 +10,7 @@ config and scripts under ``/tmp/tess-kwin-m4a`` and starts nothing:
   parts ``track`` and ``fill`` are styled with ``Meter::track`` and ``Meter::fill:hovered`` and the
   like; a ``Pad`` module whose button runs ``Call`` with arguments (the Python action writes what it
   received to the log and to the Panel) and whose second button opens a Popup that reads
-  ``caller.data``. The colours are theme tokens, so the gallery follows Plasma's light and dark.
+  ``caller.data``. The colors are theme tokens, so the gallery follows Plasma's light and dark.
 * a second Panel, ``Fields``, on the right: the text fields (A2). The ``TextInput`` module normal, with
   a placeholder, read-only, a password, limited to 8 characters and disabled; the ``TextField``
   block with ``Overflow`` SCROLL, ELLIPSIS and CLIP over a long line; the ``TextEditor`` module
@@ -91,8 +91,8 @@ TDL: 0.2
 Name: Gallery_Fields
 ---
 
-# The hint of every TextInput is the primary colour here (the part ::placeholder), so the part can be
-# seen. A TextField takes its look from the theme: no rule colours the fields themselves.
+# The hint of every TextInput is the primary color here (the part ::placeholder), so the part can be
+# seen. A TextField takes its look from the theme: no rule colors the fields themselves.
 Stylesheet {
     Rule { Selector: "TextInput::placeholder", Foreground: $color.primary }
     Rule { Selector: "TextInput::placeholder:disabled", Foreground: $color.on_surface_muted }
@@ -502,27 +502,27 @@ Shell {{
 """
 
 CHECKLIST = """M4a widgets gallery: one look each.  Start it with /tmp/tess-kwin-m4a/run.sh, stop with Ctrl+C.
-Do these in light and in dark (Plasma's colour scheme; the gallery follows it, every colour is a token).
+Do these in light and in dark (Plasma's color scheme; the gallery follows it, every color is a token).
 The text fields are the second Panel, on the right: rows 12 to 20.
 
 Row   Look
 ----  ------------------------------------------------------------------------------------------
 1     The Panel "Gallery" is at the top left and the Panel "Fields" at the top right. Gallery has a
       heading and a header row: normal, hovered, pressed, disabled.
-2     Box row. Column 1 is a plain tile. Point at column 2: the tile fills with the accent colour (steel
+2     Box row. Column 1 is a plain tile. Point at column 2: the tile fills with the accent color (steel
       blue) and its 1 px border turns light (on_surface); leave: the plain tile again. Hold the button
-      on column 3: the fill is the accent colour and the border becomes 3 px, orange (warning);
+      on column 3: the fill is the accent color and the border becomes 3 px, orange (warning);
       release: back. Column 4 is dimmed (about half opacity, a quiet border) and does nothing: point
       at it and press, nothing changes. (The Box's text sits at the left: a Box is a one-cell grid.)
 3     FlexBox row: the same four.
 4     Rectangle row: the same four (a rounded rectangle, no text).
 5     SVG row: a house icon four times. Pointing at the second turns it primary blue, holding the third
-      turns it orange (warning); the fourth is grey and faint and does not react.
+      turns it orange (warning); the fourth is gray and faint and does not react.
 6     Text row: "Text" normal, and "Text" disabled (faint). A Text takes no pointer, so no hover.
 7     Spacer row: two squares at the two ends of the framed strip: the Spacer pushes them apart.
-8     Meter row (::part). The first bar: a grey track with a green fill. Point at the fill: it turns
+8     Meter row (::part). The first bar: a gray track with a green fill. Point at the fill: it turns
       primary; press: orange with a white border; the track does not change. The second bar
-      (enabled: false) is faint grey as a whole and does not react to the pointer at all.
+      (enabled: false) is faint gray as a whole and does not react to the pointer at all.
 9     Call row. Click "Call with arguments": the text to the right reads
       "received: Amount=5, Kind=click, Label=from the Pad" and the log has a line
       "Pad.log_press received: Amount=5, Kind=click, Label=from the Pad". Click it again: the same.
@@ -533,7 +533,7 @@ Row   Look
       (grep ERROR in the log).
 12    Fields panel, keyboard. The log has "Panel Fields ...: keyboard on_demand, it holds a text field"
       (the Panel writes no Keyboard key). Click the first TextInput ("hello"): a caret shows in it and
-      the field's border is the primary colour while the pointer is over it. Type "abc": each key
+      the field's border is the primary color while the pointer is over it. Type "abc": each key
       shows in the field and the Echo text (bottom right) reads "changed: 'helloa' -> 'helloab'" and
       so on, with "commit: 'b'" before it. Backspace and the arrow keys work. Press Enter: Echo reads
       "submit (Enter)". Click a TextEditor and press Enter: a new line, and Echo does not say submit.
@@ -549,7 +549,7 @@ Row   Look
 15    The read-only field: click it, type, press Backspace: nothing changes and Echo does not move;
       Ctrl+A and Ctrl+C work (paste elsewhere to see it). The password field shows bullets; select all and
       copy, then paste in another field: nothing new is pasted. The placeholder row shows "Search..." in
-      the primary colour (the part ::placeholder) until you type, and again when you delete it.
+      the primary color (the part ::placeholder) until you type, and again when you delete it.
 16    The limited field (Max_Length 8): type ten letters: it stops at eight, and Echo shows changes
       only up to eight characters.
 17    The disabled fields (a TextInput and a TextEditor, faint at half opacity): point at one (no
@@ -567,7 +567,7 @@ Row   Look
       extends the selection, Ctrl+Left/Right move by word, Ctrl+Home/End go to the start/end of the
       whole text, Insert toggles overwrite (a block caret), a double click selects a word and a
       triple click the string up to the spaces. Say what differs from this.
-20    Switch Plasma's colour scheme light to dark and back with the Panel open: the fields' fill, outline,
+20    Switch Plasma's color scheme light to dark and back with the Panel open: the fields' fill, outline,
       text, caret, selection and the hints follow it at once, and what you typed is still there. The
       log shows no ERROR or WARNING line for the whole run.
 21    Keys (M6b): a Panel with a text field already takes the keyboard. Tab walks the fields in order

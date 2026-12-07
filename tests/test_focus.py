@@ -108,7 +108,7 @@ class Built:
         return [self.tab(shift) for _ in range(count)]
 
     def shadows(self, name: str) -> list[Any]:
-        """The ring ``name`` shows: its outline as ``(colour, width, offset)``, or none."""
+        """The ring ``name`` shows: its outline as ``(color, width, offset)``, or none."""
         return ring_state(self.view.nodes[name])
 
 

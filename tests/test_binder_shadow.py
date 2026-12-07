@@ -32,7 +32,7 @@ def test_bleed_follows_the_offset_per_side() -> None:
 
 
 def _alpha_reach(shadows: list[tuple[object, ...]]) -> tuple[int, int, int, int]:
-    """Pixels beyond a 100x40 body (centred in a 120 px margin) where the alpha is at least 1."""
+    """Pixels beyond a 100x40 body (centerd in a 120 px margin) where the alpha is at least 1."""
     margin, body_w, body_h = 120, 100, 40
     w, h = body_w + 2 * margin, body_h + 2 * margin
     win = LayerWindow("shadow-probe", anchor=("top", "left"), size=(w, h))

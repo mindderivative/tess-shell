@@ -327,7 +327,7 @@ def panel() -> int:
 
 def _inside(run: d.ShellRun) -> dict[str, tuple[int, int]]:
     """Points inside the Panel's body. The Launcher is content-sized (M7i): its last ``configured``
-    size says how tall it is, it is centred on the 1280 by 720 output, and the surface has the
+    size says how tall it is, it is centerd on the 1280 by 720 output, and the surface has the
     shadow's margin (8 above, 14 below, 11 at each side) around the body."""
     found = run.grep(r"Panel Launcher on \S+ configured \d+x\d+")[-1]
     match = re.search(r"configured (\d+)x(\d+)", found)
@@ -351,7 +351,7 @@ def _typed_more(run: d.ShellRun, keys: d.Input) -> bool:
 
 def clickaway() -> int:
     """The Launcher closes on a click outside and on nothing else (M7k). The output is 1280 by 720
-    and the Panel (480 by 400) is centred, so its body is x 400 to 880 and y 160 to 560."""
+    and the Panel (480 by 400) is centerd, so its body is x 400 to 880 and y 160 to 560."""
     report = d.Report()
     run = start("cfg")
     keys = d.Input(TRE_PY, ENV)

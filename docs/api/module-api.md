@@ -80,7 +80,7 @@ An exception in an `@action`, a tick callback, a `call_soon` callback, a service
 
 ### Code reload
 
-When the Python file changes the shell reads the new file first. If that works and has one class, `stop()` of the old instance runs, its context is closed (the tick and service subscriptions are cancelled, `call_soon` callbacks are dropped), and a new instance is created and started. If the new file fails to import or has no class, or two, the old instance keeps running and the findings are reported. The values the old instance sent stay in place until the new one sends. For a module of yours the new process is started beside the old one and imports the file first; the old process is stopped only after that import worked, so a file with an error never takes the running module away.
+When the Python file changes the shell reads the new file first. If that works and has one class, `stop()` of the old instance runs, its context is closed (the tick and service subscriptions are canceled, `call_soon` callbacks are dropped), and a new instance is created and started. If the new file fails to import or has no class, or two, the old instance keeps running and the findings are reported. The values the old instance sent stay in place until the new one sends. For a module of yours the new process is started beside the old one and imports the file first; the old process is stopped only after that import worked, so a file with an error never takes the running module away.
 
 ## Two kinds of module
 
@@ -93,7 +93,7 @@ A module whose Python file is one of the shell's own (under `shipped/` in the pa
 * **Start, reload and stop go through the pipe.** `stop()` gets 3 seconds. The process ignores `SIGINT`, `SIGTERM` and `SIGHUP`, so that `systemd` stopping the unit lets the shell call `stop()` first; if the shell dies, the process is killed with it.
 * **A process costs about 20 MB.** It is fault containment, not a sandbox: it runs as you and can read what you can read.
 
-The file is read, not run, to find the actions ([Actions](#actions)), and `tesserae-shell check` reads it the same way; `check --import-modules` imports it in a throwaway process. `Debug { User_Modules_In_Process: true }` in `settings.tdl` keeps your modules in the shell's own process, with the behaviour of a shipped module ([Settings](../guide/settings.md)); the differences above then do not apply.
+The file is read, not run, to find the actions ([Actions](#actions)), and `tesserae-shell check` reads it the same way; `check --import-modules` imports it in a throwaway process. `Debug { User_Modules_In_Process: true }` in `settings.tdl` keeps your modules in the shell's own process, with the behavior of a shipped module ([Settings](../guide/settings.md)); the differences above then do not apply.
 
 ## Actions
 
@@ -292,7 +292,7 @@ There is no `ctx.thread`, `ctx.every` or `ctx.after`: start threads with `thread
 
 ### The context's helpers
 
-Each is made the first time it is read and cancelled when the module stops. A helper raises `RuntimeError` ("the shell has no ... service") when the shell has not wired it.
+Each is made the first time it is read and canceled when the module stops. A helper raises `RuntimeError` ("the shell has no ... service") when the shell has not wired it.
 
 #### `ctx.dbus`
 
@@ -407,7 +407,7 @@ What a module sends is turned into what a block's key wants when the slot that r
 | number, positive, whole | a number (not a boolean); a whole key takes no float |
 | boolean (`Visible`, `Checked`, ...) | `True` or `False` |
 | length (`Width`, `Height`, ...) | a whole number of pixels, or the string `"50%"`, `"AUTO"` or `"EXPAND"` where the key allows it |
-| colour | a string: `"#RRGGBB"`, `"#RRGGBBAA"`, `"#RGB"`, `"#RGBA"`, `"rgb(r g b)"`, `"rgba(r g b a)"` (alpha 0.0 to 1.0) or `"transparent"`. A tuple, or a theme token name, is not accepted; the `$color.primary` token form is for a file, not for a sent value. |
+| color | a string: `"#RRGGBB"`, `"#RRGGBBAA"`, `"#RGB"`, `"#RGBA"`, `"rgb(r g b)"`, `"rgba(r g b a)"` (alpha 0.0 to 1.0) or `"transparent"`. A tuple, or a theme token name, is not accepted; the `$color.primary` token form is for a file, not for a sent value. |
 | enum (`Role`, `Flex`, ...) | one of the key's upper-case words (`"HORIZONTAL"`); a lower-case word is refused with a hint |
 | four sides, corner radii | one number, or a list of four numbers (sides are left, top, right, bottom; radii are top-left, top-right, bottom-right, bottom-left) |
 | icon | an icon name (`"mdi:home"`) or a file name, looked up as a name written in a file is; a reference from `ctx.icons` |
@@ -423,7 +423,7 @@ The design notes (the Python API section of the design record) go further than t
 * **No `ctx.thread`, `ctx.every` or `ctx.after`.** Threads are your own, timers are `ctx.on_tick` (seconds and minutes only).
 * **A shipped module's `stop()` has no timeout and the shell does not join its threads.** It is called directly on the loop; stop the threads in it. For a module of yours the process ends after `stop()` (3 seconds at most), which ends its threads.
 * **`ctx.config` holds only the module's name.** The design says it holds the module's TDL values.
-* **`ctx.send` converts nothing on its own.** There are no hex-to-tuple, theme-token, float-component or `datetime` conversions on send: a colour is one of the strings above, a time is a string you format. The design's list of four conversions is not built as such. `None` is refused.
+* **`ctx.send` converts nothing on its own.** There are no hex-to-tuple, theme-token, float-component or `datetime` conversions on send: a color is one of the strings above, a time is a string you format. The design's list of four conversions is not built as such. `None` is refused.
 * **No images through `send`.** An icon is a name or a reference from `ctx.icons`; a picture is a file path.
 * **A module cannot declare the types of the keys it sends.** The key a slot reads is typed by the block's key, not by the module.
 * **Custom blocks (a `Block` class with `Prop` helpers in a module's Python) do not exist.** A module's blocks are the ones the shell has ([the blocks](../guide/first-bar.md#the-blocks-you-can-put-in-a-bar)).

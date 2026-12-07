@@ -263,7 +263,7 @@ def test_the_warning_level_sets_low_and_critical_and_the_look_follows() -> None:
             assert d.settle(w, lambda: values(w)["low"] is True and dot())
             assert values(w)["critical"] is False
             assert percent_node().get("fill") == WARNING
-            assert glyph(w).get("svg_color") == WARNING  # the icon takes the level's colour
+            assert glyph(w).get("svg_color") == WARNING  # the icon takes the level's color
             obj.set("WarningLevel", 4)
             assert d.settle(w, lambda: values(w)["critical"] is True)
             assert d.settle(w, lambda: percent_node().get("fill") == ERROR)
@@ -483,7 +483,7 @@ def near(px: tuple[int, ...], want: tuple[int, ...], tol: int = 40) -> bool:
 
 
 def glyph_pixels(w: Widgets, want: tuple[int, ...], beside: bool = False) -> int:
-    """How many pixels of the colour ``want`` the Bar's drawing has inside the shown icon's box;
+    """How many pixels of the color ``want`` the Bar's drawing has inside the shown icon's box;
     ``beside``: only right of the battery drawing (where the dot is, from 14 px on)."""
     node = glyph(w)
     x, y, gw, gh = (
@@ -501,9 +501,9 @@ def glyph_pixels(w: Widgets, want: tuple[int, ...], beside: bool = False) -> int
 @needs_daemon
 def test_a_level_change_creates_and_removes_no_node_and_the_icon_is_drawn_in_its_colour() -> None:
     """On the maintainer's KWin the icon was not drawn at low and critical, where the old layout
-    built a new box with a coloured icon. The three looks now exist from the start: a change of
+    built a new box with a colored icon. The three looks now exist from the start: a change of
     level creates and destroys nothing (the node set and the icon nodes stay), and the icon's own
-    pixels have the level's colour."""
+    pixels have the level's color."""
     with desk() as d:
         fake, obj = d.battery(percentage=60.0)
         fake.up()
@@ -513,7 +513,7 @@ def test_a_level_change_creates_and_removes_no_node_and_the_icon_is_drawn_in_its
             glyphs = {k: n for k, n in w.view.nodes.items() if "/Glyph" in k}
             assert len(glyphs) == 3
             plain = near((0, 0, 0), (0, 0, 0))
-            assert plain and glyph_pixels(w, (228, 234, 241)) > 20  # the theme's text colour
+            assert plain and glyph_pixels(w, (228, 234, 241)) > 20  # the theme's text color
             before = len([x for x in w.lines if "rebuilt" in x])
             for level_code, pct, want in ((3, 15.0, WARNING), (4, 5.0, ERROR), (1, 60.0, None)):
                 obj.set("WarningLevel", level_code)
@@ -525,7 +525,7 @@ def test_a_level_change_creates_and_removes_no_node_and_the_icon_is_drawn_in_its
                 if want is not None:
                     assert glyph_pixels(w, want) > 20, f"the icon is not drawn in {want}"
                     assert glyph_pixels(w, want, beside=True) > 10, "no dot beside the icon"
-                    # (a few antialiased pixels at the dot's corners blend toward the text colour)
+                    # (a few antialiased pixels at the dot's corners blend toward the text color)
                     assert glyph_pixels(w, (228, 234, 241)) < 8
                 else:
                     assert glyph_pixels(w, (228, 234, 241)) > 20

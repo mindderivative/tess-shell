@@ -6,7 +6,7 @@ client ``window_probe.py`` there and prints ``PASS``/``FAIL``/``NOTE`` lines (``
 * ``introspect``: the names the code could confirm only from KWin's files, read from the live
   ``/Scripting`` and ``/KWin``.
 * ``script``: mode R: the shell loads its script, the window list follows open, retitle, activate,
-  minimise, un-minimise and close, fullscreen hides the shell on its output, the stop unloads it.
+  minimize, un-minimize and close, fullscreen hides the shell on its output, the stop unloads it.
 * ``off``: ``KWin { Script: OFF }`` loads nothing and hides nothing.
 * ``commands``: ``kwin script install|status|remove`` and ``kwin rule show|install|remove``.
 * ``layer``: does the window rule apply to a layer-shell surface? Layers read by a one-shot KWin
@@ -96,7 +96,7 @@ def titles(rows: list[dict[str, Any]] | None) -> list[str]:
 
 
 def activate(run: d.ShellRun, window_id: str) -> None:
-    """Make a window the active, shown one (a click on the active window would minimise it)."""
+    """Make a window the active, shown one (a click on the active window would minimize it)."""
 
     def done(rows: list[dict[str, Any]]) -> bool:
         return any(w["id"] == window_id and w["active"] and not w["minimized"] for w in rows)
@@ -157,12 +157,12 @@ def script() -> int:
             )
         target = next((r for r in rows or [] if r["active"]), None)
         if target is not None:
-            call("Tasks", "activate", target["id"])  # the active one: minimised
+            call("Tasks", "activate", target["id"])  # the active one: minimized
             rows = wait_windows(
                 run, lambda r: any(w["id"] == target["id"] and w["minimized"] for w in r)
             )
             report.check(
-                "7 a click on the active window minimises it",
+                "7 a click on the active window minimizes it",
                 any(w["id"] == target["id"] and w["minimized"] for w in rows or []),
                 f"{rows}",
             )
@@ -171,7 +171,7 @@ def script() -> int:
                 run, lambda r: any(w["id"] == target["id"] and not w["minimized"] for w in r)
             )
             report.check(
-                "8 activating it again un-minimises it",
+                "8 activating it again un-minimizes it",
                 any(w["id"] == target["id"] and not w["minimized"] for w in rows or []),
                 f"{rows}",
             )
@@ -556,7 +556,7 @@ def layer() -> int:
             )
         else:
             report.note(
-                "OBSERVED IN THIS SANDBOX: with a rule that matches it and its client neighbour, the "
+                "OBSERVED IN THIS SANDBOX: with a rule that matches it and its client neighbor, the "
                 f"window went to 4 and the surface stayed at {control.get('bar')}. The maintainer "
                 "saw the layer rule work on his real KWin (2026-11-16), so this private KWin does "
                 "not reproduce the real session (what differs is not known): do not read this "

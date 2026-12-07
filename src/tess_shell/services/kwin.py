@@ -20,7 +20,7 @@ unloads the script:
   wanted state changes after the script has been told the other, the script is loaded again, so
   its first call gets the new answer. A malformed string is ignored with one warning that never
   holds its content; a window list nobody asked for is ignored.
-* **Acting on a window**: a one-shot script (activate, minimise, close), written to the runtime
+* **Acting on a window**: a one-shot script (activate, minimize, close), written to the runtime
   folder from a template with a checked UUID, loaded, started and unloaded a moment later.
 
 Threads. Everything that talks to KWin runs on the ``dbus`` service thread. ``fullscreen_state`` and

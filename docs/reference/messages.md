@@ -61,7 +61,7 @@ The TDL text itself is checked by the language library, `tesserae-dl`, whose nam
 | `tdl-bad-escape` | A backslash starts no valid escape; use `\\`, `\"`, `\'`, `\n`, `\t` or `\u` and four hex digits. |
 | `tdl-duplicate-key` | A key is written twice in one block. |
 | `tdl-duplicate-variable` | A `For` loop variable is already in use. |
-| `tdl-bare-hash` | A colour needs quotes: `"#ffffff"`. |
+| `tdl-bare-hash` | A color needs quotes: `"#ffffff"`. |
 | `tdl-unexpected-text` | The text is not valid here. The message and the hint say what was expected (`Write Key: value`, for one). |
 | `tdl-reserved-name` | The name is reserved. Choose another. |
 | `tdl-too-large` | The file is larger than 1 MiB. Split it. |

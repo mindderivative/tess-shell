@@ -203,7 +203,7 @@ def test_a_module_style_change_updates_one_property_and_calls_reload_once(live: 
     run.wait("probe started v1")
     run.write_style("#0000ff")
     run.wait(r"reloaded \(Probe_Style\.tdl\)")
-    assert "1 changed, 0 created, 0 removed" in run.text()  # only the colour
+    assert "1 changed, 0 created, 0 removed" in run.text()  # only the color
     run.wait("probe reload\\(\\) called")  # the call may come a moment after the log line
     time.sleep(0.5)  # and a second one would show in that time
     assert run.count("probe reload\\(\\) called") == 1

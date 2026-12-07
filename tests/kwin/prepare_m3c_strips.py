@@ -6,7 +6,7 @@ config and scripts under ``/tmp/tess-kwin-m3c`` and starts nothing. It does not 
 ``prepare_m3c_frame.py`` writes (the Frame ring checklist, ``measure.sh``).
 
 * ``run-strips.sh``: run the shell: one Frame on HDMI-A-1 with a top strip (menu buttons that
-  open Popups, a Clock), a left strip (coloured blocks and a button that toggles the Panel) and a
+  open Popups, a Clock), a left strip (colored blocks and a button that toggles the Panel) and a
   Panel melded into the bottom of the Frame.
 * ``run-strips-join.sh OPTION``: the same shell, with ``Debug { Frame_Join: OPTION }`` (SMIL,
   CONCAVE, SHADER, STRUCTURE or PARAM): the way the Dock's join is drawn while it slides, so the
@@ -167,7 +167,7 @@ def frame(variant: str) -> tuple[str, RingSpec]:
 
 
 def body(label: str, button: str, target: str) -> str:
-    """The content of a peeking Panel: its text and a labelled button (a FlexBox with an On_Click)
+    """The content of a peeking Panel: its text and a labeled button (a FlexBox with an On_Click)
     that Toggles ``target``, a visible Panel or strip: it proves a click inside an open body reaches
     its own action and does not toggle the peek."""
     return (
@@ -346,24 +346,24 @@ Setup (nothing else needs to run):
   /tmp/tess-kwin-m3c/toggle-thin.sh         every Peek Size 7 (handles vanish) / back to 24, 12, 14, 10
 Variant C: the top strip (34 px, Menu, Tall, ... plus buttons Dock, Left, Notes and Tray) stays.
 Four things peek (the Frame is 10 left, 34 top, 12 right, 14 bottom so each handle fits its side):
-  Dock   melded Panel at the bottom centre, 320 x 56:  Peek {{ Size: 24, Trigger: HOVER }}   (3 dots)
+  Dock   melded Panel at the bottom center, 320 x 56:  Peek {{ Size: 24, Trigger: HOVER }}   (3 dots)
   Notes  melded Panel in the TOP-RIGHT corner, 220 wide x 90 high, Slide_From: RIGHT: it slides out
          of the right band, its tab is 12 px wide at the right edge:  Peek {{ Size: 12, Trigger: CLICK, Handle_Opacity: 0.3 }}   (chevron, dim)
   Tray   melded Panel at the bottom left, 200 x 60:  Peek {{ Size: 14, Trigger: DRAG }}, Content_Fade: false   (a bar; its content does not fade)
-  Left   the left strip (three coloured blocks), Thickness 56:  Peek {{ Size: 10, Trigger: DRAG }}   (a bar)
+  Left   the left strip (three colored blocks), Thickness 56:  Peek {{ Size: 10, Trigger: DRAG }}   (a bar)
 Tell me what you see, line by line.
-  [ ] AT REST the Dock is a 24 px TAB hanging up from the bottom band at the centre (320 wide): the
-      ring's own colour, the blue border following it, a fillet at each join and rounded far
+  [ ] AT REST the Dock is a 24 px TAB hanging up from the bottom band at the center (320 wide): the
+      ring's own color, the blue border following it, a fillet at each join and rounded far
       corners, no text in it, three 6 px dots 2 px apart (the maintainer's icon, 24 x 8 box) at the middle of the tab. Notes is a
       12 px tab on the right band at its top end with the maintainer's chevron (a wide flat filled
       triangle, 22 x 6.7 px) pointing LEFT (apex into the
       opening, away from the Frame). Tray is a 14 px tab at the bottom left with the maintainer's bar (22 x 4 px, rounded ends). The
       left edge is a 10 px sliver with the border beside it and a bar
-      along the edge, no blocks. Say how each icon looks at 1x (and 1.5x): size, colour (the border
+      along the edge, no blocks. Say how each icon looks at 1x (and 1.5x): size, color (the border
       blue at 60 %), whether it is too small or too faint (the dots and the bar are 60 % of the border blue until the pointer is on the tab; with 6 px dots is 60 % now too faint or fine?), and whether any needs a minimum other
       than 8 px (dots, bar, chevron). The chevron has no area at the middle of its turn: during the
       slide it shrinks to nothing and grows back the other way: say if that looks wrong.
-  [ ] RESERVED SPACE: a maximised window stops {c.totals[0]} px from the left, {c.totals[1]} from the top, {c.totals[2]} from the
+  [ ] RESERVED SPACE: a maximized window stops {c.totals[0]} px from the left, {c.totals[1]} from the top, {c.totals[2]} from the
       right and {c.totals[3]} from the bottom, and does not move at any point below (zones are the same in
       every state).
   [ ] HOVER THE TAB: put the pointer on the tab and keep it still. After about 150 ms the Dock
@@ -392,7 +392,7 @@ Tell me what you see, line by line.
       moves under 4 px is a click and toggles. Dragging the open body's bar down closes it the same
       way. The press may leave the tab while dragging (the pointer is captured).
   [ ] DRAG (the left strip): press on its sliver and drag RIGHT: the strip's edge follows the pointer
-      over a maximised window (the window is not resized or moved), the blocks slide in with it;
+      over a maximized window (the window is not resized or moved), the blocks slide in with it;
       release at 50 % of 46 px or more and it stays out, else it goes back. Reserved space does not
       change at any point.
   [ ] KEYBOARD WAY IN, no pointer: the top strip's buttons "Dock", "Left", "Notes" and "Tray" Toggle
@@ -427,12 +427,12 @@ Tell me what you see, line by line.
       left sliver too): the dots, both bars and the chevron all disappear, the tabs stay (7 px) and still
       work, and the log (DEBUG) says "has no ... handle" four times. Run it again: Sizes 24/12/14/10
       and the handles are back. (Edit "Handle: NONE" into a Peek by hand to remove one icon.)
-  [ ] BUTTONS IN A BODY: each open Panel holds a labelled button: Dock "Toggle Left" (hover it out
+  [ ] BUTTONS IN A BODY: each open Panel holds a labeled button: Dock "Toggle Left" (hover it out
       first), Notes "Toggle Dock" (click it out), Tray "Toggle Notes" (drag it out). Click the
       button away from the Panel's far strip: it Toggles its target (the left strip, the Dock, Notes)
       and the Panel itself stays out; the pointer leaving Dock does not close it while you click.
   [ ] THEME: switch Plasma between Light and Dark (System Settings > Colors): the Frame, the border,
-      the Panels, the strip's blocks, the button colours, the text and the handles all change at once,
+      the Panels, the strip's blocks, the button colors, the text and the handles all change at once,
       also while a Panel is out (a slide in flight finishes at once). Settings has
       Appearance {{ Stylesheets: [Default], Follow_Desktop: true }}.
   [ ] a Popup from a strip button (Menu on the top strip) opens and closes as before; one that
@@ -454,19 +454,19 @@ Cost: /tmp/tess-kwin-m3c/measure.sh --output=HDMI-A-1 --only=painter --melds=0|4
       (what the one-contour path and its input region cost; send the printed block)
 
 Variant A (thickness left 40, top 34, right 8, bottom 8, a 2 px blue inner border)
-  [ ] a maximised window stops {a.totals[0]} px from the left, {a.totals[1]} from the top, {a.totals[2]} from the
+  [ ] a maximized window stops {a.totals[0]} px from the left, {a.totals[1]} from the top, {a.totals[2]} from the
       right and {a.totals[3]} from the bottom (thickness + the 2 px border).
   [ ] the top strip runs the full width, corners included, and holds Menu, Tall, Hover me, a
       clock, then Right edge at the far right; the left strip runs between the top and the
-      bottom band and stacks three coloured blocks vertically and a Dock button under them.
+      bottom band and stacks three colored blocks vertically and a Dock button under them.
   [ ] a click on Menu opens a Popup below the button; Tall opens a scrolling one; hovering
       "Hover me" for about 0.4 s shows a tooltip; a click outside closes a Popup;
       Right edge opens its popup flush to the right edge.
-  [ ] a melded Panel "Dock" (320 x 56) hangs from the bottom band, centred, in the ring's colour
+  [ ] a melded Panel "Dock" (320 x 56) hangs from the bottom band, centerd, in the ring's color
       with the blue border following it, and a fillet (radius 14) at each join, no seam. Its
       text "Docked: part of the frame" is inside it.
   [ ] clicking the Dock button hides Dock and again shows it, and the reserved space does not
-      change (a maximised window stays {a.totals[3]} px from the bottom). It ANIMATES (300 ms):
+      change (a maximized window stays {a.totals[3]} px from the bottom). It ANIMATES (300 ms):
       the body grows out of the bottom band (hiding: back into it) AND ITS TWO JOINS GROW WITH IT:
       watch the fillets: at the first frames they are tiny and round, they grow to radius 14
       as the body comes out; there is never a 90 degree corner and no chamfer. Where the body
@@ -492,11 +492,11 @@ Variant A (thickness left 40, top 34, right 8, bottom 8, a 2 px blue inner borde
       at its top end, under the top strip's "Right edge" button. While the Dock opens and closes
       the button is never covered: it stays whole and its text stays readable at every frame.
   [ ] CENTRING: the text of Menu, Tall, Hover me, Dock (left strip) and of the Dock panel is
-      centred in its box, across and along (the boxes use Align_Items and Justify_Content CENTER
+      centerd in its box, across and along (the boxes use Align_Items and Justify_Content CENTER
       with a Text that is Width and Height AUTO). The clock's text is at the top of its box: in
       tre 0.6.1 a Text with no size is not measured (fixed in 0.6.2): say how far it is off.
 Toggle (variant B: left 48, top 44, a 3 px border, Dock on the RIGHT at the start)
-  [ ] after toggle-strips.sh the ring changes within about a second: maximised windows stop
+  [ ] after toggle-strips.sh the ring changes within about a second: maximized windows stop
       {b.totals[0]} px from the left, {b.totals[1]} from the top, {b.totals[2]} from the right and {b.totals[3]} from the bottom; the top strip is
       44 high; Dock now hangs from the right band at its top end, 150 deep and 240 along.
   [ ] Keyboard: variant B has `Keyboard: ON_DEMAND` on the Frame, variant A none. The log shows
@@ -554,13 +554,13 @@ def blend_checklist() -> str:
 SRGB draws the ring and its borders as paths: tre blends the anti-aliased edge of a
 path in sRGB, so a light 2 px border on the dark ring looks thinner on a curve than on a straight
 (1.69 of 2.00 at 1x, 1.79 at 1.5x, measured as summed linear light). LINEAR draws the ring, the
-borders and every melded body in ONE shader that mixes the colours in linear light itself. A
+borders and every melded body in ONE shader that mixes the colors in linear light itself. A
 restart applies a change ("Debug applies after a restart"). Run, at your display's scale (1.0 and,
 if you can, 1.5), for each of SRGB and LINEAR:
   /tmp/tess-kwin-m3c/run-strips-linear.sh SRGB|LINEAR    variant A of the strips demo (Dock at the bottom;
                                                           toggle-strips.sh for variant B, the right band)
   /tmp/tess-kwin-m3c/run-peek-linear.sh SRGB|LINEAR      the Peek demo (variant C)
-What LINEAR can fix: an edge between two colours the shader paints itself, here the border's outer
+What LINEAR can fix: an edge between two colors the shader paints itself, here the border's outer
 edge (against the dark ring). The border's INNER edge is against what is behind the Frame, which
 the compositor blends in sRGB whatever the shader writes, so a curve over a dark desktop is
 expected to read about 94 % of a straight at 1x and 96 % at 1.5x (paths: 84 % and 90 %), not 100 %.
@@ -572,7 +572,7 @@ Tell me what you see, line by line.
       a radius, SRGB then LINEAR, at 1x and at 1.5x (a magnifier helps). Does it read as 2 px on the
       curve as on the straight? Which of the two looks better, and by how much (none, a little, clearly)?
       Does anything look worse (too bold, a bright fringe on the desktop side, a darker one)?
-  [ ] AT REST the ring is the same: positions of every edge, the colours, the strip areas, the
+  [ ] AT REST the ring is the same: positions of every edge, the colors, the strip areas, the
       margins; no hairline between the ring and the border, nothing shifted by a pixel anywhere
       (flip between the two runs).
   [ ] The DOCK SLIDE (the Dock button): the same movement as PARAM: the joins are round at every

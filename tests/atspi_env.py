@@ -1,6 +1,6 @@
 """A private AT-SPI environment for a live test of what a screen reader would hear.
 
-Adapted from ``tests/atspi_env.py`` of tre (the same author and licence): it touches nothing of
+Adapted from ``tests/atspi_env.py`` of tre (the same author and license): it touches nothing of
 the real desktop. Two throwaway ``dbus-daemon`` processes with no service directories (so nothing is
 activated on them), a small stand-in for ``org.a11y.Bus`` on the session one (what
 ``at-spi-bus-launcher`` provides: the a11y bus's address and the ``IsEnabled`` switch that makes an

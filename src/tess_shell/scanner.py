@@ -373,14 +373,14 @@ def _check_look(
     return out
 
 
-_NEEDS_STYLESHEET = ("TextField", "List")  # blocks whose colours only a stylesheet gives
+_NEEDS_STYLESHEET = ("TextField", "List")  # blocks whose colors only a stylesheet gives
 
 
 def _no_stylesheet_note(
     shells: dict[Path, ShellDef], modules: dict[str, ModuleFile]
 ) -> list[Finding]:
     """``Stylesheets: []`` is a choice (ADR-0022): say once that a TextField or List in use has no
-    colours without a stylesheet (through any module the shells call)."""
+    colors without a stylesheet (through any module the shells call)."""
     seen: set[str] = set()
     found: set[str] = set()
 

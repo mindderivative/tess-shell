@@ -2,7 +2,7 @@
 chevron that turns with the slide), the minimum sizes, and ``Slide_From`` of a corner Panel.
 Headless like ``test_frame_peek``: tre's clock (``advance``) and tre's hit test (``simulate``).
 The geometry is that file's: a 400 x 300 output, a Frame 20 thick with a 2 px green border (the
-handle's colour), a Panel 120 x 40 against the top at x 20..140 whose tab is 12 px (y 20..32), so
+handle's color), a Panel 120 x 40 against the top at x 20..140 whose tab is 12 px (y 20..32), so
 a handle sits at (80, 26) at rest and 28 px lower (80, 54) when the body is out."""
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def test_the_dots_are_three_dots_side_by_side_on_the_middle_of_the_tab() -> None
     pts = ink(m)
     assert pts, "nothing was drawn"
     xs = sorted({x for x, _ in pts})
-    # three separate groups of columns (a dot is 6 px wide, the gap 2 px), centred on x = 80
+    # three separate groups of columns (a dot is 6 px wide, the gap 2 px), centerd on x = 80
     groups = [g for g in _runs(xs)]
     assert len(groups) == 3, groups
     assert (
@@ -130,7 +130,7 @@ def test_the_handle_has_the_colour_of_the_frames_border_dimmed_until_the_pointer
     m = started(extra=peek("DRAG"))
     at = px(m)
     r, g, b, _ = at(80, 26)
-    assert g > 100 and r < 40  # green on blue: the border's colour, 60 % of it
+    assert g > 100 and r < 40  # green on blue: the border's color, 60 % of it
     full = g
     point(m, ON_TAB)
     advance(m, 200)  # the icon brightens while the pointer is on the tab

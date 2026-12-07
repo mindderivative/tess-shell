@@ -104,7 +104,7 @@ KIND_NAMES: dict[str, str] = {
     "length": "length",
     "sides": "sides",
     "radius": "radius",
-    "color": "colour",
+    "color": "color",
     "enum": "word",
     "list": "list",
     "font": "font",
@@ -181,7 +181,7 @@ KIND_HELP: dict[str, str] = {
     ),
     "radius": "One number for all corners, or a list of four corners clockwise from the top left.",
     "color": (
-        "A quoted colour in one of these forms: {forms}, or `rgba(r g b a)` with alpha from 0.0 "
+        "A quoted color in one of these forms: {forms}, or `rgba(r g b a)` with alpha from 0.0 "
         "to 1.0. Where a table lists theme tokens, a token such as `$color.surface` also works "
         "([Styling and themes](styling.md#tokens))."
     ),

@@ -230,7 +230,7 @@ def _scale(radii: Corners, rect: Rect4) -> tuple[Corners, bool]:
 def _corner_points(rect: Rect4, radii: Corners) -> list[tuple[int, tuple[float, float]]]:
     """Points along each corner arc of a rounded rectangle: ``(corner index, (x, y))``."""
     points: list[tuple[int, tuple[float, float]]] = []
-    # centre, start angle (degrees; 0 is +x, 90 is +y in screen space), per corner
+    # center, start angle (degrees; 0 is +x, 90 is +y in screen space), per corner
     corners = (
         (rect.x0 + radii[0], rect.y0 + radii[0], 180.0),
         (rect.x1 - radii[1], rect.y0 + radii[1], 270.0),

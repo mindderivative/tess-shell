@@ -222,7 +222,7 @@ def test_each_new_signal_changes_its_value_after_one_fresh_read(tmp_path: Path) 
             assert "#00ffff" in values(w)["items"][0]["icon"]  # the attention icon replaces it
             assert values(w)["items"][0]["label"] == "New, needs attention"
 
-            def dot() -> bool:  # the 6 dp corner dot: the cue is not colour alone (AC-MOD-TRI-7)
+            def dot() -> bool:  # the 6 dp corner dot: the cue is not color alone (AC-MOD-TRI-7)
                 (node,) = [n for k, n in w.view.nodes.items() if k.endswith("/Attention")]
                 return bool(node.get("visible"))
 
@@ -302,7 +302,7 @@ def test_the_clicks_call_activate_secondary_activate_and_scroll_with_the_items_c
             second = item_node(w, 1)
             w.window.simulate("click", node=second)
             assert wait_for(lambda: len(calls(b, "Activate")) == 1)
-            assert calls(b, "Activate") == [centre(second)]  # once, at the item's centre
+            assert calls(b, "Activate") == [centre(second)]  # once, at the item's center
             w.window.simulate("pointer_down", node=second, button="middle")
             w.window.simulate("pointer_up", node=second, button="middle")
             assert wait_for(lambda: len(calls(b, "SecondaryActivate")) == 1)

@@ -119,7 +119,7 @@ def test_a_disabled_block_runs_no_on_click_and_the_click_is_swallowed_at_the_blo
     assert seen == []  # neither its own handler nor the block behind it
     view.update([("Inner", "Enabled", Bool(True))])
     window.simulate("click", node=view.nodes["Inner"])
-    assert seen == ["inner"]  # enabled again: the normal behaviour
+    assert seen == ["inner"]  # enabled again: the normal behavior
 
 
 def test_a_disabled_block_with_no_handler_still_keeps_the_click_from_the_block_above() -> None:
@@ -209,7 +209,7 @@ def test_hooks_do_not_run_over_a_disabled_block_and_leave_runs_when_it_becomes_o
     window.simulate("pointer_enter", node=view.nodes["B"])
     assert seen == ["enter"]
     view.update([("B", "Enabled", Bool(False))])
-    assert seen == ["enter", "leave"]  # told, so a pending tooltip is cancelled
+    assert seen == ["enter", "leave"]  # told, so a pending tooltip is canceled
 
 
 # -- a reload ---------------------------------------------------------------------------------

@@ -51,7 +51,7 @@ class JoinRun:
     ring: Ring  # the ring with this body in it (the other bodies that animate are at 0)
     index: int  # this body's index in the ring's ``bodies`` and ``geometry``
     others: Mapping[int, float]  # the other bodies that animate, each at 0: they draw their own
-    fill: RGBA | None  # the colours of the fill band and the inner border; None is not drawn
+    fill: RGBA | None  # the colors of the fill band and the inner border; None is not drawn
     border: RGBA | None
     opacity: float  # the Frame's own opacity
     # a peek: the contour the body starts from (the fill band's and the inner border's path data

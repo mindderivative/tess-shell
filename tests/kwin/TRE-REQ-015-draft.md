@@ -15,18 +15,18 @@ otherwise.
 - Coverage is exact: the sum of border coverage across the band averages 2.00 px on curves and on
   straights (window sums within 0.8 % of an exact supersampled band at 1.25x and 1.5x, 1.9 % at 1x).
 - What differs is the blend. An anti-aliased edge pixel is `dark + a * (light - dark)` in 8-bit sRGB.
-  In linear light a half-covered pixel is 0.31 of the light colour, not 0.5. A straight border on the
+  In linear light a half-covered pixel is 0.31 of the light color, not 0.5. A straight border on the
   pixel grid has whole pixels and no edge pixels; a curve has edge pixels on both sides. Summed
   linear-light brightness across the band is 2.00 on a straight and 1.70 on the curves at 1x (1.80 at
   1.5x): about 15 % (1x) or 10 % (1.5x) thinner to the eye with the coverage exactly right.
-- Repro (tess_re only): `tests/kwin/repro_srgb_edge_blend.py`. tre's `docs/design/gaps.md` says colours
+- Repro (tess_re only): `tests/kwin/repro_srgb_edge_blend.py`. tre's `docs/design/gaps.md` says colors
   and the surface format are 8-bit sRGB throughout.
 
 ## Ask
 
 An opt-in way to blend anti-aliased edges (path, box corners, text) in linear light, for example a
 window option `blend="linear"` (default `"srgb"`, today's look), so that a coverage `a` gives `a` of the
-light colour in linear light. If it is cheap, a per-node option is wanted less than a window one.
+light color in linear light. If it is cheap, a per-node option is wanted less than a window one.
 
 ## Why it would fix the look
 

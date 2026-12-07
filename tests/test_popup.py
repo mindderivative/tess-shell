@@ -106,7 +106,7 @@ def test_tooltip_true_sets_no_focus_open_on_enter_and_close_on_exit_and_a_key_ov
         ("Popup { Name: P, Height: EXPAND }", "not-built", "EXPAND"),
         ("Popup { Name: P, Max_Width: 50% }", "not-built", "Max_Width"),
         ("Popup { Name: P, Animation { Type: SLIDE } }", "not-built", "SLIDE"),
-        ("Popup { Name: P, Colour: 1 }", "unknown-key", "Popup"),
+        ("Popup { Name: P, Color: 1 }", "unknown-key", "Popup"),
         ("Popup { Name: P, Enter_Dely: 1 }", "unknown-key", "Enter_Delay"),
     ],
 )

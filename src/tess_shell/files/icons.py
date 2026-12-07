@@ -3,7 +3,7 @@
 A file holds ``prefix``, ``icons`` (name to ``{"body": ...}``) and optionally ``width`` and
 ``height`` (24). A name may carry its set's prefix, ``mdi:account``, which selects that set; a name
 with no prefix is looked up in ``mdi`` first, then in the other sets in file order. A name may end
-in ``+dot`` (``mdi:battery-10+dot``): the icon with a dot of the same colour drawn to its right,
+in ``+dot`` (``mdi:battery-10+dot``): the icon with a dot of the same color drawn to its right,
 inside the same document (the document is half an icon's height wider; shown at the icon's height
 the dot is 3/8 of it across). A status dot that is part of the icon needs no second node. A file
 is read the first time a lookup needs it, and an unreadable one is reported once and skipped.
@@ -88,7 +88,7 @@ class IconSets:
                 width, height = int(icon.get("width", s.width)), int(icon.get("height", s.height))
                 if not dot:
                     return document(icon["body"], width, height)
-                # the dot: 3/8 of the height across, its centre 1/4 of the height right of the icon
+                # the dot: 3/8 of the height across, its center 1/4 of the height right of the icon
                 r, cx = height * 3 / 16, width + height / 4
                 circle = (
                     f'<circle cx="{_num(cx)}" cy="{_num(height / 2)}" r="{_num(r)}" '

@@ -8,7 +8,7 @@ Name: Workspaces
 # record per desktop: `id`, `number`, `name`, `label`, `current`), `current` and `ready`; the layer
 # sends `available` (KWin is on the session bus). A click sets KWin's `current`. The current
 # desktop's button takes the style state `:selected` (and the accessible state `selected`): the
-# Default stylesheet colours it with the theme's primary (`.workspace:selected`). With no KWin the
+# Default stylesheet colors it with the theme's primary (`.workspace:selected`). With no KWin the
 # module is hidden: its root is `Visible: false`, which takes no space in the Bar (no Spacing
 # beside it).
 Module {

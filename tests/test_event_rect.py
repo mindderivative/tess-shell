@@ -157,7 +157,7 @@ def test_the_tray_sends_the_icons_centre_and_opens_the_menu_beside_the_icon(
             assert (rect.x, rect.y, rect.width, rect.height) == (x, y, wd, ht)
             tray_root = w.of_use("Tray", "Root")
             assert float(tray_root.get("layout_width")) > wd  # the row is wider than one icon
-            # the click calls send the icon's centre in OUTPUT coordinates
+            # the click calls send the icon's center in OUTPUT coordinates
             w.manager.popups.close_current("test")
             c = item_node(w, 0)
             w.window.simulate("click", node=c)

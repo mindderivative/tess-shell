@@ -147,7 +147,7 @@ class Run:
 
 
 def count(ppm: bytes, red: int, green: int, blue: int) -> int:
-    """The pixels of one colour in a binary PPM (P6)."""
+    """The pixels of one color in a binary PPM (P6)."""
     parts = ppm.split(b"\n", 3)
     assert parts[0] == b"P6"
     body = parts[3]

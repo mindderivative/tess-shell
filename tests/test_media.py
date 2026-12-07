@@ -645,7 +645,7 @@ def near(px: tuple[int, ...], want: tuple[int, ...], tol: int = 40) -> bool:
 
 
 def pixels(w: Widgets, name: str) -> int:
-    """How many pixels of the text colour the Bar's drawing has in the button's icon box."""
+    """How many pixels of the text color the Bar's drawing has in the button's icon box."""
     g = node(w, f"Media_1.{name}/Glyph")
     x, y, gw, gh = (
         int(g.get(k)) for k in ("layout_x", "layout_y", "layout_width", "layout_height")

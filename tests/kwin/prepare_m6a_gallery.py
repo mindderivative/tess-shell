@@ -3,7 +3,7 @@
 Run from the repo root: ``uv run python tests/kwin/prepare_m6a_gallery.py``. It writes a scratch
 config and scripts under ``/tmp/tess-kwin-m6a`` and starts nothing. The shell file has a Bar with
 ``Keyboard: ON_DEMAND`` (four Buttons, a
-Toggle and a Button that is disabled), a Panel with a TextInput and a Checkbox. Every colour is a
+Toggle and a Button that is disabled), a Panel with a TextInput and a Checkbox. Every color is a
 theme token, so it follows Plasma's light and dark.
 
 * ``run.sh``: the shell on your real desktop (it reads only the session bus for light and dark).
@@ -88,8 +88,8 @@ Shell {
 }
 """
 
-CHECKLIST = """M6a Focus: one list, every line to run.  Do it in light and in dark (Plasma's colour
-scheme; the ring is the theme's Primary colour, 2 px, outside the block).  Start with
+CHECKLIST = """M6a Focus: one list, every line to run.  Do it in light and in dark (Plasma's color
+scheme; the ring is the theme's Primary color, 2 px, outside the block).  Start with
 /tmp/tess-kwin-m6a/run.sh.  The Bar has First, Second, Third, a switch, a disabled button and Fourth;
 below it a Panel with a text field and a checkbox.
 

@@ -271,7 +271,7 @@ def test_a_melded_panel_is_a_body_of_the_ring_with_its_content_in_it() -> None:
     assert len(app.windows) == 5  # no window of its own
     assert box(manager, "Tab") == (20, 20, 120, 40)
     px = pixels(manager)
-    assert px(100, 50) == BLUE and px(25, 25) == RED  # the body is in the ring's colour
+    assert px(100, 50) == BLUE and px(25, 25) == RED  # the body is in the ring's color
     assert px(100, 70) == NONE and px(200, 100) == NONE  # the opening is round it
     # the Panel's Surface is the painter's, for popups and the manager's change paths
     tab = next(s for s in manager.every_surface() if s.name == "Tab")

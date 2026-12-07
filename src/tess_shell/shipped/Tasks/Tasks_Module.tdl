@@ -6,13 +6,13 @@ Name: Tasks
 
 # The open windows as a row of buttons (Tasks Module): one button per window with the application's
 # icon and, with `show_title`, the window's title; a click on a window that is not active activates
-# it (un-minimising it), a click on the active window minimises it, a middle click closes it, and
+# it (un-minimizing it), a click on the active window minimizes it, a middle click closes it, and
 # the wheel over the row activates the next or the previous window. The list comes from the shell's
 # KWin script (`ctx.windows`): KWin has no call that lists windows. The Python sends `ready` (the
 # first list has arrived), `windows` (a record per shown window, for each use: `id`, `title`, `app`,
 # `name` (the application's name from its desktop entry), `icon`, `active`, `minimized`,
 # `attention`, `label` (the button's accessible name: the title and that name, with "active",
-# "minimised" or "wants attention" said in words)), `has_windows`; the param
+# "minimized" or "wants attention" said in words)), `has_windows`; the param
 # `announce` has the module say a window that opens, closes or wants attention (ctx.announce); the layer sends
 # `available` (KWin is on the session bus). With no KWin, no script, no window yet or (unless
 # `show_empty`) no window the module is hidden: its root is `Visible: false`, which takes no space

@@ -4,7 +4,7 @@ Three kinds, each telling what the tab does: ``DOTS`` (three dots side by side: 
 hover), ``BAR`` (a short bar: it opens by dragging) and ``CHEVRON`` (it opens on a click). They are
 drawn by the Frame's painter as plain tre nodes in a holder that is never a click target
 (``hit_testable=False``): the tab is the target, the handle only draws. The holder sits at the
-middle of the visible tab (``Size`` px deep, centred along the edge) and moves with the far edge of
+middle of the visible tab (``Size`` px deep, centerd along the edge) and moves with the far edge of
 the contour while it slides: the Frame animates the holder's ``translate`` and, for a chevron, the
 parameter ``p`` of its path on the same clock and easing as the join, so there is no Python per
 frame.
@@ -34,7 +34,7 @@ MIN_THICKNESS = {"DOTS": 8.0, "BAR": 8.0, "CHEVRON": 8.0}
 # flattened copies with the same numbers ship in ``shipped/Handles``, and a test keeps the two
 # equal). Each is drawn in its own box, in pixels: the holder is that box.
 ICON_BOX = {"DOTS": (24.0, 8.0), "BAR": (22.0, 4.0), "CHEVRON": (24.0, 8.0)}  # (along, across)
-DOT_RADIUS = 3.0  # three filled circles of diameter 6, centres 8 px apart along the box's middle
+DOT_RADIUS = 3.0  # three filled circles of diameter 6, centers 8 px apart along the box's middle
 DOT_CENTRES = (4.0, 12.0, 20.0)
 BAR_RX, BAR_RY = 1.5, 1.0  # the bar's elliptical corners (Inkscape squashed its circular arcs)
 # the chevron: a filled triangle 22 px wide and 6.73 px high, its Inkscape transform flattened:
@@ -42,7 +42,7 @@ BAR_RX, BAR_RY = 1.5, 1.0  # the bar's elliptical corners (Inkscape squashed its
 CHEVRON_HALF = 11.0  # half the chevron's width along the edge
 CHEVRON_RISE = 3.365  # half its height: the apex is this far from the midline, away or towards
 REST_OPACITY = 0.6  # the default of ``Peek { Handle_Opacity }``: a handle is dimmer than its
-# colour until the pointer is on the tab
+# color until the pointer is on the tab
 # the direction into the opening from each side, in the painter's pixels
 TOWARD = {"top": (0.0, 1.0), "bottom": (0.0, -1.0), "left": (1.0, 0.0), "right": (-1.0, 0.0)}
 
@@ -136,7 +136,7 @@ class Handle:
     hovered: bool = False
 
     def place(self, cx: float, cy: float) -> None:
-        """Put the holder's centre at the painter's point (``cx``, ``cy``)."""
+        """Put the holder's center at the painter's point (``cx``, ``cy``)."""
         self.holder.set(left=cx - self.width / 2, top=cy - self.height / 2)
 
     def paint(self, colour: RGBA) -> None:

@@ -242,7 +242,7 @@ def test_a_mute_change_shows_the_panel_with_the_mute_state_and_so_does_unmuting(
     with osd(fake_pulse) as d:
         fake_pulse.set_mute("razer", True)
         assert d.settle(lambda: d.shown and d.node("Value").get("text") == "Muted"), d.w.log()
-        # the state is in the word, in the icon's shape and in the bar's look, not in a colour
+        # the state is in the word, in the icon's shape and in the bar's look, not in a color
         assert d.values()["icon"] == "volume-off"
         assert d.bar().get("opacity") < 1
         assert d.node("Root").get("label") == f"Volume, {NAME}, muted"

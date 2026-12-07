@@ -120,7 +120,7 @@ def test_a_saved_change_of_colour_repaints_the_shader_ring_though_nothing_else_c
     private_sway: PrivateSway, tmp_path: Path
 ) -> None:
     """A change of uniforms alone draws no frame in a window that is still: the ring writes to its
-    node as well, so the hot reload shows (the ring's colour at x = 5, then its new one)."""
+    node as well, so the hot reload shows (the ring's color at x = 5, then its new one)."""
     private_sway.msg("output", "*", "resolution", "1920x1080")
     private_sway.msg("output", "*", "scale", "1")
     time.sleep(0.4)

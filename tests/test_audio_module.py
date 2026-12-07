@@ -215,7 +215,7 @@ def quiet(w: Widgets) -> list[str]:
         and "Bar Top_Bar" not in x
         and "tess_shell.services.audio" not in x
         and "tess_shell.surfaces.popup" not in x
-        # the slow-loop warning depends on the machine (a loaded CI runner), not on the behaviour
+        # the slow-loop warning depends on the machine (a loaded CI runner), not on the behavior
         and " ms on the loop" not in x
     ]
 

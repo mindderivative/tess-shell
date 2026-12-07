@@ -1,5 +1,5 @@
 """State layers (State Layers, ADR-0009): ``Hover_Layer``, ``Pressed_Layer`` and ``Focus_Layer``
-take a colour role and draw it at the opacity of the theme's ``state.*`` token (tre 0.6.11)."""
+take a color role and draw it at the opacity of the theme's ``state.*`` token (tre 0.6.11)."""
 
 from __future__ import annotations
 

@@ -187,7 +187,7 @@ def test_a_melded_panel_and_an_edge_strip_have_their_place_in_the_frame() -> Non
     frame = surfaces(model(rich()))["Ring"]
     (drawer,) = frame["meld_panels"]
     assert (drawer["side"], drawer["alignment"]) == ("bottom", "center")
-    # 320 wide, centred in the Frame opening (4 to 1916), 56 deep from its bottom edge (1076)
+    # 320 wide, centerd in the Frame opening (4 to 1916), 56 deep from its bottom edge (1076)
     assert drawer["rect"] == {"x": 800, "y": 1020, "width": 320, "height": 56}
     assert drawer["peek"] == {"size": 12, "trigger": "click", "handle": "chevron"}
     assert frame["melds"] == ["Drawer"]
@@ -285,7 +285,7 @@ def test_a_surface_the_content_sizes_gets_its_real_rect_with_its_padding() -> No
     declared = surfaces(preview(CONFIG, files).to_dict())["Auto"]
     assert declared["content_sized"] == [True, True] and declared["rect"]["width"] == 0
     real = surfaces(preview(CONFIG, files, measure=["Auto"]).to_dict())["Auto"]
-    assert real["rect"] == {"x": 894, "y": 0, "width": 132, "height": 52}  # centred on the top
+    assert real["rect"] == {"x": 894, "y": 0, "width": 132, "height": 52}  # centerd on the top
     assert real["blocks"][0]["layout"] == {"x": 6, "y": 6, "width": 120, "height": 40}
 
 

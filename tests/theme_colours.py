@@ -1,5 +1,5 @@
-"""The colours of the shipped Default theme, read from the theme file, so a test that wants "the
-outline colour" does not pin a literal that the next colour decision changes."""
+"""The colors of the shipped Default theme, read from the theme file, so a test that wants "the
+outline color" does not pin a literal that the next color decision changes."""
 
 from __future__ import annotations
 

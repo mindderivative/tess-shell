@@ -25,7 +25,7 @@ def describe() -> Json:
             "findings": "what `check` prints: file, line, column, severity, rule, message, hint",
             "outputs": "name, width, height (logical pixels), scale, description",
             "appearance": "scheme, density, theme (a name or null), stylesheets",
-            "tokens": "the theme's tokens by dotted path (colours as #RRGGBB, numbers, words)",
+            "tokens": "the theme's tokens by dotted path (colors as #RRGGBB, numbers, words)",
             "shell": "name and file of the shell shown (the first one chosen), or null when there "
             "is none",
             "shells": "every shell file of the configuration: file, name, main, surfaces_only, "
@@ -76,6 +76,6 @@ def describe() -> Json:
             "for": "items, children",
         },
         "values": "a length is a number of pixels; auto, expand and enum words are lower-case "
-        "text; a percentage is text (`50%`); a colour is #RRGGBB or #RRGGBBAA; a token reference "
+        "text; a percentage is text (`50%`); a color is #RRGGBB or #RRGGBBAA; a token reference "
         "is {token, value}; a slot is {slot: text}",
     }

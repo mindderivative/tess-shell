@@ -1,7 +1,7 @@
 """Option d: the join as one shader, with an exact circular fillet (``sd_round_union``) and a
 uniform that tre animates (``Shader.animate``, tre 0.6.4).
 
-A shader node covers the neighbourhood of the body (a box that holds its fillets and border) and
+A shader node covers the neighborhood of the body (a box that holds its fillets and border) and
 draws, for each pixel, the signed distance to the union of the band edge and the body: a half
 plane for the band, a box whose far corners are rounded for the body, and ``sd_round_union``
 between them for the join. Fill is where the distance is negative, the border where it is within
@@ -12,7 +12,7 @@ all grow with ``s``. A body flush with the opening's corner has no join; its far
 fillet of the band's side instead (a second round union with a half plane).
 
 The ring is not ghosted (it draws the ring without the body and the shader draws over it), so use
-opaque colours: a translucent fill or border shows where the two overlap. ``hit_path`` is set,
+opaque colors: a translucent fill or border shows where the two overlap. ``hit_path`` is set,
 not animated: it is the final shape of the body and its fillets, so a click on the part that has
 not grown yet is taken by the shader node. ``Shader.animate`` has no completion callback, so the
 end of the animation is a timer of the painter. An idle painter draws nothing: the animation is

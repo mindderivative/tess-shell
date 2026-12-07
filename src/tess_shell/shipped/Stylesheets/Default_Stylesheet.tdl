@@ -3,15 +3,15 @@ TDL: 0.2
 Name: Default
 ---
 
-# The shell's own rules: text and icons take the theme's colours and the body type, and the
+# The shell's own rules: text and icons take the theme's colors and the body type, and the
 # standard modules their look (the parts of a ProgressBar, the pill of a Badge, the faint state of a
 # disabled widget). Name it in settings.tdl, Appearance { Stylesheets: [Default] }, or write your
 # own; a rule of yours that comes later wins over one of these of the same weight.
 
 # Standard modules: the parts of a ProgressBar are a pill-shaped track and fill, a Badge is a pill in
-# the error colour whose digits take the module's Foreground, and a disabled display widget is faint
-# (Accessibility, rule 8: more than colour tells a state).
-# Button, Toggle and Checkbox (Standard Modules > Pointer and Input Controls) show more than colour
+# the error color whose digits take the module's Foreground, and a disabled display widget is faint
+# (Accessibility, rule 8: more than color tells a state).
+# Button, Toggle and Checkbox (Standard Modules > Pointer and Input Controls) show more than color
 # for their states (Accessibility, rule 8): the Toggle's thumb moves, the Checkbox draws a mark, a
 # Button dims while it is disabled; the Slider's handle takes a wider ring while it is pressed.
 # The pressed MenuItem is filled with primary: its label, shortcut and icon are parts that follow the

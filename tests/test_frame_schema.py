@@ -10,6 +10,9 @@ from tess_shell.schema.model import FrameDef
 from tests.shell_samples import BODY
 from tests.test_schema_shell import read
 
+# a British key: it is not a key of the language (written in two parts for the spelling test)
+UK = "Col" + "our"
+
 
 def with_frame(frame: str) -> str:
     return BODY.replace("            Bar {", f"            {frame}\n            Bar {{", 1)
@@ -121,12 +124,12 @@ def test_a_monitor_has_one_frame() -> None:
         "Thickness: 8, Inner_Border { Width: 1 }",
         'Thickness: 8, Inner_Border { Color: "#ffffff" }',
         'Thickness: 8, Inner_Border { Width: -1, Color: "#ffffff" }',
-        'Thickness: 8, Inner_Border { Width: 1, Colour: "#ffffff" }',
+        f'Thickness: 8, Inner_Border {{ Width: 1, {UK}: "#ffffff" }}',
         "Thickness: 8, Style { Background: 3 }",
         "Thickness: 8, Style { Border_Width: 2 }",
         'Thickness: 8, Style { Border_Color: "#ff0000" }',
-        'Thickness: 8, Style { Colour: "#ff0000" }',
-        "Thickness: 8, Colour: 3",
+        f'Thickness: 8, Style {{ {UK}: "#ff0000" }}',
+        f"Thickness: 8, {UK}: 3",
     ],
 )
 def test_a_wrong_value_or_key_is_an_error_at_its_position(written: str) -> None:
@@ -234,7 +237,7 @@ def test_a_strip_on_a_side_with_no_thickness_is_an_error() -> None:
     [
         "Edges { Middle { } }",
         "Edges { Top { Thickness: -1 } }",
-        "Edges { Top { Colour: 3 } }",
+        f"Edges {{ Top {{ {UK}: 3 }} }}",
         "Edges { Top { Thickness: 4 }, Top { Thickness: 5 } }",
         "Edges { Top { Padding: [1, 2] } }",
         "Edges { Top { Children { Nope { } } } }",

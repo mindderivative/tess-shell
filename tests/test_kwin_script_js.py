@@ -376,7 +376,7 @@ def test_the_templates_keep_their_placeholder_in_the_package(tmp_path: Path) -> 
 def test_a_shell_surface_that_took_the_keyboard_leaves_the_application_window_active() -> None:
     """A Bar written Keyboard: ON_DEMAND becomes KWin's active window when it is clicked (seen on
     KWin 6.8): the task of the window the user was in must still read active, or a click on it
-    could never minimise it."""
+    could never minimize it."""
     out = run(
         ON
         + """
@@ -428,5 +428,5 @@ def test_the_pointer_action_activates_the_topmost_application_window_under_the_p
         )
         assert done.returncode == 0, done.stderr
         got[x] = json.loads(done.stdout)
-    # the shell's own surface, a dock and a minimised window are not application windows
+    # the shell's own surface, a dock and a minimized window are not application windows
     assert got == {"20": "under", "70": "top", "500": None}

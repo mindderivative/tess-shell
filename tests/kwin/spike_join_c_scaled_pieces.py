@@ -1,8 +1,8 @@
 """Spike C: the joins as masked boxes grown with ``scale``, the body with ``corner_radius``
 (not collected).
 
-tre has no transform origin: ``scale`` is about the node's centre, so each join piece (a box of
-the ring colour, masked to the fillet shape) is translated as it scales to keep its corner on the
+tre has no transform origin: ``scale`` is about the node's center, so each join piece (a box of
+the ring color, masked to the fillet shape) is translated as it scales to keep its corner on the
 band edge. The body is a box whose bottom corner radius is animated from 0 to its own with
 ``animate("corner_radius", ...)`` while it slides out. ``--live`` prints the frame cost.
 """
@@ -22,8 +22,8 @@ top, r = c.BAND, c.JOIN
 
 def mask_for(left: bool) -> dict[str, object]:
     """The fillet in its own r x r box: the corner square less the quarter disc. The left join is
-    solid at the box's top right (the disc's centre is the bottom left), the right join at its top
-    left (the centre is the bottom right)."""
+    solid at the box's top right (the disc's center is the bottom left), the right join at its top
+    left (the center is the bottom right)."""
     if left:
         d = f"M0,0 L{r},0 L{r},{r} A{r},{r} 0 0 0 0,0 Z"
     else:
@@ -88,7 +88,7 @@ def play(forward: bool, done: Callable[[], None] | None = None) -> None:
     body.animate("translate_y", 0.0 if forward else -c.DEPTH, c.MS, c.EASING)
     body.animate("corner_radius", (0, 0, c.OWN, c.OWN) if forward else (0, 0, 0, 0), c.MS, c.EASING)
     for k, (j, left) in enumerate(joins):
-        # scale about the centre: keep the corner on the band edge and beside the body side
+        # scale about the center: keep the corner on the band edge and beside the body side
         dx = (r / 2) * (1 - s) * (1 if left else -1)
         dy = -(r / 2) * (1 - s)
         j.animate("scale", s, c.MS, c.EASING, done if k == 0 else None)
@@ -108,5 +108,5 @@ else:
     play(True)
     c.advance_to(w, c.FRAMES, lambda n, t: c.save(w, "c", n))
     c.verdict(
-        "c", "masked boxes scaled about their centre; the mask is a hard edge (see the frames)"
+        "c", "masked boxes scaled about their center; the mask is a hard edge (see the frames)"
     )

@@ -251,7 +251,7 @@ def _movable(
     panel: PanelDef, output: tuple[int, int], saved: Mapping[str, float] | None
 ) -> PanelDef:
     """A Movable Panel is moved by tre changing the margins of the edges it is anchored to, so a
-    floating one is anchored top and left, where it starts centred (or at its ``Inset``) until it
+    floating one is anchored top and left, where it starts centerd (or at its ``Inset``) until it
     is moved. The saved position replaces the ``Inset`` of each side it is anchored to, and is
     kept on the output."""
     if not panel.movable:
@@ -1581,7 +1581,7 @@ class SurfaceManager:
     #
     # SLIDE moves the surface's margin a short way toward the edge it grows from (its attached
     # target, or its anchored edge) while its opacity runs 0 to 1, so it never covers its
-    # neighbour; FADE is the opacity alone. tre runs both in the engine, one small commit per step
+    # neighbor; FADE is the opacity alone. tre runs both in the engine, one small commit per step
     # and no Python until the end. With the desktop's reduced-motion setting on, nothing moves.
 
     def _animated(self, s: Surface) -> bool:
@@ -1594,7 +1594,7 @@ class SurfaceManager:
     def _slide_from(panel: PanelDef, geometry: Geometry) -> tuple[int, int] | None:
         """The margin a slide starts from: its index in tre's (top, right, bottom, left) order and
         the signed distance from the resting margin, or ``None`` when there is nothing to slide
-        along (a centred floating Panel)."""
+        along (a centerd floating Panel)."""
         d = SLIDE_DISTANCE
         if panel.attach_to:
             return {"BOTTOM": (0, -d), "TOP": (0, d), "RIGHT": (3, -d), "LEFT": (3, d)}.get(
@@ -1648,7 +1648,7 @@ class SurfaceManager:
         if self._animated(s):
             self._move(s, True, lambda: self._fire(s, "On_Visible"))
             return
-        s.generation += 1  # a hide that was still leaving is cancelled
+        s.generation += 1  # a hide that was still leaving is canceled
         if s.window is not None:
             s.window.set(margin=s.geometry.margin)
             s.window.root.set(opacity=1.0)
@@ -2260,14 +2260,14 @@ class SurfaceManager:
 
     # -- the desktop's look changed ------------------------------------------------------------
 
-    # -- the engine's baseline colours (tre 0.6.11) ----------------------------------------------
+    # -- the engine's baseline colors (tre 0.6.11) ----------------------------------------------
     #
-    # What tre draws with no colour given (text, a text input's caret and selection, a scroll
+    # What tre draws with no color given (text, a text input's caret and selection, a scroll
     # thumb) comes from its own scheme baseline. The shell gives every window its look's scheme and
     # the baseline roles its theme names, so an unstyled text or text field follows the theme's
     # ``on_surface`` and ``primary`` and the desktop's light or dark, with no stylesheet.
 
-    BASELINE = {  # the shell's colour token -> tre's baseline role
+    BASELINE = {  # the shell's color token -> tre's baseline role
         "color.surface": "surface",
         "color.on_surface": "on_surface",
         "color.on_surface_muted": "on_surface_variant",

@@ -78,7 +78,7 @@ class PanelDef:
     name: str
     origin: Origin
     layer: str = "TOP"
-    anchor: tuple[str, ...] = ()  # TOP, BOTTOM, LEFT, RIGHT; empty is floating (centred)
+    anchor: tuple[str, ...] = ()  # TOP, BOTTOM, LEFT, RIGHT; empty is floating (centerd)
     inset: tuple[float, float, float, float] = (0, 0, 0, 0)  # left, top, right, bottom
     width: Value = None  # type: ignore[assignment]
     height: Value = None  # type: ignore[assignment]
@@ -147,7 +147,7 @@ class PopupDef:
 
 @dataclass(frozen=True, slots=True)
 class FrameBorder:
-    """An ``Inner_Border { Width, Color }`` or ``Outer_Border``. ``color`` is a colour or a token
+    """An ``Inner_Border { Width, Color }`` or ``Outer_Border``. ``color`` is a color or a token
     reference (resolved with the look); ``None`` takes the Frame's background."""
 
     width: float

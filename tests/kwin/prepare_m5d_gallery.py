@@ -3,7 +3,7 @@
 Run from the repo root: ``uv run python tests/kwin/prepare_m5d_gallery.py``. It writes a scratch
 config and scripts under ``/tmp/tess-kwin-m5d`` and starts nothing. The Bar shows three Media modules
 (controls and title; artwork, controls, title and the position slider; the title alone) and the
-Clock, all coloured by theme tokens, so it follows Plasma's light and dark.
+Clock, all colored by theme tokens, so it follows Plasma's light and dark.
 
 * ``run.sh``: the shell on your real session bus. The Media reads your real MPRIS players
   (a browser, Elisa, VLC, mpv, Spotify...) and **its buttons and slider act on your real player**:
@@ -72,13 +72,13 @@ Shell {
 }
 """
 
-CHECKLIST = """M5d Media: one list, every line to run.  Do it in light and in dark (Plasma's colour
-scheme; every colour is a theme token).  The Bar shows, from the left: three Media modules (the
+CHECKLIST = """M5d Media: one list, every line to run.  Do it in light and in dark (Plasma's color
+scheme; every color is a theme token).  The Bar shows, from the left: three Media modules (the
 first with the three buttons and the title; the second with the cover art, the three buttons, the
 title and a position slider; the third with the title only) and, at the right, the Clock.
 
 The buttons are, left to right, previous (a bar and a triangle), play (a triangle) or pause (two
-bars) and next.  A button the player cannot do is grey (disabled).  The cover is a small square at
+bars) and next.  A button the player cannot do is gray (disabled).  The cover is a small square at
 the left of the second module; with no cover it is a music note.
 
 PART 1: on this desktop, real session bus  (start with /tmp/tess-kwin-m5d/run.sh)
@@ -95,11 +95,11 @@ those clicks play, pause, skip and seek YOUR REAL PLAYER.  Nothing else is writt
     after the player has said so (a moment, not before).  Press the pause key or the player's own
     button: the icon follows in both directions.
  4  Click next and previous of the first module: your player changes track (if it has one) and the
-    title follows.  A button your player cannot do is grey and a click on it does nothing.
+    title follows.  A button your player cannot do is gray and a click on it does nothing.
  5  The second module's slider: while the player plays it moves forward by itself, about once a
     second (only then); pause the player: it stops.  Drag it to another place and let go: your
     player seeks there and the slider stays there and goes on from there.  (If your player does not
-    support seeking the slider is grey.)  The seek is sent ONCE, when you let go (the slider's
+    support seeking the slider is gray.)  The seek is sent ONCE, when you let go (the slider's
     On_Released), also when you let go with the pointer far outside the slider; while you hold the
     handle the player does not move and the slider does not jump.
  6  The cover: a player that gives a cover as a file (Elisa, a browser through Plasma's
@@ -136,10 +136,10 @@ playing "First Song" and beta is paused with a long title; chrome and integratio
     beta (still playing) is shown.  `media-set.sh beta away`: alpha (paused) is shown.
     `media-set.sh alpha away`: all three modules vanish, with no gap.  `media-set.sh beta back`:
     they return, with beta.  `media-set.sh alpha back`: still beta (nothing changed its choice).
-16  Controls: `media-set.sh nonext noprevious`: next and previous are grey and a click on them does
+16  Controls: `media-set.sh nonext noprevious`: next and previous are gray and a click on them does
     nothing.  `media-set.sh next previous`: they work again.  `media-set.sh nocontrol`: all three
-    buttons and the slider are grey and the title still shows.  `media-set.sh control`: back.
-    `media-set.sh noseek`: only the slider is grey.  `media-set.sh seek`: back.
+    buttons and the slider are gray and the title still shows.  `media-set.sh control`: back.
+    `media-set.sh noseek`: only the slider is gray.  `media-set.sh seek`: back.
 17  Cover: `media-set.sh noart`: the music note.  `media-set.sh art`: the cover again.
     `media-set.sh httpart`: the music note (a web address is never fetched).  `media-set.sh
     missingart`: the music note.  `media-set.sh art`: the cover.

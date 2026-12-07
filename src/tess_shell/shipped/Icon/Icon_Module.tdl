@@ -6,9 +6,9 @@ Name: Icon
 
 # A named or file icon (Standard Modules > Icon). `Icon` is a name (`mdi:home`; the shipped set, then
 # the desktop's theme, the config Icons folder and the folders of settings.tdl), or a file written
-# relative to the file that names it: a `.svg` (it follows the colour) or a `.png`, `.jpg`, `.gif` or
+# relative to the file that names it: a `.svg` (it follows the color) or a `.png`, `.jpg`, `.gif` or
 # `.webp` (drawn as it is). A name no set has shows the broken-image icon, with one warning. `Size`
-# is the width and the height (0, the default, is the density's icon size: 24, 20 or 20). `Icon { Foreground: ... }` colours an SVG (one that uses
+# is the width and the height (0, the default, is the density's icon size: 24, 20 or 20). `Icon { Foreground: ... }` colors an SVG (one that uses
 # currentColor). An icon is decoration, hidden from assistive technology, unless the call has a
 # `Label`.
 Module {

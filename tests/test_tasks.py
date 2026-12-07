@@ -129,13 +129,13 @@ def test_the_scripts_list_is_a_row_of_buttons_in_the_scripts_order_with_the_acti
         first, second, third = buttons(w)
         assert [b.get("selected") for b in (first, second, third)] == [False, True, False]
         assert first.get("role") == "button" and root(w).get("role") == "group"
-        assert first.get("label") == "Alpha, fake-app, minimised"
+        assert first.get("label") == "Alpha, fake-app, minimized"
         assert second.get("label") == "Beta, fake-app, active"
         assert third.get("label") == "Gamma, fake-app, wants attention"
-        # a minimised window is drawn dimmed; the others are not
+        # a minimized window is drawn dimmed; the others are not
         assert float(first.get("opacity")) == pytest.approx(0.5)
         assert float(second.get("opacity")) == pytest.approx(1.0)
-        # dimming is not the only cue: a minimised item has a bar under it, an item that wants
+        # dimming is not the only cue: a minimized item has a bar under it, an item that wants
         # attention has a dot (AC-MOD-TIT-7)
 
         def cue(b: Any, name: str) -> bool:

@@ -28,7 +28,7 @@ Every key below is listed with what it accepts. A key marked *required* must be 
 | length | Pixels (a whole number), a percentage such as `50%`, or `AUTO` (fit the content); `EXPAND` (take the free space) only where a table allows it. |
 | sides | One number for all four sides, a list of four `[left, top, right, bottom]`, or a block of named sides (`Left`, `Top`, `Right`, `Bottom`; a side not named is 0). |
 | radius | One number for all corners, or a list of four corners clockwise from the top left. |
-| colour | A quoted colour in one of these forms: `"#RRGGBB"`, `"#RRGGBBAA"`, `"#RGB"`, `"#RGBA"`, `rgba(r g b a)`, or `rgba(r g b a)` with alpha from 0.0 to 1.0. Where a table lists theme tokens, a token such as `$color.surface` also works ([Styling and themes](styling.md#tokens)). |
+| color | A quoted color in one of these forms: `"#RRGGBB"`, `"#RRGGBBAA"`, `"#RGB"`, `"#RGBA"`, `rgba(r g b a)`, or `rgba(r g b a)` with alpha from 0.0 to 1.0. Where a table lists theme tokens, a token such as `$color.surface` also works ([Styling and themes](styling.md#tokens)). |
 | word | One upper-case word of the choices the table lists. |
 | list | A list written `[a, b]`. Where a table says one value is also accepted, a single item may be written without brackets. |
 | font | A font family name, or a list of names in the order of fallback. |
@@ -372,7 +372,7 @@ A surface placed by anchors or against a target; a launcher, an OSD, a dock. Wid
 | `Name` | name | none | yes | The unique name of the Panel; Show, Hide, Toggle and Attach_To use it. |
 | `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes its own Density, else its opener's, else the app density. |
 | `Layer` | `BOTTOM` `TOP` `OVERLAY` | `TOP` |  | The layer the Panel is drawn in: BOTTOM, TOP or OVERLAY. |
-| `Anchor` | list of `TOP` `BOTTOM` `LEFT` `RIGHT` | none |  | The screen edges the Panel is anchored to: one or a list; none is a floating Panel centred by the compositor. |
+| `Anchor` | list of `TOP` `BOTTOM` `LEFT` `RIGHT` | none |  | The screen edges the Panel is anchored to: one or a list; none is a floating Panel centerd by the compositor. |
 | `Inset` | sides | `0` |  | The distance from the anchored edges: one number, four (left, top, right, bottom) or named sides. |
 | `Width` | length | none | one of | The Panel's width in pixels or a percentage, or AUTO: the width of its content, padding included, followed while the Panel is open (not with Attach_To, Movable or Meld, or between two opposite anchors). EXPAND is not built. 0 stretches between two opposite anchors. |
 | `Height` | length | none | one of | The Panel's height in pixels or a percentage, or AUTO: the height of its content, padding included, followed while the Panel is open (not with Attach_To, Movable or Meld, or between two opposite anchors). EXPAND is not built. 0 stretches between two opposite anchors. |
@@ -408,7 +408,7 @@ Inside it: any block (see the table of blocks on page 3).
 
 <!-- END generated: surface:Panel -->
 
-* **Anchors.** `Anchor: [TOP, LEFT]` anchors the Panel to those edges and `Inset: [left, top, right, bottom]` is the distance from them. A `Width` or `Height` of `0` stretches the Panel between two opposite anchors. With no `Anchor` the Panel floats, centred by the compositor.
+* **Anchors.** `Anchor: [TOP, LEFT]` anchors the Panel to those edges and `Inset: [left, top, right, bottom]` is the distance from them. A `Width` or `Height` of `0` stretches the Panel between two opposite anchors. With no `Anchor` the Panel floats, centerd by the compositor.
 * **Against a target.** `Attach_To: Top_Bar` places the Panel against a Bar, another Panel, or a module used in a Bar (give the use a `Name`, `Clock { Name: Clock_One }`); `Attach` is the edge of the target it meets, `Gap` the space between, `Alignment` how it lines up along that edge. A Panel whose target is hidden stays hidden.
 * **Start and stop.** `Visible: false` starts it hidden. `Hide_After: 1500` hides it 1.5 seconds after it is shown (showing it again restarts the time): an on-screen display.
 * **Pointer.** `Input_Region: []` makes the whole Panel click-through; `AUTO` takes only the drawn shapes; leaving the key out is the whole Panel. `Movable: true` lets the pointer move it, and the shell remembers where (in `registry.json`, as `<Monitor>@<output>`).
@@ -1017,19 +1017,19 @@ A `Style { }` block of a Frame takes: `Background`, `Border_Width`, `Border_Colo
 
 * **Thickness and margin.** `Thickness` and `Margin` are one number, four sides `[left, top, right, bottom]`, or named sides (`Thickness { Top: 34, Left: 6 }`; an unnamed side is 0). A side of 0 reserves nothing. The reserved space of a side is its thickness plus the borders plus the margin.
 * **Radii.** `Corner_Radius` rounds the outer corners and `Inner_Radius` the corners of the opening: one number, or four corners clockwise from the top left. A radius that is too large for the ring is reduced, with a warning.
-* **Colour and borders.** `Style { Background: ... }` is the ring's colour (a token such as `$color.surface` follows the theme). `Inner_Border` and `Outer_Border` are lines along the opening and the outside.
-* **Shadow.** `Style { Elevation: 40% }` (a share of the theme's largest shadow) or `Style { Shadows { Shadow { Color: "#00000066", X: 0, Y: 0, Blur: 24, Spread: 0 } } }` makes the ring cast a shadow from its inner edge into the opening, so windows look to sit beneath it. A ring has no direction: only each shadow's `Blur`, `Spread` and colour count (`X` and `Y` do not), and up to four are drawn, the first on top. The shadow takes no clicks. Only the ring shader draws it: a Frame that is drawn with paths (`Debug { Frame_Blend: PATH }`, an `Opacity` below 1, a translucent colour) has none, and the log says so once.
+* **Color and borders.** `Style { Background: ... }` is the ring's color (a token such as `$color.surface` follows the theme). `Inner_Border` and `Outer_Border` are lines along the opening and the outside.
+* **Shadow.** `Style { Elevation: 40% }` (a share of the theme's largest shadow) or `Style { Shadows { Shadow { Color: "#00000066", X: 0, Y: 0, Blur: 24, Spread: 0 } } }` makes the ring cast a shadow from its inner edge into the opening, so windows look to sit beneath it. A ring has no direction: only each shadow's `Blur`, `Spread` and color count (`X` and `Y` do not), and up to four are drawn, the first on top. The shadow takes no clicks. Only the ring shader draws it: a Frame that is drawn with paths (`Debug { Frame_Blend: PATH }`, an `Opacity` below 1, a translucent color) has none, and the log says so once.
 * **Hide and show.** `Visible: false` starts it hidden; `Show`, `Hide` and `Toggle` with `Target: <the Frame's name>` act on it.
 * **Keyboard.** `Keyboard: NONE` (the default) or `ON_DEMAND`. A Frame with a strip that holds a text field takes the keyboard on demand, with a warning if you wrote `NONE`.
 * Not built yet: a Bar or a window Panel melded into the Frame, strips that expand and contract (changing the reserved space), gradients.
 
 <!-- BEGIN generated: surface:Border -->
-A line around the Frame's opening or outside: a width and a colour.
+A line around the Frame's opening or outside: a width and a color.
 
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
 | `Width` | number | none | yes | The width of the border line, in pixels, 0 or more. |
-| `Color` | colour | none | yes | The colour of the border line, a colour or a theme token. |
+| `Color` | color | none | yes | The color of the border line, a color or a theme token. |
 
 <!-- END generated: surface:Border -->
 
@@ -1056,7 +1056,7 @@ Inside it: any block (see the table of blocks on page 3).
 
 ### Melded Panels
 
-A Panel with `Meld: true` and `Attach_To: <Frame>` is drawn inside the Frame's window as a body that grows from that side of the ring into the opening, in the Frame's colour and border, joined to the ring by a rounded fillet (the Frame's `Inner_Radius`). Size it with `Depth` (away from the edge) and `Length` (along it), not `Width` and `Height`. `Show`, `Hide` and `Toggle` with `Target: Dock` take it out of the ring and put it back, with its `Animation`. A `Margin`, `Movable`, `Keyboard` or `Input_Region` on a melded Panel is an error. How the join is drawn while the body slides is a [`Debug` setting](settings.md#debug) (`Frame_Join`, `Frame_Blend`).
+A Panel with `Meld: true` and `Attach_To: <Frame>` is drawn inside the Frame's window as a body that grows from that side of the ring into the opening, in the Frame's color and border, joined to the ring by a rounded fillet (the Frame's `Inner_Radius`). Size it with `Depth` (away from the edge) and `Length` (along it), not `Width` and `Height`. `Show`, `Hide` and `Toggle` with `Target: Dock` take it out of the ring and put it back, with its `Animation`. A `Margin`, `Movable`, `Keyboard` or `Input_Region` on a melded Panel is an error. How the join is drawn while the body slides is a [`Debug` setting](settings.md#debug) (`Frame_Join`, `Frame_Blend`).
 
 ### Peek
 
@@ -1182,7 +1182,7 @@ Shell {
 
 <!-- END generated: example-set:04-surfaces/frame -->
 
-> The Frame, its strips, melded Panels and peek were checked on KWin when they were built. How the ring's colours blend (`Debug { Frame_Blend }`) and the several ways to draw the join (`Frame_Join`) exist so they can be compared; the defaults are the maintainer's choice.
+> The Frame, its strips, melded Panels and peek were checked on KWin when they were built. How the ring's colors blend (`Debug { Frame_Blend }`) and the several ways to draw the join (`Frame_Join`) exist so they can be compared; the defaults are the maintainer's choice.
 
 ## Showing, hiding and toggling
 

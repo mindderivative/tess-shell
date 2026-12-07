@@ -5,7 +5,7 @@ tre blends the anti-aliased edge of a path in sRGB: a half-covered pixel of a li
 ground has about 0.31 of the light's brightness in linear light, not 0.5, so a 2 px band that is
 whole pixels on a straight is thinner to the eye on a curve (TRE-REQ-015,
 ``tests/kwin/repro_srgb_edge_blend.py``). A shader's output is stored as the encoded bytes it
-returns, so a shader that mixes the colours itself in linear light and returns the encoded result
+returns, so a shader that mixes the colors itself in linear light and returns the encoded result
 puts the right pixels on screen, with no engine change.
 
 One ``box`` node, the painter's size and below everything else, is painted by a fill shader that
@@ -28,17 +28,17 @@ distance fields and composites them in linear light:
   the Frame therefore keeps one path node of that contour under the shader, filled at alpha 1 and
   hidden by the opaque shader above it, as the ring nodes under a ghosting join always were.
 
-The colours are given as linear-light uniforms (``linear``) and the result is encoded once, so the
+The colors are given as linear-light uniforms (``linear``) and the result is encoded once, so the
 shader does a handful of ``pow`` for each pixel and a window that is still draws nothing. A change
 of uniforms alone draws no frame in such a window (seen on a compositor): the ring writes to its
 node after a ``set``, and a uniform that must change while another body slides is moved with an
 ``animate`` of 1 ms (``set`` would stop that slide, and an ``animate`` of no duration is applied
 but wakes nothing); a slide starts from a value put at once.
 
-Only an edge between two colours the shader paints itself is blended in linear light. The border's
+Only an edge between two colors the shader paints itself is blended in linear light. The border's
 outer edge (against the fill) is; its inner edge (against the opening, where the desktop is) is
 blended by the compositor in sRGB as always, and so is the ring's own outer edge against whatever
-is outside it. The colours are opaque (a translucent one, or an ``Opacity`` below 1, keeps the
+is outside it. The colors are opaque (a translucent one, or an ``Opacity`` below 1, keeps the
 path build: see ``Frames._blend_reason``) and the shader paints no text, which stays as it was.
 """
 
@@ -217,7 +217,7 @@ def _lin(v: float) -> float:
 
 
 def linear(colour: RGBA | None) -> tuple[float, float, float, float]:
-    """An sRGB colour as the shader takes it: linear-light channels and alpha; none is not drawn."""
+    """An sRGB color as the shader takes it: linear-light channels and alpha; none is not drawn."""
     if colour is None:
         return (0.0, 0.0, 0.0, 0.0)
     r, g, b = (_lin(v / 255) for v in colour[:3])
@@ -361,7 +361,7 @@ class RingShader:
     ) -> None:
         """Paint ``ring`` (the bodies of ``names`` in it, those in ``moving`` at their full size
         and animated by their joins) in ``colours``: outer border, fill, inner border; and its
-        ``shadows`` (colour, blur, spread), the first on top, up to ``MAX_SHADOWS``."""
+        ``shadows`` (color, blur, spread), the first on top, up to ``MAX_SHADOWS``."""
         self._ctx = (size, ring, tuple(names), frozenset(moving), colours, tuple(shadows))
         self._paint()
 

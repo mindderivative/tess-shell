@@ -1,4 +1,4 @@
-"""The engine's baseline colours follow the shell's look (tre 0.6.11 scheme): an unstyled text takes
+"""The engine's baseline colors follow the shell's look (tre 0.6.11 scheme): an unstyled text takes
 the theme's ``on_surface`` and the window the desktop's light or dark."""
 
 from __future__ import annotations

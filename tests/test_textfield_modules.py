@@ -387,7 +387,7 @@ def test_an_error_marks_the_field_invalid_with_the_message_as_its_description() 
         (text,) = lines(r, "Error_Text")
         assert text.get("text") == "Use 0 to 9"
         assert text.get("fill") == base("Error")  # the role, not a literal
-        (icon,) = lines(r, "Error_Icon")  # the cue is not colour alone (AC-VAL-4)
+        (icon,) = lines(r, "Error_Icon")  # the cue is not color alone (AC-VAL-4)
         assert icon.get("visible") is not False
         assert f.box.get("stroke_color") == base("Error")  # the outline of an invalid field
 

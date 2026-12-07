@@ -345,7 +345,7 @@ def words() -> list[str]:
     ):
         found.update(re.findall(r'"([A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*)"', path.read_text()))
     found.update(key for _, _, key, _ in every_key())
-    found.update({"Colour", "Zzz_Not_A_Key", "Border_Colour"})
+    found.update({"Color", "Zzz_Not_A_Key", "Border_Colour"})
     return sorted(found)
 
 
@@ -669,7 +669,7 @@ def test_the_ranges_of_the_kinds_are_the_loaders() -> None:
     assert accepts("bleed", "AUTO") and fields("bleed")["auto"] is True
     for form in ('"#112233"', '"#11223344"', '"#123"', '"#1234"', "rgba(1 2 3 0.5)"):
         assert accepts("color", form)
-    # an unquoted # starts a comment, so the colour is written quoted (the form says so)
+    # an unquoted # starts a comment, so the color is written quoted (the form says so)
 
 
 def test_what_the_binders_converters_refuse_the_export_says() -> None:

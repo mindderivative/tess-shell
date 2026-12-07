@@ -354,9 +354,9 @@ def _color(value: tess_dl.Value, origin: m.Origin) -> m.Color:
     except BindError as exc:
         raise ValueProblem("bad-value", exc.message, exc.hint) from exc
     raise _bad(
-        "a colour",
+        "a color",
         value,
-        'a colour is "#RRGGBB", "#RRGGBBAA" or rgba(r g b a); '
+        'a color is "#RRGGBB", "#RRGGBBAA" or rgba(r g b a); '
         "quote the hex form, # starts a comment",
     )
 
@@ -552,7 +552,7 @@ def _from_python_kind(
                     return convert.parse_color(value, origin)
                 except BindError as exc:
                     raise ValueProblem("bad-value", exc.message, exc.hint) from exc
-            raise bad("a colour string")
+            raise bad("a color string")
         case "enum":
             if isinstance(value, str) and value in choices:
                 return m.Enum(value, origin=origin)

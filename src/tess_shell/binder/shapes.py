@@ -23,7 +23,7 @@ def _fmt(x: float) -> str:
 
 def circle_data(diameter: float, stroke: float) -> str:
     """The path of a circle that fits a square of ``diameter`` pixels, its stroke inside it: a
-    stroke is centred on the outline, so the outline is half a stroke inside the box."""
+    stroke is centerd on the outline, so the outline is half a stroke inside the box."""
     radius = max((diameter - stroke) / 2, 0.01)
     c = diameter / 2
     r, left, right, centre = _fmt(radius), _fmt(c - radius), _fmt(c + radius), _fmt(c)
@@ -31,7 +31,7 @@ def circle_data(diameter: float, stroke: float) -> str:
 
 
 def _stroke(props: Mapping[str, Any]) -> float:
-    """The stroke that is painted: a width with no colour paints nothing."""
+    """The stroke that is painted: a width with no color paints nothing."""
     color = props.get("stroke_color")
     if color is None or (isinstance(color, tuple) and color[3] == 0):
         return 0.0

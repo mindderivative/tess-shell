@@ -2,7 +2,7 @@
 TDL: 0.2
 Name: Main_Shell
 ---
-# logo.png sits beside this file; the second Image has no Source and shows its Placeholder colour.
+# logo.png sits beside this file; the second Image has no Source and shows its Placeholder color.
 Shell {
     Monitor {
         Name: Main

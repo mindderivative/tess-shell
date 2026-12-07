@@ -132,7 +132,7 @@ class Keys:
         return ""
 
     def tab_to(self, label: str, shift: bool = False) -> Any:
-        """Tab until the node labelled ``label`` (or an id with it in) has the focus."""
+        """Tab until the node labeled ``label`` (or an id with it in) has the focus."""
         for _ in range(60):
             self.window.simulate("key_down", key="tab", shift=shift)
             if label in self.name_of():

@@ -2,7 +2,7 @@
 
 Run from the repo root: ``uv run python tests/kwin/prepare_m5f_gallery.py``. It writes a scratch
 config and scripts under ``/tmp/tess-kwin-m5f`` and starts nothing. The Bar shows the Tray (the
-icons of every application that registers a StatusNotifierItem) and the Clock, all coloured by
+icons of every application that registers a StatusNotifierItem) and the Clock, all colored by
 theme tokens, so it follows Plasma's light and dark. The shell file writes NO Popup: the
 shell provides ``Tray_Menu``, ``Tray_Menu_2`` and ``Tray_Menu_3`` (an item's menu and its two
 levels of submenu; ``Max_Height: 60%``). ``run-override.sh`` is the fake run with a Popup of the
@@ -20,7 +20,7 @@ same name written in the shell file, which replaces the shipped ``Tray_Menu``.
   ``fake.log``. ``tray-set.sh`` changes the fakes (any words, in any order; an unknown word is
   refused).
 * ``run-override.sh``: ``run-fake.sh`` with a ``Tray_Menu`` Popup of the user's own in the shell file
-  (a primary-coloured menu with sharp corners, 180 px at most, 12 px below the Bar).
+  (a primary-colored menu with sharp corners, 180 px at most, 12 px below the Bar).
 * ``check.sh``: ``tesserae-shell check`` on the config.
 * ``checklist.txt``: every line to check, in one list.
 
@@ -93,8 +93,8 @@ OVERRIDE = """            Popup {
 """
 BODY_OVERRIDE = BAR % OVERRIDE
 
-CHECKLIST = """M5f Tray: one list, every line to run.  Do it in light and in dark (Plasma's colour scheme;
-every colour is a theme token).  The Bar shows, at the right: the Tray (one icon for each application
+CHECKLIST = """M5f Tray: one list, every line to run.  Do it in light and in dark (Plasma's color scheme;
+every color is a theme token).  The Bar shows, at the right: the Tray (one icon for each application
 that registers a StatusNotifierItem) and the Clock.  The shell is a SECOND tray host: Plasma's own
 tray keeps working beside it, and an application may be activated from either.
 
@@ -123,7 +123,7 @@ one throughout, and leave every menu entry alone except where a line says to cli
     something).  Scroll one notch over it: Scroll (an audio or media application may change volume).
  5  [reads only] Right-click an icon (or left-click a menu item): the SHELL's own menu opens below the
     row, drawn in the shell's look from the application's menu: the labels, the separators, a check
-    mark or a radio dot where the application has them, the key hints, a disabled entry greyed.
+    mark or a radio dot where the application has them, the key hints, a disabled entry grayed.
     Choose nothing: click outside the menu, or press Escape; it closes.  An application with no menu
     gets its own menu from the application instead (ContextMenu).
  6  [ACTS through a real menu] Click ONE harmless entry of an application's menu: the menu closes and
@@ -166,7 +166,7 @@ makes on the fakes is written to /tmp/tess-kwin-m5f/fake.log (`tail -f` it).
     menu closes.
 15  Right-click Chat (no menu): fake.log gets `chat ContextMenu X Y`; no Popup opens.
 16  Right-click Mail: the menu opens below the row: "Open Window" (the mnemonic's underscore is not
-    shown), a thin rule, "Disabled" (greyed), "Checked" with a check mark, "Radio on" with a filled
+    shown), a thin rule, "Disabled" (grayed), "Checked" with a check mark, "Radio on" with a filled
     dot, "Radio off" with an empty one, "Quit" with the key hint "Ctrl+Q" and its icon (if your theme
     has it), and "More" with an arrow.  The entry the fake marks invisible is not there.  fake.log
     shows `mail menu AboutToShow 0` and `mail menu GetLayout 0 -1` before the menu appeared.  Click
@@ -184,7 +184,7 @@ makes on the fakes is written to /tmp/tess-kwin-m5f/fake.log (`tail -f` it).
     (it may blink once); run it again: "Back".  Close the menu: a later `tray-set.sh relabel` opens
     nothing.
 20  `tray-set.sh sync attention`: Sync's icon turns to the orange disc with "!" and gets the warning
-    colour outline; its tooltip is as before.  `tray-set.sh sync active`: the blue disc again.
+    color outline; its tooltip is as before.  `tray-set.sh sync active`: the blue disc again.
 21  `tray-set.sh ghost active`: Ghost appears (an outline icon or your theme's information icon), last
     in the row; `tray-set.sh ghost passive`: it goes again.
 22  `tray-set.sh mail retitle retip`: the tooltip of Mail now reads "Renamed" with "Renamed:
@@ -211,10 +211,10 @@ makes on the fakes is written to /tmp/tess-kwin-m5f/fake.log (`tail -f` it).
     60 % of the screen's height and scrolls.  Each menu opens below the CLICKED icon (its left edge
     at the icon's left edge), not under the whole row.  Stop the run; start
     /tmp/tess-kwin-m5f/run-override.sh (the same fakes; the shell file now writes a Popup named
-    Tray_Menu): right-click Mail: the menu is the user's (primary colour, square corners, 12 px
+    Tray_Menu): right-click Mail: the menu is the user's (primary color, square corners, 12 px
     below the Bar, at most 180 px high: scroll it) and its submenu ("More") is still the shell's.
-30  The clicks name the icon's centre: left-click Mail near its edge: fake.log gets `mail Activate X
-    Y` with X and Y the centre of the icon on the screen, the same numbers wherever on the icon you
+30  The clicks name the icon's center: left-click Mail near its edge: fake.log gets `mail Activate X
+    Y` with X and Y the center of the icon on the screen, the same numbers wherever on the icon you
     click.
 """
 

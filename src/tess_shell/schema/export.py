@@ -74,7 +74,7 @@ _ORIGIN = m.Origin("", 1, 1)
 EDGES = ("TOP", "BOTTOM", "LEFT", "RIGHT")  # shell._anchors
 SIDES = ("Left", "Top", "Right", "Bottom")
 CORNERS = ("Top_Left", "Top_Right", "Bottom_Right", "Bottom_Left")
-# the words a key reads as a colour (``binder.convert.parse_color``)
+# the words a key reads as a color (``binder.convert.parse_color``)
 COLOR_FORMS = ('"#RRGGBB"', '"#RRGGBBAA"', '"#RGB"', '"#RGBA"', "rgba(r g b a)")
 # the words that stand for a path of the file system in the output
 IMAGE_FILTERS = tuple(f"*{suffix}" for suffix in IMAGE_SUFFIXES)
@@ -143,7 +143,7 @@ _KINDS: dict[str, tuple[str, str]] = {
     "radius": ("corners", "One number for all corners or a list of four in the order of order."),
     "color": (
         "color",
-        "A quoted colour written in one of forms, or rgba(r g b a) with alpha "
+        "A quoted color written in one of forms, or rgba(r g b a) with alpha "
         "from 0.0 to 1.0; a token reference where tokens lists the group.",
     ),
     "enum": ("select", "One upper-case word of choices."),
@@ -1394,7 +1394,7 @@ def _kinds() -> dict[str, Json]:
 
 
 def _preferred(key: str, model_kind: str | None) -> list[str]:
-    """The token patterns a form should offer first for a key (``docs.PREFERRED_TOKENS``; a colour
+    """The token patterns a form should offer first for a key (``docs.PREFERRED_TOKENS``; a color
     key is offered the ``color`` group)."""
     if key in docs.PREFERRED_TOKENS:
         return list(docs.PREFERRED_TOKENS[key])

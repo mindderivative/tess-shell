@@ -3,11 +3,11 @@ TDL: 0.2
 Name: Default
 ---
 
-# The shell's own theme: a dark blue-grey with steel blue (#4682B4) as its accent. The tokens of
-# the base block are the dark look, which is also what a desktop with no colour-scheme preference
+# The shell's own theme: a dark blue-gray with steel blue (#4682B4) as its accent. The tokens of
+# the base block are the dark look, which is also what a desktop with no color-scheme preference
 # gets; Modes override what differs (a light variant, high contrast). Every value is a starting
 # point: copy this file into your Themes folder, change its Name, and set
-# Appearance { Theme: <Name> } in settings.tdl. To follow the desktop's accent colour instead of
+# Appearance { Theme: <Name> } in settings.tdl. To follow the desktop's accent color instead of
 # steel blue, write Accent: DESKTOP.
 #
 # The Density group holds the sizes of the three density levels (Spacing and Density, ADR-0002): the

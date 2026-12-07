@@ -2,7 +2,7 @@
 
 ``compose`` runs where ``model.field.compose`` does (in the expander, before slots are resolved)
 and splits the block into two typed nodes the binder builds one to one: the box that clips (it
-takes the common keys, the events and the behaviour keys ``Speed``, ``Pause``, ``Direction``,
+takes the common keys, the events and the behavior keys ``Speed``, ``Pause``, ``Direction``,
 ``Loop`` and ``Animated``) and the text it moves (it takes the words and the type keys). The box's
 ``Label`` is the whole text, so assistive technology does not read a moving fragment. The binder
 runs the scroll (``binder.marquee``).
@@ -39,7 +39,7 @@ def compose(node: m.Node) -> m.Node:
                 box[scope][key] = value
             elif key in _TEXT_KEYS:
                 text[scope if key in _TEXT_STYLE else 0][key] = value
-    # the look of a text that is given none: the theme's text colour and body size
+    # the look of a text that is given none: the theme's text color and body size
     for key, kind in (("Foreground", "color"), ("Font_Size", "positive")):
         if key not in text[1]:
             path = "color.on_surface" if key == "Foreground" else "type.body.font_size"

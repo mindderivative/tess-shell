@@ -109,7 +109,7 @@ class Seq:
 
 @dataclass(frozen=True, slots=True)
 class Shadow:
-    """One drop shadow (CSS ``box-shadow`` model): a colour, an offset, a blur and a spread."""
+    """One drop shadow (CSS ``box-shadow`` model): a color, an offset, a blur and a spread."""
 
     color: Color
     x: float = 0

@@ -42,7 +42,7 @@ BODY = (
     "Width: EXPAND, Flex: HORIZONTAL, Spacing: 4, Padding: 4, Align_Items: CENTER, "
     "Children { Tray { } } } } } " + POPUPS + " } } }\n"
 )
-FIRST = (16, 16)  # the first icon: 4 px of padding, 3 of its own, an 18 px icon: centre 4 + 12
+FIRST = (16, 16)  # the first icon: 4 px of padding, 3 of its own, an 18 px icon: center 4 + 12
 ITEM = (46, 16)  # the second: 6 px of spacing and 24 px further
 
 
@@ -66,7 +66,7 @@ def red_pixels(sway: PrivateSway) -> int:
 
 
 def popup_box(sway: PrivateSway) -> tuple[int, int, int, int] | None:
-    """The bounding box of the Popup's background colour below the Bar, or ``None``."""
+    """The bounding box of the Popup's background color below the Bar, or ``None``."""
     pixels, width = grim(sway)
     xs: list[int] = []
     ys: list[int] = []
@@ -121,9 +121,9 @@ def test_a_real_click_opens_the_menu_and_a_click_on_a_row_sends_event_and_closes
             assert wait_for(lambda: red_pixels(private_sway) > 100, 10)  # the pixmap, drawn
             assert popup_box(private_sway) is None
             pointer = live_pointer.VirtualPointer(private_sway.env, *OUT)
-            # a click on the first icon: Activate gets the icon's centre on the output
+            # a click on the first icon: Activate gets the icon's center on the output
             pointer.move(FIRST[0] - 4, FIRST[1] + 5)
-            pointer.move(FIRST[0] + 3, FIRST[1] - 4)  # not the centre: the call still says it
+            pointer.move(FIRST[0] + 3, FIRST[1] - 4)  # not the center: the call still says it
             pointer.click()
             assert wait_for(lambda: [a for m, a in plain.calls if m == "Activate"], 5)
             assert [a for m, a in plain.calls if m == "Activate"] == [FIRST]

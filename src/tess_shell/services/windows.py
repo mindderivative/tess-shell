@@ -4,7 +4,7 @@ One service per shell over the KWin script (``services.kwin``). It counts the su
 script is told to send the window list while at least one module is subscribed and to stop when the
 last one cancels, so with no Tasks module in use no title, class or id ever reaches the shell. The
 list and every callback live on the loop thread (the KWin service hands each new list over with
-``call_soon``); the actions (activate, minimise, close) are one-shot KWin scripts started from any
+``call_soon``); the actions (activate, minimize, close) are one-shot KWin scripts started from any
 thread and never block.
 """
 

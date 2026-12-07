@@ -2,7 +2,7 @@
 
 Pure functions over :mod:`tess_shell.binder.model`. ``Elevation`` is a percentage: ``0%`` is no
 shadow and ``100%`` is the theme's ``Max`` shadow list, with the offset, blur and spread of every
-shadow scaled by the percentage (the colour is kept). The default ``Max`` reaches 64 px, the
+shadow scaled by the percentage (the color is kept). The default ``Max`` reaches 64 px, the
 figure in the maintainer's tests (D88).
 
 The reach was measured on tre 0.6.1 (``tests/test_binder_shadow.py``): a shadow shows up to

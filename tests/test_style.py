@@ -157,7 +157,7 @@ def test_the_look_really_comes_from_the_file_in_pixels() -> None:
     build(list(c for c in found.children if isinstance(c, m.Node)), window)
     rgba, width, height = window.snapshot()
     red = sum(1 for i in range(0, len(rgba), 4) if rgba[i] > 200 and rgba[i + 1] < 60)
-    assert red > 100  # the class's colour and size (30 px red text) reached tre
+    assert red > 100  # the class's color and size (30 px red text) reached tre
 
 
 def write_module(config: Path, name: str, module_text: str, style_text: str | None) -> None:

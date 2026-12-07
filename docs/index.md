@@ -51,7 +51,7 @@ The picture is the shell from the [Tutorial](guide/tutorial.md), on a test compo
 | Surface | What it is |
 |---|---|
 | `Bar` | A strip along one edge of a monitor that keeps its space free of windows, like a panel |
-| `Panel` | An anchored or centred surface: a dock, a launcher, an on-screen display, a widget. It can show and hide, slide, take the keyboard, or join a Bar or a Frame |
+| `Panel` | An anchored or centerd surface: a dock, a launcher, an on-screen display, a widget. It can show and hide, slide, take the keyboard, or join a Bar or a Frame |
 | `Popup` | A menu or a tooltip that opens beside what you clicked or hovered |
 | `Frame` | A ring around the whole output with strips, melded panels and peeking tabs |
 | `Monitor` | Which monitors a set of surfaces goes on: all, one by name, the first, or by description, with hot-plug handled for you |
@@ -61,7 +61,7 @@ Inside a surface you put **blocks** (text, images, icons, boxes, buttons) and **
 ## What you get
 
 - **Live editing.** Save a shell, module, style or icon file and the running shell updates once. A file with an error changes nothing and is reported as `file:line:column`.
-- **A real look.** Themes with colour, type, shape, space, elevation and motion tokens, light and dark modes that follow your desktop, stylesheets with classes and states, shadows and animation. See [Styling and Themes](guide/styling.md).
+- **A real look.** Themes with color, type, shape, space, elevation and motion tokens, light and dark modes that follow your desktop, stylesheets with classes and states, shadows and animation. See [Styling and Themes](guide/styling.md).
 - **Accessibility.** Roles, names and live announcements reach a screen reader; focus and the keyboard work everywhere. See [Keyboard and Shortcuts](guide/keyboard.md).
 - **A safe default.** TDL files cannot run code. Modules are Python that runs with your rights, so you write them or read them first. See [Security and Trust](guide/security.md).
 - **A way to check.** `tesserae-shell check` validates every file without a compositor, and the same checks run in your own scripts and tests.

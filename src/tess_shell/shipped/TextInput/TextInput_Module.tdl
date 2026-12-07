@@ -21,7 +21,7 @@ Name: TextInput
 # a field with neither has none, so give the call one of them.
 #
 # `Helper` is a line of help under the field; `Error` replaces it with a message (an alert icon and
-# the words, in the error colour) and marks the field invalid: its outline takes the error colour
+# the words, in the error color) and marks the field invalid: its outline takes the error color
 # (also while hovered and focused), assistive technology reads `invalid` and the message as the
 # field's description. The field keeps its place when a line appears under it. Write the message
 # when the value is refused, not while typing (Validation): the call decides when.

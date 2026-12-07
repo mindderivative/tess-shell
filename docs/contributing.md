@@ -13,7 +13,7 @@ How the repository is laid out and how to build, test and document a change. Tes
 | `.forgejo/workflows/` | `ci.yml`: all the CI (Forgejo is the working repository). |
 | `.github/workflows/` | `docs.yml` (the Pages deploy) and `release.yml` (build, PyPI, GitHub release): the only workflows that run on GitHub. |
 | `pyproject.toml`, `uv.lock` | The package, its dependency ranges, and the locked environment. |
-| `CHANGELOG.md`, `README.md`, `NOTICE` | Release notes, the front page, and the licences of what is shipped or required. |
+| `CHANGELOG.md`, `README.md`, `NOTICE` | Release notes, the front page, and the licenses of what is shipped or required. |
 
 `AGENTS.md` holds the standing instructions of the project. Its layering rules are tested: `tests/test_imports.py` fails when a package imports what it must not (the binder imports only the engine, a module never imports the engine).
 

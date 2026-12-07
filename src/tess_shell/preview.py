@@ -922,7 +922,7 @@ def _layout(at: _At | None, run: Sequence[Entry] | None) -> Json | None:
 
 
 def _colors(node: m.Node, ctx: _Ctx) -> Json:
-    """The fill and the text colour a block has once the theme and the stylesheets are in (hex)."""
+    """The fill and the text color a block has once the theme and the stylesheets are in (hex)."""
     out: Json = {}
     for name, keys in (("fill", ("Fill", "Background")), ("foreground", ("Foreground", "Color"))):
         for key in keys:
@@ -1155,7 +1155,7 @@ def _hex(c: m.Color) -> str:
 
 
 def _plain(value: Any, ctx: _Ctx | None = None) -> Any:
-    """A value as plain data: a number of pixels, a percentage or word as text, a colour as
+    """A value as plain data: a number of pixels, a percentage or word as text, a color as
     ``#RRGGBB[AA]``, a token reference as ``{"token", "value"}`` (the value of the theme in use), a
     slot as ``{"slot": text}`` (data the running shell fills)."""
     match value:

@@ -1,7 +1,7 @@
 """Controls: what a module's block does with the pointer so that a Toggle, a Checkbox, a Slider and
 a List keep their own state (Standard Modules > Toggle, Checkbox, Slider, List).
 
-A control is a behaviour of one built block, chosen by a key of the module's layout that gives tre
+A control is a behavior of one built block, chosen by a key of the module's layout that gives tre
 nothing (``Toggles``, ``Slides``, ``Selection_Mode``). The value comes in from outside through the
 tre property the block already has for it (``checked``, ``value``) or ``Chosen``; the user's edits
 go out through ``On_Changed`` and the block's flag states (``:checked``, ``:selected``) and its

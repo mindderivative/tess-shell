@@ -8,7 +8,7 @@ Per Frame and output there are up to five windows, all on the ``top`` layer:
   painted and the opening passes it on;
 * up to four *reservers*, one per side with a thickness: anchored to that edge and both edges
   across it, 1 px thick, transparent, taking no input, with the side's total (thickness, borders
-  and margin) as ``exclusive_zone``. They push maximised windows inside the ring.
+  and margin) as ``exclusive_zone``. They push maximized windows inside the ring.
 
 With ``Debug { Frame_Blend: LINEAR }`` the three path nodes are replaced by one shader node that
 blends the bands in linear light (:mod:`tess_shell.surfaces.frame_shader`); a Frame it cannot draw
@@ -24,7 +24,7 @@ whose window is the painter, so module uses get live values, the manager's chang
 look paths reach it, and popups and tooltips can hang off it.
 
 :class:`Frames` keeps them keyed like the other surfaces; :meth:`Frames.sync` brings the open
-windows to a plan (start, reload, hot-plug) and changes a zone, a radius, a colour or a strip
+windows to a plan (start, reload, hot-plug) and changes a zone, a radius, a color or a strip
 live, without making the painter again.
 """
 
@@ -108,7 +108,7 @@ _DIRECTION = {"left": "vertical", "right": "vertical", "top": "horizontal", "bot
 
 @dataclass(frozen=True, slots=True)
 class Paint:
-    """The colours of a Frame, resolved: ``None`` is not drawn."""
+    """The colors of a Frame, resolved: ``None`` is not drawn."""
 
     fill: RGBA | None = None
     outer: RGBA | None = None
@@ -117,7 +117,7 @@ class Paint:
     # ``surface``, whichever reads better on the fill (Peek > Tokens used, AC-PEK-14)
     handle: RGBA | None = None
     opacity: float = 1.0
-    # the ring's shadow, first on top: (colour, blur, spread). A ring has no direction, so the
+    # the ring's shadow, first on top: (color, blur, spread). A ring has no direction, so the
     # shadows' x and y are not used (Frame > Elevation)
     shadows: tuple[tuple[RGBA, float, float], ...] = ()
 
@@ -129,7 +129,7 @@ def _rgba(value: Value | None) -> RGBA | None:
 
 
 def _luminance(c: RGBA) -> float:
-    """WCAG relative luminance of an opaque colour."""
+    """WCAG relative luminance of an opaque color."""
 
     def lin(v: int) -> float:
         s = v / 255
@@ -144,8 +144,8 @@ def _contrast(a: RGBA, b: RGBA) -> float:
 
 
 def resolve_paint(frame: FrameDef, look: Look | None) -> tuple[Paint, list[BindError]]:
-    """The colours of ``frame`` with every token reference replaced by ``look``'s value; the
-    errors name each reference that could not be resolved (that colour is then not drawn)."""
+    """The colors of ``frame`` with every token reference replaced by ``look``'s value; the
+    errors name each reference that could not be resolved (that color is then not drawn)."""
     errors: list[BindError] = []
     style = resolve_style(frame.style or {}, look, errors)
 
@@ -783,9 +783,9 @@ class Frames:
             st.plan.paint = paint
             st.plan.refresh_melds(look)  # a token may have changed a body's radius
             for host in st.hosts.values():
-                if host.anim:  # a join in flight holds the old colours: let it arrive at once
+                if host.anim:  # a join in flight holds the old colors: let it arrive at once
                     self._settle(st, host)
-            self._blend(st)  # a token may have made a colour translucent
+            self._blend(st)  # a token may have made a color translucent
             self._draw(st)
             for host in st.hosts.values():
                 if host.surface.view is not None:
@@ -1053,7 +1053,7 @@ class Frames:
             logger.info(f"Frame {st.plan.where}: painter keyboard {mode}")
 
     def _draw(self, st: FrameState) -> None:
-        """Set the ring's three nodes to the ring and colours, and each hosted box to its place;
+        """Set the ring's three nodes to the ring and colors, and each hosted box to its place;
         nothing is set that is equal to what was set before."""
         if st.painter is None:
             return
@@ -1126,7 +1126,7 @@ class Frames:
 
     def _blend_reason(self, st: FrameState) -> str | None:
         """Why this Frame cannot be drawn by the shader, or ``None``. What cannot be decided from
-        the plan and the colours (a body the field cannot describe) is checked at each draw."""
+        the plan and the colors (a body the field cannot describe) is checked at each draw."""
         plan = st.plan
         if self._m.join_mode != "PARAM":
             return (
@@ -1135,14 +1135,14 @@ class Frames:
             )
         paint = plan.paint
         if paint.opacity < 1.0:
-            return f"its Opacity is {paint.opacity:g}, below 1 (only opaque colours are blended)"
+            return f"its Opacity is {paint.opacity:g}, below 1 (only opaque colors are blended)"
         for what, colour in (
             ("Background", paint.fill),
             ("Outer_Border", paint.outer),
             ("Inner_Border", paint.inner),
         ):
             if colour is not None and colour[3] < 255:
-                return f"its {what} colour is translucent (only opaque colours are blended)"
+                return f"its {what} color is translucent (only opaque colors are blended)"
         for panel in plan.frame.melds:
             if panel.animation == "FADE":
                 return f"Panel {panel.name} has Animation: FADE (the shader slides a body)"
@@ -1396,8 +1396,8 @@ class Frames:
         return Axis(side, ox, oy, nx, ny, peek.size, full)
 
     def _handle_colour(self, st: FrameState) -> RGBA:
-        """The handle's colour: the Frame's inner border, else its outer, else the theme role
-        (``on_surface`` or ``surface``) that reads better on the fill; a plain light grey when
+        """The handle's color: the Frame's inner border, else its outer, else the theme role
+        (``on_surface`` or ``surface``) that reads better on the fill; a plain light gray when
         there is no look at all."""
         paint = st.plan.paint
         for colour in (paint.inner, paint.outer):

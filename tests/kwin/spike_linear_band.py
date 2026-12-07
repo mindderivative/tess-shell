@@ -5,7 +5,7 @@ band read as wide on a curve as on a straight? (TRE-REQ-015, the option 2 recipe
 
 The shape of ``repro_srgb_edge_blend.py``: a 2 px band (outer corner radius 16, inner 14) in
 #89b4fa on #1e1e2e, snapshotted at scale 1.0 and 1.5, drawn two ways: as a ``path`` node (tre's own
-blend, in sRGB) and as one opaque box painted by a WGSL fill shader that mixes the two colours in
+blend, in sRGB) and as one opaque box painted by a WGSL fill shader that mixes the two colors in
 linear light and writes the encoded result. Measured as the repro does: the sum, along a ray over
 the band, of the linear-light brightness (0 at the dark, 1 at the light) in logical pixels; 2.00 is
 a 2 px band. Rays: a straight side, the 45 degree ray of the corner, and the mean of rays over the
@@ -15,7 +15,7 @@ against the exact area of the quarter ring, as 2 px times that area (2.000 is ex
 
 The second table is the band as the real Frame has it: the ring dark on the outside, the opening
 open (transparent), composited over a desktop the way a compositor does (straight alpha, in the
-encoded values). The border's outer edge is then between two colours the shader paints, the inner
+encoded values). The border's outer edge is then between two colors the shader paints, the inner
 edge against the desktop, which the compositor blends in sRGB whatever the shader writes: only the
 outer half of the band is corrected (the rays show the path's inner half at 1.0 because vello's
 edge pixels reach further than ``sd_coverage``'s; the area sum, which is the measure that counts,
@@ -112,7 +112,7 @@ def measure(rgba: bytes, width: int, scale: float) -> tuple[float, float, float,
     rays = []
     for degrees in range(0, 91, 5):
         a = math.radians(degrees)
-        d = (-math.cos(a), -math.sin(a))  # outwards from the corner's centre (26, 26)
+        d = (-math.cos(a), -math.sin(a))  # outwards from the corner's center (26, 26)
         rays.append(across(rgba, width, scale, (26 + 15 * d[0], 26 + 15 * d[1]), d))
     c = 26 - 15 * math.sqrt(0.5)
     r = math.sqrt(0.5)
@@ -141,8 +141,8 @@ def snapshot(mode: str, scale: float) -> tuple[bytes, int]:
         shader = tess_re.Shader(
             WGSL,
             uniforms={
-                "centre": (SIZE / 2, SIZE / 2),
-                "half_size": (29.0, 29.0),  # the band's centre line: 1 px inside the outer edge
+                "center": (SIZE / 2, SIZE / 2),
+                "half_size": (29.0, 29.0),  # the band's center line: 1 px inside the outer edge
                 "radius": 15.0,
                 "half_width": 1.0,
                 "ring": (*(c / 255 for c in DARK), 1.0),
@@ -250,7 +250,7 @@ def frame_snapshot(mode: str, scale: float) -> tuple[bytes, int]:
         shader = tess_re.Shader(
             FRAME_WGSL,
             uniforms={
-                "centre": (SIZE / 2, SIZE / 2),
+                "center": (SIZE / 2, SIZE / 2),
                 "half2": (30.0, 30.0),
                 "r2": 16.0,
                 "half3": (28.0, 28.0),

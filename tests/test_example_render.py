@@ -54,7 +54,7 @@ def test_the_bar_shows_its_content_as_written() -> None:
     assert white and max(white) < width // 4  # the clock text sits at the left
     assert blue and min(blue) > width // 2  # the spacer pushed the icon and circle to the right
     black = lit(lambda p: p[0] < 8 and p[1] < 8 and p[2] < 8)
-    assert black == []  # the SVG takes its colour from Color, not the default black
+    assert black == []  # the SVG takes its color from Color, not the default black
 
 
 REFERENCE = Path(__file__).parent / "snapshots" / "m1_example.png"

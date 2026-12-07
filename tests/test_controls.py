@@ -32,7 +32,7 @@ def test_button_has_a_role_a_name_and_shows_its_text() -> None:
 def test_button_states_hover_pressed_and_disabled_show() -> None:
     with running(f'Button {{ Text: "Go", {CLICK} }}') as w:
         root = w.of_use("Button", "Root")
-        # the states are state layers tre draws (8, 10 and 10 percent of the content colour): the
+        # the states are state layers tre draws (8, 10 and 10 percent of the content color): the
         # node holds them and nothing is restyled while the pointer is over it or presses it
         assert [root.get(k)[3] for k in ("hover_layer", "pressed_layer", "focus_layer")] == [
             20,
@@ -194,7 +194,7 @@ def test_slider_drag_moves_the_value_in_steps_and_the_handle_follows() -> None:
     with running(f"Slider {{ Value: 0, Step: 10, {CHANGED} }}") as w:
         root = w.of_use("Slider", "Root")
         handle = w.of_use("Slider", "Handle")
-        press(w, root, 8)  # the handle's centre at the left end: 0
+        press(w, root, 8)  # the handle's center at the left end: 0
         assert root.get("value") == 0 and seen(w) == []
         w.window.simulate("pointer_move", node=root, x=84, y=10)  # 76/144 of the travel: 52.8 -> 50
         assert root.get("value") == 50 and handle.get("translate_x") == 72

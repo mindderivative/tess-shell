@@ -479,7 +479,7 @@ class ModeDriver:
         hook()
         if chord.key == "Tab" and before is not None and self.machine.state.focus != before:
             # tre moved the focus to the next control inside the surface before this listener ran
-            # (its Tab traversal cannot be cancelled); the keyboard is leaving that surface, so
+            # (its Tab traversal cannot be canceled); the keyboard is leaving that surface, so
             # that control's ring is not shown for the moment until the compositor takes it away
             self.window_active(before, False)
         stop = getattr(event, "stop", None)

@@ -8,8 +8,8 @@ Name: Task_Item
 # window's title in a text that scrolls when it is too long for the button. The Tasks module calls
 # it in a `For` and writes the handlers on the call, so they run the Tasks actions. `icon` is what
 # the Tasks module sends: an SVG document or `pixels:...` (an Icon shows both). The active window
-# takes the `:selected` look (the stylesheet's `.task_item:selected`), a minimised one is drawn
-# dimmed, and one that wants attention shows a small mark in the warning colour.
+# takes the `:selected` look (the stylesheet's `.task_item:selected`), a minimized one is drawn
+# dimmed, and one that wants attention shows a small mark in the warning color.
 Module {
     Style: Task_Item_Style.tdl
 
@@ -76,7 +76,7 @@ Module {
                 Background: $color.warning
                 A11y_Hidden: true
             }
-            # minimised is not the disabled look alone: a 2 dp bar under the item (Task Item > States)
+            # minimized is not the disabled look alone: a 2 dp bar under the item (Task Item > States)
             FlexBox {
                 Name: Minimized
                 Visible: <| params.minimized |>

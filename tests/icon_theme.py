@@ -1,6 +1,6 @@
 """A temporary freedesktop icon theme on disk, for the icon service and the Tray (Tray Module >
 Icons): ``write_theme`` makes ``<base>/<name>/index.theme`` and its directories, ``png_bytes`` a
-valid png of one colour. Never reads or writes a real theme folder."""
+valid png of one color. Never reads or writes a real theme folder."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def png_bytes(width: int, height: int, rgba: tuple[int, int, int, int]) -> bytes:
-    """An 8-bit RGBA png of one colour."""
+    """An 8-bit RGBA png of one color."""
     row = b"\x00" + bytes(rgba) * width
 
     def chunk(kind: bytes, body: bytes) -> bytes:

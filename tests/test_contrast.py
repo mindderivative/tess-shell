@@ -65,8 +65,8 @@ def test_the_pressed_menu_row_reads_on_its_fill(scheme: str, part: str, need: fl
 
 def test_no_shipped_text_or_fill_is_a_literal_colour() -> None:
     """TSH-041: a literal ``#ffffff`` Clock face was 1.08 to 1 on the Light surface. Shipped style
-    and layout files take their colours from the theme's tokens (a fully transparent fill is not a
-    colour a user sees)."""
+    and layout files take their colors from the theme's tokens (a fully transparent fill is not a
+    color a user sees)."""
     import re
 
     root = Path(__file__).resolve().parent.parent / "src" / "tess_shell" / "shipped"
@@ -81,7 +81,7 @@ def test_no_shipped_text_or_fill_is_a_literal_colour() -> None:
             hit = pattern.search(line)
             if hit and hit.group(2).lower() not in ("00000000",):
                 found.append(f"{path.relative_to(root)}:{number}: {line.strip()}")
-    assert not found, "literal colours (use a $color token): " + "; ".join(found)
+    assert not found, "literal colors (use a $color token): " + "; ".join(found)
 
 
 @pytest.mark.parametrize("scheme", ["dark", "light"])
@@ -128,8 +128,8 @@ MODES = {
 # fixed (or changes) so that the list is kept true. The spec or the theme changes, not the test.
 KNOWN: dict[tuple[str, str, str], float] = {}
 # (the Dark ``outline`` #5F7188 and the High_Contrast block's own error, warning and success
-# colours settled the three violations recorded in TSH-042: ADR-0025)
-ACCENT_AS_TEXT = {  # the accent is never text (Colour Roles rule 12): below 4.5 by design
+# colors settled the three violations recorded in TSH-042: ADR-0025)
+ACCENT_AS_TEXT = {  # the accent is never text (Color Roles rule 12): below 4.5 by design
     ("dark", "surface"): 4.38,
     ("dark", "surface_raised"): 3.90,
     ("light", "surface"): 3.82,

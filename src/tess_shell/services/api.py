@@ -393,7 +393,7 @@ class ModuleTray(Protocol):
         """``callback(hosted)`` on the service thread: ``True`` once the shell is registered with
         a watcher, ``False`` while it is not (no watcher on the bus, or the host name could not be
         had). Called when the state is known and each time it changes. The first subscription
-        starts the host; the last one cancelled gives the name up."""
+        starts the host; the last one canceled gives the name up."""
         ...
 
     def close(self) -> None:
@@ -452,7 +452,7 @@ class ModuleWindows(Protocol):
         ...
 
     def activate(self, window_id: str) -> concurrent.futures.Future[bool]:
-        """Activate the window (un-minimising it): a one-shot KWin script, started at once. The
+        """Activate the window (un-minimizing it): a one-shot KWin script, started at once. The
         future is whether KWin loaded the script; the list changes when KWin has acted."""
         ...
 

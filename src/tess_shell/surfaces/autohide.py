@@ -213,7 +213,7 @@ class AutoHide:
 
     def mode_entered(self) -> None:
         """Entering shortcut mode brings every Bar that slid out back and keeps it while the mode
-        lasts; the delay of a Bar still waiting to hide is cancelled."""
+        lasts; the delay of a Bar still waiting to hide is canceled."""
         for s in self._m.surfaces:
             if not self.applies(s):
                 continue

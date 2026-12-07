@@ -167,7 +167,7 @@ def by_directory(paths: Iterable[Path]) -> dict[Path, frozenset[str]]:
 
 
 def hash_of(path: Path) -> str | None:
-    """A content hash, or ``None`` if the file is gone; used to recognise the shell's own writes."""
+    """A content hash, or ``None`` if the file is gone; used to recognize the shell's own writes."""
     import hashlib
 
     try:

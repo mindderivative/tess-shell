@@ -2,7 +2,7 @@
 
 Every block, key, choice and default a shell file accepts, as the loader itself reads them. This page is generated from the schema export (`tesserae-shell schema --json`; [how that is made and what it versions](schema.md)): nothing here is typed by hand, so it cannot list a key the loader refuses or miss one it accepts. For how to use the keys, read the [user guide](../guide/index.md); this page is the lookup.
 
-A value is written as the *Value* column says: a number, a word from a list, a length (`12`, `50%`, `EXPAND`), a colour, a `$token`, or a slot `<| expression |>` where the key allows one. *Default* is what the engine reads on a block that does not write the key.
+A value is written as the *Value* column says: a number, a word from a list, a length (`12`, `50%`, `EXPAND`), a color, a `$token`, or a slot `<| expression |>` where the key allows one. *Default* is what the engine reads on a block that does not write the key.
 
 ## Surfaces and structure
 
@@ -119,7 +119,7 @@ A surface placed by anchors or against a target; a launcher, an OSD, a dock. Wid
 | `Name` | name | none | yes | The unique name of the Panel; Show, Hide, Toggle and Attach_To use it. |
 | `Density` | `DEFAULT` `COMPACT` `DENSE` | none |  | The density level of the sizes this block (a surface, or any block in it) and everything under it read: DEFAULT, COMPACT or DENSE (Spacing and Density). Left out, the nearest ancestor's applies, then the surface's, then the app density (Appearance.Density). A number written on a block wins over any level. A Popup takes its own Density, else its opener's, else the app density. |
 | `Layer` | `BOTTOM` `TOP` `OVERLAY` | `TOP` |  | The layer the Panel is drawn in: BOTTOM, TOP or OVERLAY. |
-| `Anchor` | list of `TOP` `BOTTOM` `LEFT` `RIGHT` | none |  | The screen edges the Panel is anchored to: one or a list; none is a floating Panel centred by the compositor. |
+| `Anchor` | list of `TOP` `BOTTOM` `LEFT` `RIGHT` | none |  | The screen edges the Panel is anchored to: one or a list; none is a floating Panel centerd by the compositor. |
 | `Inset` | sides | `0` |  | The distance from the anchored edges: one number, four (left, top, right, bottom) or named sides. |
 | `Width` | length | none | one of | The Panel's width in pixels or a percentage, or AUTO: the width of its content, padding included, followed while the Panel is open (not with Attach_To, Movable or Meld, or between two opposite anchors). EXPAND is not built. 0 stretches between two opposite anchors. |
 | `Height` | length | none | one of | The Panel's height in pixels or a percentage, or AUTO: the height of its content, padding included, followed while the Panel is open (not with Attach_To, Movable or Meld, or between two opposite anchors). EXPAND is not built. 0 stretches between two opposite anchors. |
@@ -294,12 +294,12 @@ Inside it: any block (see the table of blocks on page 3).
 
 ### Border
 
-A line around the Frame's opening or outside: a width and a colour.
+A line around the Frame's opening or outside: a width and a color.
 
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
 | `Width` | number | none | yes | The width of the border line, in pixels, 0 or more. |
-| `Color` | colour | none | yes | The colour of the border line, a colour or a theme token. |
+| `Color` | color | none | yes | The color of the border line, a color or a theme token. |
 
 ```tdl
 Inner_Border { Width: 2, Color: "#ffffff22" }
@@ -371,11 +371,11 @@ Inside it: `Shadow`.
 
 ### Shadow
 
-One shadow: a colour, an offset, a blur and a spread.
+One shadow: a color, an offset, a blur and a spread.
 
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
-| `Color` | colour | none | yes | The colour of the shadow, with its alpha. |
+| `Color` | color | none | yes | The color of the shadow, with its alpha. |
 | `X` | number | none |  | The shadow's offset to the right, in pixels. |
 | `Y` | number | none |  | The shadow's offset downward, in pixels. |
 | `Blur` | number | none |  | How far the shadow's edge softens, in pixels, 0 or more. |
@@ -526,7 +526,7 @@ Box {
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -559,21 +559,21 @@ A `Style { }` block of a Box takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Background` | colour | `"#00000000"` | The fill behind the block's content, a colour or a theme token. |
+| `Background` | color | `"#00000000"` | The fill behind the block's content, a color or a theme token. |
 | `Border_Width` | number | `0` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Corner_Radius` | radius | `0` | The radius of the corners: one number, or four from the top-left corner clockwise. |
 | `Padding` | sides | `0` | Space between the content and the four sides: one number or four (left, top, right, bottom). |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Elevation` | percentage | `0%` | How high the block floats: a percentage of the theme's largest shadow (0% is no shadow) or a level, LEVEL_0 to LEVEL_5, whose two shadows the theme holds (a menu is LEVEL_2, a dialog LEVEL_3). |
 | `Shadows` | shadows | none | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
-| `Hover_Layer` | colour | none | The colour of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a colour with its own alpha is drawn as written. Needs tre 0.6.11. |
-| `Pressed_Layer` | colour | none | The colour of the layer drawn while the block is pressed, at $state.pressed (0.10). |
-| `Focus_Layer` | colour | none | The colour of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
+| `Hover_Layer` | color | none | The color of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a color with its own alpha is drawn as written. Needs tre 0.6.11. |
+| `Pressed_Layer` | color | none | The color of the layer drawn while the block is pressed, at $state.pressed (0.10). |
+| `Focus_Layer` | color | none | The color of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
 | `Outline_Width` | number | `0` | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | `0` | The gap between the block and its outline. |
-| `Outline_Color` | colour | none | The colour of the outline. |
+| `Outline_Color` | color | none | The color of the outline. |
 | `Hover_Layer_Ms` | number | none | How long the hover layer takes to fade in or out, in milliseconds (the theme's $state.hover_ms, 15 as ADR-0009 asks). Needs tre 0.6.13: tre 0.6.12 left one residual layer pixel on a real compositor at this time. |
 | `Pressed_Layer_Ms` | number | none | The fade time of the pressed layer ($state.pressed_ms, 105). Needs tre 0.6.12. |
 | `Focus_Layer_Ms` | number | none | The fade time of the focus layer ($state.focus_ms, 150). Needs tre 0.6.12. |
@@ -629,7 +629,7 @@ FlexBox {
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -667,21 +667,21 @@ A `Style { }` block of a FlexBox takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Background` | colour | `"#00000000"` | The fill behind the block's content, a colour or a theme token. |
+| `Background` | color | `"#00000000"` | The fill behind the block's content, a color or a theme token. |
 | `Border_Width` | number | `0` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Corner_Radius` | radius | `0` | The radius of the corners: one number, or four from the top-left corner clockwise. |
 | `Padding` | sides | `0` | Space between the content and the four sides: one number or four (left, top, right, bottom). |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Elevation` | percentage | `0%` | How high the block floats: a percentage of the theme's largest shadow (0% is no shadow) or a level, LEVEL_0 to LEVEL_5, whose two shadows the theme holds (a menu is LEVEL_2, a dialog LEVEL_3). |
 | `Shadows` | shadows | none | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
-| `Hover_Layer` | colour | none | The colour of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a colour with its own alpha is drawn as written. Needs tre 0.6.11. |
-| `Pressed_Layer` | colour | none | The colour of the layer drawn while the block is pressed, at $state.pressed (0.10). |
-| `Focus_Layer` | colour | none | The colour of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
+| `Hover_Layer` | color | none | The color of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a color with its own alpha is drawn as written. Needs tre 0.6.11. |
+| `Pressed_Layer` | color | none | The color of the layer drawn while the block is pressed, at $state.pressed (0.10). |
+| `Focus_Layer` | color | none | The color of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
 | `Outline_Width` | number | `0` | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | `0` | The gap between the block and its outline. |
-| `Outline_Color` | colour | none | The colour of the outline. |
+| `Outline_Color` | color | none | The color of the outline. |
 | `Hover_Layer_Ms` | number | none | How long the hover layer takes to fade in or out, in milliseconds (the theme's $state.hover_ms, 15 as ADR-0009 asks). Needs tre 0.6.13: tre 0.6.12 left one residual layer pixel on a real compositor at this time. |
 | `Pressed_Layer_Ms` | number | none | The fade time of the pressed layer ($state.pressed_ms, 105). Needs tre 0.6.12. |
 | `Focus_Layer_Ms` | number | none | The fade time of the focus layer ($state.focus_ms, 150). Needs tre 0.6.12. |
@@ -732,7 +732,7 @@ Text { Text: "Battery", Font_Size: 14 }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -769,7 +769,7 @@ A `Style { }` block of a Text takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Foreground` | colour | `$color.on_surface` | The colour of the text or of the icon, a colour or a theme token. |
+| `Foreground` | color | `$color.on_surface` | The color of the text or of the icon, a color or a theme token. |
 | `Font_Family` | font | `"Roboto"` | A font family name, or a list of them in the order of fallback. |
 | `Font_Size` | number | `$type.body.font_size` | The size of the type, above 0. |
 | `Font_Weight` | whole number | `400` | The weight of the type as a whole number, 400 regular, 700 bold. |
@@ -822,7 +822,7 @@ Rectangle { Width: 40, Height: 4, Fill: $color.primary, Corner_Radius: 2 }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -849,15 +849,15 @@ Rectangle { Width: 40, Height: 4, Fill: $color.primary, Corner_Radius: 2 }
 | `Transition` | list of text | none |  | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` |  | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` |  | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Fill` | colour | `"#00000000"` |  | The fill of the shape, a colour or a theme token. |
+| `Fill` | color | `"#00000000"` |  | The fill of the shape, a color or a theme token. |
 | `Border_Width` | number | `0` |  | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` |  | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` |  | The color of the border line, a color or a theme token. |
 | `Corner_Radius` | radius | `0` |  | The radius of the corners: one number, or four from the top-left corner clockwise. |
 | `Elevation` | percentage | `0%` |  | How high the block floats: a percentage of the theme's largest shadow (0% is no shadow) or a level, LEVEL_0 to LEVEL_5, whose two shadows the theme holds (a menu is LEVEL_2, a dialog LEVEL_3). |
 | `Shadows` | shadows | none |  | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
 | `Outline_Width` | number | `0` |  | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | `0` |  | The gap between the block and its outline. |
-| `Outline_Color` | colour | none |  | The colour of the outline. |
+| `Outline_Color` | color | none |  | The color of the outline. |
 
 A `Style { }` block of a Rectangle takes:
 
@@ -866,9 +866,9 @@ A `Style { }` block of a Rectangle takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Fill` | colour | `"#00000000"` | The fill of the shape, a colour or a theme token. |
+| `Fill` | color | `"#00000000"` | The fill of the shape, a color or a theme token. |
 | `Border_Width` | number | `0` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Corner_Radius` | radius | `0` | The radius of the corners: one number, or four from the top-left corner clockwise. |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
@@ -876,7 +876,7 @@ A `Style { }` block of a Rectangle takes:
 | `Shadows` | shadows | none | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
 | `Outline_Width` | number | `0` | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | `0` | The gap between the block and its outline. |
-| `Outline_Color` | colour | none | The colour of the outline. |
+| `Outline_Color` | color | none | The color of the outline. |
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`.
 
@@ -918,7 +918,7 @@ A clipped viewport that scrolls its one content child.
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -957,7 +957,7 @@ A `Style { }` block of a ScrollBox takes:
 | `Shadows` | shadows | none | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
 | `Outline_Width` | number | `0` | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | `0` | The gap between the block and its outline. |
-| `Outline_Color` | colour | none | The colour of the outline. |
+| `Outline_Color` | color | none | The color of the outline. |
 | `Scrollbar_Width` | number | `4` | The painted thickness of the scrollbar thumb, in pixels (the theme's scrollbar.width, 8). |
 | `Scrollbar_Hit_Width` | number | `16` | The pointer-sensitive thickness of the scrollbar (12). |
 | `Scrollbar_Margin` | number | `2` | The space between the thumb and the container's edge, and the lane's end (2). |
@@ -967,10 +967,10 @@ A `Style { }` block of a ScrollBox takes:
 | `Scrollbar_Opacity` | number | `1` | The opacity of the thumb at rest, 0 to 1 (0.70). |
 | `Scrollbar_Opacity_Hover` | number | `1` | The opacity of the thumb under the pointer (0.80). |
 | `Scrollbar_Opacity_Drag` | number | `1` | The opacity of the thumb while it is dragged (1.00). |
-| `Scrollbar_Fill` | colour | none | The colour of the thumb at rest (the theme's muted ink). |
-| `Scrollbar_Fill_Hover` | colour | none | The colour of the thumb under the pointer. |
-| `Scrollbar_Fill_Drag` | colour | none | The colour of the thumb while it is dragged. |
-| `Scrollbar_Track_Fill` | colour | none | The colour of the lane the thumb runs in (none by default). |
+| `Scrollbar_Fill` | color | none | The color of the thumb at rest (the theme's muted ink). |
+| `Scrollbar_Fill_Hover` | color | none | The color of the thumb under the pointer. |
+| `Scrollbar_Fill_Drag` | color | none | The color of the thumb while it is dragged. |
+| `Scrollbar_Track_Fill` | color | none | The color of the lane the thumb runs in (none by default). |
 | `Scroll_Wheel_Notch` | number | `40` | The distance of one wheel notch, in pixels (40). |
 | `Scroll_Key_Line` | number | `40` | The distance of an arrow key, in pixels (40). |
 | `Scroll_Page_Fraction` | number | `1` | The share of the viewport a Page key or a lane click moves (0.9). |
@@ -1022,7 +1022,7 @@ Spacer { }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1088,7 +1088,7 @@ Terminal { Cols: 100, Rows: 24 }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | `TEXTBOX` |  | What assistive technology announces the block as. |
@@ -1121,7 +1121,7 @@ Terminal { Cols: 100, Rows: 24 }
 
 ### SVG
 
-An SVG image from a file or an icon set; it takes the Foreground colour.
+An SVG image from a file or an icon set; it takes the Foreground color.
 
 ```tdl
 SVG { Icon: "mdi:account", Width: 16, Height: 16 }
@@ -1161,7 +1161,7 @@ SVG { Icon: "mdi:account", Width: 16, Height: 16 }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1187,7 +1187,7 @@ SVG { Icon: "mdi:account", Width: 16, Height: 16 }
 | `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
 | `Source` | path | none | one of | The SVG file, written relative to the file that names it. |
 | `Icon` | icon | none | one of | An icon name such as mdi:account; a prefix selects an icon set. An SVG has a Source or an Icon, not both. |
-| `Color` | colour | none |  | The colour that currentColor takes in the SVG; the Foreground style key sets it from the theme. |
+| `Color` | color | none |  | The color that currentColor takes in the SVG; the Foreground style key sets it from the theme. |
 
 A `Style { }` block of a SVG takes:
 
@@ -1196,7 +1196,7 @@ A `Style { }` block of a SVG takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Foreground` | colour | `$color.on_surface` | The colour that currentColor takes in the SVG. |
+| `Foreground` | color | `$color.on_surface` | The color that currentColor takes in the SVG. |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`.
@@ -1239,7 +1239,7 @@ A raster image from a file.
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1317,7 +1317,7 @@ Circle { Diameter: 12, Fill: $color.error }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1345,9 +1345,9 @@ Circle { Diameter: 12, Fill: $color.error }
 | `Transition` | list of text | none |  | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` |  | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` |  | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Fill` | colour | `"#00000000"` |  | The fill of the circle, a colour or a theme token. |
+| `Fill` | color | `"#00000000"` |  | The fill of the circle, a color or a theme token. |
 | `Border_Width` | number | `0` |  | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` |  | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` |  | The color of the border line, a color or a theme token. |
 
 A `Style { }` block of a Circle takes:
 
@@ -1356,9 +1356,9 @@ A `Style { }` block of a Circle takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Fill` | colour | `"#00000000"` | The fill of the circle, a colour or a theme token. |
+| `Fill` | color | `"#00000000"` | The fill of the circle, a color or a theme token. |
 | `Border_Width` | number | `0` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 
@@ -1404,7 +1404,7 @@ Ring { Diameter: 12, Border_Width: 2, Border_Color: $color.primary }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1433,7 +1433,7 @@ Ring { Diameter: 12, Border_Width: 2, Border_Color: $color.primary }
 | `Duration` | milliseconds | `200` |  | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` |  | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
 | `Border_Width` | number | `2` |  | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` |  | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` |  | The color of the border line, a color or a theme token. |
 
 A `Style { }` block of a Ring takes:
 
@@ -1443,7 +1443,7 @@ A `Style { }` block of a Ring takes:
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
 | `Border_Width` | number | `2` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 
@@ -1487,7 +1487,7 @@ A vector path in SVG path syntax.
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1514,9 +1514,9 @@ A vector path in SVG path syntax.
 | `Transition` | list of text | none |  | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` |  | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` |  | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Fill` | colour | `"#00000000"` |  | The fill of the shape, a colour or a theme token. |
+| `Fill` | color | `"#00000000"` |  | The fill of the shape, a color or a theme token. |
 | `Border_Width` | number | `0` |  | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` |  | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` |  | The color of the border line, a color or a theme token. |
 | `Data` | text | none | yes | The path in SVG path syntax. |
 | `View_Box` | list of number | none |  | The part of the path's coordinates that is drawn: [min_x, min_y, width, height]. |
 | `Trim_Start` | number | `0` |  | Where along the path the line starts, from 0.0 to 1.0. |
@@ -1530,9 +1530,9 @@ A `Style { }` block of a Path takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Fill` | colour | `"#00000000"` | The fill of the shape, a colour or a theme token. |
+| `Fill` | color | `"#00000000"` | The fill of the shape, a color or a theme token. |
 | `Border_Width` | number | `0` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 
@@ -1580,7 +1580,7 @@ Marquee { Text: "A long title", Width: 120, Speed: 30 }
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `true` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1616,7 +1616,7 @@ A `Style { }` block of a Marquee takes:
 
 | Style key | Value | Default | What it does |
 |---|---|---|---|
-| `Foreground` | colour | `"#1d1b20"` | The colour of the text or of the icon, a colour or a theme token. |
+| `Foreground` | color | `"#1d1b20"` | The color of the text or of the icon, a color or a theme token. |
 | `Font_Family` | font | `"Roboto"` | A font family name, or a list of them in the order of fallback. |
 | `Font_Size` | number | `16` | The size of the type, above 0. |
 | `Font_Weight` | whole number | `400` | The weight of the type as a whole number, 400 regular, 700 bold. |
@@ -1667,7 +1667,7 @@ An editable text field, single line or multi-line.
 | `Bottom` | length | `AUTO` |  | The inset of an absolute block from its parent's bottom side. |
 | `Translate_X` | number | `0` |  | Moves the painted block sideways without changing the layout. |
 | `Translate_Y` | number | `0` |  | Moves the painted block up or down without changing the layout. |
-| `Scale` | number | `1` |  | Scales the painted block around its centre; 1 is its own size. |
+| `Scale` | number | `1` |  | Scales the painted block around its center; 1 is its own size. |
 | `Rotation` | number | `0` |  | Rotates the painted block, in degrees. |
 | `Clip_Children` | true or false | `false` |  | Clips the children to the block; the block's own paint is not clipped. |
 | `Role` | `BUTTON` `CHECKBOX` `RADIO` `SWITCH` `SLIDER` `PROGRESSBAR` `LINK` `TEXTBOX` `TAB` `TABLIST` `TABPANEL` `MENU` `MENUITEM` `DIALOG` `ALERT` `LIST` `LISTITEM` `LISTBOX` `OPTION` `TREE` `TREEITEM` `HEADING` `IMG` `GROUP` `NONE` `SEPARATOR` | none |  | What assistive technology announces the block as. |
@@ -1703,7 +1703,7 @@ An editable text field, single line or multi-line.
 | `Caret_Blink` | number | none |  | Milliseconds the text caret is on, then off; 0 keeps it steady. The theme's $motion.caret_blink (530, the Windows default) when not written; reduced motion makes it steady. |
 | `Max_Length` | whole number | `0` |  | The most characters the field takes; 0 is no limit. |
 | `Password` | true or false | `false` |  | Hides the characters as dots in a single-line field. |
-| `Invalid` | true or false | `false` |  | Marks the field as holding a refused value: it takes the :invalid look (the error colour outline, also while hovered or focused) and assistive technology reads it as invalid. |
+| `Invalid` | true or false | `false` |  | Marks the field as holding a refused value: it takes the :invalid look (the error color outline, also while hovered or focused) and assistive technology reads it as invalid. |
 
 A `Style { }` block of a TextField takes:
 
@@ -1712,30 +1712,30 @@ A `Style { }` block of a TextField takes:
 | `Transition` | list of text | none | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | `200` | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | `STANDARD` | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Background` | colour | `"#00000000"` | The fill behind the block's content, a colour or a theme token. |
+| `Background` | color | `"#00000000"` | The fill behind the block's content, a color or a theme token. |
 | `Border_Width` | number | `0` | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | `"#00000000"` | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | `"#00000000"` | The color of the border line, a color or a theme token. |
 | `Corner_Radius` | radius | `0` | The radius of the corners: one number, or four from the top-left corner clockwise. |
 | `Padding` | sides | `$density.field_padding` | Space between the content and the four sides: one number or four (left, top, right, bottom). |
 | `Margin` | sides | `0` | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | `1` | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Elevation` | percentage | `0%` | How high the block floats: a percentage of the theme's largest shadow (0% is no shadow) or a level, LEVEL_0 to LEVEL_5, whose two shadows the theme holds (a menu is LEVEL_2, a dialog LEVEL_3). |
 | `Shadows` | shadows | none | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
-| `Hover_Layer` | colour | none | The colour of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a colour with its own alpha is drawn as written. Needs tre 0.6.11. |
-| `Pressed_Layer` | colour | none | The colour of the layer drawn while the block is pressed, at $state.pressed (0.10). |
-| `Focus_Layer` | colour | none | The colour of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
+| `Hover_Layer` | color | none | The color of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a color with its own alpha is drawn as written. Needs tre 0.6.11. |
+| `Pressed_Layer` | color | none | The color of the layer drawn while the block is pressed, at $state.pressed (0.10). |
+| `Focus_Layer` | color | none | The color of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
 | `Outline_Width` | number | `0` | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | `0` | The gap between the block and its outline. |
-| `Outline_Color` | colour | none | The colour of the outline. |
+| `Outline_Color` | color | none | The color of the outline. |
 | `Hover_Layer_Ms` | number | none | How long the hover layer takes to fade in or out, in milliseconds (the theme's $state.hover_ms, 15 as ADR-0009 asks). Needs tre 0.6.13: tre 0.6.12 left one residual layer pixel on a real compositor at this time. |
 | `Pressed_Layer_Ms` | number | none | The fade time of the pressed layer ($state.pressed_ms, 105). Needs tre 0.6.12. |
 | `Focus_Layer_Ms` | number | none | The fade time of the focus layer ($state.focus_ms, 150). Needs tre 0.6.12. |
-| `Foreground` | colour | `"#1d1b20"` | The colour of the text or of the icon, a colour or a theme token. |
+| `Foreground` | color | `"#1d1b20"` | The color of the text or of the icon, a color or a theme token. |
 | `Font_Family` | font | `"Roboto"` | A font family name, or a list of them in the order of fallback. |
 | `Font_Size` | number | `16` | The size of the type, above 0. |
 | `Font_Weight` | whole number | `400` | The weight of the type as a whole number, 400 regular, 700 bold. |
 | `Overflow` | `SCROLL` `ELLIPSIS` `CLIP` | none | What a single-line field does with text that does not fit: SCROLL, ELLIPSIS or CLIP. |
-| `Placeholder_Foreground` | colour | none | The colour of the placeholder text. |
+| `Placeholder_Foreground` | color | none | The color of the placeholder text. |
 
 Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Submit`, `On_Text_Commit`, `On_Key_Down`.
 
@@ -1812,20 +1812,20 @@ The words a key takes from a fixed list.
 
 | Token | Value | Default | The built-in modes change it in | What it is |
 |---|---|---|---|---|
-| `$color.surface` | colour | `"#12171D"` | light, high contrast | The ground of bars and panels. |
-| `$color.surface_raised` | colour | `"#1B222B"` | light, high contrast | A surface above the ground: popups, buttons, tooltips. |
-| `$color.on_surface` | colour | `"#E4EAF1"` | light, high contrast | Text and icons on a surface. |
-| `$color.on_surface_muted` | colour | `"#9FAEBF"` | light, high contrast | Secondary text and icons on a surface, and a disabled state. |
-| `$color.primary` | colour | `"#5B97C9"` | light, high contrast | The main colour of controls: a filled slider, a checked toggle. |
-| `$color.on_primary` | colour | `"#08121C"` | light, high contrast | Text and icons on the primary colour. |
-| `$color.accent` | colour | `"#4682B4"` | high contrast | The accent colour; DESKTOP follows the desktop's accent. |
-| `$color.error` | colour | `"#F2958C"` | light, high contrast | An error or a critical state. |
-| `$color.warning` | colour | `"#E6BB6A"` | light, high contrast | A warning or a low state. |
-| `$color.success` | colour | `"#8CCB9A"` | light, high contrast | A success state. |
-| `$color.outline` | colour | `"#5F7188"` | light, high contrast | Borders, dividers and tracks. |
-| `$color.inverse_surface` | colour | `"#E4EAF1"` | light, high contrast | The fill of a plain tooltip: the opposite of the surface (light on a dark desktop, dark on a light one). |
-| `$color.inverse_on_surface` | colour | `"#12171D"` | light, high contrast | Text and icons on the inverse surface. |
-| `$color.scrim` | colour | `"#000000"` | never | The colour laid over what a modal surface covers. |
+| `$color.surface` | color | `"#12171D"` | light, high contrast | The ground of bars and panels. |
+| `$color.surface_raised` | color | `"#1B222B"` | light, high contrast | A surface above the ground: popups, buttons, tooltips. |
+| `$color.on_surface` | color | `"#E4EAF1"` | light, high contrast | Text and icons on a surface. |
+| `$color.on_surface_muted` | color | `"#9FAEBF"` | light, high contrast | Secondary text and icons on a surface, and a disabled state. |
+| `$color.primary` | color | `"#5B97C9"` | light, high contrast | The main color of controls: a filled slider, a checked toggle. |
+| `$color.on_primary` | color | `"#08121C"` | light, high contrast | Text and icons on the primary color. |
+| `$color.accent` | color | `"#4682B4"` | high contrast | The accent color; DESKTOP follows the desktop's accent. |
+| `$color.error` | color | `"#F2958C"` | light, high contrast | An error or a critical state. |
+| `$color.warning` | color | `"#E6BB6A"` | light, high contrast | A warning or a low state. |
+| `$color.success` | color | `"#8CCB9A"` | light, high contrast | A success state. |
+| `$color.outline` | color | `"#5F7188"` | light, high contrast | Borders, dividers and tracks. |
+| `$color.inverse_surface` | color | `"#E4EAF1"` | light, high contrast | The fill of a plain tooltip: the opposite of the surface (light on a dark desktop, dark on a light one). |
+| `$color.inverse_on_surface` | color | `"#12171D"` | light, high contrast | Text and icons on the inverse surface. |
+| `$color.scrim` | color | `"#000000"` | never | The color laid over what a modal surface covers. |
 
 ### Type
 
@@ -1894,7 +1894,7 @@ The words a key takes from a fixed list.
 
 | Token | Value | Default | The built-in modes change it in | What it is |
 |---|---|---|---|---|
-| `$state.hover` | number | `0.08` | never | The opacity of the hover state layer (0.08): a Hover_Layer colour is drawn at this alpha. |
+| `$state.hover` | number | `0.08` | never | The opacity of the hover state layer (0.08): a Hover_Layer color is drawn at this alpha. |
 | `$state.focus` | number | `0.10` | never | The opacity of the keyboard-focus state layer (0.10). |
 | `$state.pressed` | number | `0.10` | never | The opacity of the pressed state layer (0.10). |
 | `$state.dragged` | number | `0.16` | never | The opacity of the dragged state layer (0.16); no block takes it yet. |
@@ -2066,9 +2066,9 @@ Every key of the hardware group may also be written with the `XF86` prefix of it
 |---|---|---|---|
 | `Theme` | text | none | The Name of the theme to use; the shell's Default theme when left out. |
 | `Stylesheets` | list of text | `[Default]` | The Name of a stylesheet or a list of them, lowest priority first. Left out, it is [Default], the shipped stylesheet; write [] for none (the text field and the list then have the engine's black text). |
-| `Follow_Desktop` | true or false | `true` | Follows the desktop's colour scheme, accent, contrast and reduced-motion settings. |
+| `Follow_Desktop` | true or false | `true` | Follows the desktop's color scheme, accent, contrast and reduced-motion settings. |
 | `Density` | `DEFAULT` `COMPACT` `DENSE` | `COMPACT` | The density level of the shell's own sizes: DEFAULT (40 px controls), COMPACT (32 px, the default) or DENSE (28 px). A surface can set its own with Density. See Spacing and Density. |
-| `Scheme` | `DEFAULT` `LIGHT` `DARK` | `DEFAULT` | The colour scheme: DEFAULT follows the desktop (the Settings portal), LIGHT or DARK always uses that one and ignores a change of the desktop's. |
+| `Scheme` | `DEFAULT` `LIGHT` `DARK` | `DEFAULT` | The color scheme: DEFAULT follows the desktop (the Settings portal), LIGHT or DARK always uses that one and ignores a change of the desktop's. |
 
 ### KWin
 

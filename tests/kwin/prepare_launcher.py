@@ -260,7 +260,7 @@ def check(result):
                 "needs a real application and your own KWin focus policy: step 3 starts only the "
                 "kit's throwaway window (it becomes the active one) and reports whether a token "
                 "was given, but whether KWin focuses a real application's window after a click "
-                "or key on your session is your session's behaviour. Do it three times"
+                "or key on your session is your session's behavior. Do it three times"
             ),
             expect=(
                 "run.sh: start Dolphin or Kate: its window opens AND has the keyboard focus without a click",

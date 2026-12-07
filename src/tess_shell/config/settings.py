@@ -91,7 +91,7 @@ class LoggingSettings:
     format: str = "TEXT"
     diagnose: bool = False
     console: bool = True
-    capture_stderr: bool = True  # accepted and stored; no behaviour in M0
+    capture_stderr: bool = True  # accepted and stored; no behavior in M0
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +101,7 @@ class AppearanceSettings:
     # ``Stylesheets: []`` means none
     stylesheets: tuple[str, ...] = ("Default",)
     follow_desktop: bool = True  # read the Settings portal (Portals > Configuration)
-    scheme: str = "DEFAULT"  # LIGHT or DARK forces the colour scheme; DEFAULT follows the desktop
+    scheme: str = "DEFAULT"  # LIGHT or DARK forces the color scheme; DEFAULT follows the desktop
     density: str = "COMPACT"  # the density level of the shell (Spacing and Density, ADR-0002)
 
 

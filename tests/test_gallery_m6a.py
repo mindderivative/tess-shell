@@ -30,7 +30,7 @@ def test_the_checklist_numbers_every_line_in_one_list_and_the_body_uses_tokens_o
         if line[:2].strip().isdigit() and line[2:3] == " "
     ]
     assert numbers == list(range(1, 8))
-    assert '"#' not in g.BODY  # no hex colour: theme tokens only
+    assert '"#' not in g.BODY  # no hex color: theme tokens only
     for word in ("light", "dark"):
         assert word in g.CHECKLIST
 

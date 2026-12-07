@@ -2,7 +2,7 @@
 pytest; tess_re only, plus the shell's pure contour builders for the one spike that needs them).
 
 The scene: a 400 x 300 painter, a Frame ring 20 px thick with a 14 px inner radius, and a body of
-100 x 40 px growing out of the top band, centred, whose bottom corners have radius 8. Each spike
+100 x 40 px growing out of the top band, centerd, whose bottom corners have radius 8. Each spike
 animates the body out of the band edge with its two joins (the concave fillets where the body
 meets the band) and writes frames at t = 0, 0.25, 0.5, 0.75 and 1 to ``/tmp/frame-review/`` as
 ``spike_<name>_<n>.png`` (straight-alpha RGBA, a transparent opening), and prints the cost of a

@@ -50,7 +50,7 @@ def screenshot(sway: PrivateSway) -> tuple[int, int, bytes]:
 
 
 def primary_columns(sway: PrivateSway) -> list[int]:
-    """The columns, in the Bar's 32 rows, that hold the primary colour: a current button's outline
+    """The columns, in the Bar's 32 rows, that hold the primary color: a current button's outline
     (two pixels at its sides, its top and bottom edges across)."""
     width, _, pixels = screenshot(sway)
     columns: set[int] = set()
@@ -58,7 +58,7 @@ def primary_columns(sway: PrivateSway) -> list[int]:
         row = y * width * 3
         for x in range(width):
             pixel = pixels[row + x * 3 : row + x * 3 + 3]
-            # the primary colour, or it under the 8 percent hover layer the pointer on the button
+            # the primary color, or it under the 8 percent hover layer the pointer on the button
             # draws over its outline (State Layers)
             if all(abs(p - q) <= 20 for p, q in zip(pixel, PRIMARY, strict=True)):
                 columns.add(x)
@@ -107,7 +107,7 @@ def test_a_shell_shows_both_modules_and_a_click_switches_the_fake_desktop(
         pointer: live_pointer.VirtualPointer | None = None
         shell.wait_for("running")
         try:
-            # the first button is the current one: its outline is the primary colour
+            # the first button is the current one: its outline is the primary color
             assert wait_for(lambda: len(primary_columns(private_sway)) > 20, 10)
             first_columns = primary_columns(private_sway)
             assert max(first_columns) < 120  # at the left of the Bar, not at the Battery

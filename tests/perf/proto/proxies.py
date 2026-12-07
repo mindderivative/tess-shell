@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
 
 class Sub:
-    """A ``Subscription``: cancelling tells the shell and forgets the callback."""
+    """A ``Subscription``: canceling tells the shell and forgets the callback."""
 
     def __init__(self, child: Child, *sids: int) -> None:
         self._child = child

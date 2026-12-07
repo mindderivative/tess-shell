@@ -9,7 +9,7 @@ before slots are resolved, so every later step (slots, tokens, the binder's keye
 sees ordinary nodes:
 
 * ``TextField`` (the box): the common keys, ``Padding`` and the box's style; ``On_Click``;
-* ``TextField.line`` (a box in the box's cell): centred in it for a single-line field, filling it
+* ``TextField.line`` (a box in the box's cell): centerd in it for a single-line field, filling it
   for a multi-line one;
 * ``TextField.size`` (a text in the line): the font keys and ``Lines``; none for a multi-line
   field that has a ``Height``;
@@ -57,7 +57,7 @@ def _token(path: str, kind: str, origin: m.Origin) -> m.TokenRef:
 
 def _defaults(origin: m.Origin) -> tuple[dict[str, m.Value], dict[str, m.Value]]:
     """The look of a field that is given none, from the theme's tokens (Block Reference >
-    TextField: ``Padding`` is by theme): a raised surface with an outline, the text colour and
+    TextField: ``Padding`` is by theme): a raised surface with an outline, the text color and
     the body size. A stylesheet's rule or the block's own keys replace each of them."""
     box: dict[str, m.Value] = {
         "Background": _token("color.surface_raised", "color", origin),
@@ -74,11 +74,11 @@ def _defaults(origin: m.Origin) -> tuple[dict[str, m.Value], dict[str, m.Value]]
 
 def _default_states(origin: m.Origin) -> dict[str, dict[str, m.Value]]:
     """What the box shows while the pointer is over it or while it is disabled, when no rule says
-    otherwise: the outline takes the primary colour, an invalid field's is the error colour, a
+    otherwise: the outline takes the primary color, an invalid field's is the error color, a
     disabled field is faint."""
     return {
         "hovered": {"Border_Color": _token("color.primary", "color", origin)},
-        # an invalid field keeps the error colour while it is hovered or focused (Validation)
+        # an invalid field keeps the error color while it is hovered or focused (Validation)
         "invalid": {"Border_Color": _token("color.error", "color", origin)},
         "disabled": {"Opacity": m.Number(0.38, origin=origin)},
     }
@@ -138,7 +138,7 @@ def compose(node: m.Node) -> m.Node:
     if multiline:
         field_handlers.pop("On_Submit", None)  # Enter inserts a newline
 
-    # a single-line field is one line, centred in its box; a multi-line field fills its box (and
+    # a single-line field is one line, centerd in its box; a multi-line field fills its box (and
     # is as high as its lines unless it has a Height)
     inner: list[m.Node | m.UseNode | m.IfNode | m.ForNode] = []
     if not multiline or not _has_explicit_height(node):

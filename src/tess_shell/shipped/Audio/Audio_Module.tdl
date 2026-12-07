@@ -17,7 +17,7 @@ Name: Audio
 # `Audio_Outputs` of the same Monitor (a Popup with `Audio_Outputs { }` as its content, see that
 # module); without one the click logs a warning and nothing else happens.
 #
-# Muted is shown by the icon's shape AND by the muted colour (the colour is never the only sign):
+# Muted is shown by the icon's shape AND by the muted color (the color is never the only sign):
 # the two icons are boxes' children that exist from the start, one shown at a time with `Visible:`
 # (the Battery's lesson, M5b: a state change creates and removes no node). The slider's drag sends
 # the volume at most 20 times a second (`drag`); the release sends the final value (`set_volume`).

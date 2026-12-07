@@ -215,7 +215,7 @@ _SHAPE: dict[str, KeyRow] = {
 }
 
 # a Circle or a Ring is sized by ``Diameter``: the block takes no Width or Height. A shape's keys
-# are the fill and the border of a path; the stroke is centred on the outline
+# are the fill and the border of a path; the stroke is centerd on the outline
 _COMMON_NO_SIZE: dict[str, KeyRow] = {
     k: v for k, v in _COMMON.items() if k not in ("Width", "Height")
 }
@@ -415,7 +415,7 @@ _ROWS: dict[str, BlockRow] = {
             if k not in ("Overflow", "Padding", "Text_Align", *_MOTION)
         },
         # the text scrolls past the box: what is clipped must not take the pointer (it would cover
-        # the neighbours), the box takes it
+        # the neighbors), the box takes it
         fixed={"wrap": "none", "flex_shrink": 0, "overflow": "clip", "hit_testable": False},
         defaults={"text": ""},
     ),
@@ -423,7 +423,7 @@ _ROWS: dict[str, BlockRow] = {
 
 # A TextField is four tre nodes (the model splits the block before binding, ``model.field``): the
 # box paints the background and the border and holds the padding; the line box sits in its cell
-# (centred, or filling it for a multi-line field); the text node in the line gives it the height of
+# (centerd, or filling it for a multi-line field); the text node in the line gives it the height of
 # the field's lines (a text input has no height of its own); the text input, over the line, edits.
 # The text input and the text node take the same font, so they agree on the height of a line.
 _FONT: dict[str, KeyRow] = {

@@ -1,5 +1,5 @@
 """Hiding the shell's surfaces on an output with an active fullscreen window (KWin Integration >
-The KWin script, Surface Types > Fullscreen and Maximised Windows). Headless: the surface manager
+The KWin script, Surface Types > Fullscreen and Maximized Windows). Headless: the surface manager
 over a stub ``App`` with two outputs; the windows are real tre windows, so their properties are read
 back. The compositor side (what KWin does with them) is the hand check of
 ``tests/kwin/prepare_m5g_kwin.py``."""

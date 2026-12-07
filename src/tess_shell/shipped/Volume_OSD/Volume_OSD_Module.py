@@ -32,7 +32,7 @@ ICONS = frozenset({"volume-off", "volume-mute", "volume-low", "volume-medium", "
 
 
 def level_icon(volume: int, muted: bool) -> str:
-    """The icon for the level: the crossed speaker when muted (the shape says it, not the colour),
+    """The icon for the level: the crossed speaker when muted (the shape says it, not the color),
     then one more wave for each third."""
     if muted:
         return "volume-off"

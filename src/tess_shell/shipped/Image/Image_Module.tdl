@@ -9,7 +9,7 @@ Name: Image
 # larger than 4096 by 4096 pixels, or one that cannot be read or decoded, shows the error image,
 # with one warning. `Source` is a path relative to the file that names it. `Fit` is CONTAIN (all of
 # it, in the box), COVER (the box is full, the picture cropped), FILL (stretched to the box) or NONE
-# (its own size). `Placeholder` shows while there is no `Source`: a colour (`"#334455"`) or an icon
+# (its own size). `Placeholder` shows while there is no `Source`: a color (`"#334455"`) or an icon
 # name. The box is 96 by 96 pixels unless the call writes a `Width` or a `Height`. It is decoration,
 # hidden from assistive technology, unless the call has a `Label`.
 Module {

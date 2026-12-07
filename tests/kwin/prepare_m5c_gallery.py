@@ -2,7 +2,7 @@
 
 Run from the repo root: ``uv run python tests/kwin/prepare_m5c_gallery.py``. It writes a scratch
 config and scripts under ``/tmp/tess-kwin-m5c`` and starts nothing. The Bar shows three Networks (the
-icon only, with the connection's name, and with ``show_vpn: false``) and the Clock, all coloured by
+icon only, with the connection's name, and with ``show_vpn: false``) and the Clock, all colored by
 theme tokens, so it follows Plasma's light and dark.
 
 * ``run.sh``: the shell on your real session bus and real system bus. The Network reads
@@ -75,26 +75,26 @@ Shell {
 }
 """
 
-CHECKLIST = """M5c Network: one list, every line to run.  Do it in light and in dark (Plasma's colour
-scheme; every colour is a theme token).  The Bar shows, at the right: three Network modules (the first
+CHECKLIST = """M5c Network: one list, every line to run.  Do it in light and in dark (Plasma's color
+scheme; every color is a theme token).  The Bar shows, at the right: three Network modules (the first
 the icon only, the second with the connection's name beside the icon, the third with `show_vpn:
 false`) and the Clock.
 
 An icon: a plug is the cable; the Wi-Fi fan has four steps (one to four bars); an exclamation mark
 or a broken link is "no internet"; a cross over the network is "disconnected"; a Wi-Fi fan with a
-slash is "networking off"; a small shield-like "VPN" is the second icon.  The colour: the normal
-text colour when connected, amber when there is no internet (or a sign-in is wanted), grey-blue
+slash is "networking off"; a small shield-like "VPN" is the second icon.  The color: the normal
+text color when connected, amber when there is no internet (or a sign-in is wanted), gray-blue
 (muted) when disconnected or off.
 
 PART 1: on this desktop, real buses  (start with /tmp/tess-kwin-m5c/run.sh)
 Reads your real system bus; writes nothing.  YOU change the state, in the way each line says.
 
- 1  Cable in, as on your desk now: all three Networks show the plug icon in the text colour; the
+ 1  Cable in, as on your desk now: all three Networks show the plug icon in the text color; the
     second shows "Wired connection 1" beside it; there is no second (VPN) icon; point at any of
     them: a tooltip opens with "Wired connection 1, ethernet, connected".  The log has no WARNING
     or ERROR line (`grep -E "WARNING|ERROR"` on the shell's output).
  2  Not asked on the real machine (nothing here pulls a cable): the cable-out state, the
-    cross-over-network icon in the muted colour with "Disconnected", is line 17 of PART 2, driven
+    cross-over-network icon in the muted color with "Disconnected", is line 17 of PART 2, driven
     by `network-set.sh none`.
  3  Not asked here: Wi-Fi on the real machine is the second line of the real-hardware kit, which
     keeps your wired connection (wired stays the main connection while it is up).  Every Wi-Fi
@@ -132,7 +132,7 @@ not know is refused with a message and changes nothing.
     `network-set.sh wifi 60 local`: the same as limited.
 15  Sign-in wanted: `network-set.sh wired portal`: the broken-link plug, amber, "Wired connection 1,
     ethernet, sign-in required".  `network-set.sh wifi 60 portal`: the Wi-Fi alert icon, "..., sign-in
-    required".  `network-set.sh wifi 60 online`: back to normal colour and bars.
+    required".  `network-set.sh wifi 60 online`: back to normal color and bars.
 16  Connecting: `network-set.sh wifi 60 connecting`: the spinning-arrows Wi-Fi icon, the tooltip
     "Home-WiFi, Wi-Fi 60 %, connecting".  `network-set.sh wired connecting`: the pending plug icon.
 17  Cable unplugged and networking off: `network-set.sh none`: the cross-over-network icon, muted,

@@ -3,7 +3,7 @@ TDL: 0.2
 Name: Mine
 ---
 # Only what differs from the Default theme. The base values are the dark look; Modes.Light
-# changes them when the desktop is in its light colour scheme.
+# changes them when the desktop is in its light color scheme.
 Theme {
     Color {
         Surface: "#14211f"

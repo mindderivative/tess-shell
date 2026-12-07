@@ -63,7 +63,7 @@ Module {
         }
         Children {
             Icon { Icon: <| params.icon |>, Size: <| params.size if params.size > 0 else density.item_icon_size |> }
-            # attention is not colour alone: a 6 dp dot in the corner (Tray Item > States)
+            # attention is not color alone: a 6 dp dot in the corner (Tray Item > States)
             FlexBox {
                 Name: Attention
                 Visible: <| params.attention |>

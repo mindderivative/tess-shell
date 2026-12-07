@@ -233,7 +233,7 @@ def test_a_module_target_slides_along_the_module_and_clears_the_bar() -> None:
         (), (0, 0, 0, 0), Length(80), Length(60), attach="BOTTOM", gap=8, alignment="START"
     )
     assert panel_geometry(start, OUT, module, bar).margin == (40, 0, 0, 300)  # Bar bottom + 8
-    assert panel_geometry(spec, OUT, module, bar).margin == (40, 0, 0, 290)  # centred on it
+    assert panel_geometry(spec, OUT, module, bar).margin == (40, 0, 0, 290)  # centerd on it
 
 
 def test_a_module_name_is_a_valid_target_only_in_a_bar_of_the_same_monitor() -> None:

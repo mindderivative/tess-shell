@@ -96,7 +96,7 @@ def run(sway: PrivateSway, cfg: Path, blend: str) -> list[str]:
         assert len(events()) >= count, f"{what}: {events()}"
 
     def ring_at(x: int, y: int, what: str) -> None:
-        """The pixel is the Frame's own colour (a body is out there) within 8 s. A drag logs nothing
+        """The pixel is the Frame's own color (a body is out there) within 8 s. A drag logs nothing
         (only a show or a hide by a delay or a click does), so it is the pixels that say."""
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline:
@@ -175,7 +175,7 @@ EDGE_X = 150
 
 
 def edge_and_dot(shot: tuple[int, int, bytes]) -> tuple[int | None, int | None]:
-    """The row of the contour's far edge (the border's colour) at EDGE_X and of the content's
+    """The row of the contour's far edge (the border's color) at EDGE_X and of the content's
     first row (Tray's dot, #89dceb) in the Tray body's columns."""
 
     def near(p: tuple[int, int, int], c: tuple[int, int, int], d: int) -> bool:
@@ -248,7 +248,7 @@ def test_dragging_the_tray_the_contour_and_the_content_move_together(
 
 
 def edge_row(shot: tuple[int, int, bytes]) -> int | None:
-    """The row of the contour's far edge (the border's colour) at EDGE_X, in the Tray's range."""
+    """The row of the contour's far edge (the border's color) at EDGE_X, in the Tray's range."""
     for y in range(950, 1075):
         p = pixel(shot, EDGE_X, y)
         if all(abs(a - b) < 12 for a, b in zip(p, (0x89, 0xB4, 0xFA), strict=True)):
@@ -258,7 +258,7 @@ def edge_row(shot: tuple[int, int, bytes]) -> int | None:
 
 def dot_progress(shot: tuple[int, int, bytes], edge: int) -> float | None:
     """How opaque the Tray's dot (#89dceb) is over the ring's fill (#1e1e2e), from its brightest
-    red in the body's left columns (the handle's bar, in the border's colour, is further right)
+    red in the body's left columns (the handle's bar, in the border's color, is further right)
     below the edge: ``(red - 0x1e) / (0x89 - 0x1e)``."""
     best = 0
     for y in range(edge + 4, 1062):
@@ -272,7 +272,7 @@ def test_dragging_the_tray_the_content_fades_with_the_contour(
     private_sway: PrivateSway, tmp_path: Path, blend: str
 ) -> None:
     """The pointer climbs the Tray tab while the screen is grabbed over and over: the dot's opacity
-    (its colour between the ring's fill and its own) is the contour's progress, the fraction of
+    (its color between the ring's fill and its own) is the contour's progress, the fraction of
     the way from the tab's edge to the whole body's, every time, with both ways of drawing the ring.
     The content opacity is set in the same call as the contour's: it cannot lag."""
     (tmp_path / "Shells").mkdir(parents=True, exist_ok=True)

@@ -246,7 +246,7 @@ def test_a_meld_grows_a_body_out_of_the_ring_into_the_opening() -> None:
 
 def test_the_join_is_a_fillet_with_the_inner_radius_and_no_seam() -> None:
     d = melded(MeldSpec("top", 100, 40, "CENTER"))
-    # the arc's centre is (140, 30), radius 10: the corner of the notch (149, 21) is filled
+    # the arc's center is (140, 30), radius 10: the corner of the notch (149, 21) is filled
     assert d.px(149, 21) == BLUE and d.px(145, 25) == NONE  # the corner is filled, the arc round
     assert d.px(140, 30) == NONE and d.px(135, 35) == NONE
     # the fill is one piece: the band above the join and the body below it are all painted
@@ -423,7 +423,7 @@ MELDED = RingSpec(
 
 
 def test_a_join_fillet_is_a_curve_not_a_chamfer() -> None:
-    """The join at the top-left of a body: radius 14, arc centre (136, 34). Sampled at 4x, the
+    """The join at the top-left of a body: radius 14, arc center (136, 34). Sampled at 4x, the
     middle of the arc is 0.29 r (4.1 px) farther out than the chord a chamfer would draw."""
     shaped = ring(MELDED, (W, H))
     layers = [(shaped.fill, FILL), (shaped.inner_border, BORDER)]

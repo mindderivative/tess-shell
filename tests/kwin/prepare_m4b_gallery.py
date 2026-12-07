@@ -5,7 +5,7 @@ Run from the repo root: ``uv run python tests/kwin/prepare_m4b_gallery.py``. It 
 config and scripts under ``/tmp/tess-kwin-m4b`` and starts nothing. One floating Panel shows every
 display widget of M4b in each state it has: Label, TextBox, ProgressBar, Badge, Marquee text, Icon,
 Image (a png, a jpeg, a gif, a webp, a bad file), the Circle, Ring and Path blocks, an Expander
-opened by a ``Toggler`` test module, a string Tooltip and a Spacer. Colours are theme tokens (the
+opened by a ``Toggler`` test module, a string Tooltip and a Spacer. Colors are theme tokens (the
 Default stylesheet), so the gallery follows Plasma's light and dark. The state directory is
 ``/tmp/tess-kwin-m4b/state``, never the real one.
 """
@@ -172,7 +172,7 @@ PANEL = (
 BODY = f"Shell {{ Monitor {{ Name: Main, Index: 0, Children {{ {PANEL} }} }} }}\n"
 
 CHECKLIST = """M4b display widgets gallery: one look each.  Start it with /tmp/tess-kwin-m4b/run.sh.
-Do these in light and in dark (Plasma's colour scheme; every colour is a theme token).
+Do these in light and in dark (Plasma's color scheme; every color is a theme token).
 
  1  Label: "normal", a faint "disabled", and a label cut at 70 px (clipped, no ellipsis).
  2  TextBox: wraps by word; the second one stops after 2 lines.
@@ -182,14 +182,14 @@ Do these in light and in dark (Plasma's colour scheme; every colour is a theme t
     pause at each end; the disabled one is cut with "..." and does not move; "fits" is still.
     Point at the disabled one: a tooltip with the whole text opens after a short delay.
  6  Icon: a house, a person, a faint house, and the broken-image icon for the bad name.
- 7  Image: a png, a jpeg, a gif (first frame), a webp (left red, right blue), the error image (grey
-    square with a red cross) for the bad file, and a grey placeholder.
+ 7  Image: a png, a jpeg, a gif (first frame), a webp (left red, right blue), the error image (gray
+    square with a red cross) for the bad file, and a gray placeholder.
  8  Circle, Ring (3 px) and a Path triangle.
  9  Tooltip: point at "hover me": a one-line tooltip opens after 500 ms and closes after 200 ms.
 10  Spacer: the two dots stay at the ends of the frame.
 11  Expander: press "Open / close": the content grows and fades in together; press again while
     it moves: it turns round from where it is. At rest nothing moves.
-13  Expander On_Changed: the grey line above the Expander says "On_Changed: nothing yet" at the
+13  Expander On_Changed: the gray line above the Expander says "On_Changed: nothing yet" at the
     start; it changes to "finished opening" only when the opening has ARRIVED (not when you press),
     and to "finished closing" after the closing. Press twice quickly (reverse half-way): only the
     last finish is reported.

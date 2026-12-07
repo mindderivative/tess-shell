@@ -8,7 +8,7 @@ Name: TextEditor
 # line and there is no On_Submit. `Wrap` is WORD (break lines at the width, by word) or NONE (keep
 # each line whole and scroll sideways); `Lines` is the height in lines when no Height is given.
 # The look is the TextField's own (theme tokens); a stylesheet rule restyles it, and
-# `TextEditor::placeholder { Foreground: ... }` colours the hint.
+# `TextEditor::placeholder { Foreground: ... }` colors the hint.
 #
 # The call takes On_Changed (event.old, event.new) and On_Text_Commit (event.text).
 #

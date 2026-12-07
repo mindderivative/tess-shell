@@ -7,11 +7,11 @@ curves inward (``corner_style="concave"``): it is scaled from 0 to 1 about the c
 (``transform_origin``), so it grows out of the band edge as the body comes out. Where the body is
 flush with the opening's corner there is no join: a fillet of constant size at the body's far
 corner travels with the far edge. The border is a second set of the same boxes in the border
-colour, one size larger, under the fill boxes. All of it is animated by tre's clock, no Python
+color, one size larger, under the fill boxes. All of it is animated by tre's clock, no Python
 per frame, and takes clicks by its box and notch shapes.
 
 Limits: the ring is *not* ghosted (it draws the ring without the body and the pieces draw over
-it), so a translucent fill or border shows where they overlap: use opaque colours. The border's
+it), so a translucent fill or border shows where they overlap: use opaque colors. The border's
 thickness along a fillet grows with it (the two boxes are scaled together). The opening's own
 rounded corner shows until a flush body has covered it.
 """

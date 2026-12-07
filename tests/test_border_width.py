@@ -78,7 +78,7 @@ def flatten(data: str, steps: int = 24) -> list[list[Point]]:
             chord = math.dist(here, end)
             h = math.sqrt(max(r * r - chord * chord / 4, 0.0))
             nx, ny = -(end[1] - here[1]) / chord, (end[0] - here[0]) / chord
-            for sign in (1, -1):  # the centre whose short arc turns the way ``sweep`` says
+            for sign in (1, -1):  # the center whose short arc turns the way ``sweep`` says
                 cx, cy = mx - sign * h * nx, my - sign * h * ny
                 a0 = math.atan2(here[1] - cy, here[0] - cx)
                 a1 = math.atan2(end[1] - cy, end[0] - cx)

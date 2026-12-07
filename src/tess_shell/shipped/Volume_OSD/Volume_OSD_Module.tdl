@@ -25,7 +25,7 @@ Name: Volume_OSD
 # The Python sends `ready`, `volume`, `bar` (the volume held to 0 to 100), `volume_text`
 # ("45 %"), `readout` (the volume text, or "Muted"), `muted`, `icon`, `name` (the output) and
 # `label` (the accessible name). Muted is shown by the icon's shape, by the word and by the bar
-# drawn dimmed: never by colour alone.
+# drawn dimmed: never by color alone.
 #
 # Accessibility: the module is a GROUP named "Volume, <output>, <45 %|muted>" that holds a
 # PROGRESSBAR named "Volume"; the icon and the two texts are hidden from assistive technology (the

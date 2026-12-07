@@ -2,8 +2,8 @@
 
 The look of a shell comes from four things, from the most general to the most particular:
 
-1. a **theme**: named values (colours, type sizes, corner radii, spacing, shadows, motion), called **tokens**;
-2. the desktop: its colour scheme, accent colour, contrast and reduced-motion settings pick a **mode** of the theme, live;
+1. a **theme**: named values (colors, type sizes, corner radii, spacing, shadows, motion), called **tokens**;
+2. the desktop: its color scheme, accent color, contrast and reduced-motion settings pick a **mode** of the theme, live;
 3. **stylesheets**: rules that give blocks their look from tokens;
 4. the **keys on a block**: `Style { Background: $color.surface }`, `Foreground: "#ffffff"`.
 
@@ -19,11 +19,11 @@ Settings {
 }
 ```
 
-`Theme` names a theme file by its `Name` (the shipped theme is `Default`, which is also what you get if you write nothing). `Stylesheets` lists stylesheets by `Name`, lowest priority first: a rule of yours that comes later wins over one of the same weight. **The `Default` stylesheet applies unless you write `Stylesheets: []`**: it gives text the theme's colour and size, and the standard modules their look, so `Stylesheets: [Default]` can be left out, and you name it only to add your own after it (`Stylesheets: [Default, Mine]`). With an empty list a TextField or List has the engine's black text, and `tesserae-shell check` says so in a note (`appearance-no-stylesheet`). A theme or stylesheet that does not exist is an error naming the nearest names.
+`Theme` names a theme file by its `Name` (the shipped theme is `Default`, which is also what you get if you write nothing). `Stylesheets` lists stylesheets by `Name`, lowest priority first: a rule of yours that comes later wins over one of the same weight. **The `Default` stylesheet applies unless you write `Stylesheets: []`**: it gives text the theme's color and size, and the standard modules their look, so `Stylesheets: [Default]` can be left out, and you name it only to add your own after it (`Stylesheets: [Default, Mine]`). With an empty list a TextField or List has the engine's black text, and `tesserae-shell check` says so in a note (`appearance-no-stylesheet`). A theme or stylesheet that does not exist is an error naming the nearest names.
 
 ## Tokens
 
-A token is written `$group.name` where a colour, size or duration is expected: `Background: $color.surface`, `Corner_Radius: $shape.medium`, `Font_Size: $type.body.font_size`. A key accepts the tokens of the groups its table lists (the *Theme tokens* column below). A token the theme does not hold is an error found by `check`.
+A token is written `$group.name` where a color, size or duration is expected: `Background: $color.surface`, `Corner_Radius: $shape.medium`, `Font_Size: $type.body.font_size`. A key accepts the tokens of the groups its table lists (the *Theme tokens* column below). A token the theme does not hold is an error found by `check`.
 
 Inside a theme file the same tokens are written as nested blocks with capitalised names (`Color { Surface_Raised: "#262036" }` is `$color.surface_raised`).
 
@@ -32,20 +32,20 @@ Inside a theme file the same tokens are written as nested blocks with capitalise
 
 | Token | Value | Default | The built-in modes change it in | What it is |
 |---|---|---|---|---|
-| `$color.surface` | colour | `"#12171D"` | light, high contrast | The ground of bars and panels. |
-| `$color.surface_raised` | colour | `"#1B222B"` | light, high contrast | A surface above the ground: popups, buttons, tooltips. |
-| `$color.on_surface` | colour | `"#E4EAF1"` | light, high contrast | Text and icons on a surface. |
-| `$color.on_surface_muted` | colour | `"#9FAEBF"` | light, high contrast | Secondary text and icons on a surface, and a disabled state. |
-| `$color.primary` | colour | `"#5B97C9"` | light, high contrast | The main colour of controls: a filled slider, a checked toggle. |
-| `$color.on_primary` | colour | `"#08121C"` | light, high contrast | Text and icons on the primary colour. |
-| `$color.accent` | colour | `"#4682B4"` | high contrast | The accent colour; DESKTOP follows the desktop's accent. |
-| `$color.error` | colour | `"#F2958C"` | light, high contrast | An error or a critical state. |
-| `$color.warning` | colour | `"#E6BB6A"` | light, high contrast | A warning or a low state. |
-| `$color.success` | colour | `"#8CCB9A"` | light, high contrast | A success state. |
-| `$color.outline` | colour | `"#5F7188"` | light, high contrast | Borders, dividers and tracks. |
-| `$color.inverse_surface` | colour | `"#E4EAF1"` | light, high contrast | The fill of a plain tooltip: the opposite of the surface (light on a dark desktop, dark on a light one). |
-| `$color.inverse_on_surface` | colour | `"#12171D"` | light, high contrast | Text and icons on the inverse surface. |
-| `$color.scrim` | colour | `"#000000"` | never | The colour laid over what a modal surface covers. |
+| `$color.surface` | color | `"#12171D"` | light, high contrast | The ground of bars and panels. |
+| `$color.surface_raised` | color | `"#1B222B"` | light, high contrast | A surface above the ground: popups, buttons, tooltips. |
+| `$color.on_surface` | color | `"#E4EAF1"` | light, high contrast | Text and icons on a surface. |
+| `$color.on_surface_muted` | color | `"#9FAEBF"` | light, high contrast | Secondary text and icons on a surface, and a disabled state. |
+| `$color.primary` | color | `"#5B97C9"` | light, high contrast | The main color of controls: a filled slider, a checked toggle. |
+| `$color.on_primary` | color | `"#08121C"` | light, high contrast | Text and icons on the primary color. |
+| `$color.accent` | color | `"#4682B4"` | high contrast | The accent color; DESKTOP follows the desktop's accent. |
+| `$color.error` | color | `"#F2958C"` | light, high contrast | An error or a critical state. |
+| `$color.warning` | color | `"#E6BB6A"` | light, high contrast | A warning or a low state. |
+| `$color.success` | color | `"#8CCB9A"` | light, high contrast | A success state. |
+| `$color.outline` | color | `"#5F7188"` | light, high contrast | Borders, dividers and tracks. |
+| `$color.inverse_surface` | color | `"#E4EAF1"` | light, high contrast | The fill of a plain tooltip: the opposite of the surface (light on a dark desktop, dark on a light one). |
+| `$color.inverse_on_surface` | color | `"#12171D"` | light, high contrast | Text and icons on the inverse surface. |
+| `$color.scrim` | color | `"#000000"` | never | The color laid over what a modal surface covers. |
 
 ### Type
 
@@ -114,7 +114,7 @@ Inside a theme file the same tokens are written as nested blocks with capitalise
 
 | Token | Value | Default | The built-in modes change it in | What it is |
 |---|---|---|---|---|
-| `$state.hover` | number | `0.08` | never | The opacity of the hover state layer (0.08): a Hover_Layer colour is drawn at this alpha. |
+| `$state.hover` | number | `0.08` | never | The opacity of the hover state layer (0.08): a Hover_Layer color is drawn at this alpha. |
 | `$state.focus` | number | `0.10` | never | The opacity of the keyboard-focus state layer (0.10). |
 | `$state.pressed` | number | `0.10` | never | The opacity of the pressed state layer (0.10). |
 | `$state.dragged` | number | `0.16` | never | The opacity of the dragged state layer (0.16); no block takes it yet. |
@@ -194,7 +194,7 @@ Theme {
 }
 ```
 
-The modes apply in this order, each over the last: the colour scheme (`Light` or `Dark`), then `High_Contrast`, then `Reduced_Motion`, which also sets every `motion.duration` token to 0. A desktop that states no colour-scheme preference gets the base values. A token a theme leaves out comes from the `Default` theme, token by token, so a theme can be as short as the colours you change. `Accent: DESKTOP` makes the accent colour follow the desktop's own accent colour (and the primary colour when the desktop has none).
+The modes apply in this order, each over the last: the color scheme (`Light` or `Dark`), then `High_Contrast`, then `Reduced_Motion`, which also sets every `motion.duration` token to 0. A desktop that states no color-scheme preference gets the base values. A token a theme leaves out comes from the `Default` theme, token by token, so a theme can be as short as the colors you change. `Accent: DESKTOP` makes the accent color follow the desktop's own accent color (and the primary color when the desktop has none).
 
 ### Following the desktop
 
@@ -202,8 +202,8 @@ With `Follow_Desktop: true` (the default) the shell reads the desktop's **Settin
 
 | The desktop says | What the shell does |
 |---|---|
-| colour scheme (`org.freedesktop.appearance` `color-scheme`) | applies the theme's `Light` or `Dark` mode |
-| accent colour (`accent-color`) | gives `Accent: DESKTOP` its colour |
+| color scheme (`org.freedesktop.appearance` `color-scheme`) | applies the theme's `Light` or `Dark` mode |
+| accent color (`accent-color`) | gives `Accent: DESKTOP` its color |
 | contrast (`contrast`) | applies `High_Contrast` |
 | reduced motion (`reduced-motion`), or animations off (`org.gnome.desktop.interface` `enable-animations: false`, which KDE also serves) | applies `Reduced_Motion`: no animations; either one is enough |
 | icon theme (`icon-theme`) | the icon theme the [Tray](modules.md#tray) uses, then the `kdeglobals` one, then `hicolor` |
@@ -213,7 +213,7 @@ A change is followed live: switch Plasma between light and dark and the shell fo
 
 ## Density
 
-The sizes of controls come in three levels: `DEFAULT` (a 40 pixel button), `COMPACT` (32, the shell's default) and `DENSE` (28). `Appearance { Density: DENSE }` in `settings.tdl` picks the level for the whole shell, and a Bar or Panel can write its own `Density: DEFAULT` (a touch panel on a desktop bar, say). The sizes are the `density.*` tokens of [Density](#density); the base values of the theme are the `DEFAULT` level, and its `Modes { Compact { Density { ... } } }` and `Dense` blocks replace them, as `Light` replaces colours. The standard Button, Toggle, Checkbox, MenuItem and the Applications list take their heights from them.
+The sizes of controls come in three levels: `DEFAULT` (a 40 pixel button), `COMPACT` (32, the shell's default) and `DENSE` (28). `Appearance { Density: DENSE }` in `settings.tdl` picks the level for the whole shell, and a Bar or Panel can write its own `Density: DEFAULT` (a touch panel on a desktop bar, say). The sizes are the `density.*` tokens of [Density](#density); the base values of the theme are the `DEFAULT` level, and its `Modes { Compact { Density { ... } } }` and `Dense` blocks replace them, as `Light` replaces colors. The standard Button, Toggle, Checkbox, MenuItem and the Applications list take their heights from them.
 
 ### Density on every block
 
@@ -365,33 +365,33 @@ These are the keys a `Style { }` block, a style key written directly on a block,
 | `Transition` | list of text | 12 block types | motion | The keys whose change animates, a key name or a list of them. |
 | `Duration` | milliseconds | 12 block types | motion.duration.* | How long a change of a Transition key takes, in milliseconds. |
 | `Easing` | `STANDARD` `EMPHASIZED` `LINEAR` | 12 block types |  | The curve of the animation: STANDARD, EMPHASIZED or LINEAR. |
-| `Background` | colour | Box, FlexBox, TextField | color | The fill behind the block's content, a colour or a theme token. |
+| `Background` | color | Box, FlexBox, TextField | color | The fill behind the block's content, a color or a theme token. |
 | `Border_Width` | number | 7 block types | type, shape, space, density, state, scrollbar, elevation, motion | The width of the border line; 0 draws none. |
-| `Border_Color` | colour | 7 block types | color | The colour of the border line, a colour or a theme token. |
+| `Border_Color` | color | 7 block types | color | The color of the border line, a color or a theme token. |
 | `Corner_Radius` | radius | Box, FlexBox, Rectangle, TextField | shape | The radius of the corners: one number, or four from the top-left corner clockwise. |
 | `Padding` | sides | Box, FlexBox, Text, TextField | space | Space between the content and the four sides: one number or four (left, top, right, bottom). |
 | `Margin` | sides | 9 block types | space | Transparent space around the block: one number or four (left, top, right, bottom). |
 | `Opacity` | number | 12 block types | type, shape, space, density, state, scrollbar, elevation, motion | How opaque the block and what it holds is painted, from 0 (invisible) to 1. |
 | `Elevation` | percentage | Box, FlexBox, Rectangle, ScrollBox, TextField |  | How high the block floats: a percentage of the theme's largest shadow (0% is no shadow) or a level, LEVEL_0 to LEVEL_5, whose two shadows the theme holds (a menu is LEVEL_2, a dialog LEVEL_3). |
 | `Shadows` | shadows | Box, FlexBox, Rectangle, ScrollBox, TextField | elevation.max | A list of Shadow blocks, the first on top; it replaces Elevation when both are written. |
-| `Hover_Layer` | colour | Box, FlexBox, TextField | color | The colour of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a colour with its own alpha is drawn as written. Needs tre 0.6.11. |
-| `Pressed_Layer` | colour | Box, FlexBox, TextField | color | The colour of the layer drawn while the block is pressed, at $state.pressed (0.10). |
-| `Focus_Layer` | colour | Box, FlexBox, TextField | color | The colour of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
+| `Hover_Layer` | color | Box, FlexBox, TextField | color | The color of the layer drawn over the block while the pointer is on it, at the theme's $state.hover opacity (0.08); a color with its own alpha is drawn as written. Needs tre 0.6.11. |
+| `Pressed_Layer` | color | Box, FlexBox, TextField | color | The color of the layer drawn while the block is pressed, at $state.pressed (0.10). |
+| `Focus_Layer` | color | Box, FlexBox, TextField | color | The color of the layer drawn while the block has keyboard focus, at $state.focus (0.10); a click draws none. |
 | `Outline_Width` | number | Box, FlexBox, Rectangle, ScrollBox, TextField | type, shape, space, density, state, scrollbar, elevation, motion | The width of a line drawn outside the block, off its edge by Outline_Offset (the keyboard focus ring uses it, in :focused). 0 draws none. |
 | `Outline_Offset` | number | Box, FlexBox, Rectangle, ScrollBox, TextField | type, shape, space, density, state, scrollbar, elevation, motion | The gap between the block and its outline. |
-| `Outline_Color` | colour | Box, FlexBox, Rectangle, ScrollBox, TextField | color | The colour of the outline. |
+| `Outline_Color` | color | Box, FlexBox, Rectangle, ScrollBox, TextField | color | The color of the outline. |
 | `Hover_Layer_Ms` | number | Box, FlexBox, TextField | type, shape, space, density, state, scrollbar, elevation, motion | How long the hover layer takes to fade in or out, in milliseconds (the theme's $state.hover_ms, 15 as ADR-0009 asks). Needs tre 0.6.13: tre 0.6.12 left one residual layer pixel on a real compositor at this time. |
 | `Pressed_Layer_Ms` | number | Box, FlexBox, TextField | type, shape, space, density, state, scrollbar, elevation, motion | The fade time of the pressed layer ($state.pressed_ms, 105). Needs tre 0.6.12. |
 | `Focus_Layer_Ms` | number | Box, FlexBox, TextField | type, shape, space, density, state, scrollbar, elevation, motion | The fade time of the focus layer ($state.focus_ms, 150). Needs tre 0.6.12. |
 | `Spacing` | number | FlexBox | space | The space between the children, in pixels. |
-| `Foreground` | colour | Text, SVG, Marquee, TextField | color | The colour of the text or of the icon, a colour or a theme token. |
+| `Foreground` | color | Text, SVG, Marquee, TextField | color | The color of the text or of the icon, a color or a theme token. |
 | `Font_Family` | font | Text, Marquee, TextField | color, motion | A font family name, or a list of them in the order of fallback. |
 | `Font_Size` | number | Text, Marquee, TextField | type.*.font_size | The size of the type, above 0. |
 | `Font_Weight` | whole number | Text, Marquee, TextField | type.*.font_weight | The weight of the type as a whole number, 400 regular, 700 bold. |
 | `Line_Height` | number | Text, Marquee | type.*.line_height | The height of one line in pixels, above 0 (tre takes a multiple of the font size; the binder divides). |
 | `Text_Align` | `START` `CENTER` `END` | Text |  | How a line sits in the text's box: START, CENTER or END. |
 | `Overflow` | `CLIP` `ELLIPSIS` | Text, TextField |  | What happens to text that does not fit: CLIP cuts it, ELLIPSIS ends it with dots (a TextField also has SCROLL). |
-| `Fill` | colour | Rectangle, Circle, Path | color | The fill of the shape, a colour or a theme token. |
+| `Fill` | color | Rectangle, Circle, Path | color | The fill of the shape, a color or a theme token. |
 | `Scrollbar_Width` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The painted thickness of the scrollbar thumb, in pixels (the theme's scrollbar.width, 8). |
 | `Scrollbar_Hit_Width` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The pointer-sensitive thickness of the scrollbar (12). |
 | `Scrollbar_Margin` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The space between the thumb and the container's edge, and the lane's end (2). |
@@ -401,26 +401,26 @@ These are the keys a `Style { }` block, a style key written directly on a block,
 | `Scrollbar_Opacity` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The opacity of the thumb at rest, 0 to 1 (0.70). |
 | `Scrollbar_Opacity_Hover` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The opacity of the thumb under the pointer (0.80). |
 | `Scrollbar_Opacity_Drag` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The opacity of the thumb while it is dragged (1.00). |
-| `Scrollbar_Fill` | colour | ScrollBox | color | The colour of the thumb at rest (the theme's muted ink). |
-| `Scrollbar_Fill_Hover` | colour | ScrollBox | color | The colour of the thumb under the pointer. |
-| `Scrollbar_Fill_Drag` | colour | ScrollBox | color | The colour of the thumb while it is dragged. |
-| `Scrollbar_Track_Fill` | colour | ScrollBox | color | The colour of the lane the thumb runs in (none by default). |
+| `Scrollbar_Fill` | color | ScrollBox | color | The color of the thumb at rest (the theme's muted ink). |
+| `Scrollbar_Fill_Hover` | color | ScrollBox | color | The color of the thumb under the pointer. |
+| `Scrollbar_Fill_Drag` | color | ScrollBox | color | The color of the thumb while it is dragged. |
+| `Scrollbar_Track_Fill` | color | ScrollBox | color | The color of the lane the thumb runs in (none by default). |
 | `Scroll_Wheel_Notch` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The distance of one wheel notch, in pixels (40). |
 | `Scroll_Key_Line` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The distance of an arrow key, in pixels (40). |
 | `Scroll_Page_Fraction` | number | ScrollBox | type, shape, space, density, state, scrollbar, elevation, motion | The share of the viewport a Page key or a lane click moves (0.9). |
 | `Scrollbar_Show` | `OVERFLOW` `ALWAYS` `AUTO_HIDE` `NEVER` | ScrollBox |  | When the scrollbar shows: OVERFLOW (when the content overflows, the default), ALWAYS, AUTO_HIDE or NEVER. |
-| `Placeholder_Foreground` | colour | TextField | color | The colour of the placeholder text. |
+| `Placeholder_Foreground` | color | TextField | color | The color of the placeholder text. |
 
 <!-- END generated: style-keys -->
 
 ## Icons
 
-An icon is an `SVG` block with `Icon` (a name) or `Source` (a file), or the [Icon](modules.md#icon) module. The shell ships the **`mdi`** set (Material Design Icons, over 7000 icons; its licence is in the package). A name is `mdi:account`; browse the names on the set's website. A name with `+dot` on the end (`mdi:battery-10+dot`) is that icon with a dot of the same colour drawn to its right.
+An icon is an `SVG` block with `Icon` (a name) or `Source` (a file), or the [Icon](modules.md#icon) module. The shell ships the **`mdi`** set (Material Design Icons, over 7000 icons; its license is in the package). A name is `mdi:account`; browse the names on the set's website. A name with `+dot` on the end (`mdi:battery-10+dot`) is that icon with a dot of the same color drawn to its right.
 
 * An icon from a file: `Source: "dot.svg"`, a path relative to the shell file. An SVG that draws with `currentColor` takes the block's `Foreground`, so it follows the theme.
 * Your own set: a file `Icons/mine.json` in Iconify's JSON format, with a `prefix`, `icons` (each name with an SVG `body`) and optionally `width` and `height` (24 by default). Its icons are used as `mine:star`. A set of the same prefix in your `Icons/` folder wins over the shipped one; a name with no prefix is looked up in `mdi` first, then in the other sets. An unreadable set is skipped, with a warning.
 * A name that no set has shows a broken-image icon and logs one warning.
-* The colour of an icon is `Foreground` (`Style { Foreground: $color.primary }`); a stylesheet rule `Selector: "SVG"` sets it for all.
+* The color of an icon is `Foreground` (`Style { Foreground: $color.primary }`); a stylesheet rule `Selector: "SVG"` sets it for all.
 
 <!-- BEGIN generated: example-set:06-styling/icons -->
 File `settings.tdl`:

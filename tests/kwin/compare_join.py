@@ -227,7 +227,7 @@ def headless_frames(options: list[str], out: Path, scales: tuple[float, ...]) ->
         ["option", "scale", "body at", "slide", "0%", "25%", "50%", "75%", "100%"],
         [r for r in rows if r[0] != "SMIL"],
     )
-    # side by side at 50 %: the left join of a centred body, 8x
+    # side by side at 50 %: the left join of a centerd body, 8x
     for scale in scales:
         width = round(400 * scale)
         box = tuple(round(v * scale) for v in (110, 16, 190, 70))

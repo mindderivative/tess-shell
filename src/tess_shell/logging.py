@@ -1,7 +1,7 @@
 """Loguru setup: a console sink and a daily log file (Logging and Diagnostics).
 
 Imports only the standard library and Loguru. ``Capture_Stderr`` is stored by the settings but has
-no behaviour yet, and the standard ``logging`` and ``warnings`` modules are not routed here.
+no behavior yet, and the standard ``logging`` and ``warnings`` modules are not routed here.
 """
 
 from __future__ import annotations

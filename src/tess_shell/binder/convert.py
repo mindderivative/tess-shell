@@ -1,7 +1,7 @@
 """Converters: a typed value to what tre takes, one form per kind of value (ADR-0018).
 
 Pure functions over :mod:`tess_shell.binder.model`. The forms that several Tesserae projects share
-(a colour's written forms, four-sided values and their order, corner radii, enum words) belong to
+(a color's written forms, four-sided values and their order, corner radii, enum words) belong to
 ``tess_utils`` (the ``tesserae-utils`` package from PyPI); what is left here wraps them in
 the shell's typed values and raises :class:`BindError` at the value's origin. Each converter takes
 the value and the tre property names of the key's row and returns
@@ -294,9 +294,9 @@ def color(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = ()) -
     if isinstance(value, Color):
         for channel in (value.r, value.g, value.b, value.a):
             if not 0 <= channel <= 255:
-                raise BindError("a colour channel is 0 to 255", value.origin)
+                raise BindError("a color channel is 0 to 255", value.origin)
         return {name: (value.r, value.g, value.b, value.a)}
-    raise _bad(value, "a colour")
+    raise _bad(value, "a color")
 
 
 def enum(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = ()) -> Converted:

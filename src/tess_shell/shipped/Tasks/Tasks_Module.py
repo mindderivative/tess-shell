@@ -48,7 +48,7 @@ def label_of(window: WindowInfo, name: str = "") -> str:
     text = f"{first}, {app}" if window.title and app else first
     for flag, words in (
         (window.active, "active"),
-        (window.minimized, "minimised"),
+        (window.minimized, "minimized"),
         (window.attention, "wants attention"),
     ):
         if flag:
@@ -293,8 +293,8 @@ class Tasks(Module):
 
     @action
     def activate(self, event: Event, id: str) -> None:
-        """A click on a button: the active window is minimised, any other is activated
-        (un-minimising it). The row changes when KWin has acted and the script reports."""
+        """A click on a button: the active window is minimized, any other is activated
+        (un-minimizing it). The row changes when KWin has acted and the script reports."""
         window = self.window(id)
         if window is None:
             return

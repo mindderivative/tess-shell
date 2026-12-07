@@ -76,34 +76,34 @@ KEY_DOCS: dict[str, str] = {
     # transform
     "Translate_X": "Moves the painted block sideways without changing the layout.",
     "Translate_Y": "Moves the painted block up or down without changing the layout.",
-    "Scale": "Scales the painted block around its centre; 1 is its own size.",
+    "Scale": "Scales the painted block around its center; 1 is its own size.",
     "Rotation": "Rotates the painted block, in degrees.",
     "Clip_Children": "Clips the children to the block; the block's own paint is not clipped.",
     # appearance
     "Opacity": "How opaque the block and what it holds is painted, from 0 (invisible) to 1.",
-    "Background": "The fill behind the block's content, a colour or a theme token.",
-    "Fill": "The fill of the shape, a colour or a theme token.",
-    "Foreground": "The colour of the text or of the icon, a colour or a theme token.",
-    "Color": "The colour that currentColor takes in the SVG; the Foreground style key sets it "
+    "Background": "The fill behind the block's content, a color or a theme token.",
+    "Fill": "The fill of the shape, a color or a theme token.",
+    "Foreground": "The color of the text or of the icon, a color or a theme token.",
+    "Color": "The color that currentColor takes in the SVG; the Foreground style key sets it "
     "from the theme.",
     "Border_Width": "The width of the border line; 0 draws none.",
-    "Border_Color": "The colour of the border line, a colour or a theme token.",
+    "Border_Color": "The color of the border line, a color or a theme token.",
     "Corner_Radius": "The radius of the corners: one number, or four from the top-left corner "
     "clockwise.",
     "Elevation": "How high the block floats: a percentage of the theme's largest shadow (0% is no "
     "shadow) or a level, LEVEL_0 to LEVEL_5, whose two shadows the theme holds (a menu is "
     "LEVEL_2, a dialog LEVEL_3).",
-    "Hover_Layer": "The colour of the layer drawn over the block while the pointer is on it, at "
-    "the theme's $state.hover opacity (0.08); a colour with its own alpha is drawn as written. "
+    "Hover_Layer": "The color of the layer drawn over the block while the pointer is on it, at "
+    "the theme's $state.hover opacity (0.08); a color with its own alpha is drawn as written. "
     "Needs tre 0.6.11.",
-    "Pressed_Layer": "The colour of the layer drawn while the block is pressed, at $state.pressed "
+    "Pressed_Layer": "The color of the layer drawn while the block is pressed, at $state.pressed "
     "(0.10).",
-    "Focus_Layer": "The colour of the layer drawn while the block has keyboard focus, at "
+    "Focus_Layer": "The color of the layer drawn while the block has keyboard focus, at "
     "$state.focus (0.10); a click draws none.",
     "Outline_Width": "The width of a line drawn outside the block, off its edge by Outline_Offset "
     "(the keyboard focus ring uses it, in :focused). 0 draws none.",
     "Outline_Offset": "The gap between the block and its outline.",
-    "Outline_Color": "The colour of the outline.",
+    "Outline_Color": "The color of the outline.",
     "Scrollbar_Width": "The painted thickness of the scrollbar thumb, in pixels (the theme's "
     "scrollbar.width, 8).",
     "Scrollbar_Hit_Width": "The pointer-sensitive thickness of the scrollbar (12).",
@@ -115,10 +115,10 @@ KEY_DOCS: dict[str, str] = {
     "Scrollbar_Opacity": "The opacity of the thumb at rest, 0 to 1 (0.70).",
     "Scrollbar_Opacity_Hover": "The opacity of the thumb under the pointer (0.80).",
     "Scrollbar_Opacity_Drag": "The opacity of the thumb while it is dragged (1.00).",
-    "Scrollbar_Fill": "The colour of the thumb at rest (the theme's muted ink).",
-    "Scrollbar_Fill_Hover": "The colour of the thumb under the pointer.",
-    "Scrollbar_Fill_Drag": "The colour of the thumb while it is dragged.",
-    "Scrollbar_Track_Fill": "The colour of the lane the thumb runs in (none by default).",
+    "Scrollbar_Fill": "The color of the thumb at rest (the theme's muted ink).",
+    "Scrollbar_Fill_Hover": "The color of the thumb under the pointer.",
+    "Scrollbar_Fill_Drag": "The color of the thumb while it is dragged.",
+    "Scrollbar_Track_Fill": "The color of the lane the thumb runs in (none by default).",
     "Scrollbar_Show": "When the scrollbar shows: OVERFLOW (when the content overflows, the "
     "default), ALWAYS, AUTO_HIDE or NEVER.",
     "Scroll_Wheel_Notch": "The distance of one wheel notch, in pixels (40).",
@@ -195,7 +195,7 @@ KEY_DOCS: dict[str, str] = {
     "dots (a TextField also has SCROLL).",
     # text field
     "Placeholder": "The text shown while the field is empty.",
-    "Placeholder_Foreground": "The colour of the placeholder text.",
+    "Placeholder_Foreground": "The color of the placeholder text.",
     "Multiline": "Makes the field several lines; Enter then inserts a new line.",
     "Selection": "The selected text as [start, end], in byte offsets.",
     "Show_Whitespace": "Draws marks for spaces and tabs, for a code editor.",
@@ -207,7 +207,7 @@ KEY_DOCS: dict[str, str] = {
     "Max_Length": "The most characters the field takes; 0 is no limit.",
     "Password": "Hides the characters as dots in a single-line field.",
     "Invalid": "Marks the field as holding a refused value: it takes the :invalid look (the error "
-    "colour outline, also while hovered or focused) and assistive technology reads it as invalid.",
+    "color outline, also while hovered or focused) and assistive technology reads it as invalid.",
     # graphics
     "Source": "The file to show, written relative to the file that names it.",
     "Icon": "An icon name such as mdi:account; a prefix selects an icon set. An SVG has a "
@@ -273,7 +273,7 @@ KEY_DOCS: dict[str, str] = {
     "Attach": "The edge of the target the surface meets: LEFT, RIGHT, TOP or BOTTOM.",
     "Meld": "Draws the surface inside its Frame's surface instead of in a window of its own.",
     "Anchor": "The screen edges the Panel is anchored to: one or a list; none is a floating "
-    "Panel centred by the compositor.",
+    "Panel centerd by the compositor.",
     "Inset": "The distance from the anchored edges: one number, four (left, top, right, bottom) "
     "or named sides.",
     "Hide_After": "Hides the Panel after this many milliseconds; showing it again restarts the "
@@ -417,10 +417,10 @@ SPEC_DOCS: dict[tuple[str, str], str] = {
     ("Frame", "Exclusive_Zone"): "Space the Frame reserves. Not built.",
     ("Frame", "Input_Region"): "Which part of the Frame takes the pointer. Not built.",
     ("Frame", "Class"): "A style class for the Frame. Not built.",
-    ("Frame", "Background"): "The colour of the ring, a colour or a theme token.",
+    ("Frame", "Background"): "The color of the ring, a color or a theme token.",
     ("Frame", "Opacity"): "How opaque the ring is painted, from 0 to 1.",
     ("Frame", "Border_Width"): "The width of the inner border: shorthand for Inner_Border.",
-    ("Frame", "Border_Color"): "The colour of the inner border: shorthand for Inner_Border.",
+    ("Frame", "Border_Color"): "The color of the inner border: shorthand for Inner_Border.",
     ("Frame", "Elevation"): "The shadow the ring casts into the opening: a percentage of the "
     "theme's largest shadow or a level (LEVEL_1 to LEVEL_5 once the theme has them). A ring "
     "has no direction, so the shadow's x and y are not used. Drawn by the ring shader only.",
@@ -438,7 +438,7 @@ SPEC_DOCS: dict[tuple[str, str], str] = {
     ("Edge_Peek", "Size"): "How many pixels of the strip show at rest, 1 or more and below the "
     "strip's thickness.",
     ("Border", "Width"): "The width of the border line, in pixels, 0 or more.",
-    ("Border", "Color"): "The colour of the border line, a colour or a theme token.",
+    ("Border", "Color"): "The color of the border line, a color or a theme token.",
     ("Animation", "Type"): "How the Panel or the Bar comes and goes: SLIDE, FADE or NONE.",
     ("Animation", "Duration"): "How long it takes, in milliseconds; 0 is no animation.",
     ("Panel", "Animation"): "How the Panel comes and goes: an Animation block with Type and "
@@ -452,15 +452,15 @@ SPEC_DOCS: dict[tuple[str, str], str] = {
     ("TextField", "Label"): "The name assistive technology reads aloud for the field.",
     ("TextField", "Text"): "The value of the field; edits come out through On_Changed.",
     ("Marquee", "Text"): "The words; they scroll when wider than the box.",
-    ("SVG", "Foreground"): "The colour that currentColor takes in the SVG.",
+    ("SVG", "Foreground"): "The color that currentColor takes in the SVG.",
     ("Bitmap", "Source"): "The image file, written relative to the file that names it; the "
     "shell decodes it.",
     ("SVG", "Source"): "The SVG file, written relative to the file that names it.",
-    ("Circle", "Fill"): "The fill of the circle, a colour or a theme token.",
+    ("Circle", "Fill"): "The fill of the circle, a color or a theme token.",
     ("Rule", "Selector"): "What the rule styles: a block type, a .class, a #name or a "
     "Module::part, with an optional :state.",
     ("Peek", "Size"): "How many pixels of the Panel show at rest, 1 or more and below its Depth.",
-    ("Shadow", "Color"): "The colour of the shadow, with its alpha.",
+    ("Shadow", "Color"): "The color of the shadow, with its alpha.",
     ("Sides", "Left"): "The left side; unnamed sides are 0.",
     ("Sides", "Top"): "The top side; unnamed sides are 0.",
     ("Sides", "Right"): "The right side; unnamed sides are 0.",
@@ -661,7 +661,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "Selected",
         "Expanded",
     ),
-    "Behaviour": (
+    "Behavior": (
         "Toggles",
         "Selection_Mode",
         "Chosen",
@@ -833,9 +833,9 @@ TOKEN_DOCS: dict[str, str] = {
     "color.surface_raised": "A surface above the ground: popups, buttons, tooltips.",
     "color.on_surface": "Text and icons on a surface.",
     "color.on_surface_muted": "Secondary text and icons on a surface, and a disabled state.",
-    "color.primary": "The main colour of controls: a filled slider, a checked toggle.",
-    "color.on_primary": "Text and icons on the primary colour.",
-    "color.accent": "The accent colour; DESKTOP follows the desktop's accent.",
+    "color.primary": "The main color of controls: a filled slider, a checked toggle.",
+    "color.on_primary": "Text and icons on the primary color.",
+    "color.accent": "The accent color; DESKTOP follows the desktop's accent.",
     "color.error": "An error or a critical state.",
     "color.warning": "A warning or a low state.",
     "color.success": "A success state.",
@@ -843,7 +843,7 @@ TOKEN_DOCS: dict[str, str] = {
     "color.inverse_surface": "The fill of a plain tooltip: the opposite of the surface (light on "
     "a dark desktop, dark on a light one).",
     "color.inverse_on_surface": "Text and icons on the inverse surface.",
-    "color.scrim": "The colour laid over what a modal surface covers.",
+    "color.scrim": "The color laid over what a modal surface covers.",
     "type.caption.font_size": "The size of caption type.",
     "type.caption.font_weight": "The weight of caption type.",
     "type.caption.line_height": "The line height of caption type.",
@@ -907,7 +907,7 @@ TOKEN_DOCS: dict[str, str] = {
     "scrollbar.key_line": "The distance of an arrow key in a scroll view: 40.",
     "scrollbar.page_fraction": "The share of the viewport a Page key moves: 0.9.",
     "elevation.reach": "How far the largest shadow reaches, in pixels.",
-    "state.hover": "The opacity of the hover state layer (0.08): a Hover_Layer colour is drawn at "
+    "state.hover": "The opacity of the hover state layer (0.08): a Hover_Layer color is drawn at "
     "this alpha.",
     "state.focus": "The opacity of the keyboard-focus state layer (0.10).",
     "state.pressed": "The opacity of the pressed state layer (0.10).",
@@ -965,9 +965,9 @@ SETTINGS_DOCS: dict[tuple[str, str], str] = {
     ("Appearance", "Stylesheets"): "The Name of a stylesheet or a list of them, lowest priority "
     "first. Left out, it is [Default], the shipped stylesheet; write [] for none (the text "
     "field and the list then have the engine's black text).",
-    ("Appearance", "Follow_Desktop"): "Follows the desktop's colour scheme, accent, contrast "
+    ("Appearance", "Follow_Desktop"): "Follows the desktop's color scheme, accent, contrast "
     "and reduced-motion settings.",
-    ("Appearance", "Scheme"): "The colour scheme: DEFAULT follows the desktop (the Settings "
+    ("Appearance", "Scheme"): "The color scheme: DEFAULT follows the desktop (the Settings "
     "portal), LIGHT or DARK always uses that one and ignores a change of the desktop's.",
     ("Appearance", "Density"): "The density level of the shell's own sizes: DEFAULT (40 px "
     "controls), COMPACT (32 px, the default) or DENSE (28 px). A surface can set its own with "
@@ -1041,13 +1041,13 @@ SPEC_NOTES: dict[str, str] = {
     "Frame": "A ring around the output, with strips along its sides that hold blocks.",
     "Edges": "The sides of a Frame that have a thickness of their own or are strips.",
     "Edge": "One side of a Frame: its thickness, padding and, with Children, a strip.",
-    "Border": "A line around the Frame's opening or outside: a width and a colour.",
+    "Border": "A line around the Frame's opening or outside: a width and a color.",
     "Animation": "How a Panel comes and goes.",
     "Peek": "Makes a melded Panel rest as a tab that comes out when asked.",
     "Edge_Peek": "Makes a strip rest as a sliver that comes out when asked.",
     "Sides": "Named sides: Left, Top, Right and Bottom; a side left out is 0.",
     "Shadows": "A list of shadows, the first on top.",
-    "Shadow": "One shadow: a colour, an offset, a blur and a spread.",
+    "Shadow": "One shadow: a color, an offset, a blur and a spread.",
     "Stylesheet": "The root block of a stylesheet file: rules.",
     "Rule": "One rule: a Selector and the style keys to apply to what it selects.",
     "Style": "The root block of a style file, or a module's inline Style: classes and per-type "
@@ -1069,7 +1069,7 @@ SPEC_NOTES: dict[str, str] = {
     "ScrollBox": "A clipped viewport that scrolls its one content child.",
     "Spacer": "Takes the free space between its siblings in a flex container.",
     "Terminal": "A terminal emulator running a shell in a grid of Cols by Rows cells.",
-    "SVG": "An SVG image from a file or an icon set; it takes the Foreground colour.",
+    "SVG": "An SVG image from a file or an icon set; it takes the Foreground color.",
     "Bitmap": "A raster image from a file.",
     "Circle": "A filled circle sized by its Diameter.",
     "Ring": "A circle drawn as a border only; Border_Width is its thickness.",
@@ -1115,8 +1115,8 @@ EXAMPLES: dict[str, str] = {
 
 # -- defaults tre and the tables do not give -----------------------------------------------------
 # key -> (default as TDL text, why it is authored). Only keys that set no tre property (the
-# shell's own keys), whose default is the behaviour of the binder when the key is absent; each is
-# pinned by ``tests/test_schema_export.py`` against that behaviour.
+# shell's own keys), whose default is the behavior of the binder when the key is absent; each is
+# pinned by ``tests/test_schema_export.py`` against that behavior.
 
 AUTHORED_DEFAULTS: dict[str, tuple[str, str]] = {
     "Easing": (
@@ -1180,7 +1180,7 @@ MODULE_NOTES: dict[str, str] = {
     "Audio": "The default sound output: an icon for its kind and level, mute on a click, the "
     "volume on the wheel, an optional percent and slider, and a menu of outputs.",
     "Audio_Outputs": "The content of the Audio module's outputs Popup: one row per output.",
-    "Badge": "A pill with a count, or a dot, in the error colour.",
+    "Badge": "A pill with a count, or a dot, in the error color.",
     "Battery": "The battery's charge as an icon and a number, with a tooltip; hides without one.",
     "Button": "A pressable control with an optional icon and text.",
     "Checkbox": "A box that is checked or not, with an optional text beside it.",
@@ -1229,7 +1229,7 @@ MODULE_NOTES: dict[str, str] = {
     "Timer": "A countdown timer: the time left as text; a press starts, pauses and resumes it; at "
     "zero it announces and can send a desktop notification.",
     "Tasks": "The open windows as a row of buttons, from the shell's KWin script; a click "
-    "activates, minimises or closes a window.",
+    "activates, minimizes or closes a window.",
     "TextBox": "Several lines of text that can wrap, be cut and be selected.",
     "TextEditor": "A multi-line text field.",
     "TextInput": "A single-line text field.",
@@ -1372,7 +1372,7 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Icon", "Size"): "The width and the height, in pixels.",
     ("Image", "Source"): "The file to show, relative to the file that names it.",
     ("Image", "Fit"): "How the picture fits its box: CONTAIN, COVER, FILL or NONE.",
-    ("Image", "Placeholder"): "A colour or an icon shown while the picture loads or fails.",
+    ("Image", "Placeholder"): "A color or an icon shown while the picture loads or fails.",
     ("Label", "Text"): "The words.",
     ("List", "Selected"): "The Key of the chosen entry, set from outside; empty is none. With "
     "MULTIPLE, the Keys of the chosen entries joined by a comma (a Key has no comma).",
@@ -1449,7 +1449,7 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("TextInput", "Password"): "Shows dots instead of the text and blocks copy and cut.",
     ("TextInput", "Helper"): "A line of help under the field; the error replaces it.",
     ("TextInput", "Error"): "A refusal message under the field, with an alert icon, in the error "
-    "colour. It marks the field invalid and is its accessible description. Empty: none.",
+    "color. It marks the field invalid and is its accessible description. Empty: none.",
     ("TextInput", "Active_Descendant"): "The Name of a List called in the same layout: a screen "
     "reader reads that List's chosen entry as the current item of the field while the keyboard "
     "stays in it. Empty: none.",
@@ -1463,14 +1463,14 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Task_Item", "max_width"): "The button's width when it shows a title, in pixels.",
     ("Task_Item", "icon_size"): "The icon's size in pixels; 0 is the density level's.",
     ("Task_Item", "active"): "The window is the active one: the block takes the :selected look.",
-    ("Task_Item", "minimized"): "The window is minimised: the button is drawn dimmed.",
+    ("Task_Item", "minimized"): "The window is minimized: the button is drawn dimmed.",
     ("Workspace_Item", "face"): "The text of the button: the desktop's number or its name.",
     ("Workspace_Item", "label"): "The name assistive technology reads aloud and the tooltip text.",
     (
         "Workspace_Item",
         "current",
     ): "The desktop is the current one: the block takes the :selected look.",
-    ("Task_Item", "attention"): "The window wants attention: a small mark in the warning colour.",
+    ("Task_Item", "attention"): "The window wants attention: a small mark in the warning color.",
     ("Applications", "max_results"): "The most rows shown; Page Down and Page Up move by them.",
     ("Applications", "show_comment"): "Shows the generic name, else the comment, under each name.",
     ("Applications", "icon_size"): "The size of each application icon in pixels.",

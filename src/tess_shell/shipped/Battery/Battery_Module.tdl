@@ -13,14 +13,14 @@ Name: Battery
 # (no Spacing beside it) and shows no placeholder.
 #
 # `low` and `critical` come from UPower's own warning level: the icon, its dot and the number take
-# the theme's warning and error colour (the icon also changes shape with the level: the colour is
+# the theme's warning and error color (the icon also changes shape with the level: the color is
 # never the only sign). The icon is the name the Python sends in `icon`, looked up in the icon sets
 # when it changes; at `low` and `critical` it is `icon_alert`, the same icon with a dot beside it in
 # ONE document (the name plus `+dot`, Block Reference > Icons), so the dot is no node of its own.
 #
 # The three looks (normal, low, critical) are three boxes that exist from the start, one shown at a
-# time with `Visible:`. A level change therefore creates no node and changes no icon's colour:
-# only which box is shown and the document of each icon. (Building a new box with a coloured icon
+# time with `Visible:`. A level change therefore creates no node and changes no icon's color:
+# only which box is shown and the document of each icon. (Building a new box with a colored icon
 # and a Circle beside it when the level changed left the icon undrawn on the maintainer's KWin,
 # 2026-11-13; a headless tree and a private sway drew it. The Root keeps its size from the box that
 # is shown, so the tooltip's hover area never depends on the icon.)

@@ -108,7 +108,7 @@ def surface_rect(geometry: Geometry, output: tuple[int, int]) -> Rect:
             length, start = size, m_low
         elif high in anchors:
             length, start = size, out - m_high - size
-        else:  # centred by the compositor, margins ignored
+        else:  # centerd by the compositor, margins ignored
             length, start = size, (out - size) / 2
         spans.append((start, length))
     (x, w), (y, h) = spans
@@ -212,7 +212,7 @@ def bar_geometry(
     # The shadow margin (ADR-0010): the surface grows by it and the body keeps its place. A side
     # flush with the screen shows no shadow: the Edge side gets at most the Gap, and an EXPAND
     # length none along the Edge. A floating bar gets the same margin on both ends, so the
-    # compositor's centring still centres the body.
+    # compositor's centring still centers the body.
     top, right, bottom, left = spec.bleed
     want = {"top": top, "right": right, "bottom": bottom, "left": left}
     inner = {"top": "bottom", "bottom": "top", "left": "right", "right": "left"}[edge]

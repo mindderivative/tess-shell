@@ -19,7 +19,7 @@ Fixes from your earlier findings are re-checked in one line each, marked **(rech
 Do S first (`fish setup.fish main`, then `fish run.fish main 60`). Answer with `fish ctl.fish note R1 pass` or `note R1 fail: what I saw`.
 
 * R1 (C3) Click the top bar, then F6 four times: the surface that has the keyboard (Top_Bar, Lab, Lists, wrapping) is the ONLY one with a focus ring on its first control. Then Shift+F6 four times: it goes the OTHER way round, and the ring leaves each surface it leaves.
-* R2 (E2) Open a window (any application of yours is fine: only click its task button, nothing else), click its task button once while that window is the active one. Expect: it minimises. Click the button again: it comes back and is active.
+* R2 (E2) Open a window (any application of yours is fine: only click its task button, nothing else), click its task button once while that window is the active one. Expect: it minimizes. Click the button again: it comes back and is active.
 * R3 (D5) Click `Apps`, then click a window on HDMI-A-1; repeat and click a window on DP-1. Expect: the panel closes both times and the window you clicked has the keyboard at once (the click itself is taken by the shell and does not reach the window).
 * R4 (B5) Fade_Bar: let it fade out (move the pointer onto it and away, wait 2 s). Expect: nothing of it on DP-1, at the top edge or anywhere.
 * R5 (H3) `fish run.fish shortcuts 20`, `fish ctl.fish keyclient`, click the Key Client, Ctrl+Alt+Shift+F9 (the mode starts), Tab (the Key Client hears nothing and the ring walks the controls of the top bar, round the end), F6 (the keyboard goes to the note panel; Shift+F6 goes back), then Ctrl+Alt+Shift+F11. Expect: the mode ends and the Key Client heard none of it. (`fish ctl.fish leave` is the other way out.)
@@ -37,10 +37,10 @@ Sections A to I below are the first run's list: only what you did not pass last 
 ## A. Just look (no clicks) (needs: `main` running)
 
 * A1 The top bar. Expect: a 16 px gap at both ends (Padding), the button `Apps` on the left, four house icons of growing size on the right (16, 20, 24, 32 px, all crisp, none blurred or cut), then the clock.
-* A2 The Lab panel (right): three buttons `DEFAULT 40`, `COMPACT 32`, `DENSE 28` of three visibly different heights (about 40, 32 and 28 px), each text centred.
+* A2 The Lab panel (right): three buttons `DEFAULT 40`, `COMPACT 32`, `DENSE 28` of three visibly different heights (about 40, 32 and 28 px), each text centerd.
 * A3 The Lists panel (left). Expect: a list `Apple ... Fig` with a thin scrollbar thumb at its right edge (the list is taller than its box), the text `Nothing to show` under "An empty list", and a box of `Line 1 ...` with its own thumb.
 * A4 The look of the surfaces. Expect: rounded panels with a soft shadow under them, readable text, no square corner showing behind a rounded corner.
-* A5 Real modules in the bar (what is on your machine): Network, Battery, Audio icon, Tray icons, Workspaces, Tasks. Expect: the icons are the right size and colour for the dark scheme, none missing without a reason.
+* A5 Real modules in the bar (what is on your machine): Network, Battery, Audio icon, Tray icons, Workspaces, Tasks. Expect: the icons are the right size and color for the dark scheme, none missing without a reason.
 
 ## B. Pointer (needs: `main` running)
 
@@ -73,8 +73,8 @@ Sections A to I below are the first run's list: only what you did not pass last 
 ## E. Windows and the task list (needs: `main` running)
 
 * E1 Open two windows of your choice on HDMI-A-1. Expect: both appear in the bar's task list with their titles (one line, ending in an ellipsis if long); the active one looks different from the other.
-* E2 Click a task button; then minimise a window. Expect: a click on a window that is not active activates it, a click on the active one minimises it (R2); a minimised one is shown by more than dimming (a mark), as the spec says.
-* E3 Maximise a window. Expect: it starts below the top bar and ends above the Fade_Bar while that is showing; when the Fade_Bar has faded away the window grows into its space.
+* E2 Click a task button; then minimize a window. Expect: a click on a window that is not active activates it, a click on the active one minimizes it (R2); a minimized one is shown by more than dimming (a mark), as the spec says.
+* E3 Maximize a window. Expect: it starts below the top bar and ends above the Fade_Bar while that is showing; when the Fade_Bar has faded away the window grows into its space.
 
 ## F. Live changes (needs: `main` running; T2; the shell reloads by itself)
 

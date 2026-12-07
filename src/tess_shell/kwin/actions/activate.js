@@ -1,7 +1,7 @@
 /*
     Tesserae Shell: a one-shot KWin script (Tasks Module > Acting on a Window). The shell loads it
     through /Scripting, starts it and unloads it again. It finds the window whose internalId is the
-    id below and un-minimises it and makes it the active window. The shell writes the id into this
+    id below and un-minimizes it and makes it the active window. The shell writes the id into this
     template after checking that it is a UUID: no text of a window ever goes into a script.
 */
 (function () {

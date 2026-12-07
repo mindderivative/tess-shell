@@ -135,13 +135,13 @@ C1: the cost (run first, from a terminal; the figures go in G8)
   2. measure.sh --output=HDMI-A-1 --only=painter       and again with --only=reservers.
   Each run prints RSS, peak and Pss before and with the windows open, the video memory, the CPU
   time in 5 s idle and the frames drawn in 3 s idle (it should be 0).  Then it stays open:
-  maximise a window; it must stop inside the ring on all four sides.
+  maximize a window; it must stop inside the ring on all four sides.
 
 Frame A on HDMI-A-1 (the first state; sizes in px)
-  [ ] a ring of colour #1e1e2e with a blue (#89b4fa) 2 px line on its inside, rounded inner corners
+  [ ] a ring of color #1e1e2e with a blue (#89b4fa) 2 px line on its inside, rounded inner corners
       (radius 14), square outer corners at a 5 px transparent margin: the desktop shows in the
       margin and in the opening.
-  [ ] a maximised window stops {main_a[0]} px from the left, {main_a[1]} from the top, {main_a[2]} from the
+  [ ] a maximized window stops {main_a[0]} px from the left, {main_a[1]} from the top, {main_a[2]} from the
       right, {main_a[3]} from the bottom (10 + 5 margin + 2 border = 17 on every side).
   [ ] a click on the ring is taken by the shell (nothing under it reacts); a click in the opening
       reaches the window or the desktop under it, also in the rounded corners of the opening
@@ -150,10 +150,10 @@ Frame A on HDMI-A-1 (the first state; sizes in px)
 Toggle HDMI (Frame B)
   [ ] after toggle-hdmi.sh the ring changes within about a second, with one reflow of the windows:
       12 px left/top/right and 40 px at the bottom; rounded screen corners (radius 24) cut off;
-      a maximised window stops at {main_b[0]}, {main_b[1]}, {main_b[2]}, {main_b[3]} px (12 + 1 + 2 = 15,
+      a maximized window stops at {main_b[0]}, {main_b[1]}, {main_b[2]}, {main_b[3]} px (12 + 1 + 2 = 15,
       40 + 1 + 2 = 43).
   [ ] the corners: the screen corners are transparent and a click there reaches what is under.
-  [ ] toggle-hdmi.sh again returns to Frame A; a maximised window follows.
+  [ ] toggle-hdmi.sh again returns to Frame A; a maximized window follows.
 DP-1
   [ ] DP-1 has its own thin green Frame; {dp[0]} px reserved on every side (6).  Nothing is drawn
       between the monitors.

@@ -2,8 +2,8 @@
 private system bus (M5c, C2). Nothing here touches the real buses, the real desktop or the real
 network: the shell gets the private bus address in its environment, and the session bus is absent.
 
-The Bar is drawn by the compositor and read back with ``grim``: the icon's pixels have the colour of
-the state (the text colour, the warning colour, the muted colour), and the module that is hidden
+The Bar is drawn by the compositor and read back with ``grim``: the icon's pixels have the color of
+the state (the text color, the warning color, the muted color), and the module that is hidden
 takes no space."""
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ BODY = (
 
 
 def counts(sway: PrivateSway) -> dict[str, int]:
-    """How many pixels of each state colour the Bar's 32 rows hold (the icon is the only thing
+    """How many pixels of each state color the Bar's 32 rows hold (the icon is the only thing
     drawn in them)."""
     ppm = subprocess.run(
         ["grim", "-t", "ppm", "-"], env=sway.env, capture_output=True, check=True
@@ -77,7 +77,7 @@ def test_the_icon_is_drawn_in_the_colour_of_each_state_and_the_hidden_module_tak
             assert wait_for(lambda: counts(private_sway)["text"] > 8, 10)  # the plug, wired
             net.wifi(80)
             assert wait_for(lambda: counts(private_sway)["text"] > 8, 5)
-            net.manager.set("Connectivity", 3)  # no internet: the warning colour
+            net.manager.set("Connectivity", 3)  # no internet: the warning color
             assert wait_for(lambda: counts(private_sway)["warning"] > 8, 8)
             assert counts(private_sway)["text"] == 0
             net.nothing()  # the cable is out: muted, and still there

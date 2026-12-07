@@ -4,7 +4,7 @@ collected by pytest).
 Run it on KWin through the generated ``/tmp/tess-kwin-m3c/measure.sh`` (``prepare_m3c_frame.py``),
 or by hand: ``uv run python tests/kwin/measure_frame.py --output=HDMI-A-1``. It opens the same
 windows the shell does (the painter draws the real ring of ``tess_shell.surfaces.ring``) and
-prints, labelled, what the Frame costs:
+prints, labeled, what the Frame costs:
 
 * the process's resident memory (``VmRSS``, ``VmHWM``, and the proportional share ``Pss`` from
   ``smaps_rollup``, which splits the memory the GPU stack shares) before any window and idle with
@@ -14,14 +14,14 @@ prints, labelled, what the Frame costs:
 * the CPU time used in 5 s of idling (user plus system, whole process and children),
 * the frames each window drew in 3 s of idling (``frame_stats()['frames']``): a static ring
   should draw none,
-* then, unless ``--auto``, it stays open so the work area can be checked by eye: maximise a
+* then, unless ``--auto``, it stays open so the work area can be checked by eye: maximize a
   window; it must stop inside the ring on all four sides. Ctrl+C stops it.
 
 ``--morph`` plays the first melded body's grow-out and retreat (an ``svg`` whose ``d`` morphs,
 driven by ``svg_time`` in the engine) in a loop for 3 s after the idle samples and prints the cost
 of the frames drawn meanwhile (``frame_stats()['recent']``), next to the same for a node that only
 translates; it needs a painter (``--melds`` defaults to 1). ``--melds=N`` (0 to 8) melds N bodies of 100 x 40 px into the opening (top and bottom at the start,
-centre and end, left and right at the centre), the way a hosted Panel is drawn, and prints what the
+center and end, left and right at the center), the way a hosted Panel is drawn, and prints what the
 one-contour path costs: the time to build it, its size, the number of ``warning`` events tre sent
 the painter (a 256-rectangle input-region cap shows up there) and the cost of the painter's last
 frame. Options: ``--output=NAME`` (default: tre's choice), ``--thickness=N`` (default 24),
@@ -294,7 +294,7 @@ def sample_frames() -> None:
     say()
     say(
         f"work area: with the zones reserved ({THICKNESS + 2} px on each side with a reserver),"
-        " maximise a window now: it must stop inside the ring on all four sides."
+        " maximize a window now: it must stop inside the ring on all four sides."
     )
     if AUTO:
         handle.stop()

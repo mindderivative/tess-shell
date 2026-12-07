@@ -1,4 +1,4 @@
-"""The shell's converters over ``tess_utils`` (the ``tesserae-utils`` package from PyPI): colours,
+"""The shell's converters over ``tess_utils`` (the ``tesserae-utils`` package from PyPI): colors,
 sides, radius and enum words take tre's forms, and a bad value is a bind error at its position."""
 
 from __future__ import annotations

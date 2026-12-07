@@ -9,7 +9,7 @@ Name: Badge
 # `Show_Zero`), and a count above `Max` reads `99+`. Place it at a corner of its parent with the
 # common keys of the call: `Badge { Count: 3, Position: ABSOLUTE, Right: 0, Top: 0 }`. A Badge is
 # decoration (hidden from assistive technology): name the thing it sits on, "Mail, 3 unread".
-# `Badge { Foreground: ... }` colours the digits and `Badge::dot { Background: ... }` the pill.
+# `Badge { Foreground: ... }` colors the digits and `Badge::dot { Background: ... }` the pill.
 Module {
     Params {
         Count { Type: number, Default: 0 }

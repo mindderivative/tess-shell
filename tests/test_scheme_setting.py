@@ -1,5 +1,5 @@
 """``Appearance { Scheme: LIGHT | DARK }`` of settings.tdl (TSH-061): the user's own choice,
-which the desktop's colour scheme does not change."""
+which the desktop's color scheme does not change."""
 
 from __future__ import annotations
 

@@ -418,7 +418,7 @@ class Tray(Module):
 
     @staticmethod
     def where(event: Event) -> list[int]:
-        """The centre of the icon that was clicked, in the output's coordinates (the specification
+        """The center of the icon that was clicked, in the output's coordinates (the specification
         says so; ``Event.rect`` is the block's rectangle there). Without a rectangle (the shell
         could not place the block) the pointer's position in its window is the nearest it has."""
         if event.rect is not None:

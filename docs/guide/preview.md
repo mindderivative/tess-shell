@@ -47,7 +47,7 @@ A Bar is its own surface and a Frame is another, drawn only when the shell file 
 | `findings` | What `tesserae-shell check` prints: `file`, `line`, `column`, `severity`, `rule`, `message`, `hint`. |
 | `outputs` | The outputs given: `name`, `width`, `height`, `scale`, `description`. |
 | `appearance` | `scheme`, `density`, `theme` (a name or `null`), `stylesheets`. |
-| `tokens` | The theme's tokens by dotted path: colours as `#RRGGBB`, numbers, words. |
+| `tokens` | The theme's tokens by dotted path: colors as `#RRGGBB`, numbers, words. |
 | `shell` | `name` and `file` of the shell shown (the first one chosen), or `null` when there is none. |
 | `shells` | Every shell file: `file`, `name`, `main`, `surfaces_only`, `monitors`, `selected`. |
 | `monitors` | Each `Monitor` block: `name`, `index`, `connector`, `description`, the `outputs` it lands on and its `status`. |
@@ -68,7 +68,7 @@ A surface has `kind` (`bar`, `panel` or `frame`), `name`, `monitor`, `output`, `
 * Every entry also has `source`: `file`, `line`, `column` and `path`, where it is written. `path` is the entry index at each level from the file's root block, which `tess_dl`'s `Document.at(path)` takes, so a block is found exactly in its file, also inside or after an `If` or a `For`, and in a Popup, a melded Panel or a strip; the picture's click can select the block in the text with it. A `block` and a `module` also have `opens`: the names of the Panels and Popups its `Show` or `Toggle` handlers and its tooltip open.
 * `if` and `for`: the condition or the list as the text written, and the blocks of the body. Which branch or how many entries is known only to the running shell.
 
-A value is plain data: a length is a number of pixels, `auto`, `expand` and the words of a key are lower-case text, a percentage is text (`"50%"`), a colour is `#RRGGBB` or `#RRGGBBAA`, a token reference is `{"token": "color.surface", "value": "#12171D"}` and a slot (`<| ... |>`) is `{"slot": "text"}`.
+A value is plain data: a length is a number of pixels, `auto`, `expand` and the words of a key are lower-case text, a percentage is text (`"50%"`), a color is `#RRGGBB` or `#RRGGBBAA`, a token reference is `{"token": "color.surface", "value": "#12171D"}` and a slot (`<| ... |>`) is `{"slot": "text"}`.
 
 ## Measured sizes
 
@@ -96,4 +96,4 @@ The preview never fails on a configuration error. `findings` has everything `che
 
 ## What it is not
 
-It is a structural mockup: placement, sizes, colours and what is in each slot. It does not measure content (an `AUTO` size is a flag, not a number), does not run modules, and does not draw shadows, animations or the Frame's blended joins as the shell does. The shape is also in the [schema export](../reference/schema.md) under `preview`.
+It is a structural mockup: placement, sizes, colors and what is in each slot. It does not measure content (an `AUTO` size is a flag, not a number), does not run modules, and does not draw shadows, animations or the Frame's blended joins as the shell does. The shape is also in the [schema export](../reference/schema.md) under `preview`.

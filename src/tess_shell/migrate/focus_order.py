@@ -37,7 +37,7 @@ class _Edit:
 
 def _remove_span(text: str, at: int) -> tuple[int, int] | None:
     """The span of the ``Tab_Index: n`` that starts at ``at``, with the comma that separated it
-    from its neighbour, or the whole line when it was alone on it."""
+    from its neighbor, or the whole line when it was alone on it."""
     found = _KEY.match(text, at)
     if found is None:
         return None

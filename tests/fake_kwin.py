@@ -8,7 +8,7 @@ fake_dbus.py``) and offers what the shell calls:
   ``isScriptLoaded(s) -> b`` and ``start()``.
 
 ``FakeScript`` stands in for the script the shell loads: started by ``start()`` once the shell's
-own script (the package's ``main.js``, recognised by its id) is loaded, it calls the shell's
+own script (the package's ``main.js``, recognized by its id) is loaded, it calls the shell's
 ``FullscreenState`` and ``WindowsState`` through a connection of its own, the way ``callDBus`` does,
 reads the JSON answer, and turns the window list on and off by it, exactly as ``main.js`` does (that
 logic is also run for real, under Node, by ``tests/test_kwin_script_js.py``). A one-shot script

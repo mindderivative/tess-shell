@@ -7,7 +7,7 @@ region (an inner corner of the opening); a vertex where it turns left is *reflex
 a melded body that points into the opening).
 
 :func:`simplify` drops vertices that lie on a straight run or on a spike (so a body flush with a
-corner removes that corner), :func:`clamp` keeps neighbouring fillets from overlapping,
+corner removes that corner), :func:`clamp` keeps neighboring fillets from overlapping,
 :func:`erode` moves every edge inward (the Frame's inner border follows a meld), and :func:`path`
 writes SVG path data, clockwise or the other way round (the hole of a non-zero fill).
 """

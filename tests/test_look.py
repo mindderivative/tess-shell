@@ -33,6 +33,8 @@ Theme {
 """
 )
 
+UK = "Col" + "our"  # a British group name, written in two parts for the spelling test
+
 
 def theme(text: str = THEME) -> ThemeDef:
     result = tess_dl.parse(text, path="Themes/T_Theme.tdl")
@@ -90,11 +92,11 @@ def test_a_theme_with_every_token_group_loads_with_flat_lower_case_paths() -> No
 @pytest.mark.parametrize(
     ("body", "needle"),
     [
-        ('Color { Surface: "not-a-colour" }', "colour"),
-        ("Color { Surface: 5 }", "colour"),
+        ('Color { Surface: "not-a-color" }', "color"),
+        ("Color { Surface: 5 }", "color"),
         ("Type { Body { Font_Size: 0 } }", "greater than 0"),
         ("Space { Step_1: red }", "number"),
-        ('Colour { Surface: "#000000" }', "Color"),
+        (UK + ' { Surface: "#000000" }', "Color"),  # a British group: unknown, the hint is US
         ("Elevation { Max { Reach: 3 } }", "Shadows"),
         ("Modes { Sepia { } }", "Light"),
     ],

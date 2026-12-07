@@ -43,7 +43,7 @@ Messages are written `level: text`. **ERROR** and **WARNING** need your attentio
 | `shell-too-old`: "this file needs tesserae-shell X.Y or newer" | The file's `Shell:` pin asks for a newer shell than the one installed. Install the release the hint names, or lower the pin. |
 | `version-pin`: "this file needs TDL ... or newer" | The file needs a newer `tesserae-dl` (or, for a `TRE:` or `TEL:` pin, a newer engine or language library). Upgrade the package. |
 | `deprecated-key` (a warning) | The key or block still works but is renamed; the message names the replacement and the release that removes the old name. `tesserae-shell migrate` rewrites it. |
-| `unknown-key` ("unknown key in Bar Colour", hint "did you mean ...?") | A typo or a key that does not exist. The hint lists the nearest keys; the tables in this guide list all of them. |
+| `unknown-key` ("unknown key in Bar Color", hint "did you mean ...?") | A typo or a key that does not exist. The hint lists the nearest keys; the tables in this guide list all of them. |
 | `not-built` ("the Bar key Exclusive_Zone is not built in M1") | The key exists in the design but is not built yet. Remove it. |
 | `import-cycle` | Files import each other in a circle, or a file imports itself. The message prints the chain of files; remove one import. |
 | `import-not-found`, `import-failed` | A shell file named in `Import:` does not exist (the message gives the path that was looked at, relative to the file that writes the `Import:`), or exists and has errors, which are listed at that file's own line and column ([Surfaces](surfaces.md#a-shell-in-several-files)). |
@@ -66,7 +66,7 @@ Messages are written `level: text`. **ERROR** and **WARNING** need your attentio
 
 | Message | What it means and what to do |
 |---|---|
-| `portal: the Settings portal is not available (...); using the default appearance` (warning, once) | The desktop's Settings portal did not answer, so the shell uses the theme's default look and keeps trying when the portal appears. Without it the shell cannot follow light and dark or the accent colour. Check that `xdg-desktop-portal` runs. |
+| `portal: the Settings portal is not available (...); using the default appearance` (warning, once) | The desktop's Settings portal did not answer, so the shell uses the theme's default look and keeps trying when the portal appears. Without it the shell cannot follow light and dark or the accent color. Check that `xdg-desktop-portal` runs. |
 | `portal: Register failed (...); reading the settings anyway` (warning) | The shell announces itself to the portal with its application id, `io.github.mindderivative.TesseraeShell`, and the call failed. The portal wants a desktop file of that id, which the package does not install by itself: **run `tesserae-shell install-session`** ([Install and start](install.md#starting-with-your-session)). The shell reads the settings anyway, so this is harmless to the look. Whether Plasma's portal refuses the call without the file has not been checked on KWin. |
 | `kwin: org.kde.KWin is not on the session bus (...): another compositor? fullscreen hiding and the window list are off` (info) | The shell did not find KWin, so it does not load its script: Bars are not hidden for a fullscreen window and the Tasks module stays empty. Normal on another compositor. |
 | `kwin: ...: fullscreen hiding and the window list are off` (warning) | KWin is there but the script could not be loaded or KWin did not answer. The text says why (the script file is missing, KWin refused it, a call failed). Everything else works. See [`settings.tdl`](settings.md#kwin). |
@@ -127,7 +127,7 @@ Messages are written `level: text`. **ERROR** and **WARNING** need your attentio
 
 **I saved a file and nothing changed.** Hot reload may be off (`Hot_Reload: false`), the file may not be in a folder the shell watches or may not end in the right suffix (`_Shell.tdl`), or the reload was refused because of an error: run `tesserae-shell reload` to see it. A file that is not the main shell is checked but not shown.
 
-**Text has the wrong colour or size, or a widget looks unstyled.** The `Default` stylesheet is not named: add `Appearance { Stylesheets: [Default] }` to `settings.tdl` ([Styling and themes](styling.md)).
+**Text has the wrong color or size, or a widget looks unstyled.** The `Default` stylesheet is not named: add `Appearance { Stylesheets: [Default] }` to `settings.tdl` ([Styling and themes](styling.md)).
 
 **A module is missing.** Battery, Workspaces, Network, Media, Audio, Tray and Tasks hide themselves when their service is not there, and take no space ([Modules](modules.md#using-a-module)). `tesserae-shell status` lists the modules that are loaded. The log has a line when a service leaves or is missing.
 

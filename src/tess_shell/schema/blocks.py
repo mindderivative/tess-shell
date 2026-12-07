@@ -142,8 +142,8 @@ BOX_STYLE: dict[str, str] = {
     "Opacity": "number",
     "Elevation": "elevation",
     "Shadows": "shadows",
-    # the state layers (State Layers, ADR-0009): a colour role; its opacity is the theme's
-    # ``state.*`` token (an explicit alpha on the colour is the escape hatch)
+    # the state layers (State Layers, ADR-0009): a color role; its opacity is the theme's
+    # ``state.*`` token (an explicit alpha on the color is the escape hatch)
     "Hover_Layer": "color",
     "Pressed_Layer": "color",
     "Focus_Layer": "color",
@@ -701,7 +701,7 @@ PANEL_NOT_BUILT_ERROR = (
 # (a melded Panel is hosted in its Frame's painter: it has no window of its own to take the
 # keyboard, so it takes no ``Shortcut_Mode`` either; a Frame or a strip does)
 PANEL_MELD_NOT_BUILT = ("Movable", "Keyboard", "Input_Region", "Shortcut_Mode", "Padding")
-# style keys a melded Panel does not use: it is drawn in the Frame's colour and border
+# style keys a melded Panel does not use: it is drawn in the Frame's color and border
 PANEL_MELD_IGNORED_STYLE = (
     "Background",
     "Fill",

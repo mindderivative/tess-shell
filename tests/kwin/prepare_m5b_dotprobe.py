@@ -4,9 +4,9 @@ Run from the repo root: ``uv run python tests/kwin/prepare_m5b_dotprobe.py``. It
 config and two scripts under ``/tmp/tess-kwin-m5b-dot`` and starts nothing.
 
 On the maintainer's KWin the Battery's icon is not drawn at ``low`` and ``critical`` (where the
-icon is coloured and a dot sits beside it) and is drawn at every other level. A headless tree and a
+icon is colored and a dot sits beside it) and is drawn at every other level. A headless tree and a
 private sway draw it. This is the same look with FIXED values and no module and no D-Bus: one Bar,
-36 px high, that shows side by side, each labelled with a letter, the ``battery-10`` icon of the
+36 px high, that shows side by side, each labeled with a letter, the ``battery-10`` icon of the
 shipped ``mdi`` set in the variants below. Say which letters show the icon.
 
 * A: the icon alone, ``Foreground`` warning (amber).
@@ -16,14 +16,14 @@ shipped ``mdi`` set in the variants below. Say which letters show the icon.
 * D: as B, the Circle first (the dot before the icon).
 * E: as B, a Circle of Diameter 7.
 * F: as B, the icon wrapped in its own FlexBox 16 by 16.
-* G: the icon and a Text (the normal look, the control), ``Foreground`` text colour.
-* H: as B, the icon with no ``Foreground`` (the default colour).
+* G: the icon and a Text (the normal look, the control), ``Foreground`` text color.
+* H: as B, the icon with no ``Foreground`` (the default color).
 * I: ONE icon whose document holds the dot (a ``<circle>`` in the SVG itself), no Foreground.
 * J: as I with ``Foreground`` warning (the design that replaces the Circle).
-* K: as A, the colour in the document itself (no ``Foreground``, no currentColor).
-* L: the icon alone with ``Foreground`` the text colour (a ``Foreground`` that equals the default).
+* K: as A, the color in the document itself (no ``Foreground``, no currentColor).
+* L: the icon alone with ``Foreground`` the text color (a ``Foreground`` that equals the default).
 
-Colours are theme tokens, so the Bar follows Plasma's light and dark (K's one literal colour is in
+Colors are theme tokens, so the Bar follows Plasma's light and dark (K's one literal color is in
 its SVG document, which is the point of K). ``run.sh`` runs the shell on your real session bus
 only to get the surface (this config has no module and asks for no service); ``check.sh`` checks
 the files. The state directory is ``/tmp/tess-kwin-m5b-dot/state``, never the real one.
@@ -163,12 +163,12 @@ beside it).
  D  is the icon drawn (a dot before it)?
  E  is the amber icon drawn (a bigger dot after it)?
  F  is the amber icon drawn (a dot after it)?
- G  is the icon drawn, in the text colour, with "15 %" after it?
- H  is the icon drawn (default colour; a dot after it)?
- I  is the icon drawn, with a dot inside the same picture (default colour)?
+ G  is the icon drawn, in the text color, with "15 %" after it?
+ H  is the icon drawn (default color; a dot after it)?
+ I  is the icon drawn, with a dot inside the same picture (default color)?
  J  is the amber icon drawn, with a dot inside the same picture?
  K  is the amber icon drawn?
- L  is the icon drawn in the text colour?
+ L  is the icon drawn in the text color?
 
 Reply with the letters whose icon is NOT drawn (for example "B C F H") and whether the answer was
 the same in light and in dark.  Stop the shell with Ctrl+C.

@@ -88,7 +88,7 @@ Explained in [Modules](guide/modules.md), one set for each module the shell ship
 | `05-modules/clock` | [Clock](guide/modules.md#clock): the local time with the date as its tooltip, and the time in Tokyo |
 | `05-modules/label` | [Label](guide/modules.md#label) |
 | `05-modules/icon` | [Icon](guide/modules.md#icon) |
-| `05-modules/image` | [Image](guide/modules.md#image): a file beside the shell file (`Shells/logo.png`), and one with only a `Placeholder` colour |
+| `05-modules/image` | [Image](guide/modules.md#image): a file beside the shell file (`Shells/logo.png`), and one with only a `Placeholder` color |
 | `05-modules/badge` | [Badge](guide/modules.md#badge) |
 | `05-modules/button` | [Button](guide/modules.md#button) |
 | `05-modules/checkbox` | [Checkbox](guide/modules.md#checkbox) |

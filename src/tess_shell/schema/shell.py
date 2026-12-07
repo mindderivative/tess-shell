@@ -537,7 +537,7 @@ def _icon_param(ctx: _Ctx, entry: Property, name: str, origin: m.Origin) -> m.Va
     icon set has is a warning, and the call shows the ``image-broken-variant`` icon (Standard
     Modules > Icon, Failure)."""
     lower = name.lower()
-    if name.startswith("#"):  # a colour: the Placeholder of an Image is a colour or an icon
+    if name.startswith("#"):  # a color: the Placeholder of an Image is a color or an icon
         return m.Text(name, origin=origin)
     if lower.endswith(".svg"):
         try:
@@ -1768,7 +1768,7 @@ def _check_meld(
                 getattr(style[key], "origin", None) or block.origin,
                 "not-built",
                 f"{key} on a Panel with Meld: true is ignored: the Panel is drawn in the Frame's "
-                "colour and border",
+                "color and border",
                 "",
                 "warning",
             )
@@ -2322,7 +2322,7 @@ def _corners_of(value: m.Value | None) -> tuple[float, float, float, float]:
 
 
 def _frame_border(ctx: _Ctx, block: Block) -> FrameBorder | None:
-    """``Inner_Border { Width: 2, Color: "#ffffff22" }``; a colour may be a token."""
+    """``Inner_Border { Width: 2, Color: "#ffffff22" }``; a color may be a token."""
     width: float | None = None
     color: m.Value | None = None
     for entry in block.entries:
@@ -2489,7 +2489,7 @@ def _frame(ctx: _Ctx, block: Block) -> FrameDef | None:
         ctx.add(
             getattr(background, "origin", None),
             "bad-value",
-            "the Frame's Background is a colour or a token",
+            "the Frame's Background is a color or a token",
             "a gradient is not built",
         )
     if name is None or "Thickness" not in values:

@@ -145,7 +145,7 @@ LAYER_OPACITY = {
 
 
 def _layer_colour(color: m.Color, token: Token | None) -> m.Color:
-    """A state layer colour at the opacity of its state token. A colour that already has an alpha
+    """A state layer color at the opacity of its state token. A color that already has an alpha
     (``"#FFFFFF14"``) is the author's own and is kept."""
     value = getattr(token, "value", None)
     opacity = getattr(value, "value", None)
@@ -250,7 +250,7 @@ def focus_ring(look: Look | None) -> dict[str, m.Value]:
 
 
 # the scrollbar of a scroll view: its style key, the theme token (group ``scrollbar``) it is read
-# from, and for the colours the colour token (Scrollbar and Scroll Container)
+# from, and for the colors the color token (Scrollbar and Scroll Container)
 _SCROLLBAR_NUMBERS = {
     "Scrollbar_Width": "scrollbar.width",
     "Scrollbar_Hit_Width": "scrollbar.hit_width",
@@ -412,7 +412,7 @@ def _rules_child(node: Child, rules: Sequence[Rule], module: str) -> Child:
         hits += [
             r for r in rules if r.part == node.part and r.kind == "module" and r.target == module
         ]
-    # a TextField in a module has the part ``placeholder``: ``TextInput::placeholder`` colours the
+    # a TextField in a module has the part ``placeholder``: ``TextInput::placeholder`` colors the
     # hint text, so its ``Foreground`` is the field's ``Placeholder_Foreground``
     hint = [
         r
@@ -454,7 +454,7 @@ def _merge(kind: str, hits: Sequence[Rule]) -> dict[str, m.Value]:
 
 def _placeholder(kind: str, hint: Sequence[Rule], state: str) -> dict[str, m.Value]:
     """What the ``::placeholder`` rules (``hint``) give a TextField in ``state`` (``""`` is the
-    base look): the part has the text colour and nothing else."""
+    base look): the part has the text color and nothing else."""
     merged = _merge(kind, [r for r in hint if r.state == state])
     value = merged.get("Foreground")
     return {} if value is None else {"Placeholder_Foreground": value}
@@ -495,7 +495,7 @@ def apply_module_rules(
 ) -> list[Child]:
     """The rules that name ``module`` applied to its root blocks. A key the root block does not
     take passes to the first block inside it that does, along the first child of each (so
-    ``Icon { Foreground: ... }`` colours the SVG a FlexBox holds, and ``Badge { Foreground }`` its
+    ``Icon { Foreground: ... }`` colors the SVG a FlexBox holds, and ``Badge { Foreground }`` its
     digits); an inner block is otherwise styled by a type, class or name rule (D40). A module whose
     ``Receives`` names a block (``target``: the first it names) is that block's control: the rules
     go to it, not to the container around it."""

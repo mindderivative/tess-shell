@@ -3,7 +3,7 @@
 Run from the repo root: ``uv run python tests/kwin/prepare_m5e_gallery.py``. It writes a scratch
 config and scripts under ``/tmp/tess-kwin-m5e`` and starts nothing. The Bar shows four Audio modules
 (the icon only; with the percent; with the percent and a slider; with ``show_mic: false``) and the
-Clock, all coloured by theme tokens, so it follows Plasma's light and dark. The shell file writes NO
+Clock, all colored by theme tokens, so it follows Plasma's light and dark. The shell file writes NO
 Popup: the shell provides ``Audio_Outputs``, the outputs menu that a secondary click opens.
 ``run-override.sh`` is the fake run with a Popup of that name written in the shell file, which
 replaces the shipped one.
@@ -17,7 +17,7 @@ replaces the shipped one.
   in any order; an unknown word is refused) and ``audio-server.sh away|back`` makes the fake server
   leave and return. Every setter the shell calls on the fake is written to ``fake.log``.
 * ``run-override.sh``: ``run-fake.sh`` with an ``Audio_Outputs`` Popup of the user's own in the shell
-  file (a primary-coloured menu with sharp corners, 12 px below the Bar).
+  file (a primary-colored menu with sharp corners, 12 px below the Bar).
 * ``check.sh``: ``tesserae-shell check`` on the config.
 * ``checklist.txt``: every line to check, in one list.
 
@@ -83,7 +83,7 @@ Shell {
 # the shell file writes NO Popup: the shell provides Audio_Outputs
 BODY = BODY_TEMPLATE % ""
 # the variant that overrides the shipped Audio_Outputs with a Popup of the same name (a different
-# look: primary colour, square corners, opening above the row at 12 px)
+# look: primary color, square corners, opening above the row at 12 px)
 BODY_OVERRIDE = (
     BODY_TEMPLATE
     % """            Popup {
@@ -96,14 +96,14 @@ BODY_OVERRIDE = (
 """
 )
 
-CHECKLIST = """M5e Audio: one list, every line to run.  Do it in light and in dark (Plasma's colour
-scheme; every colour is a theme token).  The Bar shows, at the right: four Audio modules (the first the
+CHECKLIST = """M5e Audio: one list, every line to run.  Do it in light and in dark (Plasma's color
+scheme; every color is a theme token).  The Bar shows, at the right: four Audio modules (the first the
 icon only; the second with the volume's number; the third with the number and a slider; the fourth
 with `show_mic: false`) and the Clock.
 
 An icon: a loudspeaker with no waves is volume 0; with one, two, three waves it is low, medium and high
-(1 to 33, 34 to 66, 67 and above); a loudspeaker with a cross is muted (and so is the muted colour:
-grey-blue); headphones are headphones (crossed when muted); the Bluetooth symbol with sound waves is a
+(1 to 33, 34 to 66, 67 and above); a loudspeaker with a cross is muted (and so is the muted color:
+gray-blue); headphones are headphones (crossed when muted); the Bluetooth symbol with sound waves is a
 Bluetooth output; a small crossed microphone appears beside the icon while the default microphone is
 muted (not on the fourth module).
 
@@ -123,7 +123,7 @@ your speakers or put headphones on before line 5 and line 6: the volume really m
     icons step with it (the icon changes at 33 and 66 and 67), the number follows, the slider handle
     follows, within a moment, with nothing else on the Bar moving.
  3  [CHANGES your real mute] Mute in the applet: all four icons turn to the crossed loudspeaker in the
-    muted colour, the tooltip reads "<name>, muted".  Unmute: they return.
+    muted color, the tooltip reads "<name>, muted".  Unmute: they return.
  4  [CHANGES your real mute] Click the icon of the first module: your sound is muted and the applet
     shows it; click again: unmuted.  Click the icon of the third module: the same.
  5  [CHANGES your real volume] Scroll up over any icon, one notch: the volume rises by 5 percent (the
@@ -162,7 +162,7 @@ to /tmp/tess-kwin-m5e/fake.log (`tail -f` it).
     `audio-set.sh 33` one wave; `audio-set.sh 34` two waves; `audio-set.sh 66` two waves;
     `audio-set.sh 67` three waves; `audio-set.sh 100` three waves.  The number and the slider handle
     follow each time; nothing on the Bar jumps.
-13  Mute: `audio-set.sh mute` the crossed loudspeaker in the muted colour, the tooltip "Speakers,
+13  Mute: `audio-set.sh mute` the crossed loudspeaker in the muted color, the tooltip "Speakers,
     muted" and the number still shows the level; `audio-set.sh unmute` back.
 14  Kinds: `audio-set.sh headphones` the headphones icon and the tooltip "Headphones, 60 %";
     `audio-set.sh headphones mute` the crossed headphones; `audio-set.sh hdmi unmute` the loudspeaker
@@ -203,7 +203,7 @@ to /tmp/tess-kwin-m5e/fake.log (`tail -f` it).
 26  The shell's own Popup: in every run above the config writes no Popup, and the outputs menu of
     lines 7 and 19 is the shell's (dark raised background, rounded corners).  Stop the run; start
     /tmp/tess-kwin-m5e/run-override.sh (the same fake; the shell file now writes a Popup named
-    Audio_Outputs): right-click an icon: the menu is the user's (primary colour, square corners,
+    Audio_Outputs): right-click an icon: the menu is the user's (primary color, square corners,
     12 px below the Bar) and picking an output still works.
 """
 
