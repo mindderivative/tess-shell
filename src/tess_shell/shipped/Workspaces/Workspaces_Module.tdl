@@ -16,6 +16,23 @@ Module {
         # name shows each desktop's name (its number when it has none), number shows 1, 2, 3
         label { Type: string, Default: name }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "KWin's virtual desktop service is on the bus." }
+        ready { Type: boolean, Description: "The desktops are known." }
+        current { Type: string, Description: "The id of the current desktop." }
+        desktops {
+            Type: list
+            Description: "The virtual desktops."
+            Fields {
+                id { Type: string, Description: "The desktop id." }
+                number { Type: number, Description: "Its position, from 1." }
+                name { Type: string, Description: "Its name, may be empty." }
+                label { Type: string, Description: "The name, or the number when empty." }
+                current { Type: boolean, Description: "It is the current desktop." }
+            }
+        }
+    }
 
     FlexBox {
         Name: Root

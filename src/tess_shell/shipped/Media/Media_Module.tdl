@@ -40,6 +40,24 @@ Module {
         # default: Media Module > Accessibility)
         announce { Type: boolean, Default: false }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "The session bus is reachable." }
+        has_player { Type: boolean, Description: "A media player is running." }
+        label { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        art { Type: string, Description: "The cover art, as the Image block takes it." }
+        icon { Type: string, Description: "pause or play." }
+        status { Type: string, Description: "PLAYING, PAUSED or STOPPED." }
+        title { Type: string, Description: "The track title." }
+        can_previous { Type: boolean, Description: "Previous is possible." }
+        can_play_pause { Type: boolean, Description: "Play and pause are possible." }
+        can_next { Type: boolean, Description: "Next is possible." }
+        can_seek { Type: boolean, Description: "Seeking is possible." }
+        position { Type: number, Description: "The position in seconds." }
+        position_text { Type: string, Description: "The position as text." }
+        length { Type: number, Description: "The length in seconds." }
+    }
 
     FlexBox {
         Name: Root

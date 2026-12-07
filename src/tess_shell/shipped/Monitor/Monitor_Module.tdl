@@ -43,6 +43,22 @@ Module {
         # the last value is STALE after this many milliseconds without a read; 0 is never
         Stale_After_Ms { Type: number, Default: 30000 }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The label." }
+        value { Type: string, Description: "The value as text." }
+        unit { Type: string, Description: "The unit, empty when there is no value." }
+        status { Type: string, Description: "OK, STALE or OFFLINE." }
+        ok { Type: boolean, Description: "The last read is fresh." }
+        stale { Type: boolean, Description: "The value is older than Stale_After_Ms." }
+        offline { Type: boolean, Description: "The source cannot be read." }
+        age { Type: string, Description: "How long ago the value was read, when stale." }
+        name { Type: string, Description: "The accessible name." }
+        reason { Type: string, Description: "The description when stale or offline." }
+        tip { Type: string, Description: "The text of the tooltip." }
+        has_label { Type: boolean, Description: "There is a label." }
+        has_unit { Type: boolean, Description: "There is a unit to show." }
+    }
 
     FlexBox {
         Name: Root

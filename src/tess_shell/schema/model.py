@@ -240,6 +240,20 @@ class ParamDecl:
 
 
 @dataclass(frozen=True, slots=True)
+class ValueDecl:
+    """One value a module sends (``Values { percent { Type: number } }``): what a slot of its
+    layout may read by that name. ``fields`` names the keys of a ``list`` of mappings or of a
+    ``map`` (``entries`` of notifications: ``summary``, ``body``...), one level."""
+
+    type: str
+    doc: str = ""
+    fields: Mapping[str, tuple[str, str]] = field(default_factory=dict)
+
+
+VALUE_TYPES = ("string", "number", "boolean", "list", "map")
+
+
+@dataclass(frozen=True, slots=True)
 class ModuleDef:
     """A parsed ``<Name>_Module.tdl``: its call name, params and layout."""
 
@@ -256,6 +270,8 @@ class ModuleDef:
     # ``Events { Finished { Description: "..." } }``: the events the module may raise with
     # ``ctx.emit``, by name (``Finished``; a call binds it as ``On_Finished``) -> its description
     events: Mapping[str, str] = field(default_factory=dict)
+    # ``Values { }``: the values the module sends, which its slots read by name
+    values: Mapping[str, ValueDecl] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)

@@ -23,6 +23,7 @@ from tess_shell.schema.findings import Finding, Severity, nearest
 from tess_shell.schema.imports import ImportBroken, ImportedShell, ImportMissing, ShellImporter
 from tess_shell.schema.model import (
     PARAM_TYPES,
+    VALUE_TYPES,
     BarDef,
     ClassDef,
     EdgeDef,
@@ -37,6 +38,7 @@ from tess_shell.schema.model import (
     PopupDef,
     ShellDef,
     StyleDef,
+    ValueDecl,
     surface_names,
     use_names,
 )
@@ -3262,9 +3264,12 @@ def read_module(
     style_file = ""
     receives: dict[str, tuple[str, m.Origin]] = {}
     events: dict[str, str] = {}
+    values: dict[str, ValueDecl] = {}
     for entry in root.entries:
         if isinstance(entry, Block):
-            if entry.type == "Events":
+            if entry.type == "Values":
+                values = _value_decls(ctx, entry)
+            elif entry.type == "Events":
                 events = _event_decls(ctx, entry)
             elif entry.type == "Params":
                 params = _param_decls(ctx, entry)
@@ -3335,9 +3340,74 @@ def read_module(
     if any(f.severity == "error" for f in ctx.findings):
         return None, ctx.findings
     definition = ModuleDef(
-        name, file, ctx.origin(root.origin), params, styled, style_file, parts, receives, events
+        name,
+        file,
+        ctx.origin(root.origin),
+        params,
+        styled,
+        style_file,
+        parts,
+        receives,
+        events,
+        values,
     )
     return definition, ctx.findings
+
+
+def _value_decls(ctx: _Ctx, block: Block) -> dict[str, ValueDecl]:
+    """``Values { percent { Type: number, Description: "The charge, 0 to 100." } }``: the values a
+    module sends, which its slots read by name. A ``list`` or ``map`` may describe the keys of its
+    entries in ``Fields { summary { Type: string } }`` (one level)."""
+    out: dict[str, ValueDecl] = {}
+    for entry in block.entries:
+        if not isinstance(entry, Block):
+            ctx.add(
+                getattr(entry, "origin", block.origin),
+                "bad-value",
+                "Values holds blocks: percent { Type: number }",
+                "",
+            )
+            continue
+        if not _NAME.match(entry.type) or entry.type in out:
+            ctx.add(entry.origin, "bad-name", f"{entry.type} is not a name of a value", "")
+            continue
+        decl = _value_decl(ctx, entry, allow_fields=True)
+        if decl is not None:
+            out[entry.type] = decl
+    return out
+
+
+def _value_decl(ctx: _Ctx, block: Block, allow_fields: bool) -> ValueDecl | None:
+    kind, text = "", ""
+    fields: dict[str, tuple[str, str]] = {}
+    for item in block.entries:
+        if isinstance(item, Property) and item.key == "Type":
+            kind = str(getattr(item.value, "text", None) or getattr(item.value, "value", ""))
+        elif isinstance(item, Property) and item.key == "Description":
+            value = getattr(item.value, "value", None)
+            text = value if isinstance(value, str) else ""
+        elif isinstance(item, Block) and item.type == "Fields" and allow_fields:
+            for field_block in item.entries:
+                if isinstance(field_block, Block):
+                    sub = _value_decl(ctx, field_block, allow_fields=False)
+                    if sub is not None:
+                        fields[field_block.type] = (sub.type, sub.doc)
+        else:
+            ctx.add(
+                getattr(item, "key_origin", None) or getattr(item, "origin", block.origin),
+                "unknown-key",
+                "a value has Type, Description and (a list or map) Fields",
+                "",
+            )
+    if kind not in VALUE_TYPES:
+        ctx.add(
+            block.origin,
+            "bad-value",
+            f"{block.type}: Type is one of {', '.join(VALUE_TYPES)}",
+            "",
+        )
+        return None
+    return ValueDecl(kind, text, fields)
 
 
 def _event_decls(ctx: _Ctx, block: Block) -> dict[str, str]:

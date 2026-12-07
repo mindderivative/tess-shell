@@ -65,7 +65,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.65"
+SCHEMA_VERSION = "1.66"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -1023,12 +1023,21 @@ def _roots() -> dict[str, Json]:
     roots["Module"] = _spec(
         "Module",
         repeatable=False,
-        allowed_children=["Params", "Receives", "Events", "Children", "Style", *blocks.BLOCKS],
+        allowed_children=[
+            "Params",
+            "Receives",
+            "Events",
+            "Values",
+            "Children",
+            "Style",
+            *blocks.BLOCKS,
+        ],
         module_calls=True,
     )
     roots["Params"] = _spec("Params", repeatable=False)
     roots["Receives"] = _spec("Receives", repeatable=False)
     roots["Events"] = _spec("Events", repeatable=False)
+    roots["Values"] = _spec("Values", repeatable=False)
     roots["Param"] = _spec(
         "Param",
         heads=[],
@@ -1442,6 +1451,7 @@ def _layout_root(document: tess_dl.Document) -> tess_dl.Block | None:
             "Style",
             "Receives",
             "Events",
+            "Values",
         ):
             continue
         if entry.type == "Children":
@@ -1473,6 +1483,32 @@ def _module_events(document: tess_dl.Document, kind: str, keys: set[str]) -> lis
                 e.key for e in entry.entries if isinstance(e, tess_dl.Property) and e.key not in out
             )
     out.extend(f"On_{name}" for name in _declared_events(document))
+    return out
+
+
+def _declared_values(document: tess_dl.Document) -> dict[str, Json]:
+    """The values a module declares in ``Values { percent { Type: number, Description: "..." } }``:
+    ``{name: {type, doc[, fields]}}`` (a list or map may name the keys of its entries)."""
+
+    def one(block: tess_dl.Block) -> Json:
+        kind, doc, fields = "", "", {}
+        for item in block.entries:
+            if isinstance(item, tess_dl.Property) and item.key == "Type":
+                kind = str(getattr(item.value, "text", None) or getattr(item.value, "value", ""))
+            elif isinstance(item, tess_dl.Property) and item.key == "Description":
+                value = getattr(item.value, "value", "")
+                doc = value if isinstance(value, str) else ""
+            elif isinstance(item, tess_dl.Block) and item.type == "Fields":
+                fields = {f.type: one(f) for f in item.entries if isinstance(f, tess_dl.Block)}
+        out: Json = {"type": kind, "doc": doc}
+        if fields:
+            out["fields"] = fields
+        return out
+
+    out: dict[str, Json] = {}
+    for entry in document.root.entries:
+        if isinstance(entry, tess_dl.Block) and entry.type == "Values":
+            out.update({v.type: one(v) for v in entry.entries if isinstance(v, tess_dl.Block)})
     return out
 
 
@@ -1589,6 +1625,7 @@ def _modules() -> dict[str, Json]:
             "root_block": kind_of_root,
             "events": _module_events(modules[name][0], kind_of_root, keys),
             # the events the module raises itself (ctx.emit), bound on a call as ``On_<name>``
+            "values": _declared_values(modules[name][0]),
             "declared_events": [
                 {"name": n, "doc": d} for n, d in _declared_events(modules[name][0]).items()
             ],
@@ -1688,12 +1725,50 @@ def schema_dict() -> Json:
         "enums": {name: list(words) for name, words in NAMED_ENUMS.items()},
         "tokens": _tokens(),
         "system_tokens": _system_tokens(),
+        "scopes": _scopes(),
         "modules": _modules(),
         "panels": _panels(),
         "popups": _popups(),
         "shortcuts": _shortcuts(),
         "preview": preview_shape.describe(),
     }
+
+
+def _scopes() -> dict[str, Json]:
+    """The names every slot may read whatever the module: ``params`` (the module's own, typed by
+    its ``modules`` entry), ``density.*`` and ``space.*`` (the theme's sizes and spacing, in
+    pixels), ``caller.data`` inside the content of a Popup, and ``event`` inside the arguments of a
+    handler. ``{name: {type, doc}}``, flat dotted names as a slot writes them."""
+    out: dict[str, Json] = {
+        "params": {"type": "map", "doc": "The params of the module call: params.Label."},
+        "caller.data": {
+            "type": "map",
+            "doc": "In the content of a Popup: the data the module gave to ctx.popup.",
+        },
+        "event.name": {"type": "string", "doc": "In a handler: the event without On_, lower case."},
+        "event.x": {"type": "number", "doc": "A pointer event: x in the window."},
+        "event.y": {"type": "number", "doc": "A pointer event: y in the window."},
+        "event.button": {"type": "string", "doc": "A pointer event: primary, secondary or middle."},
+        "event.old": {"type": "any", "doc": "A change of a control: the value before."},
+        "event.new": {"type": "any", "doc": "A change of a control: the value after."},
+        "event.value": {"type": "any", "doc": "A change of a control: the new value."},
+        "event.text": {"type": "string", "doc": "A text commit: the text."},
+        "event.delta": {"type": "number", "doc": "A wheel step: +1 down, -1 up."},
+        "event.key": {"type": "string", "doc": "A key event: the key as the engine names it."},
+        "event.shift": {"type": "boolean", "doc": "A key event: Shift is held."},
+        "event.ctrl": {"type": "boolean", "doc": "A key event: Ctrl is held."},
+        "event.alt": {"type": "boolean", "doc": "A key event: Alt is held."},
+        "event.meta": {"type": "boolean", "doc": "A key event: Meta is held."},
+        "event.data": {
+            "type": "map",
+            "doc": "An event a module raised itself (On_<Name>): the data it gave to ctx.emit.",
+        },
+    }
+    tokens = _tokens()
+    for group in ("density", "space"):
+        for name, token in tokens.get(group, {}).items():
+            out[f"{group}.{name}"] = {"type": "number", "doc": str(token.get("doc", ""))}
+    return out
 
 
 def schema_json() -> str:

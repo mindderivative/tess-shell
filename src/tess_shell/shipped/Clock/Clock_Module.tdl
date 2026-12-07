@@ -26,6 +26,11 @@ Module {
         # a column with the number of each week
         Show_Week_Numbers { Type: boolean, Default: false }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        time { Type: string, Description: "The time as text." }
+        tooltip { Type: string, Description: "The text of the tooltip (the date)." }
+    }
 
     # a box takes the pointer, a Text takes none: the tooltip sits on the box around the text
     FlexBox {

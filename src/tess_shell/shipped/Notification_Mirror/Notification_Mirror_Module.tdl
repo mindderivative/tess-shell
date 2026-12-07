@@ -22,6 +22,33 @@ Module {
         # the icon of the button
         Icon { Type: icon, Default: "mdi:bell-outline" }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        count { Type: number, Description: "Unread notifications." }
+        count_text { Type: string, Description: "The count as text, empty at zero." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        has_entries { Type: boolean, Description: "The list has entries." }
+        active { Type: boolean, Description: "The read-only monitor is running." }
+        inhibited { Type: boolean, Description: "Plasma shows no popups (its Do Not Disturb)." }
+        entries {
+            Type: list
+            Description: "The notifications, newest first."
+            Fields {
+                key { Type: number, Description: "The entry by arrival." }
+                id { Type: number, Description: "The server's id, 0 when unknown." }
+                app { Type: string, Description: "The application." }
+                summary { Type: string, Description: "The summary." }
+                body { Type: string, Description: "The body as plain text." }
+                has_body { Type: boolean, Description: "There is a body." }
+                urgency { Type: string, Description: "LOW, NORMAL or CRITICAL." }
+                critical { Type: boolean, Description: "The urgency is critical." }
+                time { Type: string, Description: "The time as HH:MM." }
+                read { Type: boolean, Description: "The entry has been seen." }
+                closed { Type: string, Description: "Why it closed, empty while open." }
+                name { Type: string, Description: "The accessible name." }
+            }
+        }
+    }
 
     # a box takes the pointer, a Text takes none: the tooltip sits on the box around the button
     FlexBox {

@@ -28,6 +28,15 @@ Module {
         Confirm { Type: boolean, Default: false }
         Confirm_Text { Type: string, Default: "Run this command?" }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        state { Type: string, Description: "IDLE, RUNNING, RESULT_OK or RESULT_ERROR." }
+        asking { Type: boolean, Description: "The confirmation is shown." }
+        running { Type: boolean, Description: "The command is running." }
+        glyph { Type: string, Description: "The icon for the state." }
+        hint { Type: string, Description: "The text of the tooltip." }
+        name { Type: string, Description: "The accessible name." }
+    }
 
     FlexBox {
         Name: Root

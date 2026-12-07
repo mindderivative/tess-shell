@@ -464,6 +464,13 @@ The events the module raises itself (ctx.emit): one block per event with a Descr
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
 
+### Values
+
+The values the module sends (ctx.send), which the slots of its layout read by name: one block per value with a Type and a Description; a list or map may describe its keys in Fields.
+
+| Key | Value | Default | Required | What it does |
+|---|---|---|---|---|
+
 ### Param
 
 One param: its type and, optionally, its default.

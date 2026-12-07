@@ -1057,6 +1057,9 @@ SPEC_NOTES: dict[str, str] = {
     "follow.",
     "Module": "The root block of a module file: params and one layout.",
     "Params": "The params a module accepts.",
+    "Values": "The values the module sends (ctx.send), which the slots of its layout read by "
+    "name: one block per value with a Type and a Description; a list or map may describe its keys "
+    "in Fields.",
     "Events": "The events the module raises itself (ctx.emit): one block per event with a "
     "Description; a call binds one as On_ and its name.",
     "Receives": "Which block of the module's layout takes each event written on a call: "

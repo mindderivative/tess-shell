@@ -31,6 +31,14 @@ Module {
         # milliseconds the Panel stays after the last change
         duration { Type: number, Default: 1500 }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name." }
+        icon { Type: string, Description: "The icon for the level." }
+        bar { Type: number, Description: "The level for the bar, 0 to 100." }
+        readout { Type: string, Description: "The level as text." }
+        percent { Type: number, Description: "The brightness, 0 to 100." }
+    }
 
     FlexBox {
         Name: Root

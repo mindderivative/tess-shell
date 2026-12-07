@@ -31,6 +31,19 @@ Module {
         # the number next to the icon
         show_percent { Type: boolean, Default: true }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "UPower is on the bus." }
+        present { Type: boolean, Description: "The machine has a battery." }
+        label { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        low { Type: boolean, Description: "The charge is low." }
+        critical { Type: boolean, Description: "The charge is critical." }
+        icon { Type: string, Description: "The icon for the charge and state." }
+        icon_alert { Type: string, Description: "The icon with an alert mark." }
+        percent { Type: number, Description: "The charge, 0 to 100." }
+        state { Type: string, Description: "CHARGING, DISCHARGING, FULL, EMPTY or UNKNOWN." }
+    }
 
     FlexBox {
         Name: Root

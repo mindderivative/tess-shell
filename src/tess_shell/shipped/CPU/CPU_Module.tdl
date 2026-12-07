@@ -16,6 +16,17 @@ Module {
         Critical_At { Type: number, Default: 90 }
         Interval { Type: number, Default: 2 }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name of the meter, with its value." }
+        value_text { Type: string, Description: "The reading as text, with its unit." }
+        fill { Type: number, Description: "How full the bar is, 0 to 1." }
+        level { Type: string, Description: "NORMAL, WARN or CRITICAL." }
+        warn_mark { Type: number, Description: "Where the warning level is on the bar, 0 to 1." }
+        critical_mark { Type: number, Description: "Where the critical level is on the bar, 0 to 1." }
+        name { Type: string, Description: "The name of the meter." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+    }
 
     Meter_Face {
         Display: <| params.Display |>

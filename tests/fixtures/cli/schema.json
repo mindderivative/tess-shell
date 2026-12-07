@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.65",
+  "schema_version": "1.66",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -6089,6 +6089,7 @@
         "Params",
         "Receives",
         "Events",
+        "Values",
         "Children",
         "Style",
         "Box",
@@ -6155,6 +6156,22 @@
       "repeatable": false,
       "allowed_children": [],
       "children_form": "direct",
+      "module_calls": false,
+      "example": null,
+      "not_built": []
+    },
+    "Values": {
+      "doc": "The values the module sends (ctx.send), which the slots of its layout read by name: one block per value with a Type and a Description; a list or map may describe its keys in Fields.",
+      "heads": [
+        "Values"
+      ],
+      "keys": {},
+      "style": {},
+      "events": [],
+      "required": [],
+      "repeatable": false,
+      "allowed_children": [],
+      "children_form": "children",
       "module_calls": false,
       "example": null,
       "not_built": []
@@ -30425,6 +30442,160 @@
       "multiple": true
     }
   ],
+  "scopes": {
+    "params": {
+      "type": "map",
+      "doc": "The params of the module call: params.Label."
+    },
+    "caller.data": {
+      "type": "map",
+      "doc": "In the content of a Popup: the data the module gave to ctx.popup."
+    },
+    "event.name": {
+      "type": "string",
+      "doc": "In a handler: the event without On_, lower case."
+    },
+    "event.x": {
+      "type": "number",
+      "doc": "A pointer event: x in the window."
+    },
+    "event.y": {
+      "type": "number",
+      "doc": "A pointer event: y in the window."
+    },
+    "event.button": {
+      "type": "string",
+      "doc": "A pointer event: primary, secondary or middle."
+    },
+    "event.old": {
+      "type": "any",
+      "doc": "A change of a control: the value before."
+    },
+    "event.new": {
+      "type": "any",
+      "doc": "A change of a control: the value after."
+    },
+    "event.value": {
+      "type": "any",
+      "doc": "A change of a control: the new value."
+    },
+    "event.text": {
+      "type": "string",
+      "doc": "A text commit: the text."
+    },
+    "event.delta": {
+      "type": "number",
+      "doc": "A wheel step: +1 down, -1 up."
+    },
+    "event.key": {
+      "type": "string",
+      "doc": "A key event: the key as the engine names it."
+    },
+    "event.shift": {
+      "type": "boolean",
+      "doc": "A key event: Shift is held."
+    },
+    "event.ctrl": {
+      "type": "boolean",
+      "doc": "A key event: Ctrl is held."
+    },
+    "event.alt": {
+      "type": "boolean",
+      "doc": "A key event: Alt is held."
+    },
+    "event.meta": {
+      "type": "boolean",
+      "doc": "A key event: Meta is held."
+    },
+    "event.data": {
+      "type": "map",
+      "doc": "An event a module raised itself (On_<Name>): the data it gave to ctx.emit."
+    },
+    "density.control_height": {
+      "type": "number",
+      "doc": "The height of a button, a text field, a switch row and an icon button: 40, 32 or 28 at the default, compact and dense levels."
+    },
+    "density.row_height": {
+      "type": "number",
+      "doc": "The height of a one-line list or tree row: 40, 32 or 24."
+    },
+    "density.menu_item_height": {
+      "type": "number",
+      "doc": "The height of a menu item: 40, 32 or 28."
+    },
+    "density.icon_size": {
+      "type": "number",
+      "doc": "The painted size of an icon in an icon button, a menu item and an Icon with no Size: 24, 20 or 20."
+    },
+    "density.item_size": {
+      "type": "number",
+      "doc": "The size of a tray item, a task button and a workspace button (the pointer target of a Bar item): 32, 24 or 24 (24 is the least a pointer target may be)."
+    },
+    "density.item_icon_size": {
+      "type": "number",
+      "doc": "The icon of a tray item and a task button: 20, 18 or 18."
+    },
+    "density.row_padding_x": {
+      "type": "number",
+      "doc": "The side padding of a list row, a tree row and a menu item: 12, 8 or 4."
+    },
+    "density.icon_label_gap": {
+      "type": "number",
+      "doc": "The gap between an icon and its label: 8, 8 or 4."
+    },
+    "density.field_padding": {
+      "type": "number",
+      "doc": "The padding of a text field (left, top, right, bottom): [12, 12, 12, 12], [8, 8, 8, 8] or [8, 6, 8, 6]. With the 16 px line of 14 px body text the field is 40, 32 or 28 high (the spec's 20 px line would take 10, 6 and 4)."
+    },
+    "density.tree_indent": {
+      "type": "number",
+      "doc": "The indent of one tree level: 20, 16 or 12."
+    },
+    "density.chevron_box": {
+      "type": "number",
+      "doc": "The size of a tree's chevron box and a menu item's submenu arrow: 24, 20 or 16."
+    },
+    "space.step_1": {
+      "type": "number",
+      "doc": "The smallest step of spacing."
+    },
+    "space.step_2": {
+      "type": "number",
+      "doc": "A small step of spacing."
+    },
+    "space.step_3": {
+      "type": "number",
+      "doc": "A step of spacing between small things."
+    },
+    "space.step_4": {
+      "type": "number",
+      "doc": "A step of spacing inside controls."
+    },
+    "space.step_5": {
+      "type": "number",
+      "doc": "A step of spacing between controls."
+    },
+    "space.step_6": {
+      "type": "number",
+      "doc": "A step of spacing between groups."
+    },
+    "space.step_7": {
+      "type": "number",
+      "doc": "A large step of spacing."
+    },
+    "space.step_8": {
+      "type": "number",
+      "doc": "The largest step of spacing."
+    },
+    "space.focus_ring_width": {
+      "type": "number",
+      "doc": "The width of the ring that shows keyboard focus (3)."
+    },
+    "space.focus_ring_offset": {
+      "type": "number",
+      "doc": "The gap between a block and its focus ring (2)."
+    }
+  },
   "modules": {
     "Applications": {
       "doc": "The launcher: a text field over a list of the installed applications that narrows as you type; Down and Up move the selection, Enter or a click starts it, Escape clears the field and then hides the Panel. The shipped Panel Launcher holds it.",
@@ -30474,6 +30645,54 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "query": {
+          "type": "string",
+          "doc": "The text typed in the search field."
+        },
+        "has_results": {
+          "type": "boolean",
+          "doc": "There is at least one result."
+        },
+        "row_count": {
+          "type": "number",
+          "doc": "How many results are shown."
+        },
+        "selected_id": {
+          "type": "string",
+          "doc": "The id of the selected application."
+        },
+        "message": {
+          "type": "string",
+          "doc": "What the list says when there is nothing to show."
+        },
+        "ready": {
+          "type": "boolean",
+          "doc": "The application index is built."
+        },
+        "results": {
+          "type": "list",
+          "doc": "The matching applications.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "The desktop entry id."
+            },
+            "name": {
+              "type": "string",
+              "doc": "The name."
+            },
+            "comment": {
+              "type": "string",
+              "doc": "The generic name or comment."
+            },
+            "icon": {
+              "type": "string",
+              "doc": "The icon, as the Icon block takes it."
+            }
+          }
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -30602,6 +30821,48 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "ready": {
+          "type": "boolean",
+          "doc": "The sound server answered."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "muted": {
+          "type": "boolean",
+          "doc": "The output is muted."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon of the output's kind."
+        },
+        "volume": {
+          "type": "number",
+          "doc": "The volume, 0 to 100."
+        },
+        "volume_text": {
+          "type": "string",
+          "doc": "The volume as text, with its unit."
+        },
+        "mic_muted": {
+          "type": "boolean",
+          "doc": "The microphone is muted."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the default output."
+        },
+        "outputs": {
+          "type": "list",
+          "doc": "The outputs, for the menu."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -30729,6 +30990,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -30831,6 +31093,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -30892,6 +31155,48 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "UPower is on the bus."
+        },
+        "present": {
+          "type": "boolean",
+          "doc": "The machine has a battery."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "low": {
+          "type": "boolean",
+          "doc": "The charge is low."
+        },
+        "critical": {
+          "type": "boolean",
+          "doc": "The charge is critical."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon for the charge and state."
+        },
+        "icon_alert": {
+          "type": "string",
+          "doc": "The icon with an alert mark."
+        },
+        "percent": {
+          "type": "number",
+          "doc": "The charge, 0 to 100."
+        },
+        "state": {
+          "type": "string",
+          "doc": "CHARGING, DISCHARGING, FULL, EMPTY or UNKNOWN."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -30957,6 +31262,28 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon for the level."
+        },
+        "bar": {
+          "type": "number",
+          "doc": "The level for the bar, 0 to 100."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "The level as text."
+        },
+        "percent": {
+          "type": "number",
+          "doc": "The brightness, 0 to 100."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31053,6 +31380,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31157,6 +31485,40 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name of the meter, with its value."
+        },
+        "value_text": {
+          "type": "string",
+          "doc": "The reading as text, with its unit."
+        },
+        "fill": {
+          "type": "number",
+          "doc": "How full the bar is, 0 to 1."
+        },
+        "level": {
+          "type": "string",
+          "doc": "NORMAL, WARN or CRITICAL."
+        },
+        "warn_mark": {
+          "type": "number",
+          "doc": "Where the warning level is on the bar, 0 to 1."
+        },
+        "critical_mark": {
+          "type": "number",
+          "doc": "Where the critical level is on the bar, 0 to 1."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the meter."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31209,6 +31571,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31285,6 +31648,7 @@
         "On_Changed",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31400,6 +31764,16 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "time": {
+          "type": "string",
+          "doc": "The time as text."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip (the date)."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31556,6 +31930,40 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name of the meter, with its value."
+        },
+        "value_text": {
+          "type": "string",
+          "doc": "The reading as text, with its unit."
+        },
+        "fill": {
+          "type": "number",
+          "doc": "How full the bar is, 0 to 1."
+        },
+        "level": {
+          "type": "string",
+          "doc": "NORMAL, WARN or CRITICAL."
+        },
+        "warn_mark": {
+          "type": "number",
+          "doc": "Where the warning level is on the bar, 0 to 1."
+        },
+        "critical_mark": {
+          "type": "number",
+          "doc": "Where the critical level is on the bar, 0 to 1."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the meter."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31642,6 +32050,7 @@
         "On_Changed",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31714,6 +32123,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31791,6 +32201,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31846,6 +32257,7 @@
       },
       "root_block": "Text",
       "events": [],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -31939,6 +32351,7 @@
         "On_Scroll",
         "On_Changed"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32041,6 +32454,7 @@
         "On_Middle_Click",
         "On_Scroll"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32141,6 +32555,68 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "The session bus is reachable."
+        },
+        "has_player": {
+          "type": "boolean",
+          "doc": "A media player is running."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "art": {
+          "type": "string",
+          "doc": "The cover art, as the Image block takes it."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "pause or play."
+        },
+        "status": {
+          "type": "string",
+          "doc": "PLAYING, PAUSED or STOPPED."
+        },
+        "title": {
+          "type": "string",
+          "doc": "The track title."
+        },
+        "can_previous": {
+          "type": "boolean",
+          "doc": "Previous is possible."
+        },
+        "can_play_pause": {
+          "type": "boolean",
+          "doc": "Play and pause are possible."
+        },
+        "can_next": {
+          "type": "boolean",
+          "doc": "Next is possible."
+        },
+        "can_seek": {
+          "type": "boolean",
+          "doc": "Seeking is possible."
+        },
+        "position": {
+          "type": "number",
+          "doc": "The position in seconds."
+        },
+        "position_text": {
+          "type": "string",
+          "doc": "The position as text."
+        },
+        "length": {
+          "type": "number",
+          "doc": "The length in seconds."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32298,6 +32774,40 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name of the meter, with its value."
+        },
+        "value_text": {
+          "type": "string",
+          "doc": "The reading as text, with its unit."
+        },
+        "fill": {
+          "type": "number",
+          "doc": "How full the bar is, 0 to 1."
+        },
+        "level": {
+          "type": "string",
+          "doc": "NORMAL, WARN or CRITICAL."
+        },
+        "warn_mark": {
+          "type": "number",
+          "doc": "Where the warning level is on the bar, 0 to 1."
+        },
+        "critical_mark": {
+          "type": "number",
+          "doc": "Where the critical level is on the bar, 0 to 1."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the meter."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32358,6 +32868,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32460,6 +32971,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32588,6 +33100,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32740,6 +33253,60 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The label."
+        },
+        "value": {
+          "type": "string",
+          "doc": "The value as text."
+        },
+        "unit": {
+          "type": "string",
+          "doc": "The unit, empty when there is no value."
+        },
+        "status": {
+          "type": "string",
+          "doc": "OK, STALE or OFFLINE."
+        },
+        "ok": {
+          "type": "boolean",
+          "doc": "The last read is fresh."
+        },
+        "stale": {
+          "type": "boolean",
+          "doc": "The value is older than Stale_After_Ms."
+        },
+        "offline": {
+          "type": "boolean",
+          "doc": "The source cannot be read."
+        },
+        "age": {
+          "type": "string",
+          "doc": "How long ago the value was read, when stale."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "reason": {
+          "type": "string",
+          "doc": "The description when stale or offline."
+        },
+        "tip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "has_label": {
+          "type": "boolean",
+          "doc": "There is a label."
+        },
+        "has_unit": {
+          "type": "boolean",
+          "doc": "There is a unit to show."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32807,6 +33374,36 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "NetworkManager is on the bus."
+        },
+        "ready": {
+          "type": "boolean",
+          "doc": "The state is known."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon for the connection."
+        },
+        "vpn": {
+          "type": "boolean",
+          "doc": "A VPN is active."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the connection."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32904,6 +33501,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -32975,6 +33573,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33061,6 +33660,86 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "count": {
+          "type": "number",
+          "doc": "Unread notifications."
+        },
+        "count_text": {
+          "type": "string",
+          "doc": "The count as text, empty at zero."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "has_entries": {
+          "type": "boolean",
+          "doc": "The list has entries."
+        },
+        "active": {
+          "type": "boolean",
+          "doc": "The read-only monitor is running."
+        },
+        "inhibited": {
+          "type": "boolean",
+          "doc": "Plasma shows no popups (its Do Not Disturb)."
+        },
+        "entries": {
+          "type": "list",
+          "doc": "The notifications, newest first.",
+          "fields": {
+            "key": {
+              "type": "number",
+              "doc": "The entry by arrival."
+            },
+            "id": {
+              "type": "number",
+              "doc": "The server's id, 0 when unknown."
+            },
+            "app": {
+              "type": "string",
+              "doc": "The application."
+            },
+            "summary": {
+              "type": "string",
+              "doc": "The summary."
+            },
+            "body": {
+              "type": "string",
+              "doc": "The body as plain text."
+            },
+            "has_body": {
+              "type": "boolean",
+              "doc": "There is a body."
+            },
+            "urgency": {
+              "type": "string",
+              "doc": "LOW, NORMAL or CRITICAL."
+            },
+            "critical": {
+              "type": "boolean",
+              "doc": "The urgency is critical."
+            },
+            "time": {
+              "type": "string",
+              "doc": "The time as HH:MM."
+            },
+            "read": {
+              "type": "boolean",
+              "doc": "The entry has been seen."
+            },
+            "closed": {
+              "type": "string",
+              "doc": "Why it closed, empty while open."
+            },
+            "name": {
+              "type": "string",
+              "doc": "The accessible name."
+            }
+          }
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33144,6 +33823,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33230,6 +33910,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33313,6 +33994,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33400,6 +34082,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33482,6 +34165,32 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "state": {
+          "type": "string",
+          "doc": "IDLE, RUNNING, RESULT_OK or RESULT_ERROR."
+        },
+        "asking": {
+          "type": "boolean",
+          "doc": "The confirmation is shown."
+        },
+        "running": {
+          "type": "boolean",
+          "doc": "The command is running."
+        },
+        "glyph": {
+          "type": "string",
+          "doc": "The icon for the state."
+        },
+        "hint": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33621,6 +34330,7 @@
         "On_Released",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33688,6 +34398,28 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "text": {
+          "type": "string",
+          "doc": "The time as MM:SS or H:MM:SS."
+        },
+        "state": {
+          "type": "string",
+          "doc": "IDLE, RUNNING or PAUSED."
+        },
+        "running": {
+          "type": "boolean",
+          "doc": "It is counting."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33825,6 +34557,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -33936,6 +34669,62 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "The KWin script runs."
+        },
+        "ready": {
+          "type": "boolean",
+          "doc": "The window list is known."
+        },
+        "has_windows": {
+          "type": "boolean",
+          "doc": "There is a window to show."
+        },
+        "windows": {
+          "type": "list",
+          "doc": "The windows to show.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "The window id."
+            },
+            "title": {
+              "type": "string",
+              "doc": "The title."
+            },
+            "app": {
+              "type": "string",
+              "doc": "The application."
+            },
+            "name": {
+              "type": "string",
+              "doc": "The application's name."
+            },
+            "icon": {
+              "type": "string",
+              "doc": "The application's icon."
+            },
+            "active": {
+              "type": "boolean",
+              "doc": "The window is active."
+            },
+            "minimized": {
+              "type": "boolean",
+              "doc": "The window is minimized."
+            },
+            "attention": {
+              "type": "boolean",
+              "doc": "The window wants attention."
+            },
+            "label": {
+              "type": "string",
+              "doc": "The accessible name."
+            }
+          }
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34061,6 +34850,7 @@
       },
       "root_block": "Text",
       "events": [],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34193,6 +34983,7 @@
         "On_Text_Commit",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34332,6 +35123,7 @@
         "On_Submit",
         "On_Text_Commit"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34416,6 +35208,36 @@
         "On_Key_Down",
         "On_Finished"
       ],
+      "values": {
+        "text": {
+          "type": "string",
+          "doc": "The time left as MM:SS or H:MM:SS."
+        },
+        "state": {
+          "type": "string",
+          "doc": "IDLE, RUNNING, PAUSED or FINISHED."
+        },
+        "running": {
+          "type": "boolean",
+          "doc": "It is counting down."
+        },
+        "finished": {
+          "type": "boolean",
+          "doc": "It reached zero."
+        },
+        "progress": {
+          "type": "number",
+          "doc": "The elapsed share of the duration, 0 to 1."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        }
+      },
       "declared_events": [
         {
           "name": "Finished",
@@ -34513,6 +35335,7 @@
         "On_Changed",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34595,6 +35418,58 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "A StatusNotifier watcher is on the bus."
+        },
+        "has_items": {
+          "type": "boolean",
+          "doc": "There is an icon to show."
+        },
+        "items": {
+          "type": "list",
+          "doc": "The tray icons.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "The item id."
+            },
+            "title": {
+              "type": "string",
+              "doc": "The title."
+            },
+            "status": {
+              "type": "string",
+              "doc": "Active, Passive or NeedsAttention."
+            },
+            "icon": {
+              "type": "string",
+              "doc": "The icon."
+            },
+            "tooltip_title": {
+              "type": "string",
+              "doc": "The tooltip's title."
+            },
+            "tooltip_text": {
+              "type": "string",
+              "doc": "The tooltip's text."
+            },
+            "attention": {
+              "type": "boolean",
+              "doc": "The item wants attention."
+            },
+            "label": {
+              "type": "string",
+              "doc": "The accessible name."
+            },
+            "description": {
+              "type": "string",
+              "doc": "The accessible description."
+            }
+          }
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34762,6 +35637,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34827,6 +35703,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34923,6 +35800,40 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon for the level."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The output's name."
+        },
+        "bar": {
+          "type": "number",
+          "doc": "The level for the bar, 0 to 100."
+        },
+        "volume": {
+          "type": "number",
+          "doc": "The volume, 0 to 100."
+        },
+        "volume_text": {
+          "type": "string",
+          "doc": "The volume as text."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "The volume as text, or Muted."
+        },
+        "muted": {
+          "type": "boolean",
+          "doc": "The output is muted."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -34998,6 +35909,7 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -35059,6 +35971,46 @@
         "On_Scroll",
         "On_Key_Down"
       ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "KWin's virtual desktop service is on the bus."
+        },
+        "ready": {
+          "type": "boolean",
+          "doc": "The desktops are known."
+        },
+        "current": {
+          "type": "string",
+          "doc": "The id of the current desktop."
+        },
+        "desktops": {
+          "type": "list",
+          "doc": "The virtual desktops.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "The desktop id."
+            },
+            "number": {
+              "type": "number",
+              "doc": "Its position, from 1."
+            },
+            "name": {
+              "type": "string",
+              "doc": "Its name, may be empty."
+            },
+            "label": {
+              "type": "string",
+              "doc": "The name, or the number when empty."
+            },
+            "current": {
+              "type": "boolean",
+              "doc": "It is the current desktop."
+            }
+          }
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",

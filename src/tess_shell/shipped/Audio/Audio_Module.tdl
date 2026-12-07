@@ -37,6 +37,19 @@ Module {
         # specification names no announcement; Accessibility, rule 6)
         announce { Type: boolean, Default: false }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        ready { Type: boolean, Description: "The sound server answered." }
+        label { Type: string, Description: "The accessible name." }
+        muted { Type: boolean, Description: "The output is muted." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        icon { Type: string, Description: "The icon of the output's kind." }
+        volume { Type: number, Description: "The volume, 0 to 100." }
+        volume_text { Type: string, Description: "The volume as text, with its unit." }
+        mic_muted { Type: boolean, Description: "The microphone is muted." }
+        name { Type: string, Description: "The name of the default output." }
+        outputs { Type: list, Description: "The outputs, for the menu." }
+    }
 
     FlexBox {
         Name: Root

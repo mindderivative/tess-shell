@@ -35,6 +35,27 @@ Module {
         # the specification names no announcement)
         announce { Type: boolean, Default: false }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "The KWin script runs." }
+        ready { Type: boolean, Description: "The window list is known." }
+        has_windows { Type: boolean, Description: "There is a window to show." }
+        windows {
+            Type: list
+            Description: "The windows to show."
+            Fields {
+                id { Type: string, Description: "The window id." }
+                title { Type: string, Description: "The title." }
+                app { Type: string, Description: "The application." }
+                name { Type: string, Description: "The application's name." }
+                icon { Type: string, Description: "The application's icon." }
+                active { Type: boolean, Description: "The window is active." }
+                minimized { Type: boolean, Description: "The window is minimized." }
+                attention { Type: boolean, Description: "The window wants attention." }
+                label { Type: string, Description: "The accessible name." }
+            }
+        }
+    }
 
     FlexBox {
         Name: Root

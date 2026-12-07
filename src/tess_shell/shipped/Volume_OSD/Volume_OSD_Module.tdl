@@ -39,6 +39,17 @@ Module {
         # the output's name above the bar
         show_name { Type: boolean, Default: true }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name." }
+        icon { Type: string, Description: "The icon for the level." }
+        name { Type: string, Description: "The output's name." }
+        bar { Type: number, Description: "The level for the bar, 0 to 100." }
+        volume { Type: number, Description: "The volume, 0 to 100." }
+        volume_text { Type: string, Description: "The volume as text." }
+        readout { Type: string, Description: "The volume as text, or Muted." }
+        muted { Type: boolean, Description: "The output is muted." }
+    }
 
     FlexBox {
         Name: Root

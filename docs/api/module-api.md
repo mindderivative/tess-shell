@@ -169,6 +169,26 @@ The object is frozen. A field that does not apply to the event is `None` (`False
 
 Which events exist, which blocks raise them and which of them are not raised yet (`On_Focus`, `On_Unfocus`, `On_Change`) is in the table in [Surfaces](../guide/surfaces.md#showing-hiding-and-toggling) and in each module's section of [Modules](../guide/modules.md). The built-in actions of a handler (`Show`, `Hide`, `Toggle`, `Close`, `Call`) are in the same place.
 
+### Values a module sends
+
+The slots of a module's layout (`<| percent |>`) read the values the module sends with `ctx.send`. A module file declares them, inside `Module { }`, so a tool can complete and check a slot:
+
+```tdl
+Module {
+    Values {
+        percent { Type: number, Description: "The charge, 0 to 100." }
+        entries {
+            Type: list
+            Description: "The notifications, newest first."
+            Fields { summary { Type: string }, read { Type: boolean } }
+        }
+    }
+    ...
+}
+```
+
+`Type` is `string`, `number`, `boolean`, `list` or `map`; `Description` is a line for the tool. A `list` or `map` may name the keys of its entries in `Fields` (one level). The declaration changes nothing at run time. The schema export lists it as `modules[Name].values` (`{type, doc[, fields]}`), and a top-level `scopes` lists the names every slot may read whatever the module: `params`, `density.*` and `space.*`, `caller.data` in a Popup's content and `event.*` in a handler's arguments. Every shipped module declares what its layout reads, and a test fails when one does not.
+
 ### Events a module raises
 
 A module can tell the layout that something happened. It declares the event in its file, inside `Module { }`:

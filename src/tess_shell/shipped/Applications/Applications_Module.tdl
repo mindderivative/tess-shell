@@ -33,6 +33,25 @@ Module {
         # the hint the empty text field shows
         placeholder { Type: string, Default: "Search applications" }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        query { Type: string, Description: "The text typed in the search field." }
+        has_results { Type: boolean, Description: "There is at least one result." }
+        row_count { Type: number, Description: "How many results are shown." }
+        selected_id { Type: string, Description: "The id of the selected application." }
+        message { Type: string, Description: "What the list says when there is nothing to show." }
+        ready { Type: boolean, Description: "The application index is built." }
+        results {
+            Type: list
+            Description: "The matching applications."
+            Fields {
+                id { Type: string, Description: "The desktop entry id." }
+                name { Type: string, Description: "The name." }
+                comment { Type: string, Description: "The generic name or comment." }
+                icon { Type: string, Description: "The icon, as the Icon block takes it." }
+            }
+        }
+    }
 
     FlexBox {
         Name: Root

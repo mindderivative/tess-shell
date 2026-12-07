@@ -30,6 +30,26 @@ Module {
         # the space between two items
         spacing { Type: number, Default: 6 }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "A StatusNotifier watcher is on the bus." }
+        has_items { Type: boolean, Description: "There is an icon to show." }
+        items {
+            Type: list
+            Description: "The tray icons."
+            Fields {
+                id { Type: string, Description: "The item id." }
+                title { Type: string, Description: "The title." }
+                status { Type: string, Description: "Active, Passive or NeedsAttention." }
+                icon { Type: string, Description: "The icon." }
+                tooltip_title { Type: string, Description: "The tooltip's title." }
+                tooltip_text { Type: string, Description: "The tooltip's text." }
+                attention { Type: boolean, Description: "The item wants attention." }
+                label { Type: string, Description: "The accessible name." }
+                description { Type: string, Description: "The accessible description." }
+            }
+        }
+    }
 
     FlexBox {
         Name: Root

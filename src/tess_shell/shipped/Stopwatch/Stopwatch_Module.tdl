@@ -15,6 +15,14 @@ Module {
         # start when the shell starts
         Auto_Start { Type: boolean, Default: false }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        text { Type: string, Description: "The time as MM:SS or H:MM:SS." }
+        state { Type: string, Description: "IDLE, RUNNING or PAUSED." }
+        running { Type: boolean, Description: "It is counting." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        name { Type: string, Description: "The accessible name." }
+    }
 
     # a box takes the pointer, a Text takes none: the tooltip sits on the box around the button
     FlexBox {

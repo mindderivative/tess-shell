@@ -30,6 +30,16 @@ Module {
         # the second icon while a VPN is up
         show_vpn { Type: boolean, Default: true }
     }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "NetworkManager is on the bus." }
+        ready { Type: boolean, Description: "The state is known." }
+        label { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        icon { Type: string, Description: "The icon for the connection." }
+        vpn { Type: boolean, Description: "A VPN is active." }
+        name { Type: string, Description: "The name of the connection." }
+    }
 
     FlexBox {
         Name: Root
