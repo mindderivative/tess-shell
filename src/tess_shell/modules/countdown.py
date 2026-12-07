@@ -242,6 +242,8 @@ class CountingMixin:
         self.ctx.announce(f"{label} finished", politeness="assertive", use=use)
         if use.params.get("Notify", True):
             self.notify(label)
+        # the user's own handler, if the call has one (``Timer { On_Finished { ... } }``)
+        self.ctx.emit("Finished", use=use, data={"label": str(use.params.get("Label", ""))})
 
     def notify(self, label: str) -> None:
         """A desktop notification through the session's own server (the shell is a client of it); a

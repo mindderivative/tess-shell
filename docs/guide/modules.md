@@ -2855,7 +2855,7 @@ Actions a `Call` may run:
 
 ## Timer
 
-A countdown: the time left, as `MM:SS` (`H:MM:SS` from one hour), from `Duration` seconds. A press starts, pauses and resumes it; at zero it is **finished**: it says `Tea finished` once to a screen reader (assertively, because you have to act), shows `00:00`, and with `Notify` (on by default) sends a desktop notification through your desktop's own notification server (the shell is only a client of it; no server, no notification, nothing else changes). A press on a finished Timer starts it again; `reset` puts back the full duration; `set_duration` (with a `seconds` argument) sets a new one while it is not running. A changed `Duration` in the file applies on the next reset, never to a running Timer. A running Timer is lost when the shell restarts (nothing is saved). Running a command when it finishes is not built yet: the Timer has no event to bind a command to.
+A countdown: the time left, as `MM:SS` (`H:MM:SS` from one hour), from `Duration` seconds. A press starts, pauses and resumes it; at zero it is **finished**: it says `Tea finished` once to a screen reader (assertively, because you have to act), shows `00:00`, and with `Notify` (on by default) sends a desktop notification through your desktop's own notification server (the shell is only a client of it; no server, no notification, nothing else changes). A press on a finished Timer starts it again; `reset` puts back the full duration; `set_duration` (with a `seconds` argument) sets a new one while it is not running. A changed `Duration` in the file applies on the next reset, never to a running Timer. A running Timer is lost when the shell restarts (nothing is saved). When it finishes the Timer also raises the event `Finished`, which you bind on the call as `On_Finished` to run anything your file names: `Timer { Label: "Tea", Duration: 240, On_Finished { Action: Run, Command: ["notify-send", "Tea is ready"] } }` runs a command, `On_Finished { Action: Show, Target: Tea_Panel }` shows a Panel, and `<| event.data.label |>` in a handler's argument reads the Timer's `Label`.
 
 <!-- BEGIN generated: module:Timer -->
 A countdown timer: the time left as text; a press starts, pauses and resumes it; at zero it announces and can send a desktop notification.
@@ -2867,7 +2867,7 @@ A countdown timer: the time left as text; a press starts, pauses and resumes it;
 | `Notify` | boolean | `true` | Sends a desktop notification when the Timer reaches zero. |
 | `Auto_Start` | boolean | `false` | Starts counting down when the shell starts. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Finished`.
 
 Actions a `Call` may run:
 
@@ -2889,7 +2889,8 @@ Name: Main_Shell
 ---
 # A Stopwatch and two Timers. A press starts, pauses and resumes; from FINISHED a Timer starts
 # again. The Timer's `Label` names it in the tooltip and the notification; `Duration` is in
-# seconds. The reset and set_duration actions can be called from a button of your own.
+# seconds. When the tea Timer finishes it runs a command (On_Finished). The reset and set_duration
+# actions can be called from a button of your own.
 Shell {
     Monitor {
         Name: Main
@@ -2910,7 +2911,7 @@ Shell {
                         Padding: [12, 0, 12, 0]
                         Children {
                             Stopwatch { Label: "Work" }
-                            Timer { Label: "Tea", Duration: 240 }
+                            Timer { Label: "Tea", Duration: 240, On_Finished { Action: Run, Command: ["notify-send", "Tesserae", "Tea is ready"] } }
                             Timer { Label: "Break", Duration: 600, Notify: false }
                             Button { Text: "Reset tea", On_Click { Action: Call, Target: "Timer.reset" } }
                             Spacer { }

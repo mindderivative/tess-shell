@@ -65,7 +65,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.63"
+SCHEMA_VERSION = "1.64"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -607,7 +607,17 @@ def _text(value: tess_dl.Value | tess_dl.Block) -> str:
 # the blocks that write their inner blocks directly (``Shell { Monitor { } }``,
 # ``Stylesheet { Rule { } }``); every other block holds them in ``Children { }``
 DIRECT_FORM = frozenset(
-    {"Shell", "Imported_Shell", "Stylesheet", "Shadows", "Edges", "Classes", "Params", "Receives"}
+    {
+        "Shell",
+        "Imported_Shell",
+        "Stylesheet",
+        "Shadows",
+        "Edges",
+        "Classes",
+        "Params",
+        "Receives",
+        "Events",
+    }
     | {"Module", "Style"}
 )
 
@@ -1013,11 +1023,12 @@ def _roots() -> dict[str, Json]:
     roots["Module"] = _spec(
         "Module",
         repeatable=False,
-        allowed_children=["Params", "Receives", "Children", "Style", *blocks.BLOCKS],
+        allowed_children=["Params", "Receives", "Events", "Children", "Style", *blocks.BLOCKS],
         module_calls=True,
     )
     roots["Params"] = _spec("Params", repeatable=False)
     roots["Receives"] = _spec("Receives", repeatable=False)
+    roots["Events"] = _spec("Events", repeatable=False)
     roots["Param"] = _spec(
         "Param",
         heads=[],
@@ -1426,7 +1437,12 @@ def _shipped_modules() -> dict[str, tuple[tess_dl.Document, str | None]]:
 
 def _layout_root(document: tess_dl.Document) -> tess_dl.Block | None:
     for entry in document.root.entries:
-        if not isinstance(entry, tess_dl.Block) or entry.type in ("Params", "Style", "Receives"):
+        if not isinstance(entry, tess_dl.Block) or entry.type in (
+            "Params",
+            "Style",
+            "Receives",
+            "Events",
+        ):
             continue
         if entry.type == "Children":
             return next((e for e in entry.entries if isinstance(e, tess_dl.Block)), None)

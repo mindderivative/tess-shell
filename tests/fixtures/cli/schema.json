@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.63",
+  "schema_version": "1.64",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -6088,6 +6088,7 @@
       "allowed_children": [
         "Params",
         "Receives",
+        "Events",
         "Children",
         "Style",
         "Box",
@@ -6130,6 +6131,22 @@
       "doc": "Which block of the module's layout takes each event written on a call: Receives { On_Changed: Field }. An event it does not name goes to the root block.",
       "heads": [
         "Receives"
+      ],
+      "keys": {},
+      "style": {},
+      "events": [],
+      "required": [],
+      "repeatable": false,
+      "allowed_children": [],
+      "children_form": "direct",
+      "module_calls": false,
+      "example": null,
+      "not_built": []
+    },
+    "Events": {
+      "doc": "The events the module raises itself (ctx.emit): one block per event with a Description; a call binds one as On_ and its name.",
+      "heads": [
+        "Events"
       ],
       "keys": {},
       "style": {},
@@ -34227,9 +34244,15 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Finished"
       ],
-      "declared_events": [],
+      "declared_events": [
+        {
+          "name": "Finished",
+          "doc": "The Timer reached zero (event.data.label is its Label)"
+        }
+      ],
       "common_keys": [
         "Density",
         "Key",

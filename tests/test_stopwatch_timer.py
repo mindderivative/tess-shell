@@ -200,3 +200,24 @@ def test_a_duration_out_of_range_is_reported_at_load(clock: Clock) -> None:
     with module("Timer { Duration: 0 }") as w:
         assert [f.message for f in w.problems if "Duration" in f.message], w.problems
         w.host.stop_all()
+
+
+def test_a_timer_raises_finished_once_for_the_handler_the_user_wrote(clock: Clock) -> None:
+    call = (
+        'Timer { Label: "Tea", Duration: 2, Notify: false, '
+        'On_Finished { Action: Call, Target: "Driver.pressed", label: <| event.data.label |> } }'
+    )
+    with module(call) as w:
+        timer, use = instance_of(w, "Timer")
+        timer.toggle(Event("click", use.key))
+        clock.now += 1
+        timer.on_tick()
+        LOOP.drain()
+        assert w.host.loaded["Driver"].instance.seen == []  # not yet
+        clock.now += 1.5
+        timer.on_tick()
+        timer.on_tick()  # a second tick after the finish: no second event
+        LOOP.drain()
+        seen = w.host.loaded["Driver"].instance.seen
+        assert [(s[0], s[2]["label"]) for s in seen] == [("pressed", "Tea")]
+        w.host.stop_all()

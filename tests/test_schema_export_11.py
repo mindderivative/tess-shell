@@ -559,8 +559,12 @@ def test_the_events_a_call_may_handle_are_what_the_loader_allows() -> None:
     # a call that names such an event loads; one that names a key the root cannot raise is refused
     for name, module in mods.items():
         for event in module["events"]:
-            # a module's ``Receives`` sends some events to a block inside, not the root
-            sent = RECEIVES.get(name, ())
+            # a module's ``Receives`` sends some events to a block inside, not the root; one it
+            # declares itself (``Events { }``) is raised by the module, not by a block
+            sent = (
+                *RECEIVES.get(name, ()),
+                *(f"On_{d['name']}" for d in module["declared_events"]),
+            )
             assert event in blocks.BLOCK_EVENTS.get(module["root_block"], ()) or event in sent, (
                 name,
                 event,
@@ -596,6 +600,6 @@ def test_the_cli_schema_is_regenerated_to_a_file(tmp_path: Path) -> None:
     import json
 
     data = json.loads(target.read_text(encoding="utf-8"))
-    assert data["schema_version"] == "1.63" and "modules" in data
+    assert data["schema_version"] == "1.64" and "modules" in data
     assert list(data)[-2:] == ["shortcuts", "preview"]
     _ = (CONTEXTS, run)  # the probes of the first suite are shared

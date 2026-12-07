@@ -1057,6 +1057,8 @@ SPEC_NOTES: dict[str, str] = {
     "follow.",
     "Module": "The root block of a module file: params and one layout.",
     "Params": "The params a module accepts.",
+    "Events": "The events the module raises itself (ctx.emit): one block per event with a "
+    "Description; a call binds one as On_ and its name.",
     "Receives": "Which block of the module's layout takes each event written on a call: "
     "Receives { On_Changed: Field }. An event it does not name goes to the root block.",
     "Param": "One param: its type and, optionally, its default.",

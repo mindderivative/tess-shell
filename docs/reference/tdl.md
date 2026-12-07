@@ -457,6 +457,13 @@ Which block of the module's layout takes each event written on a call: Receives 
 | Key | Value | Default | Required | What it does |
 |---|---|---|---|---|
 
+### Events
+
+The events the module raises itself (ctx.emit): one block per event with a Description; a call binds one as On_ and its name.
+
+| Key | Value | Default | Required | What it does |
+|---|---|---|---|---|
+
 ### Param
 
 One param: its type and, optionally, its default.

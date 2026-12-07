@@ -4,7 +4,8 @@ Name: Main_Shell
 ---
 # A Stopwatch and two Timers. A press starts, pauses and resumes; from FINISHED a Timer starts
 # again. The Timer's `Label` names it in the tooltip and the notification; `Duration` is in
-# seconds. The reset and set_duration actions can be called from a button of your own.
+# seconds. When the tea Timer finishes it runs a command (On_Finished). The reset and set_duration
+# actions can be called from a button of your own.
 Shell {
     Monitor {
         Name: Main
@@ -25,7 +26,7 @@ Shell {
                         Padding: [12, 0, 12, 0]
                         Children {
                             Stopwatch { Label: "Work" }
-                            Timer { Label: "Tea", Duration: 240 }
+                            Timer { Label: "Tea", Duration: 240, On_Finished { Action: Run, Command: ["notify-send", "Tesserae", "Tea is ready"] } }
                             Timer { Label: "Break", Duration: 600, Notify: false }
                             Button { Text: "Reset tea", On_Click { Action: Call, Target: "Timer.reset" } }
                             Spacer { }

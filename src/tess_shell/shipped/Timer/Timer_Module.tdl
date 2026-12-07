@@ -8,9 +8,14 @@ Name: Timer
 # from FINISHED it starts again), `reset` puts back the full duration, `set_duration` sets it (not
 # while it runs). At zero it is FINISHED: it announces once (assertive) and with `Notify` sends a
 # desktop notification. The module sends `text`, `state` (IDLE, RUNNING, PAUSED, FINISHED),
-# `running`, `finished`, `progress` (0 to 1), `tooltip` and `name`.
+# `running`, `finished`, `progress` (0 to 1), `tooltip` and `name`. At zero it also raises the event
+# `Finished`: bind it on the call as `On_Finished`.
 
 Module {
+    Events {
+        Finished { Description: "The Timer reached zero (event.data.label is its Label)" }
+    }
+
     Params {
         # a name for the tooltip, the screen reader and the notification
         Label { Type: string, Default: "" }
