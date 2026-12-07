@@ -14,7 +14,7 @@ env:
 defaults:
   run:
     # Tests run as the image's unprivileged user: as root they skip or fail (read-only folder checks).
-    shell: runuser -u ubuntu -- env HOME=/home/ubuntu bash -e {0}
+    shell: runuser -u ubuntu -- env HOME=/home/ubuntu bash -eo pipefail {0}
 jobs:
   lint:
     name: Lint & types
