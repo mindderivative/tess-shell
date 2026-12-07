@@ -1,0 +1,58 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Timer
+---
+
+# A countdown timer: the time left as text; a press starts, pauses and resumes it (action `toggle`;
+# from FINISHED it starts again), `reset` puts back the full duration, `set_duration` sets it (not
+# while it runs). At zero it is FINISHED: it announces once (assertive) and with `Notify` sends a
+# desktop notification. The module sends `text`, `state` (IDLE, RUNNING, PAUSED, FINISHED),
+# `running`, `finished`, `progress` (0 to 1), `tooltip` and `name`.
+
+Module {
+    Params {
+        # a name for the tooltip, the screen reader and the notification
+        Label { Type: string, Default: "" }
+        # the countdown in seconds, 1 to 359999 (a change applies on the next reset)
+        Duration { Type: number, Default: 300 }
+        # send a desktop notification when it reaches zero
+        Notify { Type: boolean, Default: true }
+        # start when the shell starts
+        Auto_Start { Type: boolean, Default: false }
+    }
+
+    # a box takes the pointer, a Text takes none: the tooltip sits on the box around the button
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Press
+                Text: <| text |>
+                Label: <| name |>
+                Description: <| tooltip |>
+                On_Click: toggle
+            }
+        }
+    }
+}

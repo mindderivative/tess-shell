@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.60",
+  "schema_version": "1.61",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -33237,6 +33237,85 @@
       ],
       "actions": []
     },
+    "Stopwatch": {
+      "doc": "A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "A name for the tooltip and the screen reader.",
+          "required": false
+        },
+        "Auto_Start": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Starts counting when the shell starts.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "reset",
+          "doc": "Back to 00:00.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "toggle",
+          "doc": "Start, pause or resume.",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
     "Task_Item": {
       "doc": "One button of the Tasks row: an application's icon and a window's title.",
       "params": {
@@ -33860,6 +33939,114 @@
         "Class"
       ],
       "actions": []
+    },
+    "Timer": {
+      "doc": "A countdown timer: the time left as text; a press starts, pauses and resumes it; at zero it announces and can send a desktop notification.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "A name for the tooltip, the screen reader and the notification.",
+          "required": false
+        },
+        "Duration": {
+          "type": "number",
+          "kind": "number",
+          "default": "300",
+          "doc": "The countdown in seconds, 1 to 359999; a change applies on the next reset, never to a running Timer.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Notify": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Sends a desktop notification when the Timer reaches zero.",
+          "required": false
+        },
+        "Auto_Start": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Starts counting down when the shell starts.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "reset",
+          "doc": "Back to the full duration.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "set_duration",
+          "doc": "A new duration in seconds (1 to 359999); ignored while it runs.",
+          "args": [
+            {
+              "name": "seconds",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "toggle",
+          "doc": "Start, pause or resume; from the finished state it starts again.",
+          "args": [],
+          "kwargs": false
+        }
+      ]
     },
     "Toggle": {
       "doc": "A switch that is on or off.",

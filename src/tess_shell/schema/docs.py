@@ -1214,6 +1214,9 @@ MODULE_NOTES: dict[str, str] = {
     "Notes_Editor": "The content of the Notes Popup: an editor over a status line.",
     "Run_Button": "A button that runs a command written in the file (one string, run with no "
     "shell) and shows how it went: running, done or failed; optionally it asks first.",
+    "Stopwatch": "A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.",
+    "Timer": "A countdown timer: the time left as text; a press starts, pauses and resumes it; at "
+    "zero it announces and can send a desktop notification.",
     "Tasks": "The open windows as a row of buttons, from the shell's KWin script; a click "
     "activates, minimises or closes a window.",
     "TextBox": "Several lines of text that can wrap, be cut and be selected.",
@@ -1294,6 +1297,13 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     '("backup-home --quiet") and run with no shell: no variable, no ~, no pipe.',
     ("Run_Button", "Confirm"): "Asks first: the press shows Confirm_Text with Run and Cancel.",
     ("Run_Button", "Confirm_Text"): "The question that Confirm asks.",
+    ("Stopwatch", "Label"): "A name for the tooltip and the screen reader.",
+    ("Stopwatch", "Auto_Start"): "Starts counting when the shell starts.",
+    ("Timer", "Label"): "A name for the tooltip, the screen reader and the notification.",
+    ("Timer", "Duration"): "The countdown in seconds, 1 to 359999; a change applies on the next "
+    "reset, never to a running Timer.",
+    ("Timer", "Notify"): "Sends a desktop notification when the Timer reaches zero.",
+    ("Timer", "Auto_Start"): "Starts counting down when the shell starts.",
     ("Audio", "show_percent"): "Shows the volume as a number next to the icon.",
     ("Audio", "announce"): "Says aloud, politely, mute and unmute and a new volume once it has "
     "settled (off by default).",

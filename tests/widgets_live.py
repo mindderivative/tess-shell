@@ -82,6 +82,8 @@ STANDARD = (
     "Calendar",
     "Clock",
     "Run_Button",
+    "Stopwatch",
+    "Timer",
     "Notes",
     "Notes_Editor",
 )

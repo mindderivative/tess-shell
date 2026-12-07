@@ -41,11 +41,13 @@ Each section below says what the module shows, lists its parameters (generated f
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Run_Button](#run_button) | A button that runs a command written in the file (one string, run with no shell) and shows how it went: |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
+| [Stopwatch](#stopwatch) | A stopwatch: |
 | [Task_Item](#task_item) | One button of the Tasks row: |
 | [Tasks](#tasks) | The open windows as a row of buttons, from the shell's KWin script; |
 | [TextBox](#textbox) | Several lines of text that can wrap, be cut and be selected |
 | [TextEditor](#texteditor) | A multi-line text field |
 | [TextInput](#textinput) | A single-line text field |
+| [Timer](#timer) | A countdown timer: |
 | [Toggle](#toggle) | A switch that is on or off |
 | [Tray](#tray) | The system tray: |
 | [Tray_Item](#tray_item) | One icon of the Tray, with a tooltip |
@@ -2739,6 +2741,101 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/run-button -->
+
+## Stopwatch
+
+A stopwatch: the time that has run, as `MM:SS` (and `H:MM:SS` from one hour). A press, or Enter or Space on it, starts it, pauses it and starts it again; the `reset` action puts it back to 00:00. It counts from the moment it started, not by adding ticks, so a late tick or a suspend (which counts) does not make it drift, and its one-second tick runs only while it is running. Each use is independent. The tooltip says the state in words (`Work: Running, 02:10`).
+
+<!-- BEGIN generated: module:Stopwatch -->
+A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `""` | A name for the tooltip and the screen reader. |
+| `Auto_Start` | boolean | `false` | Starts counting when the shell starts. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Stopwatch.reset()` | Back to 00:00. |
+| `Stopwatch.toggle()` | Start, pause or resume. |
+
+<!-- END generated: module:Stopwatch -->
+
+## Timer
+
+A countdown: the time left, as `MM:SS` (`H:MM:SS` from one hour), from `Duration` seconds. A press starts, pauses and resumes it; at zero it is **finished**: it says `Tea finished` once to a screen reader (assertively, because you have to act), shows `00:00`, and with `Notify` (on by default) sends a desktop notification through your desktop's own notification server (the shell is only a client of it; no server, no notification, nothing else changes). A press on a finished Timer starts it again; `reset` puts back the full duration; `set_duration` (with a `seconds` argument) sets a new one while it is not running. A changed `Duration` in the file applies on the next reset, never to a running Timer. A running Timer is lost when the shell restarts (nothing is saved). Running a command when it finishes is not built yet: the Timer has no event to bind a command to.
+
+<!-- BEGIN generated: module:Timer -->
+A countdown timer: the time left as text; a press starts, pauses and resumes it; at zero it announces and can send a desktop notification.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `""` | A name for the tooltip, the screen reader and the notification. |
+| `Duration` | number | `300` | The countdown in seconds, 1 to 359999; a change applies on the next reset, never to a running Timer. |
+| `Notify` | boolean | `true` | Sends a desktop notification when the Timer reaches zero. |
+| `Auto_Start` | boolean | `false` | Starts counting down when the shell starts. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Timer.reset()` | Back to the full duration. |
+| `Timer.set_duration(seconds)` | A new duration in seconds (1 to 359999); ignored while it runs. |
+| `Timer.toggle()` | Start, pause or resume; from the finished state it starts again. |
+
+<!-- END generated: module:Timer -->
+
+<!-- BEGIN generated: example-set:05-modules/stopwatch-timer -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Stopwatch and two Timers. A press starts, pauses and resumes; from FINISHED a Timer starts
+# again. The Timer's `Label` names it in the tooltip and the notification; `Duration` is in
+# seconds. The reset and set_duration actions can be called from a button of your own.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Stopwatch { Label: "Work" }
+                            Timer { Label: "Tea", Duration: 240 }
+                            Timer { Label: "Break", Duration: 600, Notify: false }
+                            Button { Text: "Reset tea", On_Click { Action: Call, Target: "Timer.reset" } }
+                            Spacer { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/stopwatch-timer -->
 
 ## Tasks
 

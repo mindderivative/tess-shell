@@ -80,6 +80,8 @@ RULES: dict[str, set[str] | None] = {
     "monitor_sources": {"tess_shell.binder.model", "tess_shell.schema.findings"},
     "modules.sampling": set(),
     "modules.calendar_grid": set(),
+    # the Stopwatch and the Timer: the clock and the counting (standard library only)
+    "modules.countdown": set(),
     # the Monitor's reader and base: standard library only (urllib, json)
     "modules.jsonsource": set(),
     "modules.monitor": {"tess_shell.modules"},
@@ -92,6 +94,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.sampling",
         "tess_shell.modules.monitor",
         "tess_shell.modules.calendar_grid",
+        "tess_shell.modules.countdown",
     },
     "watch": {"inotify_simple", "loguru"},
     # note_module_error makes a Finding (the record: standard library only)
