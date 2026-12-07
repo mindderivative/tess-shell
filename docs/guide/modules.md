@@ -38,6 +38,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [Notes](#notes) | A quick note: |
 | [Notes_Editor](#notes_editor) | The content of the Notes Popup: |
+| [Notification_Mirror](#notification_mirror) | A button with the unread count that opens a list of the desktop's notifications, read only (no Do Not Disturb: |
+| [Notification_Mirror_List](#notification_mirror_list) | The content of the Notification_Mirror Popup: |
 | [Power_Menu](#power_menu) | A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine |
 | [Power_Menu_List](#power_menu_list) | The content of the Power_Menu Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
@@ -2650,6 +2652,94 @@ This module has no params of its own.
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
 <!-- END generated: module:Notes_Editor -->
+
+## Notification_Mirror
+
+A button with the number of unread notifications that opens a list of what the desktop notified: for each entry the application, the summary, the body as plain text, the time, a mark for a critical one, and a button that removes it from the list. Opening the list counts everything as read; **Clear all** empties it.
+
+It only **reads**. The shell does not own `org.freedesktop.Notifications` (Plasma's `plasmashell` does) and does not replace it, so the mirror shows what was sent and Plasma decided about; it cannot stop a popup, so there is **no Do Not Disturb** here (Plasma's own state, `Inhibited`, shows in the tooltip), and it gives no actions or inline replies. A notification sent before the shell started is not in the list, and the list lives in memory only: nothing is written to disk. Removing an entry also asks the server to close it (`CloseNotification`, a call any program may make) so its popup goes; Clear all calls nothing.
+
+The source is a read-only D-Bus monitor of the session bus (`org.freedesktop.DBus.Monitoring`), on a connection of its own that cannot send, with match rules that name only the notification traffic: the calls to `Notify`, the notification server's replies (they carry each notification's number) and its `NotificationClosed` signals. If the daemon refuses, or no server owns the name, the monitor does not start, says so in the tooltip and in the log, and never opens one without those rules. When the server restarts, the monitor is made again. The body is shown as plain text: tags are dropped, an image is never drawn, and the text is cut at 2000 characters. `Show_Body: false` keeps and shows only the application and the summary. A new notification is said aloud only while Plasma shows no popups (its `Inhibited` is true), a critical one assertively.
+
+<!-- BEGIN generated: module:Notification_Mirror -->
+A button with the unread count that opens a list of the desktop's notifications, read only (no Do Not Disturb: the shell does not own the notification service).
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Max_Entries` | number | `50` | The most entries kept, 1 to 500; older ones drop. |
+| `Show_Body` | boolean | `true` | False keeps only the app and the summary: the body is not stored or shown. |
+| `Ignore_Apps` | string | `""` | App names as the sender writes them, comma separated, matched exactly; their notifications are not listed or counted. |
+| `Icon` | icon | `"mdi:bell-outline"` | The icon of the button. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Notification_Mirror.clear()` | Empty the shell's list; nothing is called. |
+| `Notification_Mirror.dismiss(key)` | Remove one entry from the shell's list (and close it on the server when it is known). |
+| `Notification_Mirror.mark_read()` | Count everything as read. |
+| `Notification_Mirror.open()` | Open the list (or close it when it is open): everything in it counts as read. |
+
+<!-- END generated: module:Notification_Mirror -->
+
+## Notification_Mirror_List
+
+The content of the menu's Popup `Notification_Mirror_Popup`, which the shell provides: the entries and their buttons. It is a layout only; the `Notification_Mirror` that opened it keeps the state and does the work. You do not write it.
+
+<!-- BEGIN generated: module:Notification_Mirror_List -->
+The content of the Notification_Mirror Popup: the entries and their dismiss buttons.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Notification_Mirror_List -->
+
+<!-- BEGIN generated: example-set:05-modules/notification-mirror -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A bell with the number of unread notifications. A press opens the list (everything in it counts
+# as read), each entry has a button that removes it from the shell's list, and "Clear all" empties
+# it. The second one keeps no message text and leaves out two noisy applications.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Notification_Mirror { Max_Entries: 100 }
+                            Notification_Mirror { Show_Body: false, Ignore_Apps: "Spotify, KDE Connect" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/notification-mirror -->
 
 ## Power_Menu
 

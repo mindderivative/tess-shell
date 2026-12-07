@@ -85,6 +85,8 @@ STANDARD = (
     "Stopwatch",
     "Timer",
     "Power_Menu",
+    "Notification_Mirror",
+    "Notification_Mirror_List",
     "Power_Menu_List",
     "Notes",
     "Notes_Editor",

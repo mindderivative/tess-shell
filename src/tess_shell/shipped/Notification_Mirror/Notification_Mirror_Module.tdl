@@ -1,0 +1,59 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Notification_Mirror
+---
+
+# A button with the number of unread notifications that opens a list of what the desktop notified
+# (app, summary, body, urgency, time). It only READS: it owns no bus name and cannot stop a popup,
+# so there is no Do Not Disturb here (Plasma has it; its state shows in the tooltip). The source is
+# a read-only D-Bus monitor of the session bus, limited to the notification calls; a notification
+# sent before the shell started is not in the list, and the list is in memory only.
+# The Popup is the shell's own, Notification_Mirror_Popup. Values sent: `count_text` (the number,
+# empty at zero), `entries`, `tooltip`, `active` (the monitor runs) and `inhibited` (Plasma's DND).
+Module {
+    Params {
+        # the most entries kept (1 to 500); older ones drop
+        Max_Entries { Type: number, Default: 50 }
+        # false keeps only the app and the summary: the body is not stored or shown
+        Show_Body { Type: boolean, Default: true }
+        # app names (as the sender writes them), comma separated, whose notifications are not listed
+        Ignore_Apps { Type: string, Default: "" }
+        # the icon of the button
+        Icon { Type: icon, Default: "mdi:bell-outline" }
+    }
+
+    # a box takes the pointer, a Text takes none: the tooltip sits on the box around the button
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Open
+                Icon: <| params.Icon |>
+                Text: <| count_text |>
+                Label: <| tooltip |>
+                On_Click: open
+            }
+        }
+    }
+}

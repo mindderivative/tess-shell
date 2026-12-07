@@ -1,0 +1,71 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Notification_Mirror_List
+---
+
+# The content of the Popup Notification_Mirror_Popup (Notification Mirror): the list of entries,
+# newest first, each with its app, summary, body and time, a mark for a critical one and a button
+# that removes it from the shell's list. It reads `caller.data` (entries, has_entries); the
+# Notification_Mirror module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Notifications"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Children {
+            FlexBox {
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_3 |>
+                Children {
+                    Text { Name: Title, Text: "Notifications", Wrap: NONE, Flex_Grow: 1 }
+                    Button { Name: Clear, Text: "Clear all", On_Click { Action: Call, Target: "Notification_Mirror.clear" } }
+                }
+            }
+            If <| not caller.data.has_entries |> {
+                Text { Name: Empty, Text: "No notifications", Wrap: NONE }
+            }
+            ScrollBox {
+                Name: Rows
+                Children {
+                    FlexBox {
+                        Flex: VERTICAL
+                        Spacing: <| space.step_2 |>
+                        Children {
+                            For e In <| caller.data.entries |> Key <| e.key |> {
+                                FlexBox {
+                                    Flex: HORIZONTAL
+                                    Align_Items: CENTER
+                                    Spacing: <| space.step_2 |>
+                                    Opacity: <| 0.6 if e.closed != "" else 1 |>
+                                    Label: <| e.name |>
+                                    Children {
+                                        If <| e.critical |> {
+                                            SVG { Icon: "mdi:alert-circle", Width: 20, Height: 20, Foreground: $color.error, A11y_Hidden: true }
+                                        }
+                                        FlexBox {
+                                            Flex: VERTICAL
+                                            Flex_Grow: 1
+                                            Children {
+                                                Text { Name: Meta, Text: <| e.app + "  " + e.time |>, Wrap: NONE, A11y_Hidden: true }
+                                                Text { Name: Summary, Text: <| e.summary |>, Wrap: NONE, A11y_Hidden: true }
+                                                If <| e.has_body |> {
+                                                    Text { Name: Body, Text: <| e.body |>, Wrap: WORD, A11y_Hidden: true }
+                                                }
+                                            }
+                                        }
+                                        Button { Icon: "mdi:close", Label: "Dismiss", On_Click { Action: Call, Target: "Notification_Mirror.dismiss", key: <| e.key |> } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

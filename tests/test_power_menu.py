@@ -67,6 +67,10 @@ class StubProxy:
     ) -> None:
         self.name, self.answers, self.calls = name, answers, calls
 
+    def on_property_changed(self, callback: Any, **_: Any) -> None:
+        self.callbacks = getattr(self, "callbacks", [])
+        self.callbacks.append(callback)
+
     async def call(self, method: str, args: Any = (), signature: str = "", **_: Any) -> Any:
         self.calls.append((self.name, method, list(args)))
         result = self.answers.get(method, None)

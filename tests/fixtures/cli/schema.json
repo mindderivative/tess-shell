@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.64",
+  "schema_version": "1.65",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -33017,6 +33017,175 @@
       ],
       "actions": []
     },
+    "Notification_Mirror": {
+      "doc": "A button with the unread count that opens a list of the desktop's notifications, read only (no Do Not Disturb: the shell does not own the notification service).",
+      "params": {
+        "Max_Entries": {
+          "type": "number",
+          "kind": "number",
+          "default": "50",
+          "doc": "The most entries kept, 1 to 500; older ones drop.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Show_Body": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "False keeps only the app and the summary: the body is not stored or shown.",
+          "required": false
+        },
+        "Ignore_Apps": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "App names as the sender writes them, comma separated, matched exactly; their notifications are not listed or counted.",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:bell-outline\"",
+          "doc": "The icon of the button.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "clear",
+          "doc": "Empty the shell's list; nothing is called.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "dismiss",
+          "doc": "Remove one entry from the shell's list (and close it on the server when it is known).",
+          "args": [
+            {
+              "name": "key",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "mark_read",
+          "doc": "Count everything as read.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the list (or close it when it is open): everything in it counts as read.",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Notification_Mirror_List": {
+      "doc": "The content of the Notification_Mirror Popup: the entries and their dismiss buttons.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Power_Menu": {
       "doc": "A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine.",
       "params": {
@@ -35026,6 +35195,18 @@
           "unit": "px"
         },
         "doc": "The menu the Power_Menu button opens: the actions, or the question of one."
+      },
+      "Notification_Mirror_Popup": {
+        "shown_by": "Notification_Mirror",
+        "content": "Notification_Mirror_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The list of notifications the Notification_Mirror button opens."
       },
       "Audio_Outputs": {
         "shown_by": "Audio",

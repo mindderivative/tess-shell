@@ -1214,6 +1214,11 @@ MODULE_NOTES: dict[str, str] = {
     "Notes": "A quick note: a Bar button that opens a Popup with one editor, saved by itself to a "
     "plain-text file.",
     "Notes_Editor": "The content of the Notes Popup: an editor over a status line.",
+    "Notification_Mirror": "A button with the unread count that opens a list of the desktop's "
+    "notifications, read only (no Do Not Disturb: the shell does not own the notification "
+    "service).",
+    "Notification_Mirror_List": "The content of the Notification_Mirror Popup: the entries and "
+    "their dismiss buttons.",
     "Power_Menu": "A button that opens a menu of session and power actions (lock, log out, "
     "suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones "
     "that end the session or the machine.",
@@ -1298,6 +1303,12 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Notes", "Autosave_Ms"): "Milliseconds of quiet after the last change before the file is "
     "written.",
     ("Notes", "Max_Length"): "The most characters the editor takes; 0 is no limit.",
+    ("Notification_Mirror", "Max_Entries"): "The most entries kept, 1 to 500; older ones drop.",
+    ("Notification_Mirror", "Show_Body"): "False keeps only the app and the summary: the body is "
+    "not stored or shown.",
+    ("Notification_Mirror", "Ignore_Apps"): "App names as the sender writes them, comma "
+    "separated, matched exactly; their notifications are not listed or counted.",
+    ("Notification_Mirror", "Icon"): "The icon of the button.",
     ("Power_Menu", "Actions"): "The actions and their order, comma separated: Lock, Log_Out, "
     "Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is "
     "left out.",
