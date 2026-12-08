@@ -40,16 +40,19 @@ def _watch(
     """The hard end of a request: ``http.client`` limits each socket operation, not the whole
     request, so a server that sends a byte every few seconds would hold it for ever. Once the
     deadline has passed the socket is shut down, which wakes a blocked read in the worker."""
-    while not done.wait(WATCH_STEP):
-        if clock() > deadline:
-            # the connection lets go of its socket once the response is there (``will_close``): the
-            # list holds it from the moment the request has been sent
-            sock = held[0] if held else getattr(conn, "sock", None)
-            if sock is not None:
-                try:
-                    sock.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
+    if done.wait(max(deadline - clock(), 0.0)):  # asleep until the deadline, not a poll
+        return
+    while True:
+        # the connection lets go of its socket once the response is there (``will_close``): the
+        # list holds it from the moment the request has been sent
+        sock = held[0] if held else getattr(conn, "sock", None)
+        if sock is not None:
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        if done.wait(WATCH_STEP):  # the socket may not exist yet (a slow connect): look again
+            return
 
 
 class FetchError(Exception):

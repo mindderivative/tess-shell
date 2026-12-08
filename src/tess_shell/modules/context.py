@@ -604,6 +604,9 @@ class ModuleContext:
         """Call ``fn`` at the start of each ``"second"`` or ``"minute"``, on the loop thread."""
         guarded = self._guard(fn)
         sub = self._ticks.subscribe(unit, guarded)
+        # a module that arms and cancels a tick for each start and pause (a Stopwatch) would leave
+        # one dead subscription for every cycle: the ones that were canceled are let go first
+        self._subscriptions[:] = [s for s in self._subscriptions if getattr(s, "active", True)]
         self._subscriptions.append(sub)
         return sub
 

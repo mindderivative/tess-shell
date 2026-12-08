@@ -136,6 +136,9 @@ class LiveTree:
     activate: Callable[[Use], None] | None = None
     _calls: dict[str, Expanded] = field(default_factory=dict)
     _levels: dict[str, Look] = field(default_factory=dict)  # the look at each density asked for
+    # the ``density`` and ``space`` mappings of each level, built once (the look does not change
+    # for the life of a tree; a Popup asked for them again for every node)
+    _groups: dict[str | None, dict[str, dict[str, Any]]] = field(default_factory=dict)
     _known: dict[str, Use] = field(default_factory=dict)
     _factory: CallFactory | None = None
     _dyn_tips: dict[str, ExpandedTooltip] = field(default_factory=dict)
@@ -204,20 +207,29 @@ class LiveTree:
         names: dict[str, Any] = {}
         if self.caller is not None:
             names["caller"] = self.caller
+        groups = self._groups.get(level)
+        if groups is None:
+            groups = self._groups[level] = self._token_groups(level)
+        names.update(groups)
+        return names
+
+    def _token_groups(self, level: str | None) -> dict[str, dict[str, Any]]:
         look = self.look
-        if look is not None and level is not None:
+        if look is None:
+            return {}
+        if level is not None:
             # a module call at a density of its own (written on it, or on a block above it)
             if level not in self._levels:
                 self._levels[level] = look.at_density(level)
             look = self._levels[level]
-        if look is not None:
-            for group in ("density", "space"):
-                names[group] = {
-                    path.partition(".")[2]: token.value.value
-                    for path, token in look.tokens.items()
-                    if path.startswith(f"{group}.") and hasattr(token.value, "value")
-                }
-        return names
+        return {
+            group: {
+                path.partition(".")[2]: token.value.value
+                for path, token in look.tokens.items()
+                if path.startswith(f"{group}.") and hasattr(token.value, "value")
+            }
+            for group in ("density", "space")
+        }
 
     def _scope(self, use: str) -> Any:
         known = self.dyn_uses.get(use) or self.uses[use]

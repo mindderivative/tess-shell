@@ -1339,7 +1339,11 @@ class SurfaceManager:
         the Panel is placed again from where the block is now."""
         for node_id in planned.expanded.targets.values():
             node = view.nodes.get(node_id)
-            if node is not None:
+            key = (node_id, planned.group)
+            # this runs on every rebuild and the diff keeps the node: one listener, not one more
+            # each time (each would place the Panel again on every layout)
+            if node is not None and view.layout_watched.get(key) is not node:
+                view.layout_watched[key] = node
                 node.on("layout", lambda _e, g=planned.group: self._relayout_attached(g))
 
     def _relayout_attached(self, group: str) -> None:

@@ -610,6 +610,9 @@ class View:
     nodes: dict[str, TreNode]
     kinds: dict[str, str] = field(default_factory=dict)  # node id -> block word
     applied: dict[str, dict[str, Any]] = field(default_factory=dict)  # node id -> tre props set
+    # (node id, group) -> the node the ``layout`` listener of an attached Panel is on: a node takes
+    # it once (a rebuild that makes a new node under the same id takes it again)
+    layout_watched: dict[tuple[str, str], TreNode] = field(default_factory=dict)
     entries: list[Entry] = field(default_factory=list)
     wires: dict[str, Wire] = field(default_factory=dict)  # node id -> its wire
     motions: dict[str, Motion] = field(default_factory=dict)  # node id -> its transition

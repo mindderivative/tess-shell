@@ -87,9 +87,26 @@ SHIPPED_POPUP_MODULES = frozenset(POPUPS)  # the modules that bring shipped Popu
 HEADER = "---\nTDL: 0.2\nShell: 0.1\nName: Default_Popups\n---\n"
 
 
-def default_popups(
+Found = tuple[dict[str, tuple[PopupDef, ...]], list[str]]
+_last: tuple[Mapping[str, ModuleDef], Found] | None = None
+
+
+def default_popups(modules: Mapping[str, ModuleDef]) -> Found:
+    """:func:`read_default_popups`, remembered for the module definitions it was last asked for: the
+    shell plans its Popups on every start, reload and output change, and the text of the shipped
+    Popups does not change in between (a new scan makes a new mapping of definitions). The result
+    is read, never changed."""
+    global _last
+    if _last is not None and _last[0] is modules:
+        return _last[1]
+    found = read_default_popups(modules)
+    _last = (modules, found)
+    return found
+
+
+def read_default_popups(
     modules: Mapping[str, ModuleDef],
-) -> tuple[dict[str, tuple[PopupDef, ...]], list[str]]:
+) -> Found:
     """The shipped Popups by the module that needs them (``Tray``, ``Audio``), typed against the
     module definitions the shell has, and the problems of any that did not read (skipped: it is
     the shell's own text, so that is a bug of the shell, never of the user's file)."""

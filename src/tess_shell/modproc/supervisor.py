@@ -663,7 +663,8 @@ class ProcessHandle:
         for _ in range(3):
             seq1 = struct.unpack_from("<Q", self.shm, SEQ_AT)[0]
             started = struct.unpack_from("<q", self.shm, 0)[0]
-            entry = bytes(self.shm[ENTRY_AT : ENTRY_AT + ENTRY_MAX])
+            # nothing runs: no copy of the entry (the watchdog looks once a second)
+            entry = bytes(self.shm[ENTRY_AT : ENTRY_AT + ENTRY_MAX]) if started else b""
             seq2 = struct.unpack_from("<Q", self.shm, SEQ_AT)[0]
             if seq1 == seq2 and seq1 % 2 == 0:
                 if started == 0:
