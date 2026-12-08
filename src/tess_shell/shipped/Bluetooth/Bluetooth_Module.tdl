@@ -1,0 +1,72 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Bluetooth
+---
+
+# A button for Bluetooth on Linux (BlueZ, on the system bus): its glyph tells whether the adapter is
+# off, blocked, on or has devices connected (with the battery level of one), and the popup switches
+# the adapter and connects or disconnects the devices you already paired. It does not pair, scan,
+# remove or rename a device and registers no pairing agent: do that in the system settings (the
+# popup has a button for them). With no BlueZ or no adapter the button is not there and takes no
+# room; it appears by itself when an adapter does. The module never calls BlueZ until BlueZ is on
+# the bus, so it does not start the service. Names and addresses stay in memory and out of the log.
+# Actions: `open`, `close`, `set_power`, `connect`, `disconnect`, `open_settings`. The Popup is the
+# shell's own, Bluetooth_Popup.
+Module {
+    Params {
+        # show the battery level of connected devices (false does not read the battery at all)
+        Show_Battery { Type: boolean, Default: true }
+        # list paired devices that have no name
+        Show_Unnamed { Type: boolean, Default: false }
+        # the glyph of the On state; the other states keep their own
+        Icon { Type: icon, Default: "mdi:bluetooth" }
+        # the desktop entry the settings button starts; empty is no button
+        Settings_App { Type: string, Default: "kcm_bluetooth" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        present { Type: boolean, Description: "BlueZ is on the bus and has an adapter." }
+        powered { Type: boolean, Description: "The adapter is on." }
+        blocked { Type: boolean, Description: "The adapter is blocked (rfkill)." }
+        glyph { Type: string, Description: "The icon for the state." }
+        name { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        connected_count { Type: number, Description: "How many listed devices are connected." }
+    }
+
+    # a box takes the pointer, a Text takes none: the tooltip sits on the box around the button
+    FlexBox {
+        Name: Root
+        Visible: <| present |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Open
+                Icon: <| glyph |>
+                Label: <| name |>
+                Description: <| tooltip |>
+                On_Click: open
+            }
+        }
+    }
+}

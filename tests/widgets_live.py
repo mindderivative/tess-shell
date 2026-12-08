@@ -86,6 +86,8 @@ STANDARD = (
     "Timer",
     "Power_Menu",
     "Screenshot",
+    "Bluetooth",
+    "Bluetooth_List",
     "Weather",
     "Weather_List",
     "Notification_Mirror",

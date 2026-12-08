@@ -1228,6 +1228,11 @@ MODULE_NOTES: dict[str, str] = {
     "Power_Menu_List": "The content of the Power_Menu Popup: the actions, or the question of one.",
     "Screenshot": "A button that takes a screenshot through the desktop's screenshot portal, with "
     "an optional countdown, and saves it to a folder; a press while it counts or waits cancels.",
+    "Bluetooth": "A button for Bluetooth (BlueZ): its glyph shows off, blocked, on or connected "
+    "(with a battery level); the popup switches the adapter and connects or disconnects paired "
+    "devices. Absent, with no room, when there is no adapter.",
+    "Bluetooth_List": "The content of the Bluetooth Popup: the switch, the paired devices and the "
+    "settings button.",
     "Weather": "The weather of one place from Open-Meteo: a condition glyph and the temperature, "
     "and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a "
     "fixed host, on a worker thread.",
@@ -1336,6 +1341,12 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Screenshot", "Folder"): "The folder for the files; empty is Screenshots in the Pictures "
     "folder.",
     ("Screenshot", "Icon"): "The icon of the button.",
+    ("Bluetooth", "Show_Battery"): "Show the battery level of connected devices; false does not "
+    "read the battery at all.",
+    ("Bluetooth", "Show_Unnamed"): "List paired devices that have no name.",
+    ("Bluetooth", "Icon"): "The glyph of the On state; the other states keep their own.",
+    ("Bluetooth", "Settings_App"): "The desktop entry the settings button starts; empty is no "
+    "button.",
     ("Weather", "Latitude"): "Degrees, -90 to 90; the place is never looked up.",
     ("Weather", "Longitude"): "Degrees, -180 to 180.",
     ("Weather", "Place"): "The name shown; it is never sent.",

@@ -1,0 +1,94 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Bluetooth_List
+---
+
+# The content of the Popup Bluetooth_Popup (Bluetooth): the power switch with a line of reason or
+# error under it, the paired devices (each with Connect, Disconnect or Cancel and the state), and
+# the settings button. It reads `caller.data`; the Bluetooth module keeps the state (`Call`
+# actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Bluetooth"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 320
+        Children {
+            FlexBox {
+                Name: Power
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_3 |>
+                Children {
+                    Text { Name: Title, Text: "Bluetooth", Wrap: NONE, Flex_Grow: 1, A11y_Hidden: true }
+                    Toggle {
+                        Label: "Bluetooth"
+                        Checked: <| caller.data.powered |>
+                        Enabled: <| caller.data.switch_enabled |>
+                        On_Changed { Action: Call, Target: "Bluetooth.set_power", on: <| event.value |> }
+                    }
+                }
+            }
+            If <| caller.data.has_reason |> {
+                Text { Name: Reason, Text: <| caller.data.reason |>, Wrap: WORD }
+            }
+            If <| not caller.data.has_devices |> {
+                Text { Name: Empty, Text: <| caller.data.empty |>, Wrap: NONE }
+            }
+            ScrollBox {
+                Name: Devices
+                Flex_Grow: 1
+                Children {
+                    FlexBox {
+                        Name: Device_List
+                        Role: LIST
+                        Label: "Bluetooth devices"
+                        Flex: VERTICAL
+                        Spacing: <| space.step_2 |>
+                        Children {
+                            For d In <| caller.data.devices |> Key <| d.id |> {
+                                FlexBox {
+                                    Role: LISTITEM
+                                    Label: <| d.label |>
+                                    Flex: HORIZONTAL
+                                    Align_Items: CENTER
+                                    Spacing: <| space.step_2 |>
+                                    Children {
+                                        SVG { Icon: <| d.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
+                                        FlexBox {
+                                            Flex: VERTICAL
+                                            Flex_Grow: 1
+                                            Children {
+                                                Text { Text: <| d.name |>, Wrap: NONE, A11y_Hidden: true }
+                                                Text { Text: <| d.state |>, Wrap: NONE, A11y_Hidden: true }
+                                            }
+                                        }
+                                        If <| d.has_error |> {
+                                            SVG { Icon: "mdi:alert-circle", Width: 16, Height: 16, Foreground: $color.error, A11y_Hidden: true }
+                                        }
+                                        If <| d.action == "Connect" |> {
+                                            Button { Text: "Connect", Label: <| "Connect " + d.name |>, On_Click { Action: Call, Target: "Bluetooth.connect", id: <| d.id |> } }
+                                        }
+                                        If <| d.action != "Connect" |> {
+                                            Button { Text: <| d.action |>, Label: <| d.action + " " + d.name |>, On_Click { Action: Call, Target: "Bluetooth.disconnect", id: <| d.id |> } }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.has_footer |> {
+                Text { Name: Footer, Text: <| caller.data.footer |>, Wrap: WORD }
+            }
+            If <| caller.data.has_settings |> {
+                Button { Name: Settings, Text: "Bluetooth settings", On_Click { Action: Call, Target: "Bluetooth.open_settings" } }
+            }
+        }
+    }
+}

@@ -1,0 +1,35 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Bluetooth button. It is not on the Bar (and takes no room) on a machine with no adapter, and
+# shows by itself when one appears. Press it to switch the adapter and to connect or disconnect the
+# devices you paired in the system settings.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Bluetooth { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

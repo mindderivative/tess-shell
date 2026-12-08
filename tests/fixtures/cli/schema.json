@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.68",
+  "schema_version": "1.69",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -31239,6 +31239,224 @@
       ],
       "actions": []
     },
+    "Bluetooth": {
+      "doc": "A button for Bluetooth (BlueZ): its glyph shows off, blocked, on or connected (with a battery level); the popup switches the adapter and connects or disconnects paired devices. Absent, with no room, when there is no adapter.",
+      "params": {
+        "Show_Battery": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Show the battery level of connected devices; false does not read the battery at all.",
+          "required": false
+        },
+        "Show_Unnamed": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "List paired devices that have no name.",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:bluetooth\"",
+          "doc": "The glyph of the On state; the other states keep their own.",
+          "required": false
+        },
+        "Settings_App": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"kcm_bluetooth\"",
+          "doc": "The desktop entry the settings button starts; empty is no button.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "present": {
+          "type": "boolean",
+          "doc": "BlueZ is on the bus and has an adapter."
+        },
+        "powered": {
+          "type": "boolean",
+          "doc": "The adapter is on."
+        },
+        "blocked": {
+          "type": "boolean",
+          "doc": "The adapter is blocked (rfkill)."
+        },
+        "glyph": {
+          "type": "string",
+          "doc": "The icon for the state."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "connected_count": {
+          "type": "number",
+          "doc": "How many listed devices are connected."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the popup.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "connect",
+          "doc": "Connect a paired device the popup lists.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "disconnect",
+          "doc": "Disconnect a device, or cancel a connect that is running.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the popup (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open_settings",
+          "doc": "Start the system's Bluetooth settings.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "set_power",
+          "doc": "Switch the adapter on or off.",
+          "args": [
+            {
+              "name": "on",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        }
+      ]
+    },
+    "Bluetooth_List": {
+      "doc": "The content of the Bluetooth Popup: the switch, the paired devices and the settings button.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Brightness_OSD": {
       "doc": "The screen brightness on-screen display: an icon, a bar and the percent for a moment when KDE's power management reports a new brightness; it goes in a click-through Panel.",
       "params": {
@@ -36569,6 +36787,18 @@
           "unit": "%"
         },
         "doc": "The list of notifications the Notification_Mirror button opens."
+      },
+      "Bluetooth_Popup": {
+        "shown_by": "Bluetooth",
+        "content": "Bluetooth_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The adapter switch and the paired devices the Bluetooth button opens."
       },
       "Weather_Popup": {
         "shown_by": "Weather",

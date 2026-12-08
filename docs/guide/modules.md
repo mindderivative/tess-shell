@@ -16,6 +16,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Audio_Outputs](#audio_outputs) | The content of the Audio module's outputs Popup: |
 | [Badge](#badge) | A pill with a count, or a dot, in the error color |
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
+| [Bluetooth](#bluetooth) | A button for Bluetooth (BlueZ): |
+| [Bluetooth_List](#bluetooth_list) | The content of the Bluetooth Popup: |
 | [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
 | [Button](#button) | A pressable control with an optional icon and text |
 | [CPU](#cpu) | The processor load as a meter: |
@@ -2829,6 +2831,93 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/power-menu -->
+
+## Bluetooth
+
+A button for Bluetooth on Linux (BlueZ, on the system bus). Its glyph tells the state with a shape of its own: off (also when the adapter is blocked by rfkill), on, connected, and connected with the battery level of the first connected device that reports one (`battery-NN-bluetooth`, an alert glyph under 10 percent). Press it for a popup with the adapter switch and the devices you already **paired**: each has Connect, Disconnect, or Cancel while it connects, and a line of state (`Connected, 80 %`, `Connecting`, `Not connected`, or `Could not connect`). Devices are listed by name; one with no name is left out unless `Show_Unnamed`. With `Show_Battery` false the battery interface is not read at all.
+
+The module is a front: it pairs, scans, removes and renames nothing, and registers no pairing agent (the desktop's own asks for a PIN). A button in the popup starts the system's Bluetooth settings (`Settings_App`, a desktop entry id; empty is no button, and it is not shown when no such application exists). With no BlueZ on the bus or no adapter the module is not there and takes no room in the Bar; it shows by itself when an adapter appears. It never calls BlueZ until BlueZ is on the bus, so it does not start the service. Everything follows BlueZ's signals; there is no timer and no polling. Names and addresses stay in memory and out of the log. A switch applies at once and shows the asked position until BlueZ answers; a refusal puts it back with `Could not turn on` or `Could not turn off`. With several adapters the first by path is used. Actions: `open`, `close`, `set_power`, `connect`, `disconnect` and `open_settings`; the ones that take a device accept only a device BlueZ listed.
+
+<!-- BEGIN generated: module:Bluetooth -->
+A button for Bluetooth (BlueZ): its glyph shows off, blocked, on or connected (with a battery level); the popup switches the adapter and connects or disconnects paired devices. Absent, with no room, when there is no adapter.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Show_Battery` | boolean | `true` | Show the battery level of connected devices; false does not read the battery at all. |
+| `Show_Unnamed` | boolean | `false` | List paired devices that have no name. |
+| `Icon` | icon | `"mdi:bluetooth"` | The glyph of the On state; the other states keep their own. |
+| `Settings_App` | string | `"kcm_bluetooth"` | The desktop entry the settings button starts; empty is no button. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Bluetooth.close()` | Close the popup. |
+| `Bluetooth.connect(id)` | Connect a paired device the popup lists. |
+| `Bluetooth.disconnect(id)` | Disconnect a device, or cancel a connect that is running. |
+| `Bluetooth.open()` | Open the popup (or close it when it is open). |
+| `Bluetooth.open_settings()` | Start the system's Bluetooth settings. |
+| `Bluetooth.set_power(on)` | Switch the adapter on or off. |
+
+<!-- END generated: module:Bluetooth -->
+
+<!-- BEGIN generated: example-set:05-modules/bluetooth -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Bluetooth button. It is not on the Bar (and takes no room) on a machine with no adapter, and
+# shows by itself when one appears. Press it to switch the adapter and to connect or disconnect the
+# devices you paired in the system settings.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Bluetooth { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/bluetooth -->
+
+## Bluetooth_List
+
+The content of the Popup `Bluetooth_Popup`, which the shell provides: the switch, the reason or error line, the paired devices and the settings button. It is a layout only; the `Bluetooth` that opened it keeps the state and does the work. You do not write it.
+
+<!-- BEGIN generated: module:Bluetooth_List -->
+The content of the Bluetooth Popup: the switch, the paired devices and the settings button.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Bluetooth_List -->
 
 ## Run_Button
 
