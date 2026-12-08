@@ -1,0 +1,74 @@
+# Publishes the documentation site (mkdocs, strict) on the local git-pages server: the main branch
+# to http://phil.pages.home.arpa/tess-shell/ and every pull request to a preview at
+# http://phil.preview.pages.home.arpa/tess-shell@<number>/ (it expires after 7 days). It is its own
+# file, so a broken ci.yml cannot stop it; the GitHub Pages deploy (.github/workflows/docs.yml) is
+# not touched. The site is the public docs/ only. Notes: tools/ci/git-pages/README.md of the homelab.
+name: Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+concurrency:
+  group: pages-${{ forgejo.ref }}
+  cancel-in-progress: ${{ forgejo.event_name == 'pull_request' }}
+env:
+  HOME: /home/ubuntu
+  NO_MKDOCS_2_WARNING: "1"
+defaults:
+  run:
+    shell: runuser -u ubuntu -- env HOME=/home/ubuntu bash -eo pipefail {0}
+jobs:
+  publish:
+    name: Build and publish the docs site
+    runs-on: ubuntu-latest
+    container:
+      image: localhost/tess-ci:24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Hand the workspace to the unprivileged user
+        shell: bash
+        run: chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
+      - name: Work out where the site is served
+        id: where
+        run: |
+          repo='${{ forgejo.event.repository.name }}'
+          if [ '${{ forgejo.event_name }}' = pull_request ]; then
+            echo "url=http://phil.preview.pages.home.arpa/${repo}@${{ forgejo.event.number }}/" >> "$GITHUB_OUTPUT"
+            echo "expires=--expires 7" >> "$GITHUB_OUTPUT"
+          else
+            echo "url=http://phil.pages.home.arpa/${repo}/" >> "$GITHUB_OUTPUT"
+            echo "expires=" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the site for that address
+        run: |
+          uv sync --locked --only-group docs
+          # the same config with the address of this server, so links, search and the canonical
+          # URLs do not point at GitHub Pages, and no web font (Material would load Google Fonts
+          # from the internet for a copy on the LAN)
+          printf 'INHERIT: mkdocs.yml\nsite_url: %s\ntheme:\n  font: false\n' '${{ steps.where.outputs.url }}' > mkdocs-pages.yml
+          uv run --no-sync mkdocs build --strict -f mkdocs-pages.yml -d _site
+          # the tags that make the site point somewhere (canonical, base, meta): not the text of the
+          # changelog, which says where the site used to be, nor the links to the other projects
+          if grep -rlE '<(link|base|meta)[^>]*mindderivative\.github\.io/tess-shell' _site --include='*.html' | head -3 | grep .; then
+            echo "the built site still points at its own GitHub Pages address" >&2
+            exit 1
+          fi
+          if grep -rl 'fonts.googleapis.com\|fonts.gstatic.com' _site --include='*.html' --include='*.css' | head -3 | grep .; then
+            echo "the built site still loads an external font" >&2
+            exit 1
+          fi
+      - name: Get git-pages-cli (pinned release)
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o "$HOME/bin/git-pages-cli" https://codeberg.org/git-pages/git-pages-cli/releases/download/v1.13.2/git-pages-cli.linux-amd64
+          echo "549b131635da3eb10c1779ffbfb2a6c473d7b4c0309a424a696bc3136fb220f3  $HOME/bin/git-pages-cli" | sha256sum -c -
+          chmod +x "$HOME/bin/git-pages-cli"
+      - name: Publish the site
+        env:
+          GIT_PAGES_TOKEN: ${{ forgejo.token }}
+        run: |
+          "$HOME/bin/git-pages-cli" '${{ steps.where.outputs.url }}' --upload-dir _site --strict ${{ steps.where.outputs.expires }} --comment '${{ forgejo.sha }}'
