@@ -88,6 +88,9 @@ RULES: dict[str, set[str] | None] = {
     "modules.power": set(),
     # the Screenshot: the portal's answer, the file and the folder (standard library only)
     "modules.screenshot": set(),
+    # the Weather and its request: standard library and the request helper (a network module)
+    "modules.netfetch": set(),
+    "modules.weather": {"tess_shell.modules.netfetch"},
     # the Notification Mirror: the list and its rules; the monitor is started when the module runs
     "modules.notification_mirror": {"tess_shell.services.notification_monitor"},
     "services.notification_monitor": {"dbus_fast", "loguru"},
@@ -106,6 +109,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.countdown",
         "tess_shell.modules.power",
         "tess_shell.modules.screenshot",
+        "tess_shell.modules.weather",
         "tess_shell.modules.notification_mirror",
     },
     "watch": {"inotify_simple", "loguru"},

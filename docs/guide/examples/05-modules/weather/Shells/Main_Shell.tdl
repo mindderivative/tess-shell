@@ -1,0 +1,35 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Weather button for Berlin. The module asks Open-Meteo for the forecast once at start and then
+# every 30 minutes, with the coordinates rounded to two decimals and nothing else; `Place` is only
+# the name shown. Press it for the details, the next hours and the next days.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Weather { Latitude: 52.52, Longitude: 13.41, Place: "Berlin" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,85 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Weather
+---
+
+# The weather of one place: a condition glyph and the temperature, and a popup with the details, the
+# next 8 hours and the next 5 days. The data come from Open-Meteo (https://open-meteo.com/, CC BY
+# 4.0) and this is the one thing the module asks the network for: ONE request to
+# api.open-meteo.com over HTTPS with the coordinates rounded to two decimals and the variable names
+# (no key, no cookie, no `Place`), once at start and then every `Refresh_Minutes` (a failure retries
+# after 1, 2, 4 and 8 minutes). It runs on a thread of its own, follows no redirect, waits at most
+# 10 seconds and takes at most 256 KB of JSON. Opening the popup sends nothing.
+# Set `Latitude` and `Longitude` (degrees); left at 0 and 0 the module asks nothing and says so.
+# Actions: `open`, `close`, `refresh`, `open_attribution`. The Popup is the shell's own,
+# Weather_Popup.
+Module {
+    Params {
+        # degrees, -90 to 90 and -180 to 180; the place is never looked up. 0 and 0 (the start
+        # value) means no location is set: nothing is asked
+        Latitude { Type: number, Default: 0 }
+        Longitude { Type: number, Default: 0 }
+        # the name shown; never sent
+        Place { Type: string, Default: "" }
+        # METRIC (°C, km/h) or IMPERIAL (°F, mph)
+        Units { Type: string, Default: "METRIC" }
+        # OPEN_METEO is the only provider
+        Provider { Type: string, Default: "OPEN_METEO" }
+        # minutes between requests, at least 10
+        Refresh_Minutes { Type: number, Default: 30 }
+        # the temperature next to the glyph
+        Show_Text { Type: boolean, Default: true }
+        # the glyph while loading and with no location
+        Icon { Type: icon, Default: "mdi:weather-cloudy-clock" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        state { Type: string, Description: "LOADING, OK, STALE, FAILED or NO_LOCATION." }
+        error { Type: string, Description: "The cause of a failure: NO_CONNECTION, RATE_LIMITED, HTTP or BAD_DATA; empty when none." }
+        glyph { Type: string, Description: "The icon: the condition, or the failure icon, or the Icon param." }
+        text { Type: string, Description: "The temperature, with its unit; empty with no location." }
+        mark { Type: string, Description: "The status mark icon: stale or failed; empty when none." }
+        has_mark { Type: boolean, Description: "There is a status mark." }
+        busy { Type: boolean, Description: "A request is running." }
+        tooltip { Type: string, Description: "The text of the tooltip, with the attribution when there are data." }
+        name { Type: string, Description: "The accessible name." }
+    }
+
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Open
+                Icon: <| glyph |>
+                Text: <| text if params.Show_Text else "" |>
+                Label: <| name |>
+                Description: <| tooltip |>
+                On_Click: open
+            }
+            If <| has_mark |> {
+                SVG { Icon: <| mark |>, Width: 16, Height: 16, A11y_Hidden: true }
+            }
+        }
+    }
+}

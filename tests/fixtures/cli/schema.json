@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.67",
+  "schema_version": "1.68",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -36047,6 +36047,245 @@
       ],
       "actions": []
     },
+    "Weather": {
+      "doc": "The weather of one place from Open-Meteo: a condition glyph and the temperature, and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a fixed host, on a worker thread.",
+      "params": {
+        "Latitude": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "Degrees, -90 to 90; the place is never looked up.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Longitude": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "Degrees, -180 to 180.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Place": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The name shown; it is never sent.",
+          "required": false
+        },
+        "Units": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"METRIC\"",
+          "doc": "METRIC (\u00b0C, km/h) or IMPERIAL (\u00b0F, mph).",
+          "required": false
+        },
+        "Provider": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"OPEN_METEO\"",
+          "doc": "OPEN_METEO, the only provider.",
+          "required": false
+        },
+        "Refresh_Minutes": {
+          "type": "number",
+          "kind": "number",
+          "default": "30",
+          "doc": "Minutes between requests, at least 10.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Show_Text": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Show the temperature next to the glyph.",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:weather-cloudy-clock\"",
+          "doc": "The glyph while loading and with no location.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "state": {
+          "type": "string",
+          "doc": "LOADING, OK, STALE, FAILED or NO_LOCATION."
+        },
+        "error": {
+          "type": "string",
+          "doc": "The cause of a failure: NO_CONNECTION, RATE_LIMITED, HTTP or BAD_DATA; empty when none."
+        },
+        "glyph": {
+          "type": "string",
+          "doc": "The icon: the condition, or the failure icon, or the Icon param."
+        },
+        "text": {
+          "type": "string",
+          "doc": "The temperature, with its unit; empty with no location."
+        },
+        "mark": {
+          "type": "string",
+          "doc": "The status mark icon: stale or failed; empty when none."
+        },
+        "has_mark": {
+          "type": "boolean",
+          "doc": "There is a status mark."
+        },
+        "busy": {
+          "type": "boolean",
+          "doc": "A request is running."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip, with the attribution when there are data."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the popup.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the popup (or close it when it is open). Sends no request.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open_attribution",
+          "doc": "Open the provider's page in the system browser.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "refresh",
+          "doc": "Ask for the forecast now (at most one request in flight, 10 seconds apart).",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Weather_List": {
+      "doc": "The content of the Weather Popup: the current values, the next hours and days, and the attribution.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Workspace_Item": {
       "doc": "One button of the Workspaces row: a desktop's number or name.",
       "params": {
@@ -36330,6 +36569,18 @@
           "unit": "%"
         },
         "doc": "The list of notifications the Notification_Mirror button opens."
+      },
+      "Weather_Popup": {
+        "shown_by": "Weather",
+        "content": "Weather_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The details and the forecast the Weather button opens."
       },
       "Audio_Outputs": {
         "shown_by": "Audio",

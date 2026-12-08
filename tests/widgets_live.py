@@ -86,6 +86,8 @@ STANDARD = (
     "Timer",
     "Power_Menu",
     "Screenshot",
+    "Weather",
+    "Weather_List",
     "Notification_Mirror",
     "Notification_Mirror_List",
     "Power_Menu_List",

@@ -61,6 +61,13 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
             f"{_LOOK}, Children {{ Notification_Mirror_List {{ }} }} }}",
         ),
     ),
+    "Weather": (
+        (
+            "Weather_Popup",
+            "Popup { Name: Weather_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            f"{_LOOK}, Children {{ Weather_List {{ }} }} }}",
+        ),
+    ),
     "Audio": (
         (
             "Audio_Outputs",
@@ -142,6 +149,7 @@ DOCS: dict[str, str] = {
     "Clock_Calendar": "The month the Clock opens when it is pressed (Calendar: true).",
     "Notes_Popup": "The note pad the Notes button opens: an editor over a status line.",
     "Notification_Mirror_Popup": "The list of notifications the Notification_Mirror button opens.",
+    "Weather_Popup": "The details and the forecast the Weather button opens.",
     "Power_Menu_Popup": "The menu the Power_Menu button opens: the actions, or the question of "
     "one.",
 }

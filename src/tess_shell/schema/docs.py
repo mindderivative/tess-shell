@@ -1228,6 +1228,11 @@ MODULE_NOTES: dict[str, str] = {
     "Power_Menu_List": "The content of the Power_Menu Popup: the actions, or the question of one.",
     "Screenshot": "A button that takes a screenshot through the desktop's screenshot portal, with "
     "an optional countdown, and saves it to a folder; a press while it counts or waits cancels.",
+    "Weather": "The weather of one place from Open-Meteo: a condition glyph and the temperature, "
+    "and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a "
+    "fixed host, on a worker thread.",
+    "Weather_List": "The content of the Weather Popup: the current values, the next hours and "
+    "days, and the attribution.",
     "Run_Button": "A button that runs a command written in the file (one string, run with no "
     "shell) and shows how it went: running, done or failed; optionally it asks first.",
     "Stopwatch": "A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.",
@@ -1331,6 +1336,14 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Screenshot", "Folder"): "The folder for the files; empty is Screenshots in the Pictures "
     "folder.",
     ("Screenshot", "Icon"): "The icon of the button.",
+    ("Weather", "Latitude"): "Degrees, -90 to 90; the place is never looked up.",
+    ("Weather", "Longitude"): "Degrees, -180 to 180.",
+    ("Weather", "Place"): "The name shown; it is never sent.",
+    ("Weather", "Units"): "METRIC (°C, km/h) or IMPERIAL (°F, mph).",
+    ("Weather", "Provider"): "OPEN_METEO, the only provider.",
+    ("Weather", "Refresh_Minutes"): "Minutes between requests, at least 10.",
+    ("Weather", "Show_Text"): "Show the temperature next to the glyph.",
+    ("Weather", "Icon"): "The glyph while loading and with no location.",
     ("Run_Button", "Label"): "The text of the button.",
     ("Run_Button", "Command"): "The program and its arguments as one string, split by quoting "
     '("backup-home --quiet") and run with no shell: no variable, no ~, no pipe.',

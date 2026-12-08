@@ -1,0 +1,165 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Weather_List
+---
+
+# The content of the Popup Weather_Popup (Weather): the place and a Refresh button, a message row
+# when the last request failed (with Retry), the current values, the next hours and the next days,
+# and a footer with the time of the last update and the attribution Open-Meteo asks for. It reads
+# `caller.data`; the Weather module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: <| caller.data.title |>
+        Description: <| caller.data.description |>
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 320
+        Children {
+            FlexBox {
+                Name: Header
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_3 |>
+                Children {
+                    Text { Name: Place, Role: HEADING, Text: <| caller.data.place |>, Wrap: NONE, Flex_Grow: 1 }
+                    Button {
+                        Name: Refresh
+                        Icon: <| "mdi:sync" if caller.data.busy else "mdi:refresh" |>
+                        Label: "Refresh"
+                        Tooltip: "Refresh"
+                        Enabled: <| not caller.data.has_problem |>
+                        On_Click { Action: Call, Target: "Weather.refresh" }
+                    }
+                }
+            }
+            If <| caller.data.has_problem |> {
+                Text { Name: Problem, Text: <| caller.data.problem |>, Wrap: WORD }
+            }
+            If <| caller.data.loading |> {
+                Text { Name: Loading, Text: "Loading weather", Wrap: NONE }
+            }
+            If <| caller.data.has_message |> {
+                FlexBox {
+                    Name: Message
+                    Flex: HORIZONTAL
+                    Align_Items: CENTER
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        SVG { Icon: "mdi:cloud-off-outline", Width: 20, Height: 20, Foreground: $color.error, A11y_Hidden: true }
+                        FlexBox {
+                            Flex: VERTICAL
+                            Flex_Grow: 1
+                            Children {
+                                Text { Name: Cause, Text: <| caller.data.message |>, Wrap: WORD }
+                                Text { Name: Detail, Text: <| caller.data.detail |>, Wrap: WORD }
+                            }
+                        }
+                        Button { Name: Retry, Text: "Retry", On_Click { Action: Call, Target: "Weather.refresh" } }
+                    }
+                }
+            }
+            If <| caller.data.has_data |> {
+                ScrollBox {
+                    Name: Body
+                    Flex_Grow: 1
+                    Children {
+                        FlexBox {
+                            Flex: VERTICAL
+                            Spacing: <| space.step_2 |>
+                            Children {
+                                FlexBox {
+                                    Name: Now
+                                    Role: GROUP
+                                    Label: "Now"
+                                    Flex: VERTICAL
+                                    Spacing: <| space.step_2 |>
+                                    Children {
+                                        FlexBox {
+                                            Flex: HORIZONTAL
+                                            Align_Items: CENTER
+                                            Spacing: <| space.step_3 |>
+                                            Children {
+                                                SVG { Icon: <| caller.data.current.icon |>, Width: 48, Height: 48, A11y_Hidden: true }
+                                                Text { Name: Temp, Text: <| caller.data.current.temp |>, Font_Size: 28, Wrap: NONE, A11y_Hidden: true }
+                                                Text { Name: Words, Text: <| caller.data.current.words |>, Wrap: NONE, A11y_Hidden: true }
+                                            }
+                                        }
+                                        Text { Name: Feels, Text: <| "Feels like " + caller.data.current.feels |>, Wrap: NONE, A11y_Hidden: true }
+                                        Text { Name: Wind, Text: <| "Wind " + caller.data.current.wind |>, Wrap: NONE, A11y_Hidden: true }
+                                        Text { Name: Humidity, Text: <| "Humidity " + caller.data.current.humidity |>, Wrap: NONE, A11y_Hidden: true }
+                                        Text { Name: Range, Text: <| "Low and high " + caller.data.current.low_high |>, Wrap: NONE, A11y_Hidden: true }
+                                    }
+                                }
+                                Text { Name: Hours_Heading, Role: HEADING, Text: <| caller.data.hours_heading |>, Wrap: NONE }
+                                FlexBox {
+                                    Name: Next_Hours
+                                    Role: LIST
+                                    Label: "Next hours"
+                                    Flex: VERTICAL
+                                    Children {
+                                        For h In <| caller.data.hours |> Key <| h.key |> {
+                                            FlexBox {
+                                                Role: LISTITEM
+                                                Label: <| h.name |>
+                                                Flex: HORIZONTAL
+                                                Align_Items: CENTER
+                                                Spacing: <| space.step_2 |>
+                                                Children {
+                                                    Text { Text: <| h.time |>, Width: 64, Wrap: NONE, A11y_Hidden: true }
+                                                    SVG { Icon: <| h.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
+                                                    Text { Text: <| h.temp |>, Flex_Grow: 1, Wrap: NONE, A11y_Hidden: true }
+                                                    Text { Text: <| h.precip |>, Width: 56, Wrap: NONE, A11y_Hidden: true }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Text { Name: Days_Heading, Role: HEADING, Text: "Next days", Wrap: NONE }
+                                FlexBox {
+                                    Name: Next_Days
+                                    Role: LIST
+                                    Label: "Next days"
+                                    Flex: VERTICAL
+                                    Children {
+                                        For d In <| caller.data.days |> Key <| d.key |> {
+                                            FlexBox {
+                                                Role: LISTITEM
+                                                Label: <| d.name |>
+                                                Flex: HORIZONTAL
+                                                Align_Items: CENTER
+                                                Spacing: <| space.step_2 |>
+                                                Children {
+                                                    Text { Text: <| d.day |>, Width: 64, Wrap: NONE, A11y_Hidden: true }
+                                                    SVG { Icon: <| d.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
+                                                    Text { Text: <| d.range |>, Flex_Grow: 1, Wrap: NONE, A11y_Hidden: true }
+                                                    Text { Text: <| d.precip |>, Width: 56, Wrap: NONE, A11y_Hidden: true }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                FlexBox {
+                    Name: Footer
+                    Flex: HORIZONTAL
+                    Align_Items: CENTER
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        If <| caller.data.stale |> {
+                            SVG { Icon: "mdi:information-outline", Width: 16, Height: 16, A11y_Hidden: true }
+                        }
+                        Text { Name: Updated, Text: <| caller.data.updated |>, Wrap: NONE, Flex_Grow: 1 }
+                        Button { Name: Attribution, Text: <| caller.data.attribution |>, On_Click { Action: Call, Target: "Weather.open_attribution" } }
+                    }
+                }
+            }
+        }
+    }
+}

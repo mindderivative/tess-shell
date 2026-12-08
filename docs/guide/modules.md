@@ -58,6 +58,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Tray_Item](#tray_item) | One icon of the Tray, with a tooltip |
 | [Tray_Menu](#tray_menu) | The content of the Popups that draw a tray item's menu, one level of it |
 | [Volume_OSD](#volume_osd) | The volume on-screen display: |
+| [Weather](#weather) | The weather of one place from Open-Meteo: |
+| [Weather_List](#weather_list) | The content of the Weather Popup: |
 | [Workspace_Item](#workspace_item) | One button of the Workspaces row: |
 | [Workspaces](#workspaces) | The virtual desktops as buttons: |
 
@@ -2994,6 +2996,97 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/screenshot -->
+
+## Weather
+
+The weather of one place: a glyph for the condition and the temperature (`18 °C`) on the Bar, and a popup with the place, the current values (feels like, wind, humidity, today's low and high), the next 8 hours and the next 5 days. Set `Latitude` and `Longitude` in degrees; `Place` is only the name shown. Left at 0 and 0 (the start value), or with a value out of range, the module asks nothing and says so in its popup.
+
+This is the first shipped module that uses the network, so what it sends is fixed and short. **One request** goes to `api.open-meteo.com` over HTTPS (certificates checked): the coordinates rounded to two decimals, the names of the variables, the time zone setting and, for `IMPERIAL`, the Fahrenheit and mph units. No key, no cookie, not `Place`, nothing else; your IP address goes with it as it does with any request. It asks once at start and then every `Refresh_Minutes` (default 30, at least 10); after a failure it tries again after 1, 2, 4 and 8 minutes and then at the usual interval. It runs on a thread of its own, follows no redirect, waits at most 10 seconds for the whole request (a server that sends a byte now and then is cut off at the end of them) and takes at most 256 KB of JSON; a request that is still running after 30 seconds is given up on and counts as a failure. The proxy variables of your environment are not used: the request goes straight to the host. Two uses of the same place each make their own request (a shared request is not built). Opening the popup sends nothing. A failure keeps the data already shown and marks them (a cloud-off mark; an info mark when they are more than twice the interval old). A press on Refresh or Retry asks once, and two presses within 10 seconds ask once at the end of the 10 seconds. The data are in memory only and the module never reads your position.
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0): the popup's footer has the credit as a button that opens the page in your browser, and the tooltip carries the same words. The free tier is for non-commercial use, under 10 000 calls a day per IP address; the default is 48 a day. Actions: `open`, `close`, `refresh` and `open_attribution`. The announcements are polite and few: the condition changed, the data became old, the first failure of a run, and the result of a press on Refresh. A forecast hour is shown in 24 hour form and a day by its short name (`Tomorrow` first).
+
+<!-- BEGIN generated: module:Weather -->
+The weather of one place from Open-Meteo: a condition glyph and the temperature, and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a fixed host, on a worker thread.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Latitude` | number | `0` | Degrees, -90 to 90; the place is never looked up. |
+| `Longitude` | number | `0` | Degrees, -180 to 180. |
+| `Place` | string | `""` | The name shown; it is never sent. |
+| `Units` | string | `"METRIC"` | METRIC (°C, km/h) or IMPERIAL (°F, mph). |
+| `Provider` | string | `"OPEN_METEO"` | OPEN_METEO, the only provider. |
+| `Refresh_Minutes` | number | `30` | Minutes between requests, at least 10. |
+| `Show_Text` | boolean | `true` | Show the temperature next to the glyph. |
+| `Icon` | icon | `"mdi:weather-cloudy-clock"` | The glyph while loading and with no location. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Weather.close()` | Close the popup. |
+| `Weather.open()` | Open the popup (or close it when it is open). Sends no request. |
+| `Weather.open_attribution()` | Open the provider's page in the system browser. |
+| `Weather.refresh()` | Ask for the forecast now (at most one request in flight, 10 seconds apart). |
+
+<!-- END generated: module:Weather -->
+
+<!-- BEGIN generated: example-set:05-modules/weather -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Weather button for Berlin. The module asks Open-Meteo for the forecast once at start and then
+# every 30 minutes, with the coordinates rounded to two decimals and nothing else; `Place` is only
+# the name shown. Press it for the details, the next hours and the next days.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Weather { Latitude: 52.52, Longitude: 13.41, Place: "Berlin" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/weather -->
+
+## Weather_List
+
+The content of the menu's Popup `Weather_Popup`, which the shell provides: the place with a Refresh button, a message row with Retry when the last request failed, the current values, the two lists and the footer. It is a layout only; the `Weather` that opened it keeps the state and does the work. You do not write it.
+
+<!-- BEGIN generated: module:Weather_List -->
+The content of the Weather Popup: the current values, the next hours and days, and the attribution.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Weather_List -->
 
 ## Stopwatch
 
