@@ -45,6 +45,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Power_Menu](#power_menu) | A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine |
 | [Power_Menu_List](#power_menu_list) | The content of the Power_Menu Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
+| [Quick_Settings](#quick_settings) | One button for the state of the system (network, sound, battery) that opens a panel of switches (Wi-Fi, Bluetooth, Airplane mode, Night Light), a power profile choice and volume and brightness sliders |
+| [Quick_Settings_List](#quick_settings_list) | The content of the Quick_Settings Popup: |
 | [Run_Button](#run_button) | A button that runs a command written in the file (one string, run with no shell) and shows how it went: |
 | [Screenshot](#screenshot) | A button that takes a screenshot through the desktop's screenshot portal, with an optional countdown, and saves it to a folder; |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
@@ -2918,6 +2920,95 @@ This module has no params of its own.
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
 <!-- END generated: module:Bluetooth_List -->
+
+## Quick_Settings
+
+One button for the state of the system and a panel to change it. The button shows up to three glyphs: the network (the Wi-Fi radio, or the airplane glyph when every radio the module can switch is off), the sound (muted or a level) and the battery (when there is one); `Icon` shows one icon of your choice instead. The panel has **switches** (Wi-Fi, Bluetooth, Airplane mode, Night Light), a **power profile** choice (power saver, balanced, performance, with a note when the system reduces performance) and two **sliders** (volume with a mute button, and brightness). `Tiles` and `Sliders` are comma separated lists that say which and in what order (`Tiles: "Power_Profile, Wifi"`); a name that is not known is ignored with one warning, and a switch whose service is not on the machine is left out whatever the list says.
+
+It is a front: it owns no setting and stores none. Wi-Fi writes NetworkManager's `WirelessEnabled` (disabled with "Turned off by a switch" when the hardware switch is off). Bluetooth writes the adapter's `Powered` and is only there while BlueZ is on the bus (it is never called otherwise, so it does not start the service). Night Light pauses it with `inhibit` and gives it back with `uninhibit` (the module keeps the cookie, releases it when it stops, and never writes the schedule or the temperature); the tile is disabled when Night Light is off in the system settings or paused by another application. Airplane mode turns off only the radios that were on and gives back only those. The power profile is written to the power profiles service. The volume uses the shell's sound client and the brightness KDE's power management, never below its safe minimum; a drag writes at most 20 times a second and the last value when you let go. The cluster follows what the shell already watches; the rest is read when the panel opens and watched only while it is open. A write that fails puts the control back to the real state and says why. Actions: `open`, `close`, `toggle`, `set_profile`, `set_volume`, `set_mute`, `set_brightness`.
+
+<!-- BEGIN generated: module:Quick_Settings -->
+One button for the state of the system (network, sound, battery) that opens a panel of switches (Wi-Fi, Bluetooth, Airplane mode, Night Light), a power profile choice and volume and brightness sliders.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Tiles` | string | `"Wifi, Bluetooth, Power_Profile"` | The switches of the panel, in order, comma separated: Wifi, Bluetooth, Power_Profile, Airplane, Night_Light. One whose service is absent is not shown. |
+| `Sliders` | string | `"Volume, Brightness"` | The sliders of the panel, in order, comma separated: Volume, Brightness. |
+| `Icon` | icon | `""` | An icon for the button; empty shows the status cluster. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Quick_Settings.close()` | Close the panel. |
+| `Quick_Settings.open()` | Open the panel (or close it when it is open). |
+| `Quick_Settings.set_brightness(n, final?)` | Set the screen brightness, 0 to 100, never below the safe minimum (at most 20 writes a second; the last one is sent with `final`). |
+| `Quick_Settings.set_mute(on)` | Mute or unmute the default output. |
+| `Quick_Settings.set_profile(name)` | Choose the power profile: power-saver, balanced or performance. |
+| `Quick_Settings.set_slider(name, n, final?)` | A slider of the panel moved: `name` is Volume or Brightness. |
+| `Quick_Settings.set_volume(n, final?)` | Set the volume, 0 to 100 (at most 20 writes a second; the last one is sent with `final`). |
+| `Quick_Settings.toggle(tile)` | Switch a tile: Wifi, Bluetooth, Night_Light or Airplane. |
+
+<!-- END generated: module:Quick_Settings -->
+
+<!-- BEGIN generated: example-set:05-modules/quick-settings -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Quick Settings button. It shows up to three glyphs (network, sound, battery) and opens a panel
+# with the switches you list in `Tiles`, a power profile choice and the volume and brightness
+# sliders. A switch whose service is not on the machine (no Bluetooth adapter, no Night Light) is
+# left out of the panel.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Quick_Settings { Tiles: "Wifi, Bluetooth, Night_Light, Airplane, Power_Profile" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/quick-settings -->
+
+## Quick_Settings_List
+
+The content of the Popup `Quick_Settings_Popup`, which the shell provides: the switches and the profile choice in the order of `Tiles`, the reason line and the sliders. It is a layout only; the `Quick_Settings` that opened it keeps the state and does the work. You do not write it.
+
+<!-- BEGIN generated: module:Quick_Settings_List -->
+The content of the Quick_Settings Popup: the switches, the profile choice and the sliders.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Quick_Settings_List -->
 
 ## Run_Button
 

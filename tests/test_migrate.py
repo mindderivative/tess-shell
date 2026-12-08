@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 import tess_dl
 
+from tess_shell import app
 from tess_shell.cli import main
 from tess_shell.config.lock import InstanceLock
 from tess_shell.files.header import check_header
@@ -439,8 +440,14 @@ def renamed(monkeypatch: pytest.MonkeyPatch) -> tuple[Deprecation, ...]:
 
 
 def test_a_deprecated_key_warns_with_the_replacement_and_the_release_that_removes_it(
-    renamed: tuple[Deprecation, ...], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    renamed: tuple[Deprecation, ...],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # the shipped modules use ``Spacing`` too, so with this table the check reports more than the
+    # 50 findings the JSON keeps, and the user's file comes after them: ask for all of them
+    monkeypatch.setattr(app, "MAX_FINDINGS", 100_000)
     path = tmp_path / "Shells" / "Main_Shell.tdl"
     path.parent.mkdir()
     path.write_text(HEAD01.replace("0.1", "0.2", 1) + BODY)

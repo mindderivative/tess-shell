@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.69",
+  "schema_version": "1.70",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -34343,6 +34343,250 @@
       ],
       "actions": []
     },
+    "Quick_Settings": {
+      "doc": "One button for the state of the system (network, sound, battery) that opens a panel of switches (Wi-Fi, Bluetooth, Airplane mode, Night Light), a power profile choice and volume and brightness sliders.",
+      "params": {
+        "Tiles": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Wifi, Bluetooth, Power_Profile\"",
+          "doc": "The switches of the panel, in order, comma separated: Wifi, Bluetooth, Power_Profile, Airplane, Night_Light. One whose service is absent is not shown.",
+          "required": false
+        },
+        "Sliders": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Volume, Brightness\"",
+          "doc": "The sliders of the panel, in order, comma separated: Volume, Brightness.",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"\"",
+          "doc": "An icon for the button; empty shows the status cluster.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "cluster": {
+          "type": "list",
+          "doc": "The glyphs of the button, in order.",
+          "fields": {
+            "glyph": {
+              "type": "string",
+              "doc": "The icon."
+            },
+            "key": {
+              "type": "number",
+              "doc": "The place in the list."
+            }
+          }
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name: the state in words."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the panel.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the panel (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "set_brightness",
+          "doc": "Set the screen brightness, 0 to 100, never below the safe minimum (at most 20 writes a second; the last one is sent with ``final``).",
+          "args": [
+            {
+              "name": "n",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_mute",
+          "doc": "Mute or unmute the default output.",
+          "args": [
+            {
+              "name": "on",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_profile",
+          "doc": "Choose the power profile: power-saver, balanced or performance.",
+          "args": [
+            {
+              "name": "name",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_slider",
+          "doc": "A slider of the panel moved: ``name`` is Volume or Brightness.",
+          "args": [
+            {
+              "name": "name",
+              "required": true
+            },
+            {
+              "name": "n",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_volume",
+          "doc": "Set the volume, 0 to 100 (at most 20 writes a second; the last one is sent with ``final``).",
+          "args": [
+            {
+              "name": "n",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "toggle",
+          "doc": "Switch a tile: Wifi, Bluetooth, Night_Light or Airplane.",
+          "args": [
+            {
+              "name": "tile",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        }
+      ]
+    },
+    "Quick_Settings_List": {
+      "doc": "The content of the Quick_Settings Popup: the switches, the profile choice and the sliders.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Run_Button": {
       "doc": "A button that runs a command written in the file (one string, run with no shell) and shows how it went: running, done or failed; optionally it asks first.",
       "params": {
@@ -36787,6 +37031,18 @@
           "unit": "%"
         },
         "doc": "The list of notifications the Notification_Mirror button opens."
+      },
+      "Quick_Settings_Popup": {
+        "shown_by": "Quick_Settings",
+        "content": "Quick_Settings_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The switches, profile and sliders the Quick_Settings button opens."
       },
       "Bluetooth_Popup": {
         "shown_by": "Bluetooth",

@@ -1,0 +1,63 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Quick_Settings
+---
+
+# One button for the state of the system and a panel to change it: a status cluster of up to three
+# glyphs (network, sound, battery), and a panel with switches (Wi-Fi, Bluetooth, Airplane mode,
+# Night Light), a power profile choice and two sliders (volume, brightness). It is a front for the
+# system services and owns no setting: NetworkManager, BlueZ (only when it is on the bus), the
+# power profiles service, KWin's Night Light, KDE's power management and the sound server. The
+# cluster follows what the shell already watches; the rest is read when the panel opens and watched
+# while it is open. A service that is absent leaves its tile or slider out. Night Light is paused
+# with `inhibit` (the cookie is kept and released with `uninhibit` or when the shell stops); the
+# module never writes the schedule or the temperature. Airplane mode turns off only the radios that
+# were on and gives back only those. Actions: `open`, `close`, `toggle`, `set_profile`, `set_volume`,
+# `set_mute`, `set_brightness`. The Popup is the shell's own, Quick_Settings_Popup.
+Module {
+    Params {
+        # the switches of the panel, in order, comma separated, from Wifi, Bluetooth, Power_Profile,
+        # Airplane, Night_Light; one whose service is absent is not shown
+        Tiles { Type: string, Default: "Wifi, Bluetooth, Power_Profile" }
+        # the sliders, in order, comma separated, from Volume and Brightness
+        Sliders { Type: string, Default: "Volume, Brightness" }
+        # an icon for the button; empty shows the status cluster
+        Icon { Type: icon, Default: "" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        cluster {
+            Type: list
+            Description: "The glyphs of the button, in order."
+            Fields {
+                glyph { Type: string, Description: "The icon." }
+                key { Type: number, Description: "The place in the list." }
+            }
+        }
+        name { Type: string, Description: "The accessible name: the state in words." }
+    }
+
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Children {
+            FlexBox {
+                Name: Open
+                Role: BUTTON
+                Label: <| name |>
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_2 |>
+                Padding: <| [space.step_2, space.step_3, space.step_2, space.step_3] |>
+                On_Click: open
+                Children {
+                    For g In <| cluster |> Key <| g.key |> {
+                        SVG { Icon: <| g.glyph |>, Width: 20, Height: 20, A11y_Hidden: true }
+                    }
+                }
+            }
+        }
+    }
+}

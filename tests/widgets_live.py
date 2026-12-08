@@ -87,6 +87,8 @@ STANDARD = (
     "Power_Menu",
     "Screenshot",
     "Bluetooth",
+    "Quick_Settings",
+    "Quick_Settings_List",
     "Bluetooth_List",
     "Weather",
     "Weather_List",

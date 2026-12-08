@@ -788,6 +788,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Notes_Popup` | Notes | Notes_Editor | 400 px | The note pad the Notes button opens: an editor over a status line. |
 | `Power_Menu_Popup` | Power_Menu | Power_Menu_List | 400 px | The menu the Power_Menu button opens: the actions, or the question of one. |
 | `Notification_Mirror_Popup` | Notification_Mirror | Notification_Mirror_List | 60 % | The list of notifications the Notification_Mirror button opens. |
+| `Quick_Settings_Popup` | Quick_Settings | Quick_Settings_List | 60 % | The switches, profile and sliders the Quick_Settings button opens. |
 | `Bluetooth_Popup` | Bluetooth | Bluetooth_List | 60 % | The adapter switch and the paired devices the Bluetooth button opens. |
 | `Weather_Popup` | Weather | Weather_List | 60 % | The details and the forecast the Weather button opens. |
 | `Audio_Outputs` | Audio | Audio_Outputs | 400 px | The list of sound outputs the Audio module's secondary click opens. |

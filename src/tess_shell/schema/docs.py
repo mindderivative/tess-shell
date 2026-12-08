@@ -1228,6 +1228,11 @@ MODULE_NOTES: dict[str, str] = {
     "Power_Menu_List": "The content of the Power_Menu Popup: the actions, or the question of one.",
     "Screenshot": "A button that takes a screenshot through the desktop's screenshot portal, with "
     "an optional countdown, and saves it to a folder; a press while it counts or waits cancels.",
+    "Quick_Settings": "One button for the state of the system (network, sound, battery) that "
+    "opens a panel of switches (Wi-Fi, Bluetooth, Airplane mode, Night Light), a power profile "
+    "choice and volume and brightness sliders.",
+    "Quick_Settings_List": "The content of the Quick_Settings Popup: the switches, the profile "
+    "choice and the sliders.",
     "Bluetooth": "A button for Bluetooth (BlueZ): its glyph shows off, blocked, on or connected "
     "(with a battery level); the popup switches the adapter and connects or disconnects paired "
     "devices. Absent, with no room, when there is no adapter.",
@@ -1341,6 +1346,11 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Screenshot", "Folder"): "The folder for the files; empty is Screenshots in the Pictures "
     "folder.",
     ("Screenshot", "Icon"): "The icon of the button.",
+    ("Quick_Settings", "Tiles"): "The switches of the panel, in order, comma separated: Wifi, "
+    "Bluetooth, Power_Profile, Airplane, Night_Light. One whose service is absent is not shown.",
+    ("Quick_Settings", "Sliders"): "The sliders of the panel, in order, comma separated: Volume, "
+    "Brightness.",
+    ("Quick_Settings", "Icon"): "An icon for the button; empty shows the status cluster.",
     ("Bluetooth", "Show_Battery"): "Show the battery level of connected devices; false does not "
     "read the battery at all.",
     ("Bluetooth", "Show_Unnamed"): "List paired devices that have no name.",

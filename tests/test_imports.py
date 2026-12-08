@@ -93,6 +93,8 @@ RULES: dict[str, set[str] | None] = {
     "modules.weather": {"tess_shell.modules.netfetch"},
     # the Bluetooth: BlueZ's objects and the calls (standard library only)
     "modules.bluetooth": set(),
+    # the Quick Settings: the services it fronts (the Bluetooth model, standard library only)
+    "modules.quick_settings": {"tess_shell.modules.bluetooth"},
     # the Notification Mirror: the list and its rules; the monitor is started when the module runs
     "modules.notification_mirror": {"tess_shell.services.notification_monitor"},
     "services.notification_monitor": {"dbus_fast", "loguru"},
@@ -113,6 +115,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.screenshot",
         "tess_shell.modules.weather",
         "tess_shell.modules.bluetooth",
+        "tess_shell.modules.quick_settings",
         "tess_shell.modules.notification_mirror",
     },
     "watch": {"inotify_simple", "loguru"},

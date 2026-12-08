@@ -1,0 +1,113 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Quick_Settings_List
+---
+
+# The content of the Popup Quick_Settings_Popup (Quick_Settings): the switches and the power
+# profile choice in the order of `Tiles`, a line with the reason when a write failed, and the
+# sliders. It reads `caller.data`; the Quick_Settings module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Quick settings"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 320
+        Children {
+            For r In <| caller.data.rows |> Key <| r.name |> {
+                FlexBox {
+                    Name: Row
+                    Flex: VERTICAL
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        If <| r.kind == "tile" |> {
+                            FlexBox {
+                                Role: SWITCH
+                                Label: <| r.text |>
+                                Checked: <| r.on |>
+                                Enabled: <| r.enabled |>
+                                Flex: HORIZONTAL
+                                Align_Items: CENTER
+                                Spacing: <| space.step_2 |>
+                                On_Click { Action: Call, Target: "Quick_Settings.toggle", tile: <| r.name |> }
+                                Children {
+                                    SVG { Icon: <| r.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
+                                    FlexBox {
+                                        Flex: VERTICAL
+                                        Flex_Grow: 1
+                                        Children {
+                                            Text { Text: <| r.label |>, Wrap: NONE, A11y_Hidden: true }
+                                            Text { Text: <| r.subtitle |>, Wrap: NONE, A11y_Hidden: true }
+                                        }
+                                    }
+                                    Text { Text: <| r.state |>, Wrap: NONE, A11y_Hidden: true }
+                                }
+                            }
+                        }
+                        If <| r.kind == "profile" |> {
+                            FlexBox {
+                                Role: GROUP
+                                Label: <| r.text |>
+                                Flex: VERTICAL
+                                Spacing: <| space.step_2 |>
+                                Children {
+                                    Text { Text: <| r.label |>, Wrap: NONE, A11y_Hidden: true }
+                                    FlexBox {
+                                        Flex: HORIZONTAL
+                                        Spacing: <| space.step_2 |>
+                                        Children {
+                                            For p In <| r.profiles |> Key <| p.id |> {
+                                                Button {
+                                                    Text: <| ("• " + p.label) if p.on else p.label |>
+                                                    Label: <| p.label + (", selected" if p.on else "") |>
+                                                    On_Click { Action: Call, Target: "Quick_Settings.set_profile", name: <| p.id |> }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    If <| r.subtitle != "" |> {
+                                        Text { Text: <| r.subtitle |>, Wrap: WORD }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.has_error |> {
+                Text { Name: Reason, Text: <| caller.data.error |>, Wrap: WORD }
+            }
+            For s In <| caller.data.sliders |> Key <| s.name |> {
+                FlexBox {
+                    Name: Slider_Row
+                    Flex: HORIZONTAL
+                    Align_Items: CENTER
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        If <| s.name == "Volume" |> {
+                            Button {
+                                Icon: <| s.icon |>
+                                Label: <| s.mute |>
+                                On_Click { Action: Call, Target: "Quick_Settings.set_mute", on: <| not s.muted |> }
+                            }
+                        }
+                        If <| s.name != "Volume" |> {
+                            SVG { Icon: <| s.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
+                        }
+                        Slider {
+                            Value: <| s.value |>
+                            Label: <| s.label |>
+                            Value_Text: <| s.text |>
+                            Width: 220
+                            On_Changed { Action: Call, Target: "Quick_Settings.set_slider", name: <| s.name |>, n: <| event.value |> }
+                            On_Released { Action: Call, Target: "Quick_Settings.set_slider", name: <| s.name |>, n: <| event.value |>, final: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

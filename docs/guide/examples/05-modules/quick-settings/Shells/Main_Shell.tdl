@@ -1,0 +1,36 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Quick Settings button. It shows up to three glyphs (network, sound, battery) and opens a panel
+# with the switches you list in `Tiles`, a power profile choice and the volume and brightness
+# sliders. A switch whose service is not on the machine (no Bluetooth adapter, no Night Light) is
+# left out of the panel.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Quick_Settings { Tiles: "Wifi, Bluetooth, Night_Light, Airplane, Power_Profile" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
