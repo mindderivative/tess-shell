@@ -113,6 +113,7 @@ Explained in [Modules](guide/modules.md), one set for each module the shell ship
 | `05-modules/meters` | [CPU, Memory and Disk](guide/modules.md#cpu): three resource meters in a Bar, text and bar, with thresholds | |
 | `05-modules/monitor` | [Monitor](guide/modules.md#monitor): fields of a JSON status document of a server, with booleans, a string, an age and a share of memory | |
 | `05-modules/run-button` | [Run_Button](guide/modules.md#run_button): a button that runs a command and shows done or failed, and one that asks first | |
+| `05-modules/screenshot` | [Screenshot](guide/modules.md#screenshot): a button with a three second countdown | |
 | `05-modules/stopwatch-timer` | [Stopwatch](guide/modules.md#stopwatch) and [Timer](guide/modules.md#timer): a stopwatch and two countdowns, one without a notification | |
 | `05-modules/power-menu` | [Power_Menu](guide/modules.md#power_menu): a full power menu and a short one where Shut down asks first | |
 | `05-modules/notification-mirror` | [Notification_Mirror](guide/modules.md#notification_mirror): a bell with the unread count and the list, and one that keeps no body text and leaves two applications out | |

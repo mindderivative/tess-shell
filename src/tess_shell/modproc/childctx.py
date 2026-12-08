@@ -61,6 +61,7 @@ def _scale() -> float:
 
 
 SHELL_CALL_TIMEOUT = 2.0 * _scale()  # seconds a synchronous member waits (below the 5 s hang)
+REQUEST_WAIT = 3600.0  # seconds a portal request may wait for the user
 AWAIT_SLACK = 2.0  # seconds a coroutine waits beyond the timeout the call itself has
 
 
@@ -707,6 +708,38 @@ class ProxyBus:
 
     def forget(self, name: str) -> None:
         self._c.cmd("dbus.forget", self._kind, name)
+
+    async def request(
+        self,
+        name: str,
+        path: str,
+        interface: str,
+        method: str,
+        args: Sequence[Any] = (),
+        signature: str = "",
+        options: Mapping[str, Any] | None = None,
+        *,
+        token: str,
+        timeout: float = 5.0,
+    ) -> tuple[int, dict[str, Any]]:
+        code, results = await self._c.arpc(
+            "dbus.request",
+            self._kind,
+            name,
+            path,
+            interface,
+            method,
+            list(args),
+            signature,
+            {k: list(v) for k, v in (options or {}).items()},
+            token,
+            timeout,
+            wait=REQUEST_WAIT,
+        )
+        return int(code), dict(results)
+
+    async def close_request(self, name: str, token: str) -> None:
+        await self._c.arpc("dbus.close_request", self._kind, name, token)
 
     def state(self, name: str) -> ServiceState:
         return ServiceState(self._c.rpc("dbus.state", self._kind, name))

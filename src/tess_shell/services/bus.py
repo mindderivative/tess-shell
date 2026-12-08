@@ -40,6 +40,8 @@ from tess_shell.services.api import (
 )
 
 BUS_NAME = "org.freedesktop.DBus"
+REQUEST_ROOT = "/org/freedesktop/portal/desktop/request"
+REQUEST_INTERFACE = "org.freedesktop.portal.Request"
 BUS_PATH = "/org/freedesktop/DBus"
 BACKOFF = (1.0, 2.0, 4.0, 8.0, 16.0, 30.0)  # seconds; the last one repeats
 
@@ -520,6 +522,71 @@ class Bus:
                 unwatch()
 
         return remove
+
+    @staticmethod
+    def request_path(unique: str, token: str) -> str:
+        """The object a portal makes for a request: its path follows from the caller's unique name
+        and the ``handle_token`` it gave, so it is known before the call goes out."""
+        return f"{REQUEST_ROOT}/{unique.lstrip(':').replace('.', '_')}/{token}"
+
+    async def request(
+        self,
+        destination: str,
+        path: str,
+        interface: str,
+        member: str,
+        args: Sequence[Any],
+        signature: str,
+        options: dict[str, Any],
+        token: str,
+        *,
+        timeout: float = CALL_TIMEOUT,
+    ) -> tuple[int, dict[str, Any]]:
+        """A call to a portal that ends in a ``Request`` (Portals): ``args`` (of ``signature``) and
+        then the options ``a{sv}``, to which ``handle_token`` is added. The match for the
+        ``Response`` is on the bus before the call goes out, so a fast answer is not lost. Returns
+        the response code (0 done, 1 the user canceled, 2 ended otherwise) and its results, plain.
+        The call returns when the Response arrives, however long the user takes; ``timeout`` is for
+        the call itself. ``close_request(token)`` ends one that waits. An option value is a
+        ``(signature, value)`` pair. Raises as :meth:`call` does."""
+        conn = await asyncio.wait_for(self.connection(), timeout)
+        handle = self.request_path(conn.unique_name or "", token)
+        loop = asyncio.get_running_loop()
+        answer: asyncio.Future[tuple[int, dict[str, Any]]] = loop.create_future()
+
+        def response(message: Message) -> None:
+            code, results = unwrap(message.body)[:2]
+            if not answer.done():
+                answer.set_result((int(code), dict(results)))
+
+        remove = await self.subscribe(
+            MatchKey(destination, handle, REQUEST_INTERFACE, "Response"), response
+        )
+        try:
+            wrapped = {k: Variant(v[0], v[1]) for k, v in options.items()}
+            wrapped["handle_token"] = Variant("s", token)
+            await self.call(
+                destination,
+                path,
+                interface,
+                member,
+                signature + "a{sv}",
+                [*args, wrapped],
+                timeout=timeout,
+            )
+            return await answer
+        finally:
+            remove()
+
+    async def close_request(self, destination: str, token: str) -> None:
+        """End the request made with ``token`` (the portal answers it with code 1); one that is
+        over or unknown is not an error."""
+        conn = await asyncio.wait_for(self.connection(), CALL_TIMEOUT)
+        handle = self.request_path(conn.unique_name or "", token)
+        try:
+            await self.call(destination, handle, REQUEST_INTERFACE, "Close")
+        except ServiceError, ServiceUnavailable, ServiceTimeout:
+            logger.debug(f"dbus: Close of request {token} did not go through")
 
     async def _add_rule(self, rule: str) -> None:
         count = self._rules.get(rule, 0)

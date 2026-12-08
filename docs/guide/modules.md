@@ -44,6 +44,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Power_Menu_List](#power_menu_list) | The content of the Power_Menu Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Run_Button](#run_button) | A button that runs a command written in the file (one string, run with no shell) and shows how it went: |
+| [Screenshot](#screenshot) | A button that takes a screenshot through the desktop's screenshot portal, with an optional countdown, and saves it to a folder; |
 | [Slider](#slider) | A control that sets a value between a minimum and a maximum by dragging |
 | [Stopwatch](#stopwatch) | A stopwatch: |
 | [Task_Item](#task_item) | One button of the Tasks row: |
@@ -2919,6 +2920,80 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/run-button -->
+
+## Screenshot
+
+A button that takes a screenshot through the desktop's screenshot portal (`xdg-desktop-portal`). The portal asks for permission the first time and shows its own selection; the module adds a countdown (`Delay`, 0 to 60 seconds, shown as a digit on the button), a file in a folder (`Screenshot_YYYYMMDD_HHMMSS.png` in `Folder`, by default `Screenshots` in your Pictures folder) and a short message. A press while it counts down or waits for the portal cancels it, as does the action `cancel`; nothing is saved then. A user who cancels in the portal's dialog gets no message. When the portal is not on the bus the button stays, disabled, and says "Screenshot service not available".
+
+What gets captured is chosen in the portal's dialog: which targets a KDE portal offers is not settled yet, so `Mode` (`FULL`, `WINDOW` or `REGION`) only words the tooltip, and `capture_full`, `capture_window` and `capture_region` start the same capture as `capture`. The image is not put on the clipboard yet either, because the engine's clipboard takes text only: `Copy_To_Clipboard` is read and ignored, with one warning in the log, and the file is saved. Bind a key in your config file with `Settings { Shortcuts { Take { Keys: "Ctrl+Alt+S", Action: Call, Target: "Screenshot.capture" } } }`.
+
+<!-- BEGIN generated: module:Screenshot -->
+A button that takes a screenshot through the desktop's screenshot portal, with an optional countdown, and saves it to a folder; a press while it counts or waits cancels.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Mode` | string | `"REGION"` | FULL, WINDOW or REGION: what the tooltip says the button captures (the portal's own dialog picks the target for now). |
+| `Delay` | number | `0` | Seconds to count down before the portal is called, 0 to 60. |
+| `Copy_To_Clipboard` | boolean | `true` | Put the image on the clipboard (ignored for now: the engine's clipboard takes text only). |
+| `Save` | boolean | `true` | Write a file; with both this and Copy_To_Clipboard false the file is written anyway. |
+| `Folder` | path | `""` | The folder for the files; empty is Screenshots in the Pictures folder. |
+| `Icon` | icon | `"mdi:monitor-screenshot"` | The icon of the button. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Screenshot.cancel()` | End the countdown or the wait for the portal; nothing is saved. |
+| `Screenshot.capture()` | Take a screenshot with the module's Mode, or cancel the one that is running. |
+| `Screenshot.capture_full()` | Take a screenshot of the whole screen. |
+| `Screenshot.capture_region()` | Take a screenshot of a region. |
+| `Screenshot.capture_window()` | Take a screenshot of a window. |
+
+<!-- END generated: module:Screenshot -->
+
+<!-- BEGIN generated: example-set:05-modules/screenshot -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Screenshot button with a three second countdown. The portal asks for permission the first time
+# and shows its own selection; the file goes to Screenshots in your Pictures folder.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Screenshot { Mode: REGION, Delay: 3 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/screenshot -->
 
 ## Stopwatch
 

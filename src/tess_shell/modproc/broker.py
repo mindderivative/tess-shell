@@ -436,6 +436,44 @@ def dbus_forget(c: ProcessHandle, kind: str, name: str) -> None:
     _bus(c, kind).forget(name)
 
 
+@serve("dbus.request", "loop")
+def dbus_request(
+    c: ProcessHandle,
+    kind: str,
+    name: str,
+    path: str,
+    interface: str,
+    method: str,
+    args: list[Any],
+    signature: str,
+    options: dict[str, Any],
+    token: str,
+    timeout: float,
+) -> concurrent.futures.Future[Any]:
+    bus = _bus(c, kind)
+    return bus.run(  # type: ignore[no-any-return]
+        bus.request(
+            name,
+            path,
+            interface,
+            method,
+            args,
+            signature,
+            {k: tuple(v) for k, v in options.items()},
+            token=token,
+            timeout=timeout,
+        )
+    )
+
+
+@serve("dbus.close_request", "loop")
+def dbus_close_request(
+    c: ProcessHandle, kind: str, name: str, token: str
+) -> concurrent.futures.Future[Any]:
+    bus = _bus(c, kind)
+    return bus.run(bus.close_request(name, token))  # type: ignore[no-any-return]
+
+
 @serve("dbus.state", "loop")
 def dbus_state(c: ProcessHandle, kind: str, name: str) -> str:
     return str(_bus(c, kind).state(name).value)

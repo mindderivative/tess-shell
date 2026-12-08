@@ -617,6 +617,34 @@ class _Bus:
     def forget(self, name: str) -> None:
         self.helper.forget(self.kind, name)
 
+    async def request(
+        self,
+        name: str,
+        path: str,
+        interface: str,
+        method: str,
+        args: Sequence[Any] = (),
+        signature: str = "",
+        options: Mapping[str, Any] | None = None,
+        *,
+        token: str,
+        timeout: float = CALL_TIMEOUT,
+    ) -> tuple[int, dict[str, Any]]:
+        self.helper.use(self.kind, name)
+        service = await self.helper.layer.attach(self.helper, self.kind, name)
+        bus = self.helper.layer.service.bus(self.kind)
+        try:
+            return await bus.request(
+                name, path, interface, method, args, signature, dict(options or {}), token,
+                timeout=timeout,
+            )  # fmt: skip
+        except ServiceUnavailable:
+            service.mark_unavailable()
+            raise
+
+    async def close_request(self, name: str, token: str) -> None:
+        await self.helper.layer.service.bus(self.kind).close_request(name, token)
+
     def run[T](self, coro: Coroutine[Any, Any, T]) -> concurrent.futures.Future[T]:
         return self.helper.layer.service.submit(coro)
 

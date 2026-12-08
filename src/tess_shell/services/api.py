@@ -164,6 +164,33 @@ class Bus(Protocol):
         """The state of a service this module has made a proxy for (any thread)."""
         ...
 
+    async def request(
+        self,
+        name: str,
+        path: str,
+        interface: str,
+        method: str,
+        args: Sequence[Any] = (),
+        signature: str = "",
+        options: Mapping[str, Any] | None = None,
+        *,
+        token: str,
+        timeout: float = CALL_TIMEOUT,
+    ) -> tuple[int, dict[str, Any]]:
+        """A call to a portal that ends in a ``Request`` (``Screenshot``, ``OpenFile``...): ``args``
+        of ``signature``, then the options ``a{sv}`` (each value a ``(signature, value)`` pair;
+        ``handle_token`` is added from ``token``, a name of letters, digits and ``_`` that is unique
+        for this module's requests). Returns ``(code, results)`` when the portal answers, however
+        long the user takes: code 0 done, 1 the user canceled, 2 ended otherwise. ``timeout`` is for
+        the call itself. The match for the answer is on the bus before the call goes out. Raises as
+        :meth:`Proxy.call` does. Run it with :meth:`run`."""
+        ...
+
+    async def close_request(self, name: str, token: str) -> None:
+        """End the request made with ``token`` (the portal then answers it with code 1). One that
+        is over is not an error."""
+        ...
+
     def run[T](self, coro: Coroutine[Any, Any, T]) -> concurrent.futures.Future[T]:
         """Run ``coro`` on the service thread. Never blocks; any thread. An exception that nobody
         reads from the future is logged with the module's name."""

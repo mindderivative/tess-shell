@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.66",
+  "schema_version": "1.67",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -34246,6 +34246,177 @@
         {
           "name": "press",
           "doc": "",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Screenshot": {
+      "doc": "A button that takes a screenshot through the desktop's screenshot portal, with an optional countdown, and saves it to a folder; a press while it counts or waits cancels.",
+      "params": {
+        "Mode": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"REGION\"",
+          "doc": "FULL, WINDOW or REGION: what the tooltip says the button captures (the portal's own dialog picks the target for now).",
+          "required": false
+        },
+        "Delay": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "Seconds to count down before the portal is called, 0 to 60.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Copy_To_Clipboard": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Put the image on the clipboard (ignored for now: the engine's clipboard takes text only).",
+          "required": false
+        },
+        "Save": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Write a file; with both this and Copy_To_Clipboard false the file is written anyway.",
+          "required": false
+        },
+        "Folder": {
+          "type": "path",
+          "kind": "path",
+          "default": "\"\"",
+          "doc": "The folder for the files; empty is Screenshots in the Pictures folder.",
+          "required": false,
+          "mode": "open",
+          "filters": null
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:monitor-screenshot\"",
+          "doc": "The icon of the button.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "The screenshot portal is on the bus."
+        },
+        "state": {
+          "type": "string",
+          "doc": "IDLE, COUNTING or WAITING (for the portal)."
+        },
+        "seconds": {
+          "type": "number",
+          "doc": "Seconds left while COUNTING, else 0."
+        },
+        "text": {
+          "type": "string",
+          "doc": "The seconds left as text while COUNTING, else empty."
+        },
+        "message": {
+          "type": "string",
+          "doc": "A short result or failure text, empty when none."
+        },
+        "has_message": {
+          "type": "boolean",
+          "doc": "There is a message to show."
+        },
+        "busy": {
+          "type": "boolean",
+          "doc": "This button's capture is counting down or waiting."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "cancel",
+          "doc": "End the countdown or the wait for the portal; nothing is saved.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "capture",
+          "doc": "Take a screenshot with the module's Mode, or cancel the one that is running.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "capture_full",
+          "doc": "Take a screenshot of the whole screen.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "capture_region",
+          "doc": "Take a screenshot of a region.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "capture_window",
+          "doc": "Take a screenshot of a window.",
           "args": [],
           "kwargs": false
         }

@@ -86,6 +86,8 @@ RULES: dict[str, set[str] | None] = {
     "modules.countdown": set(),
     # the Power Menu: logind and KDE calls, the menu state (standard library only)
     "modules.power": set(),
+    # the Screenshot: the portal's answer, the file and the folder (standard library only)
+    "modules.screenshot": set(),
     # the Notification Mirror: the list and its rules; the monitor is started when the module runs
     "modules.notification_mirror": {"tess_shell.services.notification_monitor"},
     "services.notification_monitor": {"dbus_fast", "loguru"},
@@ -103,6 +105,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.calendar_grid",
         "tess_shell.modules.countdown",
         "tess_shell.modules.power",
+        "tess_shell.modules.screenshot",
         "tess_shell.modules.notification_mirror",
     },
     "watch": {"inotify_simple", "loguru"},

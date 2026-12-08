@@ -1,0 +1,87 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Screenshot
+---
+
+# A button that takes a screenshot through the desktop's screenshot portal (xdg-desktop-portal). The
+# portal asks for permission and shows its own selection; the module adds a countdown (`Delay`), a
+# file in a folder and a short message. A press while it counts down or waits cancels it, and so does
+# the action `Cancel`; nothing is saved then. Actions: `capture` (the module's Mode), `capture_full`,
+# `capture_window`, `capture_region` and `cancel`: bind a key in your config file with
+# `Settings { Shortcuts { Take { Keys: "Ctrl+Alt+S", Action: Call, Target: "Screenshot.capture" } } }`.
+#
+# What the portal captures is chosen in the portal's own dialog: which targets a KDE portal offers
+# is not settled yet, so `Mode` only words the tooltip for now. The image is not put on the
+# clipboard yet either (the engine's clipboard takes text only): `Copy_To_Clipboard` is read and
+# ignored with one warning in the log, and the file is saved.
+Module {
+    Params {
+        # the tooltip's word for what the button captures: FULL, WINDOW or REGION
+        Mode { Type: string, Default: "REGION" }
+        # seconds to count down before the portal is called, 0 to 60
+        Delay { Type: number, Default: 0 }
+        # put the image on the clipboard (ignored for now: see above)
+        Copy_To_Clipboard { Type: boolean, Default: true }
+        # write a file; with both false the file is written anyway
+        Save { Type: boolean, Default: true }
+        # the folder for the files; empty is Screenshots in the Pictures folder
+        Folder { Type: path, Default: "" }
+        # the icon of the button
+        Icon { Type: icon, Default: "mdi:monitor-screenshot" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "The screenshot portal is on the bus." }
+        state { Type: string, Description: "IDLE, COUNTING or WAITING (for the portal)." }
+        seconds { Type: number, Description: "Seconds left while COUNTING, else 0." }
+        text { Type: string, Description: "The seconds left as text while COUNTING, else empty." }
+        message { Type: string, Description: "A short result or failure text, empty when none." }
+        has_message { Type: boolean, Description: "There is a message to show." }
+        busy { Type: boolean, Description: "This button's capture is counting down or waiting." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        name { Type: string, Description: "The accessible name." }
+    }
+
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| density.icon_label_gap |>
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip if available else "Screenshot service not available" |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Capture
+                Icon: <| params.Icon |>
+                Text: <| text |>
+                Label: <| name |>
+                Description: <| tooltip if available else "Screenshot service not available" |>
+                Enabled: <| available |>
+                On_Click: capture
+            }
+            Text {
+                Name: Message
+                Text: <| message |>
+                Visible: <| has_message |>
+                Wrap: NONE
+            }
+        }
+    }
+}

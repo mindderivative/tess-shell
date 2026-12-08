@@ -1226,6 +1226,8 @@ MODULE_NOTES: dict[str, str] = {
     "suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones "
     "that end the session or the machine.",
     "Power_Menu_List": "The content of the Power_Menu Popup: the actions, or the question of one.",
+    "Screenshot": "A button that takes a screenshot through the desktop's screenshot portal, with "
+    "an optional countdown, and saves it to a folder; a press while it counts or waits cancels.",
     "Run_Button": "A button that runs a command written in the file (one string, run with no "
     "shell) and shows how it went: running, done or failed; optionally it asks first.",
     "Stopwatch": "A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.",
@@ -1319,6 +1321,16 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Power_Menu", "Confirm_Timeout"): "Seconds before a question goes back to the list, 0 to "
     "120; 0 is never.",
     ("Power_Menu", "Icon"): "The icon of the button.",
+    ("Screenshot", "Mode"): "FULL, WINDOW or REGION: what the tooltip says the button captures "
+    "(the portal's own dialog picks the target for now).",
+    ("Screenshot", "Delay"): "Seconds to count down before the portal is called, 0 to 60.",
+    ("Screenshot", "Copy_To_Clipboard"): "Put the image on the clipboard (ignored for now: the "
+    "engine's clipboard takes text only).",
+    ("Screenshot", "Save"): "Write a file; with both this and Copy_To_Clipboard false the file "
+    "is written anyway.",
+    ("Screenshot", "Folder"): "The folder for the files; empty is Screenshots in the Pictures "
+    "folder.",
+    ("Screenshot", "Icon"): "The icon of the button.",
     ("Run_Button", "Label"): "The text of the button.",
     ("Run_Button", "Command"): "The program and its arguments as one string, split by quoting "
     '("backup-home --quiet") and run with no shell: no variable, no ~, no pipe.',
