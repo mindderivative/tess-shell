@@ -84,6 +84,7 @@ Plainly:
 * A module of your own can do anything you can: read your files, start programs, connect to the network, change the files of the folder it is in, including other modules and your shell files.
 * Nothing in `check` or the shell reads a module's code and judges it. There is no warning for a module that imports `subprocess` or `os.system`: it would warn about most useful modules and give a false sense of safety.
 * Another process of yours can reach the control commands (`reload`, `call`, `show`) through your session bus, and can write to your folder if its rights allow it. The shell does not defend against it; it is you.
+* A shipped module makes an outbound request only under fixed rules (HTTPS, a host written in its code, a 10 second timeout, a 256 KB JSON answer, a worker thread; see the module API's "Network modules"), and its guide section says which host it asks and how often. The shell asks no one else.
 * The shell opens no network port and owns only names on your session bus. Another user, or the network, cannot reach it that way.
 * `path-outside-config` limits what a shell file names. It does not limit what a module's Python reads.
 * An absolute or `~/` path to a picture outside the configuration folder is refused, even your own. That is a cost of the rule, not a bug.

@@ -310,6 +310,24 @@ ctx.run_callback(fn: Callable[..., Any], *args: Any, entry: str | None = None) -
 
 There is no `ctx.thread`, `ctx.every` or `ctx.after`: start threads with `threading` and bring results back with `send` or `call_soon`.
 
+### Network modules
+
+A **shipped** module may make outbound network requests (owner decision of 2026-12-07; the first is Weather) only under all of these rules. A module you write yourself is not limited by them (it can do anything you can), but a module that follows them is the kind that is safe to share.
+
+* **HTTPS only.** An `http://` URL is never requested.
+* **A fixed host.** The host is written in the module's code, never taken from a param, a file the user edits or a response. No user-supplied URL; a param may choose what to ask for (a place, a unit), not where to ask.
+* **No redirect to another host.** A redirect is an error unless it stays on the same host over HTTPS.
+* **A 10 second timeout** for the whole request, connect and read.
+* **A 256 KB cap** on the response body. A longer answer is refused, not truncated.
+* **JSON only.** Anything else is refused; the module reads the data and never runs or follows it.
+* **Standard library only** (`urllib`, `json`, `ssl` with its default context, which checks certificates). No new dependency.
+* **A worker thread**, never the loop thread: start it with `threading`, bring the result back with `ctx.send` or `ctx.call_soon`. At most one request per module at a time, and a refresh interval that is not shorter than the service asks for.
+* **Offline is a state.** A failed request (no network, a timeout, a refused answer, an error status) sends an error or offline state the layout shows, and a module with nothing to show hides itself; it keeps the last good value when it has one, says how old it is, and tries again at its next interval. It never logs the response body, and logs a failure once, not per attempt.
+* **Nothing while idle that the user did not ask for:** no request at start-up unless the module is on a surface, and none while its surface is hidden when the module can tell.
+* **Attribution.** A service that requires it (Open-Meteo does) is credited in the module's guide section and, where its terms say so, in the module's display.
+
+Every request a shipped module makes is listed in its guide section: the host, what is asked, how often. A module that needs a different rule is a design decision for the owner first.
+
 ### The context's helpers
 
 Each is made the first time it is read and canceled when the module stops. A helper raises `RuntimeError` ("the shell has no ... service") when the shell has not wired it.
