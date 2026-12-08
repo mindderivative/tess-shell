@@ -58,3 +58,36 @@ def test_a_module_that_arms_and_cancels_ticks_leaves_no_dead_subscriptions() -> 
         ctx.on_tick("second", lambda: None).cancel()
     live = ctx.on_tick("second", lambda: None)
     assert len(ctx._subscriptions) <= 2 and live in ctx._subscriptions
+
+
+def test_a_progress_value_does_not_walk_the_whole_tree_but_a_checked_flag_does(
+    monkeypatch: Any,
+) -> None:
+    from tests.widgets_live import running
+
+    driver = (
+        "Module { FlexBox { Children { ProgressBar { Name: P, Value: <| v |> } "
+        "Checkbox { Name: C, Checked: <| c |> } } } }"
+    )
+    code = (
+        "from tess_shell import Module\nclass Driver(Module):\n    def start(self):\n"
+        "        self.ctx.send('v', 0)\n        self.ctx.send('c', False)\n"
+    )
+    with running("Driver { }", driver=driver, driver_py=code) as w:
+        walks: list[int] = []
+        real = View._sync
+
+        def counted(self: View, entries: Any, *a: Any, **kw: Any) -> None:
+            if entries is self.entries:  # the call that starts at the top
+                walks.append(1)
+            real(self, entries, *a, **kw)
+
+        monkeypatch.setattr(View, "_sync", counted)
+        for n in (10, 20, 30):
+            w.send("v", n)
+            w.advance(16)
+        assert w.of_use("ProgressBar", "Root").get("value") == 30
+        assert walks == []  # a value reaches its control, not the tree
+        w.send("c", True)
+        w.advance(16)
+        assert walks, "a checked flag reaches the blocks below it: the tree is walked"

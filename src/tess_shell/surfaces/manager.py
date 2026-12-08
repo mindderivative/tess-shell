@@ -883,22 +883,23 @@ class SurfaceManager:
     def settle_dynamic(self) -> None:
         """Tell the modules of the uses whose entries are gone, then apply what the modules sent
         for the uses that came (the surfaces were resolved with it already; the rest is news)."""
-        live: set[str] = set()
-        for surface in self.every_surface():
-            if surface.live is not None:
-                live.update(surface.live.dyn_uses)
-        for popup_live in self.popups.lives():
-            live.update(popup_live.dyn_uses)
-        gone = [key for key in self._dyn_registered if key not in live]
-        if gone:
-            removed = [self._dyn_registered.pop(key) for key in gone]
-            if isinstance(self._all_uses, dict):
-                for key in gone:
-                    self._all_uses.pop(key, None)
-            if self.dynamic_sink is not None:
-                self.dynamic_sink([], gone)
-            for use in removed:
-                self._store.remove_use(use.key)
+        if self._dyn_registered:  # no use was made for a For entry: nothing can be gone
+            live: set[str] = set()
+            for surface in self.every_surface():
+                if surface.live is not None:
+                    live.update(surface.live.dyn_uses)
+            for popup_live in self.popups.lives():
+                live.update(popup_live.dyn_uses)
+            gone = [key for key in self._dyn_registered if key not in live]
+            if gone:
+                removed = [self._dyn_registered.pop(key) for key in gone]
+                if isinstance(self._all_uses, dict):
+                    for key in gone:
+                        self._all_uses.pop(key, None)
+                if self.dynamic_sink is not None:
+                    self.dynamic_sink([], gone)
+                for use in removed:
+                    self._store.remove_use(use.key)
         if self._deferred:
             pending, self._deferred = self._deferred, []
             self.on_change(pending)

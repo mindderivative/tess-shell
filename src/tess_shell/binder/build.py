@@ -64,6 +64,10 @@ _TRE_ERROR = re.compile(
 )
 # the tre properties a control takes from outside: a change of one reaches the control
 CONTROL_PROPS = frozenset({"checked", "selected", "value", "value_min", "value_max", "value_step"})
+# what a control reads that touches nothing else: a change of one of these needs the control's own
+# ``sync`` and not a walk of the whole tree (``checked`` and ``selected`` reach the blocks below)
+VALUE_KEYS = frozenset({"Value", "Value_Min", "Value_Max", "Value_Step", "Value_Text"})
+FLAG_PROPS = frozenset({"checked", "selected"})
 _TRE_PROP = re.compile(r"node property `(?P<prop>\w+)`")
 
 
@@ -613,6 +617,9 @@ class View:
     # (node id, group) -> the node the ``layout`` listener of an attached Panel is on: a node takes
     # it once (a rebuild that makes a new node under the same id takes it again)
     layout_watched: dict[tuple[str, str], TreNode] = field(default_factory=dict)
+    # id of a wire -> the built entry it belongs to (``reindex``): an event finds its entry here and
+    # does not walk the tree for it
+    entry_of_wire: dict[int, Entry] = field(default_factory=dict)
     entries: list[Entry] = field(default_factory=list)
     wires: dict[str, Wire] = field(default_factory=dict)  # node id -> its wire
     motions: dict[str, Motion] = field(default_factory=dict)  # node id -> its transition
@@ -640,6 +647,7 @@ class View:
         self.applied.clear()
         self.wires.clear()
         self.motions.clear()
+        self.entry_of_wire.clear()
         self.dynamic.clear()  # a rebuild resolved every slot: the typed props are current
         self.roots = [e.tre for e in self.entries if e.tre is not None]
 
@@ -651,6 +659,8 @@ class View:
                 tre = e.tre
                 if tre is not None:
                     flat.append(e)
+                    if e.wire is not None:
+                        self.entry_of_wire[id(e.wire)] = e
                     if e.props.get("visible") is False:
                         # tre 0.6.7 lays out a node that is built hidden when it also has an
                         # explicit ``display`` (every FlexBox does): it keeps its space until
@@ -992,7 +1002,9 @@ class View:
 
         def follower(event: str) -> Callable[[], None]:
             def run() -> None:
-                current = next((e for e in self._flat() if e.wire is wire), None)
+                current = self.entry_of_wire.get(id(wire)) or next(
+                    (e for e in self._flat() if e.wire is wire), None
+                )
                 if current is not None:
                     for part in _pointer_parts(current):
                         if part.wire is not None:
@@ -1271,6 +1283,7 @@ class View:
         errors: list[BindError] = []
         by_node: dict[str, dict[str, Any]] = {}
         touched: set[str] = set()  # nodes whose control reads something that changed
+        walk = False  # a change that reaches other blocks: the whole tree is looked at again
         texts: list[tuple[str, str]] = []  # a field's text the shell sets: its wire remembers it
         for node_id, key, value in changes:
             kind = self.kinds.get(node_id)
@@ -1286,6 +1299,7 @@ class View:
             if not key_row.tre:  # a key that gives tre nothing: a control reads it
                 self.dynamic.setdefault(node_id, {})[key] = value
                 touched.add(node_id)
+                walk = walk or key not in VALUE_KEYS
             have = self.applied.setdefault(node_id, {})
             fresh = {n: v for n, v in converted.items() if n not in have or have[n] != v}
             if kind == FIELD_INPUT and "text" in fresh:
@@ -1333,6 +1347,7 @@ class View:
                 if left:  # tre could not ease these: they jump
                     self.nodes[node_id].set(**left)
             touched.update(i for i, p in by_node.items() if p.keys() & CONTROL_PROPS)
+            walk = walk or any(p.keys() & FLAG_PROPS for p in by_node.values())
             if any("disabled" in props or "focusable" in props for props in by_node.values()):
                 self._sync(self.entries)  # a block above may have been disabled or enabled
                 self._marquees()
@@ -1346,7 +1361,7 @@ class View:
             ctl = self.controls.get(node) if node is not None else None
             if ctl is not None:
                 ctl.sync()
-        if touched:
+        if walk:
             self._sync(self.entries)
         return errors
 
