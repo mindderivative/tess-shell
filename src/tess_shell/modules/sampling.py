@@ -125,6 +125,41 @@ def to_fahrenheit(degrees: float) -> float:
     return degrees * 9 / 5 + 32
 
 
+def parse_net_dev(text: str) -> dict[str, tuple[int, int]]:
+    """``/proc/net/dev``: by interface the bytes received and sent so far."""
+    out: dict[str, tuple[int, int]] = {}
+    for line in text.splitlines()[2:]:
+        name, _, rest = line.partition(":")
+        words = rest.split()
+        if not rest or len(words) < 9:
+            continue
+        try:
+            out[name.strip()] = (int(words[0]), int(words[8]))
+        except ValueError:
+            continue
+    return out
+
+
+def physical_interfaces(names: list[str], sys_net: str = "/sys/class/net") -> list[str]:
+    """The interfaces that have a device behind them (not ``lo``, bridges, tunnels or other
+    virtual ones); when none does, every interface but ``lo``."""
+    real = [n for n in names if n != "lo" and os.path.exists(os.path.join(sys_net, n, "device"))]
+    return real or [n for n in names if n != "lo"]
+
+
+def speed(before: int, now: int, seconds: float) -> float | None:
+    """Bytes a second between two counter readings; ``None`` when the counter went down (it wrapped
+    or the interface was reset) or no time passed: such a sample is dropped, never negative."""
+    if now < before or seconds <= 0:
+        return None
+    return (now - before) / seconds
+
+
+def human_speed(value: float) -> str:
+    """``0 B/s``, ``850 B/s``, ``1.2 MB/s``, ``45 MB/s``: decimal units, one decimal below 10."""
+    return human_bytes(value).replace(" kB", " KB") + "/s"
+
+
 def human_bytes(value: float) -> str:
     """``512 GB``, ``31.2 GB``, ``4 MB``: decimal units, one decimal below 10."""
     units = ("B", "kB", "MB", "GB", "TB", "PB")

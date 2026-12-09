@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.72",
+  "schema_version": "1.73",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -33641,6 +33641,165 @@
         "Align_Self",
         "Z_Index",
         "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Network_Speed": {
+      "doc": "The network speed as a meter: bytes a second received and sent, in the unit that fits (1.2 MB/s), from /proc/net/dev on a thread of its own; no level unless you set one.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Network\"",
+          "doc": "The name shown before the value; empty shows the value alone.",
+          "required": false
+        },
+        "Display": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"TEXT\"",
+          "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+          "required": false
+        },
+        "Interface": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The interface to count; empty is every physical one (not lo, bridges or tunnels).",
+          "required": false
+        },
+        "Direction": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"DOWN\"",
+          "doc": "DOWN (received), UP (sent) or BOTH; the larger fills the bar.",
+          "required": false
+        },
+        "Max": {
+          "type": "number",
+          "kind": "number",
+          "default": "100000000",
+          "doc": "The speed, in bytes a second, at which a bar is full (default 100 MB/s).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Warn_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "The level WARNING starts at this speed (bytes a second); 0 and 0 mean no level.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Critical_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "The level CRITICAL starts at this speed (bytes a second); 0 and 0 mean no level.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "2",
+          "doc": "Seconds between two readings (at least 0.5, default 2).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name of the meter, with its value."
+        },
+        "value_text": {
+          "type": "string",
+          "doc": "The speed as text, with its unit."
+        },
+        "fill": {
+          "type": "number",
+          "doc": "How full the bar is, 0 to 1."
+        },
+        "level": {
+          "type": "string",
+          "doc": "OK, WARNING, CRITICAL or UNKNOWN."
+        },
+        "warn_mark": {
+          "type": "number",
+          "doc": "Where the warning level is on the bar, 0 to 1."
+        },
+        "critical_mark": {
+          "type": "number",
+          "doc": "Where the critical level is on the bar, 0 to 1."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the meter."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",

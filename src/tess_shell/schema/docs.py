@@ -1195,6 +1195,8 @@ MODULE_NOTES: dict[str, str] = {
     "own; optionally with a thin bar.",
     "Temperature": "One temperature as a meter: a sensor of the hardware monitor (hwmon, found by "
     "its name), in Celsius or Fahrenheit, with a level.",
+    "Network_Speed": "The network speed as a meter: bytes a second received and sent, in the unit "
+    "that fits (1.2 MB/s), from /proc/net/dev on a thread of its own; no level unless you set one.",
     "Meter_Face": "The look of the resource meters; it takes the values they send and "
     "is not used on its own.",
     "Clock": "The time, with a tooltip that shows the date and, with Calendar: true, a month "
@@ -1302,6 +1304,21 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Temperature", "Min"): "The low end of the bar (default 0 Celsius, 32 Fahrenheit).",
     ("Temperature", "Max"): "The high end of the bar (default 110 Celsius, 230 Fahrenheit).",
     ("Temperature", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
+    ("Network_Speed", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("Network_Speed", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a "
+    "thin bar.",
+    ("Network_Speed", "Interface"): "The interface to count; empty is every physical one (not lo, "
+    "bridges or tunnels).",
+    ("Network_Speed", "Direction"): "DOWN (received), UP (sent) or BOTH; the larger fills the bar.",
+    ("Network_Speed", "Max"): "The speed, in bytes a second, at which a bar is full (default "
+    "100 MB/s).",
+    (
+        "Network_Speed",
+        "Warn_At",
+    ): "The level WARNING starts at this speed (bytes a second); 0 and 0 mean no level.",
+    ("Network_Speed", "Critical_At"): "The level CRITICAL starts at this speed (bytes a second); "
+    "0 and 0 mean no level.",
+    ("Network_Speed", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
     ("Meter_Face", "Caption"): "The label text.",
     ("Meter_Face", "Display"): "TEXT or BAR.",
     ("Meter_Face", "Value_Text"): "The value as shown (37 %, or an en dash).",

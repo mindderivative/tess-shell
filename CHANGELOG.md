@@ -529,3 +529,6 @@ The release in short: the shell gets machine and server monitors, a way to run a
 
 - Values a module sends between two turns of the loop are kept as the latest value of each key (in the order of the last send of each) instead of one entry per send, so a module that sends in a loop cannot grow the queue; nothing is dropped, and a warning says so when more than 10,000 different values wait.
 - New shipped module `Temperature`: one hwmon temperature as a meter, found by the chip's name (the `hwmonN` number changes between boots), in Celsius or Fahrenheit, with a level (schema export bumped).
+
+
+- New shipped module `Network_Speed`: the network speed as a meter (bytes a second received and sent, in the unit that fits), from two reads of `/proc/net/dev`; one interface or every physical one, DOWN, UP or BOTH, and no level unless you set `Warn_At` or `Critical_At` (schema export bumped).

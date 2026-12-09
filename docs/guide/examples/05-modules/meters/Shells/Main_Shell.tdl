@@ -2,8 +2,9 @@
 TDL: 0.2
 Name: Main_Shell
 ---
-# Four resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
-# with its own thresholds, and the temperature of the processor. Each samples on a thread of its own every `Interval` seconds.
+# Five resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# with its own thresholds, the temperature of the processor and the speed of the network in both
+# directions. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -28,6 +29,7 @@ Shell {
                             Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
                             Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
+                            Network_Speed { Direction: BOTH, Max: 50000000 }
                         }
                     }
                 }

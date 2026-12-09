@@ -38,6 +38,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Meter_Face](#meter_face) | The look of the resource meters; |
 | [Monitor](#monitor) | One field of a JSON source: |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
+| [Network_Speed](#network_speed) | The network speed as a meter: |
 | [Notes](#notes) | A quick note: |
 | [Notes_Editor](#notes_editor) | The content of the Notes Popup: |
 | [Notification_Mirror](#notification_mirror) | A button with the unread count that opens a list of the desktop's notifications, read only (no Do Not Disturb: |
@@ -2244,8 +2245,9 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# Four resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
-# with its own thresholds, and the temperature of the processor. Each samples on a thread of its own every `Interval` seconds.
+# Five resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# with its own thresholds, the temperature of the processor and the speed of the network in both
+# directions. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -2270,6 +2272,7 @@ Shell {
                             Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
                             Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
+                            Network_Speed { Direction: BOTH, Max: 50000000 }
                         }
                     }
                 }
@@ -2280,6 +2283,28 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/meters -->
+
+## Network_Speed
+
+The speed of the network: the bytes a second received and sent, worked out from two reads of `/proc/net/dev`, shown in the unit that fits (`850 B/s`, `1.2 MB/s`). `Interface` names one interface; empty counts every physical one (an interface with a device behind it: not `lo`, bridges or tunnels). `Direction` is `DOWN` (default), `UP` or `BOTH` (`↓ 1.2 MB/s ↑ 30 KB/s`; the larger of the two fills the bar). `Max` is the speed, in bytes a second, at which a bar is full (default 100 MB/s, since a speed has no natural 100). A high speed is not bad, so there is **no level** unless you set `Warn_At` or `Critical_At` (bytes a second): both 0, the default, mean the item is always `OK`. The first reading, a counter that went down (a reset) and an interface that is not there give no value (an en dash); a sample is never negative. See [CPU](#cpu) for the texts, the announcements and the keys.
+
+<!-- BEGIN generated: module:Network_Speed -->
+The network speed as a meter: bytes a second received and sent, in the unit that fits (1.2 MB/s), from /proc/net/dev on a thread of its own; no level unless you set one.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"Network"` | The name shown before the value; empty shows the value alone. |
+| `Display` | string | `"TEXT"` | TEXT shows a level cue, the label and the value; BAR adds a thin bar. |
+| `Interface` | string | `""` | The interface to count; empty is every physical one (not lo, bridges or tunnels). |
+| `Direction` | string | `"DOWN"` | DOWN (received), UP (sent) or BOTH; the larger fills the bar. |
+| `Max` | number | `100000000` | The speed, in bytes a second, at which a bar is full (default 100 MB/s). |
+| `Warn_At` | number | `0` | The level WARNING starts at this speed (bytes a second); 0 and 0 mean no level. |
+| `Critical_At` | number | `0` | The level CRITICAL starts at this speed (bytes a second); 0 and 0 mean no level. |
+| `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Network_Speed -->
 
 ## Temperature
 
@@ -2355,8 +2380,9 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# Four resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
-# with its own thresholds, and the temperature of the processor. Each samples on a thread of its own every `Interval` seconds.
+# Five resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# with its own thresholds, the temperature of the processor and the speed of the network in both
+# directions. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -2381,6 +2407,7 @@ Shell {
                             Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
                             Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
+                            Network_Speed { Direction: BOTH, Max: 50000000 }
                         }
                     }
                 }

@@ -79,6 +79,7 @@ STANDARD = (
     "Memory",
     "Disk",
     "Temperature",
+    "Network_Speed",
     "Monitor",
     "Calendar",
     "Clock",

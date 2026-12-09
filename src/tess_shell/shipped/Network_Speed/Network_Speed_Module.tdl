@@ -1,0 +1,53 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Network_Speed
+---
+
+# The network speed as a meter (System Monitor Modules): the bytes a second received and sent, from
+# two reads of `/proc/net/dev` on a thread of its own every `Interval` seconds, shown with the shared
+# look of `Meter_Face` in the unit that fits (`850 B/s`, `1.2 MB/s`). `Interface` names one
+# interface; empty counts every physical one (not `lo`, bridges or tunnels). `Direction` is DOWN,
+# UP or BOTH (the larger fills the bar). `Max` is the speed at which a bar is full (default
+# 100 MB/s, in bytes a second). A speed has no natural level, so `Warn_At` and `Critical_At` (bytes a
+# second) are 0 by default and then the item is always OK; set one to get the level cue. The first
+# reading and a counter that went down give no value. Nothing is said aloud but a change of level.
+Module {
+    Params {
+        Label { Type: string, Default: "Network" }
+        Display { Type: string, Default: "TEXT" }
+        # the interface to count; empty is every physical one
+        Interface { Type: string, Default: "" }
+        # DOWN, UP or BOTH
+        Direction { Type: string, Default: "DOWN" }
+        # the speed (bytes a second) at which a bar is full
+        Max { Type: number, Default: 100000000 }
+        # bytes a second; 0 and 0 mean no level
+        Warn_At { Type: number, Default: 0 }
+        Critical_At { Type: number, Default: 0 }
+        Interval { Type: number, Default: 2 }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name of the meter, with its value." }
+        value_text { Type: string, Description: "The speed as text, with its unit." }
+        fill { Type: number, Description: "How full the bar is, 0 to 1." }
+        level { Type: string, Description: "OK, WARNING, CRITICAL or UNKNOWN." }
+        warn_mark { Type: number, Description: "Where the warning level is on the bar, 0 to 1." }
+        critical_mark { Type: number, Description: "Where the critical level is on the bar, 0 to 1." }
+        name { Type: string, Description: "The name of the meter." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+    }
+
+    Meter_Face {
+        Display: <| params.Display |>
+        Caption: <| label |>
+        Value_Text: <| value_text |>
+        Fill: <| fill |>
+        Level: <| level |>
+        Warn_Mark: <| warn_mark |>
+        Critical_Mark: <| critical_mark |>
+        Spoken: <| name |>
+        Hover: <| tooltip |>
+    }
+}
