@@ -1193,7 +1193,9 @@ MODULE_NOTES: dict[str, str] = {
     "thread of its own; optionally with a thin bar.",
     "Disk": "The used share of the file system of a folder as a meter, sampled on a thread of its "
     "own; optionally with a thin bar.",
-    "Meter_Face": "The look of the CPU, Memory and Disk meters; it takes the values they send and "
+    "Temperature": "One temperature as a meter: a sensor of the hardware monitor (hwmon, found by "
+    "its name), in Celsius or Fahrenheit, with a level.",
+    "Meter_Face": "The look of the resource meters; it takes the values they send and "
     "is not used on its own.",
     "Clock": "The time, with a tooltip that shows the date and, with Calendar: true, a month "
     "calendar that a press opens.",
@@ -1286,6 +1288,20 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Disk", "Critical_At"): "The level CRITICAL starts at this value (in percent) and goes up.",
     ("Disk", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
     ("Disk", "Mount"): "The folder whose file system is measured (default /).",
+    ("Temperature", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("Temperature", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a thin "
+    "bar.",
+    ("Temperature", "Sensor"): "The name of the hwmon chip (k10temp, coretemp, nvme...); empty "
+    "takes k10temp, then coretemp, then the first chip with the channel.",
+    ("Temperature", "Channel"): "The N of the tempN_input file (default 1).",
+    ("Temperature", "Unit"): "C or F; the levels and the bar are in this unit.",
+    ("Temperature", "Warn_At"): "The level WARNING starts at this temperature (default 75 "
+    "Celsius, 167 Fahrenheit).",
+    ("Temperature", "Critical_At"): "The level CRITICAL starts at this temperature (default 90 "
+    "Celsius, 194 Fahrenheit).",
+    ("Temperature", "Min"): "The low end of the bar (default 0 Celsius, 32 Fahrenheit).",
+    ("Temperature", "Max"): "The high end of the bar (default 110 Celsius, 230 Fahrenheit).",
+    ("Temperature", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
     ("Meter_Face", "Caption"): "The label text.",
     ("Meter_Face", "Display"): "TEXT or BAR.",
     ("Meter_Face", "Value_Text"): "The value as shown (37 %, or an en dash).",

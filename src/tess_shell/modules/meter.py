@@ -100,10 +100,13 @@ def derive(
     rng: Range,
     *,
     total_text: str = "",
+    texts: tuple[str, str, str] | None = None,
 ) -> dict[str, Any]:
     """Every value the layout shows for one reading.
 
     ``total_text`` is what a unit other than ``%`` reads against (``"of 512 GB"`` in the tooltip).
+    ``texts`` is the value as ``(shown, spoken, exact)`` for a meter whose unit changes with the
+    value (a speed: ``1.2 MB/s``); with none, the value is a number of ``unit``.
     """
     level = level_of(value, rng.warn, rng.critical)
     if value is None or level == UNKNOWN:
@@ -112,12 +115,15 @@ def derive(
         tooltip = f"{label}: no value" if label else "no value"
         fill = 0.0
     else:
-        number = round_half_up(value)
-        shown = f"{number} {unit}".strip()
-        said = f"{number} {spoken_unit(unit)}".strip()
+        if texts is not None:
+            shown, said, exact = texts
+        else:
+            number = round_half_up(value)
+            shown = f"{number} {unit}".strip()
+            said = f"{number} {spoken_unit(unit)}".strip()
+            exact = f"{one_decimal(value)} {unit}".strip()
         word = {WARNING: ", warning", CRITICAL: ", critical"}.get(level, "")
         name = f"{label} {said}{word}".strip()
-        exact = f"{one_decimal(value)} {unit}".strip()
         tooltip = f"{label} {exact}{(' ' + total_text) if total_text else ''}{word}".strip()
         fill = position(value, rng.minimum, rng.maximum)
     return {
@@ -178,6 +184,11 @@ class MeterMixin:
     def total_text(self, use: UseRecord) -> str:
         """Text after the exact value in the tooltip (``of 512 GB``); empty for none."""
         return ""
+
+    def value_texts(self, use: UseRecord, value: float) -> tuple[str, str, str] | None:
+        """The value as ``(shown, spoken, exact)`` when its unit changes with it (a speed);
+        ``None`` for a number of ``unit``."""
+        return None
 
     def sample_label(self, use: UseRecord) -> str:
         label = use.params.get("Label")
@@ -258,7 +269,12 @@ class MeterMixin:
 
     def _publish(self, use: UseRecord, value: float | None, rng: Range) -> None:
         derived = derive(
-            self.sample_label(use), value, self.unit, rng, total_text=self.total_text(use)
+            self.sample_label(use),
+            value,
+            self.unit,
+            rng,
+            total_text=self.total_text(use),
+            texts=None if value is None else self.value_texts(use, value),
         )
         with self._lock:
             before = self._levels.get(use.key)

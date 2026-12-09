@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.71",
+  "schema_version": "1.72",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -33232,7 +33232,7 @@
       "actions": []
     },
     "Meter_Face": {
-      "doc": "The look of the CPU, Memory and Disk meters; it takes the values they send and is not used on its own.",
+      "doc": "The look of the resource meters; it takes the values they send and is not used on its own.",
       "params": {
         "Caption": {
           "type": "string",
@@ -35461,6 +35461,187 @@
           "kwargs": false
         }
       ]
+    },
+    "Temperature": {
+      "doc": "One temperature as a meter: a sensor of the hardware monitor (hwmon, found by its name), in Celsius or Fahrenheit, with a level.",
+      "params": {
+        "Label": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Temp\"",
+          "doc": "The name shown before the value; empty shows the value alone.",
+          "required": false
+        },
+        "Display": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"TEXT\"",
+          "doc": "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+          "required": false
+        },
+        "Sensor": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The name of the hwmon chip (k10temp, coretemp, nvme...); empty takes k10temp, then coretemp, then the first chip with the channel.",
+          "required": false
+        },
+        "Channel": {
+          "type": "number",
+          "kind": "number",
+          "default": "1",
+          "doc": "The N of the tempN_input file (default 1).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Unit": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"C\"",
+          "doc": "C or F; the levels and the bar are in this unit.",
+          "required": false
+        },
+        "Warn_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "75",
+          "doc": "The level WARNING starts at this temperature (default 75 Celsius, 167 Fahrenheit).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Critical_At": {
+          "type": "number",
+          "kind": "number",
+          "default": "90",
+          "doc": "The level CRITICAL starts at this temperature (default 90 Celsius, 194 Fahrenheit).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Min": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "The low end of the bar (default 0 Celsius, 32 Fahrenheit).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Max": {
+          "type": "number",
+          "kind": "number",
+          "default": "110",
+          "doc": "The high end of the bar (default 110 Celsius, 230 Fahrenheit).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "2",
+          "doc": "Seconds between two readings (at least 0.5, default 2).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name of the meter, with its value."
+        },
+        "value_text": {
+          "type": "string",
+          "doc": "The temperature as text, with its unit."
+        },
+        "fill": {
+          "type": "number",
+          "doc": "How full the bar is, 0 to 1."
+        },
+        "level": {
+          "type": "string",
+          "doc": "OK, WARNING, CRITICAL or UNKNOWN."
+        },
+        "warn_mark": {
+          "type": "number",
+          "doc": "Where the warning level is on the bar, 0 to 1."
+        },
+        "critical_mark": {
+          "type": "number",
+          "doc": "Where the critical level is on the bar, 0 to 1."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The name of the meter."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
     },
     "TextBox": {
       "doc": "Several lines of text that can wrap, be cut and be selected.",

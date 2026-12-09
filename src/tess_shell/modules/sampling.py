@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +85,44 @@ def disk_used(path: str) -> tuple[float, float]:
         return 0.0, float(total)
     # df's "Use%": used / (used + available)
     return float(used), float(used + free)
+
+
+def find_temperature(root: Path, sensor: str, channel: int) -> tuple[Path, str, str] | None:
+    """The ``temp<channel>_input`` file of the hwmon chip named ``sensor`` under ``root``, with the
+    chip's name and the channel's label (``""`` when it has none). The hwmon number changes between
+    boots, so a chip is found by its ``name`` file. ``sensor`` empty: ``k10temp``, then
+    ``coretemp``, then the first chip that has the channel."""
+    chips: list[tuple[str, Path]] = []
+    try:
+        for chip in sorted(root.glob("hwmon*")):
+            try:
+                chips.append(((chip / "name").read_text(encoding="ascii").strip(), chip))
+            except OSError:
+                continue
+    except OSError:
+        return None
+    order = [sensor] if sensor else ["k10temp", "coretemp"]
+    candidates = [c for want in order for c in chips if c[0] == want]
+    if not sensor:
+        candidates += chips
+    for name, chip in candidates:
+        path = chip / f"temp{channel}_input"
+        if path.is_file():
+            try:
+                label = (chip / f"temp{channel}_label").read_text(encoding="utf-8").strip()
+            except OSError:
+                label = ""
+            return path, name, label
+    return None
+
+
+def celsius(milli: str) -> float:
+    """The text of a ``temp*_input`` file (millidegrees Celsius) as degrees."""
+    return int(milli.strip()) / 1000.0
+
+
+def to_fahrenheit(degrees: float) -> float:
+    return degrees * 9 / 5 + 32
 
 
 def human_bytes(value: float) -> str:

@@ -35,7 +35,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Memory](#memory) | The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; |
 | [Menu](#menu) | The content of a Popup: |
 | [MenuItem](#menuitem) | A row of a menu: |
-| [Meter_Face](#meter_face) | The look of the CPU, Memory and Disk meters; |
+| [Meter_Face](#meter_face) | The look of the resource meters; |
 | [Monitor](#monitor) | One field of a JSON source: |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [Notes](#notes) | A quick note: |
@@ -53,6 +53,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Stopwatch](#stopwatch) | A stopwatch: |
 | [Task_Item](#task_item) | One button of the Tasks row: |
 | [Tasks](#tasks) | The open windows as a row of buttons, from the shell's KWin script; |
+| [Temperature](#temperature) | One temperature as a meter: |
 | [TextBox](#textbox) | Several lines of text that can wrap, be cut and be selected |
 | [TextEditor](#texteditor) | A multi-line text field |
 | [TextInput](#textinput) | A single-line text field |
@@ -2243,8 +2244,8 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# Three resource meters in a Bar: the CPU as text, the memory with a thin bar, and the disk of a
-# folder with its own thresholds. Each samples on a thread of its own every `Interval` seconds.
+# Four resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# with its own thresholds, and the temperature of the processor. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -2268,6 +2269,7 @@ Shell {
                             CPU { }
                             Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
+                            Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
                         }
                     }
                 }
@@ -2279,12 +2281,36 @@ Shell {
 
 <!-- END generated: example-set:05-modules/meters -->
 
+## Temperature
+
+One temperature from the hardware monitor (`/sys/class/hwmon`) as a meter. `Sensor` is the **name** of the chip (`k10temp` for an AMD processor, `coretemp` for an Intel one, `nvme`, `amdgpu`...); the chip is found by that name each time the shell starts, because the `hwmonN` number changes between boots. Left empty it takes `k10temp`, then `coretemp`, then the first chip that has the channel. `Channel` is the number N of the `tempN_input` file (the tooltip names the channel's own label when it has one, and the chip). `Unit` is `C` (default) or `F`; `Warn_At`, `Critical_At`, `Min` and `Max` are in that unit, and the defaults (75, 90, 0 and 110) are degrees Celsius, so with `Unit: F` one you leave out is converted (167, 194, 32 and 230). A machine without the sensor gives no value (an en dash) and one warning in the log; the module reads a file any user can read and never runs a program. See [CPU](#cpu) for the level, the texts and the keys.
+
+<!-- BEGIN generated: module:Temperature -->
+One temperature as a meter: a sensor of the hardware monitor (hwmon, found by its name), in Celsius or Fahrenheit, with a level.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"Temp"` | The name shown before the value; empty shows the value alone. |
+| `Display` | string | `"TEXT"` | TEXT shows a level cue, the label and the value; BAR adds a thin bar. |
+| `Sensor` | string | `""` | The name of the hwmon chip (k10temp, coretemp, nvme...); empty takes k10temp, then coretemp, then the first chip with the channel. |
+| `Channel` | number | `1` | The N of the tempN_input file (default 1). |
+| `Unit` | string | `"C"` | C or F; the levels and the bar are in this unit. |
+| `Warn_At` | number | `75` | The level WARNING starts at this temperature (default 75 Celsius, 167 Fahrenheit). |
+| `Critical_At` | number | `90` | The level CRITICAL starts at this temperature (default 90 Celsius, 194 Fahrenheit). |
+| `Min` | number | `0` | The low end of the bar (default 0 Celsius, 32 Fahrenheit). |
+| `Max` | number | `110` | The high end of the bar (default 110 Celsius, 230 Fahrenheit). |
+| `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Temperature -->
+
 ## Meter_Face
 
 The look the three meters share. It has no Python of its own and is not used on its own: the meters send it what to show.
 
 <!-- BEGIN generated: module:Meter_Face -->
-The look of the CPU, Memory and Disk meters; it takes the values they send and is not used on its own.
+The look of the resource meters; it takes the values they send and is not used on its own.
 
 | Param | Type | Default | What it does |
 |---|---|---|---|
@@ -2329,8 +2355,8 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# Three resource meters in a Bar: the CPU as text, the memory with a thin bar, and the disk of a
-# folder with its own thresholds. Each samples on a thread of its own every `Interval` seconds.
+# Four resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# with its own thresholds, and the temperature of the processor. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -2354,6 +2380,7 @@ Shell {
                             CPU { }
                             Memory { Display: BAR, Warn_At: 70, Critical_At: 85 }
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
+                            Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
                         }
                     }
                 }

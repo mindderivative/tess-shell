@@ -1,0 +1,56 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Temperature
+---
+
+# One temperature as a meter (System Monitor Modules): a `temp*_input` file of a hwmon chip under
+# `/sys/class/hwmon`, read on a thread of its own every `Interval` seconds and shown with the shared
+# look of `Meter_Face`. `Sensor` is the chip's `name` (`k10temp`, `coretemp`, `nvme`...; empty
+# takes `k10temp`, then `coretemp`, then the first chip that has the channel): the chip is found by
+# that name each start, because the `hwmonN` number changes between boots. `Channel` is the number N
+# of `tempN_input` (the tooltip names the channel's `tempN_label` when there is one). `Unit` is C
+# or F; `Warn_At`, `Critical_At`, `Min` and `Max` are in that unit (the defaults 75, 90, 0 and 110
+# are degrees Celsius: with F, one left at its default is converted). No sensor is no value and one
+# warning in the log. Nothing is said aloud but a change of level.
+Module {
+    Params {
+        Label { Type: string, Default: "Temp" }
+        Display { Type: string, Default: "TEXT" }
+        # the hwmon chip's name; empty looks for k10temp, then coretemp
+        Sensor { Type: string, Default: "" }
+        # the N of tempN_input
+        Channel { Type: number, Default: 1 }
+        # C or F
+        Unit { Type: string, Default: "C" }
+        Warn_At { Type: number, Default: 75 }
+        Critical_At { Type: number, Default: 90 }
+        # the ends of the bar
+        Min { Type: number, Default: 0 }
+        Max { Type: number, Default: 110 }
+        Interval { Type: number, Default: 2 }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name of the meter, with its value." }
+        value_text { Type: string, Description: "The temperature as text, with its unit." }
+        fill { Type: number, Description: "How full the bar is, 0 to 1." }
+        level { Type: string, Description: "OK, WARNING, CRITICAL or UNKNOWN." }
+        warn_mark { Type: number, Description: "Where the warning level is on the bar, 0 to 1." }
+        critical_mark { Type: number, Description: "Where the critical level is on the bar, 0 to 1." }
+        name { Type: string, Description: "The name of the meter." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+    }
+
+    Meter_Face {
+        Display: <| params.Display |>
+        Caption: <| label |>
+        Value_Text: <| value_text |>
+        Fill: <| fill |>
+        Level: <| level |>
+        Warn_Mark: <| warn_mark |>
+        Critical_Mark: <| critical_mark |>
+        Spoken: <| name |>
+        Hover: <| tooltip |>
+    }
+}

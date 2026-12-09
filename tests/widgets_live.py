@@ -78,6 +78,7 @@ STANDARD = (
     "CPU",
     "Memory",
     "Disk",
+    "Temperature",
     "Monitor",
     "Calendar",
     "Clock",
