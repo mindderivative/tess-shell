@@ -141,3 +141,51 @@ def test_a_shipped_modules_python_comes_from_the_bytecode_cache_and_a_users_is_a
     rig.host.is_shipped = lambda path: False  # type: ignore[method-assign]
     loaded, _ = rig.load("Good", code)
     assert loaded is not None and len(compiled) == 1  # a user's file: from the source
+
+
+def test_a_module_process_does_not_send_a_value_the_shell_already_has_for_a_use() -> None:
+    import json
+    import mmap
+    import socket
+
+    from tess_shell.modproc.child import Child
+
+    a, b = socket.socketpair()
+    child = Child(a, mmap.mmap(-1, 4096))
+    child._shutdown = True  # the end of the test closes the pipe: that is not the shell leaving
+    child.channel.start()
+    b.settimeout(2)
+
+    def lines() -> list[dict[str, Any]]:
+        import time
+
+        time.sleep(0.2)
+        b.setblocking(False)
+        try:
+            data = b.recv(65536)
+        except BlockingIOError:
+            data = b""
+        b.settimeout(2)
+        return [json.loads(x) for x in data.splitlines()]
+
+    try:
+        for _ in range(3):
+            child.send_value("M@u1", "n", 5)
+        child.send_value("M@u1", "n", 6)
+        items = ["a"]
+        child.send_value("M@u1", "l", items)
+        items.append("b")  # changed in place after the send: the same object, a new value
+        child.send_value("M@u1", "l", items)
+        child.send_value(None, "all", 1)
+        child.send_value(None, "all", 1)  # for every use: always sent (a later use needs it)
+        got = [(m["u"], m["k"], m["v"]) for m in lines()]
+        assert got == [
+            ("M@u1", "n", 5), ("M@u1", "n", 6), ("M@u1", "l", ["a"]), ("M@u1", "l", ["a", "b"]),
+            (None, "all", 1), (None, "all", 1),
+        ]  # fmt: skip
+        child._forget_sent("M@u1")  # the use was set again or removed: the shell holds nothing
+        child.send_value("M@u1", "n", 6)
+        assert [(m["k"], m["v"]) for m in lines()] == [("n", 6)]
+    finally:
+        child.channel.close("test")
+        b.close()

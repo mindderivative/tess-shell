@@ -522,3 +522,6 @@ The release in short: the shell gets machine and server monitors, a way to run a
 - Less work at start and reload: an icon set file (the shipped one holds thousands of icons) is parsed once until it changes and not again by every scan, and a module process's wire messages make one copy fewer.
 - The shell no longer waits for the desktop's shortcut service before it shows its surfaces: the global keys are registered all at once while the surfaces come up (the log says how long it took), and a press before that is dropped as it always was.
 - The Python of a shipped module is loaded from its bytecode cache (checked against the file's time and size) instead of being compiled from source at every start and reload; a module of your own is still compiled from its source every time.
+
+
+- A module process no longer sends a value for a use that is the same as the last one it sent for it (the shell dropped it after decoding and copying it): a module that sets a value on every tick costs the pipe nothing while the value stays the same.

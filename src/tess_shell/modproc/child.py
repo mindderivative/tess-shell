@@ -196,6 +196,10 @@ class Child:
         self.ctx: ModuleContext | None = None
         self.instance: Module | None = None
         self.record = SharedRecord(mm, self._warn, self._periodic)
+        # what was last sent for each (use, key), as the text that went out: a value that is the
+        # same text is not sent again (the shell would drop it after decoding and copying it). A
+        # text, not the object, because a module may change a list it has sent
+        self._sent: dict[tuple[str, str], str] = {}
         self.log_sink = LogSink(self.channel)
         self._log_id: int | None = None
         self._warned: set[str] = set()
@@ -231,6 +235,10 @@ class Child:
                 f"{self.name}: {count} live threads of its own (more than {MANY_THREADS})",
             )
 
+    def _forget_sent(self, use: str) -> None:
+        for key in [k for k in self._sent if k[0] == use]:
+            self._sent.pop(key, None)
+
     def send_value(self, use: str | None, key: str, value: object) -> None:
         if not isinstance(key, str) or not key:
             logger.error("a send needs a key")
@@ -241,7 +249,15 @@ class Child:
                 "boolean, list or dict; the last value stays"
             )
             return
-        self.channel.send({"t": "s", "u": use, "k": key, "v": value}, plain=True)
+        text = json.dumps(value, separators=(",", ":"))
+        if use is not None:
+            # a send for every use (``use`` None) is not remembered: a use that appears later
+            # must get the value again
+            if self._sent.get((use, key)) == text:
+                return
+            self._sent[(use, key)] = text
+        head = json.dumps({"t": "s", "u": use, "k": key}, separators=(",", ":"))
+        self.channel.send_bytes(f'{head[:-1]},"v":{text}}}\n'.encode())
 
     def failed(self, what: str, exc: BaseException) -> None:
         logger.opt(exception=True).error(f"{self.name}: {what}() raised")
@@ -375,12 +391,14 @@ class Child:
         uses = self.ctx.uses
         assert isinstance(uses, dict)
         uses[u["key"]] = UseRecord(u["key"], u["name"], u["uid"], u["monitor"], dict(u["params"]))
+        self._forget_sent(u["key"])  # the shell keeps nothing for a use it has set again
 
     def on_use_del(self, msg: dict[str, Any]) -> None:
         assert self.ctx is not None
         uses = self.ctx.uses
         assert isinstance(uses, dict)
         uses.pop(msg["key"], None)
+        self._forget_sent(msg["key"])
 
     def _lifecycle(self, what: str, fn: Callable[..., Any], *args: Any) -> bool:
         try:
