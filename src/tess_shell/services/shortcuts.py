@@ -122,6 +122,7 @@ class ShortcutService:
         self._path: str | None = None
         self._lock: asyncio.Lock | None = None
         self._accepting = False  # presses are taken between the end of start and the stop
+        self._stopped = False  # the shell is stopping: a start still running must not take presses
         self._unknown: set[str] = set()
         self._off_said = False
         # what the tests read
@@ -154,7 +155,7 @@ class ShortcutService:
         self._enabled = enabled
         self._started = True
         await self._sync()
-        self._accepting = True
+        self._accepting = not self._stopped
 
     def update(self, actions: Sequence[Action], enabled: bool) -> None:
         """Any thread (the reload): bring the registrations to ``actions``. A new action is
@@ -165,11 +166,13 @@ class ShortcutService:
 
     def begin_stop(self) -> None:
         """Any thread: from now on a press is dropped (the shell is stopping)."""
+        self._stopped = True
         self._accepting = False
 
     async def stop(self) -> None:
         """Service thread, at most ``STOP_TIMEOUT`` seconds: make every action inactive (the
         component and the user's keys stay) and drop the subscriptions."""
+        self._stopped = True
         self._accepting = False
         self._started = False
         try:
@@ -337,15 +340,21 @@ class ShortcutService:
             logger.info(f"shortcuts: {id_} {'removed' if want is None else 'changed'}")
         for id_ in [i for i in self._failed if i not in desired or self._failed[i] != desired[i]]:
             del self._failed[id_]
-        for id_, action in desired.items():
-            if id_ in self._registered or id_ in self._failed:
-                continue
-            if await self._register(action):
+        todo = [
+            (id_, action)
+            for id_, action in desired.items()
+            if id_ not in self._registered and id_ not in self._failed
+        ]
+        # every action at once: the calls are round trips to the service, and one action does not
+        # depend on another (the shell's own component does not count for a key's availability)
+        done = await asyncio.gather(*(self._register(action) for _, action in todo))
+        for (id_, action), ok in zip(todo, done, strict=True):
+            if ok:
                 self._registered[id_] = action
             else:
                 self._failed[id_] = action
-            if not self._attached:  # the service left meanwhile
-                return
+        if todo and not self._attached:  # the service left meanwhile
+            return
         await self._component()
 
     async def _register(self, action: Action) -> bool:

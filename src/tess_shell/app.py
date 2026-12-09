@@ -11,6 +11,7 @@ import os
 import socket
 import sys
 import threading
+import time
 from collections.abc import Callable, Sequence
 from importlib.metadata import version
 from pathlib import Path
@@ -320,22 +321,28 @@ def _start_shortcuts(
     settings: Settings,
 ) -> ShortcutService:
     """Register the shell's global shortcuts with the desktop's shortcut service, after the
-    shell's own bus name is owned and before the surfaces are shown (Global Shortcuts >
-    Registration). A missing service or a refused call is a warning and no keys: the shell runs and
-    the commands work."""
+    shell's own bus name is owned (Global Shortcuts > Registration). It runs while the surfaces are
+    shown and is not waited for. A missing service or a refused call is a warning and no keys: the
+    shell runs and the commands work."""
     shortcuts = ShortcutService(service, handle.call_soon, commands.press)
     actions = registered(drop_failed(declared, call_problems))
-    try:
-        service.submit(shortcuts.start(actions, settings.global_shortcuts)).result(
-            timeout=START_TIMEOUT
-        )
-    except Exception as exc:
-        logger.opt(exception=True).warning(f"shortcuts: no global keys ({exc!r})")
-    else:
+    started = time.monotonic()
+
+    def done(future: Any) -> None:
+        try:
+            future.result()
+        except Exception as exc:
+            logger.opt(exception=True).warning(f"shortcuts: no global keys ({exc!r})")
+            return
         if settings.global_shortcuts:
             logger.info(
-                f"shortcuts: {len(shortcuts.registered)} of {len(actions)} actions registered"
+                f"shortcuts: {len(shortcuts.registered)} of {len(actions)} actions registered "
+                f"in {(time.monotonic() - started) * 1000:.0f} ms"
             )
+
+    # not awaited: the surfaces are shown while the desktop's shortcut service answers (a press
+    # before it has finished is dropped, as one while the shell starts always was)
+    service.submit(shortcuts.start(actions, settings.global_shortcuts)).add_done_callback(done)
     return shortcuts
 
 

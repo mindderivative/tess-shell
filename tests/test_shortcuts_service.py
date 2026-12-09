@@ -681,3 +681,19 @@ def test_when_the_check_fails_and_the_reply_is_empty_one_warning_says_it_could_n
         (w,) = r.said("WARNING", "taken")
         assert "Toggle_Launcher" in w and "could not be checked" in w
         assert len(r.fake.of("isGlobalShortcutAvailable")) == 1  # not asked again
+
+
+def test_every_action_is_registered_even_when_they_are_asked_at_once() -> None:
+    many = [act(f"Show_Bar_{i}", f"Ctrl+Alt+F{i + 1}", kind="show") for i in range(8)]
+    with rig() as r:
+        r.start(many)
+        assert registered(r, [a.id for a in many])
+        assert r.fake.names() == [a.id for a in many]  # in the order they were declared
+        assert r.shortcuts.registrations == 8
+
+
+def test_a_start_that_ends_after_the_stop_began_takes_no_presses() -> None:
+    with rig() as r:
+        r.shortcuts.begin_stop()  # the shell is stopping while the start is still running
+        r.start([LAUNCHER])
+        assert not r.shortcuts._accepting

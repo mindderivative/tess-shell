@@ -64,6 +64,12 @@ class Desk:
     def start(self) -> Shell:
         self.shell = Shell(self.cfg, self.env)
         self.shell.wait_for("running")
+        # the shell does not wait for the registration before it shows its surfaces: a test that
+        # presses a key waits for the line that says it is done (no line when global keys are off)
+        try:
+            self.shell.wait_for(" actions registered", timeout=6)  # a plain substring, not a regex
+        except pytest.fail.Exception:  # global shortcuts off, or no service: no such line
+            pass
         return self.shell
 
     def run(self, *argv: str) -> subprocess.CompletedProcess[str]:
