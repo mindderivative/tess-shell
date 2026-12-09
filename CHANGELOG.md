@@ -521,3 +521,4 @@ The release in short: the shell gets machine and server monitors, a way to run a
 - Quick_Settings: the switches sit two to a line, and a chevron beside the volume slider opens the list of sound outputs in the panel (actions `show_outputs` and `set_output`).
 - Less work at start and reload: an icon set file (the shipped one holds thousands of icons) is parsed once until it changes and not again by every scan, and a module process's wire messages make one copy fewer.
 - The shell no longer waits for the desktop's shortcut service before it shows its surfaces: the global keys are registered all at once while the surfaces come up (the log says how long it took), and a press before that is dropped as it always was.
+- The Python of a shipped module is loaded from its bytecode cache (checked against the file's time and size) instead of being compiled from source at every start and reload; a module of your own is still compiled from its source every time.

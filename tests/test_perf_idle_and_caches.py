@@ -118,3 +118,26 @@ def test_a_message_is_one_line_and_a_single_queued_line_is_sent_as_it_is() -> No
     assert line.endswith(b"\n") and line.count(b"\n") == 1
     assert wire.decode(line)["v"] == (1, b"x")
     assert wire.encode_plain({"t": "s", "v": [1, {"a": None}]}) == b'{"t":"s","v":[1,{"a":null}]}\n'
+
+
+def test_a_shipped_modules_python_comes_from_the_bytecode_cache_and_a_users_is_always_compiled(
+    tmp_path: Any, monkeypatch: Any
+) -> None:
+    from tess_shell.modules import host as H
+    from tests.test_module_host import Rig, use  # noqa: F401
+
+    code = "from tess_shell import Module\nclass Good(Module):\n    pass\n"
+    compiled: list[str] = []
+    real = compile
+    monkeypatch.setattr(
+        H, "compile", lambda *a, **k: compiled.append(a[1]) or real(*a, **k), raising=False
+    )
+    rig = Rig(tmp_path)
+    rig.host.is_shipped = lambda path: True  # type: ignore[method-assign]
+    for _ in range(2):  # the second load finds the .pyc the first one wrote
+        loaded, findings = rig.load("Good", code)
+        assert loaded is not None and findings == []
+    assert compiled == [] and list((tmp_path / "__pycache__").glob("Good_Module*.pyc"))
+    rig.host.is_shipped = lambda path: False  # type: ignore[method-assign]
+    loaded, _ = rig.load("Good", code)
+    assert loaded is not None and len(compiled) == 1  # a user's file: from the source

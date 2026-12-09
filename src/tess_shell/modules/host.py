@@ -196,9 +196,15 @@ class ModuleHost:
         previous = sys.modules.get(name)
         sys.modules[name] = module
         try:
-            # compiled from the source every time, never from a bytecode cache: a file saved twice
-            # in one second at the same size would otherwise load the old code
-            code = compile(py_path.read_text(encoding="utf-8"), str(py_path), "exec")
+            if self.is_shipped(py_path) and spec.loader is not None:
+                # the package's own files do not change while the shell runs: the bytecode cache
+                # (checked against the file's time and size) saves compiling every one at start
+                code = spec.loader.get_code(name)  # type: ignore[attr-defined]
+            else:
+                # a user's file is compiled from the source every time, never from a bytecode
+                # cache: a file saved twice in one second at the same size would otherwise load
+                # the old code
+                code = compile(py_path.read_text(encoding="utf-8"), str(py_path), "exec")
             # this is what loading a module is: its file runs, as the user, in this process
             self.callbacks.run(definition.name, "import", exec, code, module.__dict__)  # noqa: S102
         except (Exception, SyntaxError) as exc:
