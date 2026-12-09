@@ -80,13 +80,13 @@ def _key(k: Any) -> Any:
 
 def encode(message: dict[str, Any]) -> bytes:
     """One line, tagged: for everything but the hot path."""
-    return json.dumps(_tag(message), separators=(",", ":")).encode() + b"\n"
+    return (json.dumps(_tag(message), separators=(",", ":")) + "\n").encode()
 
 
 def encode_plain(message: dict[str, Any]) -> bytes:
     """One line with no tagging pass: for a message whose payload was checked to be plain data (a
     ``ctx.send`` value: strings, numbers, booleans, lists and dicts with string keys)."""
-    return json.dumps(message, separators=(",", ":")).encode() + b"\n"
+    return (json.dumps(message, separators=(",", ":")) + "\n").encode()
 
 
 def decode(line: bytes) -> dict[str, Any]:
@@ -179,7 +179,7 @@ class Channel:
                     self._cond.wait()
                 if self._closed and not self._queue:
                     return
-                batch = b"".join(self._queue)
+                batch = self._queue[0] if len(self._queue) == 1 else b"".join(self._queue)
                 self._queue.clear()
                 self._queued = 0
                 self._writing = True

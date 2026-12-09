@@ -91,3 +91,30 @@ def test_a_progress_value_does_not_walk_the_whole_tree_but_a_checked_flag_does(
         w.send("c", True)
         w.advance(16)
         assert walks, "a checked flag reaches the blocks below it: the tree is walked"
+
+
+def test_an_icon_set_file_is_parsed_once_until_it_changes(tmp_path: Any) -> None:
+    import json
+
+    from tess_shell.files import icons as I
+
+    path = tmp_path / "x.json"
+    path.write_text(json.dumps({"prefix": "x", "icons": {"a": {"body": "<path/>"}}}))
+    first = I.IconSets([tmp_path]).lookup("x:a")
+    second_sets = I.IconSets([tmp_path])  # a scan makes new sets: the parse is kept
+    assert second_sets.lookup("x:a") == first
+    kept = I._PARSED[str(path)][2][1]
+    assert I.IconSets([tmp_path])._load(I._Set(path)).icons is kept
+    path.write_text(
+        json.dumps({"prefix": "x", "icons": {"b": {"body": "<g/>"}, "a": {"body": "<p/>"}}})
+    )
+    assert I.IconSets([tmp_path]).lookup("x:b") is not None  # a changed file is read again
+
+
+def test_a_message_is_one_line_and_a_single_queued_line_is_sent_as_it_is() -> None:
+    from tess_shell.modproc import wire
+
+    line = wire.encode({"t": "s", "v": (1, b"x")})
+    assert line.endswith(b"\n") and line.count(b"\n") == 1
+    assert wire.decode(line)["v"] == (1, b"x")
+    assert wire.encode_plain({"t": "s", "v": [1, {"a": None}]}) == b'{"t":"s","v":[1,{"a":null}]}\n'

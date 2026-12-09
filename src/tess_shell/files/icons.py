@@ -45,6 +45,30 @@ def document(body: str, width: int, height: int) -> str:
     )
 
 
+# the parse of each icon set file, kept while the file is not changed on disk: a scan makes new
+# ``IconSets`` each time (every start and reload), and the shipped set holds thousands of icons
+_PARSED: dict[str, tuple[int, int, tuple[str, dict[str, Any], int, int]]] = {}
+
+
+def _parse(path: Path) -> tuple[str, dict[str, Any], int, int]:
+    stat = path.stat()
+    kept = _PARSED.get(str(path))
+    if kept is not None and kept[:2] == (stat.st_mtime_ns, stat.st_size):
+        return kept[2]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    icons = data["icons"]
+    if not isinstance(icons, dict):
+        raise ValueError("'icons' is not an object")
+    parsed = (
+        str(data.get("prefix", path.stem)),
+        icons,
+        int(data.get("width", 24)),
+        int(data.get("height", 24)),
+    )
+    _PARSED[str(path)] = (stat.st_mtime_ns, stat.st_size, parsed)
+    return parsed
+
+
 class IconSets:
     def __init__(self, directories: Sequence[Path]) -> None:
         self._sets: list[_Set] = []
@@ -58,14 +82,7 @@ class IconSets:
             return s
         s.loaded = True
         try:
-            data = json.loads(s.path.read_text(encoding="utf-8"))
-            icons = data["icons"]
-            if not isinstance(icons, dict):
-                raise ValueError("'icons' is not an object")
-            s.prefix = str(data.get("prefix", s.path.stem))
-            s.icons = icons
-            s.width = int(data.get("width", 24))
-            s.height = int(data.get("height", 24))
+            s.prefix, s.icons, s.width, s.height = _parse(s.path)
         except (OSError, ValueError, KeyError, TypeError) as exc:
             s.ok = False
             self.problems.append(f"icon set {s.path} cannot be read: {exc}")
