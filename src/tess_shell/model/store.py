@@ -18,6 +18,7 @@ Wake = Callable[[Callable[[], None]], None]
 Listener = Callable[[list["Change"]], None]
 
 _SCALARS = (str, int, float, bool)
+QUEUE_WARN = 10_000  # distinct (use, key) values waiting for one flush before a warning
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +57,11 @@ class ValueStore:
     on_change: Listener | None = None
     values: dict[str, dict[str, Any]] = field(default_factory=dict)
     _uses: dict[str, list[str]] = field(default_factory=dict)  # module -> use keys
-    _queue: list[tuple[str, str | None, str, Any]] = field(default_factory=list)
+    # what was sent since the last flush, by (module, use, key): the latest value of each, in the
+    # order of the last send of each (so the queue is as long as the number of distinct keys, not
+    # of sends: a module that sends in a loop between two turns of the loop cannot grow it)
+    _queue: dict[tuple[str, str | None, str], Any] = field(default_factory=dict)
+    _warned_long: bool = False
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _wake: Wake | None = None
     _scheduled: bool = False
@@ -127,7 +132,15 @@ class ValueStore:
             return
         frozen = freeze(value)
         with self._lock:
-            self._queue.append((module, use, key, frozen))
+            slot = (module, use, key)
+            self._queue.pop(slot, None)  # a later send goes to the end: the order of writers holds
+            self._queue[slot] = frozen
+            if len(self._queue) > QUEUE_WARN and not self._warned_long:
+                self._warned_long = True
+                logger.warning(
+                    f"module {module}: more than {QUEUE_WARN} different values wait for the loop "
+                    "(nothing is dropped; the loop is slow or the module sends very many keys)"
+                )
             wake = self._wake
             if wake is None or self._scheduled:
                 return
@@ -142,12 +155,13 @@ class ValueStore:
     def flush(self) -> list[Change]:
         """Loop thread: apply the queue, keeping the latest value per use and key."""
         with self._lock:
-            queue, self._queue = self._queue, []
+            queue, self._queue = self._queue, {}
             after, self._after = self._after, []
             self._scheduled = False
+            self._warned_long = False
         before: dict[tuple[str, str], Any] = {}
         missing = object()
-        for module, use, key, value in queue:
+        for (module, use, key), value in queue.items():
             targets = [use] if use is not None else list(self._uses.get(module, ()))
             for target in targets:
                 if target not in self.values:

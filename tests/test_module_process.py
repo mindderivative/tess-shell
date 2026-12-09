@@ -84,7 +84,7 @@ def test_a_hung_module_and_a_killed_module_are_contained_and_restarted(sandbox: 
     got = M.measure_containment(
         sandbox, M.B1, hang_seconds=1.5, stall=0.3, kill=1.0, baseline=1.0, reload=False
     )
-    assert got["base"]["changed"] > 0.5  # the test node does paint
+    assert got["base"]["changed"] > 0.05  # the test node does paint (low on a loaded runner)
     for phase in ("hang_paint", "crash_paint"):
         # the shell keeps painting: no gap of a second (the freeze check), and a share of the
         # captures that differ from the last that shows it is not still (a loaded runner makes
@@ -123,7 +123,9 @@ def test_the_products_hung_and_killed_user_module_are_contained_and_restarted(
     got = M.measure_containment(
         sandbox, M.P, hang_seconds=1.5, stall=0.3, kill=1.0, baseline=1.0, reload=False
     )
-    assert got["base"]["changed"] > 0.5
+    # the share of grabs that differ from the one before: low on a loaded runner (0.10 was seen with
+    # the node painting), so the baseline only has to show that it paints at all
+    assert got["base"]["changed"] > 0.05
     for phase in ("hang_paint", "crash_paint"):
         assert got[phase]["changed"] > 0.5 and got[phase]["max_gap_s"] < 1.0, (phase, got[phase])
     assert got["hang_detect_s"] is not None and got["hang_recover_s"] is not None

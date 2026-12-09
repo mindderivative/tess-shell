@@ -525,3 +525,6 @@ The release in short: the shell gets machine and server monitors, a way to run a
 
 
 - A module process no longer sends a value for a use that is the same as the last one it sent for it (the shell dropped it after decoding and copying it): a module that sets a value on every tick costs the pipe nothing while the value stays the same.
+
+
+- Values a module sends between two turns of the loop are kept as the latest value of each key (in the order of the last send of each) instead of one entry per send, so a module that sends in a loop cannot grow the queue; nothing is dropped, and a warning says so when more than 10,000 different values wait.

@@ -189,3 +189,37 @@ def test_a_module_process_does_not_send_a_value_the_shell_already_has_for_a_use(
     finally:
         child.channel.close("test")
         b.close()
+
+
+def test_the_store_queue_holds_the_latest_value_of_each_key_in_the_order_of_the_last_send() -> None:
+    from tess_shell.model.store import ValueStore
+
+    store = ValueStore()
+    store.add_use("M", "M@1")
+    store.add_use("M", "M@2")
+    for n in range(1000):  # a loop between two turns of the loop
+        store.send("M", "M@1", "n", n)
+    assert len(store._queue) == 1
+    # the writers of one key keep their order: the last send wins for each use
+    store.send("M", None, "k", 1)
+    store.send("M", "M@1", "k", 2)
+    store.send("M", None, "k", 3)
+    store.send("M", "M@1", "k", 4)
+    changes = {(c.use, c.key) for c in store.flush()}
+    assert store.values["M@1"] == {"n": 999, "k": 4} and store.values["M@2"] == {"k": 3}
+    assert ("M@1", "n") in changes and ("M@2", "k") in changes and not store._queue
+
+
+def test_a_very_long_queue_warns_once_and_drops_nothing(monkeypatch: Any) -> None:
+    from tess_shell.model import store as S
+
+    warnings: list[str] = []
+    monkeypatch.setattr(S.logger, "warning", warnings.append)
+    monkeypatch.setattr(S, "QUEUE_WARN", 5)
+    store = S.ValueStore()
+    store.add_use("M", "M@1")
+    for n in range(20):
+        store.send("M", "M@1", f"k{n}", n)
+    assert len(warnings) == 1 and len(store._queue) == 20
+    store.flush()
+    assert len(store.values["M@1"]) == 20
