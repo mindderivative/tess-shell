@@ -12,17 +12,17 @@ from __future__ import annotations
 import json
 import math
 import os
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from tess_shell.modules import netfetch
+
 DASH = "\u2013"
 OK, STALE, OFFLINE = "OK", "STALE", "OFFLINE"
-MAX_BYTES = 1_000_000  # a source bigger than this is refused (a status document is small)
+MAX_BYTES = 256 * 1024  # a source bigger than this is refused (a status document is small)
 TIMEOUT = 5.0  # seconds for one request
 FORMATS = ("AUTO", "AGE", "DURATION")
 
@@ -34,33 +34,24 @@ class SourceError(Exception):
 # -- reading -------------------------------------------------------------------------------------
 
 
-class _NoRedirect(urllib.request.HTTPRedirectHandler):
-    """A redirect is an error: the source named in the file is the one that is read, not whatever
-    an answer points to (a different host, a file URL)."""
-
-    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
-        return None
-
-
 def is_url(source: str) -> bool:
     return urllib.parse.urlsplit(source).scheme.lower() in ("http", "https")
 
 
 def fetch(source: str, timeout: float = TIMEOUT, max_bytes: int = MAX_BYTES) -> Any:
-    """The JSON document of ``source``: ``http`` or ``https`` (GET, no redirect, no cookies, a size
-    limit) or the path of a file. Raises :class:`SourceError`."""
+    """The JSON document of ``source``: an ``https`` address, an ``http`` one on a loopback or
+    private address (``tess_shell.modules.netfetch``: no redirect, the whole request within
+    ``timeout``, a size limit, a JSON content type, no proxy), or the path of a file. Raises
+    :class:`SourceError`."""
+    if is_url(source):
+        try:
+            return netfetch.fetch_url(source, timeout=timeout, limit=max_bytes)
+        except netfetch.FetchError as exc:
+            raise SourceError(_WORDS.get(exc.kind, str(exc)) + _detail(exc)) from exc
     try:
-        if is_url(source):
-            opener = urllib.request.build_opener(_NoRedirect)
-            request = urllib.request.Request(source, headers={"Accept": "application/json"})
-            with opener.open(request, timeout=timeout) as answer:
-                raw = answer.read(max_bytes + 1)
-        else:
-            with open(os.path.expanduser(source), "rb") as handle:
-                raw = handle.read(max_bytes + 1)
-    except urllib.error.HTTPError as exc:
-        raise SourceError(f"HTTP {exc.code}") from exc
-    except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
+        with open(os.path.expanduser(source), "rb") as handle:
+            raw = handle.read(max_bytes + 1)
+    except (OSError, ValueError) as exc:
         raise SourceError(str(getattr(exc, "reason", exc))) from exc
     if len(raw) > max_bytes:
         raise SourceError(f"more than {max_bytes} bytes")
@@ -68,6 +59,19 @@ def fetch(source: str, timeout: float = TIMEOUT, max_bytes: int = MAX_BYTES) -> 
         return json.loads(raw)
     except ValueError as exc:
         raise SourceError("not JSON") from exc
+
+
+_WORDS = {
+    netfetch.NO_CONNECTION: "cannot be reached",
+    netfetch.RATE_LIMITED: "HTTP 429",
+    netfetch.HTTP: "HTTP error",
+    netfetch.BAD_DATA: "not usable JSON",
+}
+
+
+def _detail(exc: netfetch.FetchError) -> str:
+    text = str(exc)
+    return f" ({text.split(': ', 1)[1]})" if ": " in text else ""
 
 
 _MISSING = object()

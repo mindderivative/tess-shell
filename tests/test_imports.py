@@ -99,7 +99,7 @@ RULES: dict[str, set[str] | None] = {
     "modules.notification_mirror": {"tess_shell.services.notification_monitor"},
     "services.notification_monitor": {"dbus_fast", "loguru"},
     # the Monitor's reader and base: standard library only (urllib, json)
-    "modules.jsonsource": set(),
+    "modules.jsonsource": {"tess_shell.modules.netfetch"},
     "modules.monitor": {"tess_shell.modules"},
     # the shipped modules are module code: only the public names a module author may use (and the
     # meters' base and readers, which are built on those names alone)

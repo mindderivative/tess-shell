@@ -13,13 +13,14 @@ A failure is a :class:`FetchError` whose ``kind`` is what the module shows: ``NO
 from __future__ import annotations
 
 import http.client
+import ipaddress
 import json
 import socket
 import threading
 import time
 from collections.abc import Callable, Mapping
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 TIMEOUT = 10.0  # seconds for the whole request
 MAX_BYTES = 256 * 1024
@@ -73,6 +74,24 @@ def fetch_json(
 ) -> dict[str, Any]:
     """GET ``https://host/path?params`` and return the JSON object. Certificates are checked (the
     default context of ``HTTPSConnection``)."""
+    data = _get(connect, host, f"{path}?{urlencode(params)}", timeout, limit, clock)
+    if not isinstance(data, dict):
+        raise FetchError(BAD_DATA, "not a JSON object")
+    return data
+
+
+def _is_json_type(kind: str) -> bool:
+    return kind in ("application/json", "text/json") or kind.endswith("+json")
+
+
+def _get(
+    connect: Connect,
+    host: str,
+    target: str,
+    timeout: float,
+    limit: int,
+    clock: Callable[[], float],
+) -> Any:
     deadline = clock() + timeout
     done = threading.Event()
     held: list[Any] = []
@@ -87,7 +106,7 @@ def fetch_json(
         try:
             conn.request(
                 "GET",
-                f"{path}?{urlencode(params)}",
+                target,
                 headers={"Accept": "application/json", "User-Agent": "tesserae-shell"},
             )
             if getattr(conn, "sock", None) is not None:
@@ -101,7 +120,7 @@ def fetch_json(
             if status != 200:  # a redirect is not followed: it is an error like any other
                 raise FetchError(HTTP, f"status {status}")
             kind = str(response.getheader("Content-Type") or "").split(";")[0].strip().lower()
-            if kind != "application/json":
+            if not _is_json_type(kind):
                 raise FetchError(BAD_DATA, f"content type {kind or 'missing'}")
             body = bytearray()
             while len(body) <= limit:
@@ -126,6 +145,50 @@ def fetch_json(
         data = json.loads(bytes(body))
     except ValueError, RecursionError:  # not JSON, or nested so deep that it cannot be read
         raise FetchError(BAD_DATA, "not JSON") from None
-    if not isinstance(data, dict):
-        raise FetchError(BAD_DATA, "not a JSON object")
     return data
+
+
+def private_host(host: str) -> bool:
+    """Is every address ``host`` names loopback, private or link-local? A name is looked up (this
+    blocks: call it from a worker thread); a name that does not resolve is not private."""
+    try:
+        found = {ipaddress.ip_address(host)}
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, None)
+        except OSError:
+            return False
+        try:
+            found = {ipaddress.ip_address(str(i[4][0]).split("%")[0]) for i in infos}
+        except ValueError:
+            return False
+    return bool(found) and all(a.is_loopback or a.is_private or a.is_link_local for a in found)
+
+
+def fetch_url(
+    url: str,
+    *,
+    timeout: float = TIMEOUT,
+    limit: int = MAX_BYTES,
+    clock: Callable[[], float] = time.monotonic,
+) -> Any:
+    """The JSON document at ``url`` that the USER wrote (a Monitor source), under the same rules:
+    no redirect, the deadline for the whole request, the size cap, a JSON content type, no proxy
+    variables. ``https`` for any host; plain ``http`` only for a loopback, private or link-local
+    address (a status endpoint on the machine or the LAN). Any JSON value is returned. Raises
+    :class:`FetchError`; blocks, so call it from a worker thread."""
+    parts = urlsplit(url)
+    scheme = parts.scheme.lower()
+    host = parts.hostname or ""
+    if scheme not in ("http", "https") or not host:
+        raise FetchError(HTTP, "only http and https addresses")
+    if scheme == "http" and not private_host(host):
+        raise FetchError(HTTP, "http is for private addresses only: use https")
+    port = parts.port
+    cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+
+    def connect(_host: str, timeout: float) -> Any:
+        return cls(host, port, timeout=timeout)
+
+    target = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    return _get(connect, host, target, timeout, limit, clock)

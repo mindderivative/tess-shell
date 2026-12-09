@@ -237,19 +237,24 @@ def server(routes: dict[str, tuple[int, bytes, dict[str, str]]]) -> Iterator[str
 
 def test_the_fetch_reads_http_and_files_and_refuses_the_rest(tmp_path: Path) -> None:
     body = json.dumps(FORGEJO).encode()
+    js = {"Content-Type": "application/json"}
     routes = {
-        "/ok": (200, body, {}),
-        "/bad": (200, b"<html>", {}),
-        "/big": (200, b"[" + b"1," * 600_000 + b"1]", {}),
+        "/ok": (200, body, js),
+        "/bad": (200, b"<html>", js),
+        "/text": (200, body, {"Content-Type": "text/html"}),
+        "/none": (200, body, {}),
+        "/big": (200, b"[" + b"1," * 200_000 + b"1]", js),
         "/moved": (302, b"", {"Location": "/ok"}),
     }
     with server(routes) as base:
         assert J.fetch(base + "/ok") == FORGEJO
         for path, why in (
             ("/bad", "not JSON"),
-            ("/big", "more than"),
-            ("/nope", "HTTP 404"),
-            ("/moved", "HTTP 302"),
+            ("/text", "not usable JSON"),
+            ("/none", "not usable JSON"),
+            ("/big", "size limit"),
+            ("/nope", "HTTP error"),
+            ("/moved", "HTTP error"),
         ):
             with pytest.raises(J.SourceError, match=why):
                 J.fetch(base + path)
@@ -261,6 +266,28 @@ def test_the_fetch_reads_http_and_files_and_refuses_the_rest(tmp_path: Path) -> 
     with pytest.raises(J.SourceError):
         J.fetch(str(tmp_path / "missing.json"))
     assert J.is_url("https://x/y") and not J.is_url("file:///etc/passwd") and not J.is_url("/a")
+
+
+def test_plain_http_is_for_private_addresses_only_and_the_proxy_variables_are_not_used(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from tess_shell.modules import netfetch as N
+
+    for host in ("127.0.0.1", "10.1.2.3", "192.168.4.202", "172.16.0.9", "169.254.1.1", "::1"):
+        assert N.private_host(host), host
+    for host in ("8.8.8.8", "93.184.216.34", "2001:4860:4860::8888"):
+        assert not N.private_host(host), host
+    with monkeypatch.context() as patch:  # the lookup only: a connect needs the real one
+        patch.setattr(N.socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("10.0.0.5", 0))])
+        assert N.private_host("status.home.arpa")
+        patch.setattr(N.socket, "getaddrinfo", lambda *a, **k: [(0, 0, 0, "", ("1.1.1.1", 0))])
+        assert not N.private_host("example.org")  # a name that points outside is not private
+    with pytest.raises(J.SourceError, match="private addresses only"):
+        J.fetch("http://8.8.8.8/status.json")
+    monkeypatch.setenv("http_proxy", "http://127.0.0.1:9")
+    monkeypatch.setenv("https_proxy", "http://127.0.0.1:9")
+    with server({"/ok": (200, b"{}", {"Content-Type": "application/json"})}) as base:
+        assert J.fetch(base + "/ok") == {}  # straight to the host, whatever the environment says
 
 
 # -- the module ----------------------------------------------------------------------------------
