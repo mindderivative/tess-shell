@@ -198,7 +198,12 @@ class Fakes:
 
 class FakeAudio:
     def __init__(self) -> None:
-        self.state = SimpleNamespace(volume=50, muted=False)
+        outs = [
+            SimpleNamespace(name="a", description="Speakers"),
+            SimpleNamespace(name="b", description="Headphones"),
+        ]
+        self.state = SimpleNamespace(volume=50, muted=False, output=outs[0], outputs=outs)
+        self.outputs: list[str] = []
         self.volumes: list[float] = []
         self.mutes: list[bool] = []
         self.callbacks: list[Any] = []
@@ -217,6 +222,10 @@ class FakeAudio:
 
     def set_volume(self, percent: float) -> concurrent.futures.Future[None]:
         self.volumes.append(percent)
+        return self.done()
+
+    def set_output(self, name: str) -> concurrent.futures.Future[None]:
+        self.outputs.append(name)
         return self.done()
 
     def set_muted(self, muted: bool) -> concurrent.futures.Future[None]:
@@ -438,3 +447,37 @@ def test_the_panel_watches_only_while_it_is_open(world: World) -> None:
     time.sleep(0.3)
     world.pump.drain()
     assert world.instance.state.profile == "balanced"  # not followed while the panel is closed
+
+
+def test_the_tiles_are_two_to_a_line_and_the_profile_row_has_a_line_of_its_own() -> None:
+    def tile(n: str) -> dict[str, Any]:
+        return {"kind": "tile", "name": n}
+
+    rows = [tile("Wifi"), tile("Bluetooth"), {"kind": "profile", "name": "P"}, tile("Night")]
+    lines = Q.lines_of(rows)
+    assert [[r["name"] for r in line["items"]] for line in lines] == [
+        ["Wifi", "Bluetooth"], ["P"], ["Night"],
+    ]  # fmt: skip
+    assert len({line["key"] for line in lines}) == 3
+
+
+def test_the_outputs_list_opens_in_the_panel_and_only_a_listed_output_is_chosen(
+    world: World,
+) -> None:
+    world.open()
+    assert world.wait(lambda: any(s["name"] == "Volume" for s in world.popup_data["sliders"]))
+    volume = next(s for s in world.popup_data["sliders"] if s["name"] == "Volume")
+    assert volume["has_outputs"] and not volume["outputs_open"]
+    world.act("show_outputs")
+    volume = next(s for s in world.popup_data["sliders"] if s["name"] == "Volume")
+    assert volume["outputs_open"] and [o["name"] for o in volume["outputs"]] == [
+        "Speakers",
+        "Headphones",
+    ]
+    assert [o["current"] for o in volume["outputs"]] == [True, False]
+    world.act("set_output", "../nope")
+    assert world.audio.outputs == []
+    world.act("set_output", "b")
+    assert world.audio.outputs == ["b"]
+    volume = next(s for s in world.popup_data["sliders"] if s["name"] == "Volume")
+    assert not volume["outputs_open"]

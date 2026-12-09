@@ -58,3 +58,13 @@ class Quick_Settings(QuickMixin, Module):
             self.do_set_volume(event, n, final)
         elif name == "Brightness":
             self.do_set_brightness(event, n, final)
+
+    @action
+    def show_outputs(self, event: Event) -> None:
+        """Open or close the list of sound outputs in the panel."""
+        self.do_show_outputs(event)
+
+    @action
+    def set_output(self, event: Event, id: str) -> None:
+        """Make a listed sound output the default."""
+        self.do_set_output(event, id)

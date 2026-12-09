@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.70",
+  "schema_version": "1.71",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -34476,6 +34476,17 @@
           "kwargs": false
         },
         {
+          "name": "set_output",
+          "doc": "Make a listed sound output the default.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
           "name": "set_profile",
           "doc": "Choose the power profile: power-saver, balanced or performance.",
           "args": [
@@ -34518,6 +34529,12 @@
               "required": false
             }
           ],
+          "kwargs": false
+        },
+        {
+          "name": "show_outputs",
+          "doc": "Open or close the list of sound outputs in the panel.",
+          "args": [],
           "kwargs": false
         },
         {

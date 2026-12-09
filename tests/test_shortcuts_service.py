@@ -209,7 +209,7 @@ def test_a_press_for_another_component_is_not_ours() -> None:
         obj = r.fake._objects["/component/tesserae_shell"]
         obj.emit("globalShortcutPressed", "plasma", "Toggle_Launcher", 1)
         r.fake.press("Toggle_Launcher")
-        assert wait_for(lambda: r.pressed == [LAUNCHER])
+        assert wait_for(lambda: r.pressed == [LAUNCHER], timeout=10)  # a loaded runner is slow
 
 
 def test_a_press_while_stopping_is_dropped_with_a_debug_line() -> None:

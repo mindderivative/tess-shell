@@ -17,12 +17,18 @@ Module {
         Spacing: <| space.step_2 |>
         Width: 320
         Children {
-            For r In <| caller.data.rows |> Key <| r.name |> {
+            For l In <| caller.data.lines |> Key <| l.key |> {
                 FlexBox {
-                    Name: Row
-                    Flex: VERTICAL
+                    Name: Line
+                    Flex: HORIZONTAL
                     Spacing: <| space.step_2 |>
                     Children {
+                      For r In <| l.items |> Key <| r.name |> {
+                        FlexBox {
+                            Flex: VERTICAL
+                            Flex_Grow: 1
+                            Spacing: <| space.step_2 |>
+                            Children {
                         If <| r.kind == "tile" |> {
                             FlexBox {
                                 Role: SWITCH
@@ -74,6 +80,9 @@ Module {
                                 }
                             }
                         }
+                            }
+                        }
+                      }
                     }
                 }
             }
@@ -82,28 +91,59 @@ Module {
             }
             For s In <| caller.data.sliders |> Key <| s.name |> {
                 FlexBox {
-                    Name: Slider_Row
-                    Flex: HORIZONTAL
-                    Align_Items: CENTER
+                    Name: Slider_Block
+                    Flex: VERTICAL
                     Spacing: <| space.step_2 |>
                     Children {
-                        If <| s.name == "Volume" |> {
-                            Button {
-                                Icon: <| s.icon |>
-                                Label: <| s.mute |>
-                                On_Click { Action: Call, Target: "Quick_Settings.set_mute", on: <| not s.muted |> }
+                        FlexBox {
+                            Name: Slider_Row
+                            Flex: HORIZONTAL
+                            Align_Items: CENTER
+                            Spacing: <| space.step_2 |>
+                            Children {
+                                If <| s.name == "Volume" |> {
+                                    Button {
+                                        Icon: <| s.icon |>
+                                        Label: <| s.mute |>
+                                        On_Click { Action: Call, Target: "Quick_Settings.set_mute", on: <| not s.muted |> }
+                                    }
+                                }
+                                If <| s.name != "Volume" |> {
+                                    SVG { Icon: <| s.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
+                                }
+                                Slider {
+                                    Value: <| s.value |>
+                                    Label: <| s.label |>
+                                    Value_Text: <| s.text |>
+                                    Width: 200
+                                    On_Changed { Action: Call, Target: "Quick_Settings.set_slider", name: <| s.name |>, n: <| event.value |> }
+                                    On_Released { Action: Call, Target: "Quick_Settings.set_slider", name: <| s.name |>, n: <| event.value |>, final: true }
+                                }
+                                If <| s.has_outputs |> {
+                                    Button {
+                                        Icon: <| "mdi:chevron-up" if s.outputs_open else "mdi:chevron-down" |>
+                                        Label: "Sound outputs"
+                                        On_Click { Action: Call, Target: "Quick_Settings.show_outputs" }
+                                    }
+                                }
                             }
                         }
-                        If <| s.name != "Volume" |> {
-                            SVG { Icon: <| s.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
-                        }
-                        Slider {
-                            Value: <| s.value |>
-                            Label: <| s.label |>
-                            Value_Text: <| s.text |>
-                            Width: 220
-                            On_Changed { Action: Call, Target: "Quick_Settings.set_slider", name: <| s.name |>, n: <| event.value |> }
-                            On_Released { Action: Call, Target: "Quick_Settings.set_slider", name: <| s.name |>, n: <| event.value |>, final: true }
+                        If <| s.outputs_open |> {
+                            FlexBox {
+                                Name: Outputs
+                                Role: LIST
+                                Label: "Sound outputs"
+                                Flex: VERTICAL
+                                Children {
+                                    For o In <| s.outputs |> Key <| o.id |> {
+                                        Button {
+                                            Text: <| ("• " + o.name) if o.current else o.name |>
+                                            Label: <| o.name + (", current" if o.current else "") |>
+                                            On_Click { Action: Call, Target: "Quick_Settings.set_output", id: <| o.id |> }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

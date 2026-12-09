@@ -161,6 +161,8 @@ class State:
     brightness_min: int = 0
     volume: int | None = None
     muted: bool = False
+    outputs: list[dict[str, Any]] = field(default_factory=list)
+    outputs_open: bool = False
     battery_present: bool = False
     battery_percent: int = 0
     battery_charging: bool = False
@@ -227,6 +229,26 @@ def tiles_of(state: State, wanted: list[str]) -> list[dict[str, Any]]:
     return rows
 
 
+def lines_of(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The panel's lines: tiles two to a line, a profile row (or a lone tile at the end) alone."""
+    lines: list[dict[str, Any]] = []
+    pending: list[dict[str, Any]] = []
+    for row in rows:
+        if row["kind"] == "tile":
+            pending.append(row)
+            if len(pending) == 2:
+                lines.append({"key": "+".join(r["name"] for r in pending), "items": pending})
+                pending = []
+        else:
+            if pending:
+                lines.append({"key": pending[0]["name"], "items": pending})
+                pending = []
+            lines.append({"key": row["name"], "items": [row]})
+    if pending:
+        lines.append({"key": pending[0]["name"], "items": pending})
+    return lines
+
+
 def profile_choices(state: State) -> list[dict[str, Any]]:
     listed = [p for p in PROFILES if p in state.profiles] or list(PROFILES)
     return [
@@ -247,6 +269,8 @@ def sliders_of(state: State, wanted: list[str]) -> list[dict[str, Any]]:
             rows.append(
                 {
                     "name": name, "label": "Volume", "value": state.volume, "muted": state.muted,
+                    "outputs": state.outputs, "has_outputs": len(state.outputs) > 1,
+                    "outputs_open": state.outputs_open and len(state.outputs) > 1,
                     "icon": volume_glyph(state.volume, state.muted),
                     "text": f"{state.volume} percent" + (", muted" if state.muted else ""),
                     "mute": "Unmute" if state.muted else "Mute",
@@ -258,6 +282,7 @@ def sliders_of(state: State, wanted: list[str]) -> list[dict[str, Any]]:
                 {
                     "name": name, "label": "Brightness", "value": percent, "muted": False,
                     "icon": "mdi:brightness-6", "text": f"{percent} percent", "mute": "",
+                    "outputs": [], "has_outputs": False, "outputs_open": False,
                 }
             )  # fmt: skip
     return rows
@@ -423,9 +448,14 @@ class QuickMixin:
     def audio_changed(self, audio: Any) -> None:
         s = self.state
         if audio is None:
-            s.volume = None
+            s.volume, s.outputs = None, []
         else:
             s.volume, s.muted = int(audio.volume), bool(audio.muted)
+            current = getattr(getattr(audio, "output", None), "name", None)
+            s.outputs = [
+                {"id": o.name, "name": o.description, "current": o.name == current}
+                for o in getattr(audio, "outputs", ())
+            ]
         self.publish()
 
     # -- what is shown --
@@ -445,7 +475,8 @@ class QuickMixin:
         rows = tiles_of(self.state, tiles)
         slide = sliders_of(self.state, sliders)
         return {
-            "rows": rows, "has_rows": bool(rows), "sliders": slide, "has_sliders": bool(slide),
+            "rows": rows, "lines": lines_of(rows), "has_rows": bool(rows),
+            "sliders": slide, "has_sliders": bool(slide),
             "error": self.error, "has_error": bool(self.error),
         }  # fmt: skip
 
@@ -487,6 +518,7 @@ class QuickMixin:
             self.stop_watching()
             return
         self.error = ""
+        self.state.outputs_open = False
         self.ctx.popup(POPUP, data=self.popup_data(use), use=use)
         self.start_watching()
 
@@ -849,6 +881,24 @@ class QuickMixin:
                 and self.ctx.call_soon(lambda: self.fail("Could not change the volume"))
             )
         )
+
+    def do_show_outputs(self, event: Any) -> None:
+        """The chevron of the volume row: the list of outputs opens and closes inside the panel."""
+        self.state.outputs_open = not self.state.outputs_open
+        self.publish()
+
+    def do_set_output(self, event: Any, id: str) -> None:
+        if id not in {o["id"] for o in self.state.outputs}:
+            return  # only an output the sound server listed
+        self.state.outputs_open = False
+        future = self.ctx.audio.set_output(id)
+        future.add_done_callback(
+            lambda f: (
+                f.exception()
+                and self.ctx.call_soon(lambda: self.fail("Could not change the output"))
+            )
+        )
+        self.publish()
 
     def do_set_mute(self, event: Any, on: bool) -> None:
         if self.state.volume is None:
