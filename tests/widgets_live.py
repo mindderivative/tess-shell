@@ -95,6 +95,7 @@ STANDARD = (
     "Quick_Settings_List",
     "Bluetooth_List",
     "Wifi_List",
+    "Keep_Awake",
     "Wifi_List_Panel",
     "Clipboard_History",
     "Clipboard_History_List",

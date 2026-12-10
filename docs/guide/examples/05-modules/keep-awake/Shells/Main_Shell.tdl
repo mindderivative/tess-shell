@@ -1,0 +1,34 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Keep Awake button that keeps the screen awake for an hour. It is off at every start. Every
+# use of the module shares one state, so one button is enough.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Keep_Awake { Mode: Screen, Duration: 60 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

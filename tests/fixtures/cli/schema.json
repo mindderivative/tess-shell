@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.79",
+  "schema_version": "1.80",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -32880,6 +32880,163 @@
         "Class"
       ],
       "actions": []
+    },
+    "Keep_Awake": {
+      "doc": "A button that keeps the screen from blanking or locking and the machine from sleeping while it is on, optionally for a set time. Off at every start.",
+      "params": {
+        "Mode": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Both\"",
+          "doc": "What to keep awake: Screen, Sleep or Both.",
+          "required": false
+        },
+        "Duration": {
+          "type": "number",
+          "kind": "number",
+          "default": "0",
+          "doc": "Minutes until it turns itself off, 1 to 1440; 0 is until turned off.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Icon_Off": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:coffee-off-outline\"",
+          "doc": "The glyph while off.",
+          "required": false
+        },
+        "Icon_On": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:coffee\"",
+          "doc": "The glyph while on.",
+          "required": false
+        },
+        "Show_Remaining": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Show the time left next to the glyph while timed.",
+          "required": false
+        },
+        "Announce": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Say a change aloud, politely; a failure is always said.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "present": {
+          "type": "boolean",
+          "doc": "An interface for Mode is on the bus."
+        },
+        "active": {
+          "type": "boolean",
+          "doc": "A cookie is held."
+        },
+        "partial": {
+          "type": "boolean",
+          "doc": "Mode asked for both and only one is held."
+        },
+        "remaining": {
+          "type": "number",
+          "doc": "Seconds left on the timer, 0 when none."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The time left as text, empty when not shown."
+        },
+        "others": {
+          "type": "boolean",
+          "doc": "Another application inhibits sleep now."
+        },
+        "error": {
+          "type": "string",
+          "doc": "The last failure, empty when none."
+        },
+        "glyph": {
+          "type": "string",
+          "doc": "The icon for the state."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "off",
+          "doc": "Turn Keep Awake off; nothing when it is off.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "on",
+          "doc": "Turn Keep Awake on; nothing when it is on.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "toggle",
+          "doc": "Turn Keep Awake on (for `Duration` minutes, if set) or off.",
+          "args": [],
+          "kwargs": false
+        }
+      ]
     },
     "Label": {
       "doc": "A line of text in the theme's body type.",

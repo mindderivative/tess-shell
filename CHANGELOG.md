@@ -547,3 +547,6 @@ The release in short: the shell gets machine and server monitors, a way to run a
 
 - KWin window actions (click-away, close and the like): the script KWin is asked to load is written only into a folder that is yours and private (not a link, mode 700); under `/tmp`, when there is no `XDG_RUNTIME_DIR`, another user could have made that folder first. The file is created new with mode 600 and is never written through a link.
 - Tasks: the new `Pinned` param (desktop entry ids, comma separated) keeps a launcher button in the row for each pinned application that has no window; a press runs the new action `launch`, which starts only an id of that list through the application index. An id with no desktop entry is kept, dimmed and logged once (schema export 1.79).
+
+
+- New shipped module `Keep_Awake`: a button that keeps the screen from blanking or locking (KWin's ScreenSaver inhibit) and the machine from sleeping (powerdevil's inhibit), optionally for `Duration` minutes. It holds the desktop's cookies, which the desktop drops when the shell leaves the bus, starts off, ticks only while timed, and takes no room when no interface is on the bus (schema export 1.80).

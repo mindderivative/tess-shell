@@ -1,0 +1,62 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Keep_Awake
+---
+
+# A button that keeps the screen from blanking or locking and the machine from sleeping while it is
+# on, optionally for a set time. It asks the desktop's own inhibit interfaces on the session bus
+# (KWin's ScreenSaver for the screen, powerdevil's PowerManagement for sleep) and holds the cookies
+# they return; the desktop drops them when the shell stops or crashes, so it cannot leave the
+# machine awake. Off at every start. With none of the interfaces for `Mode` on the bus the button is
+# not there and takes no room; with one missing, `Both` takes the one that exists (`partial`).
+# Idle there is no timer and no frame; a timed run ticks once a second while it runs.
+# Actions: `toggle`, `on`, `off`.
+Module {
+    Params {
+        # what to keep awake: Screen, Sleep or Both
+        Mode { Type: string, Default: "Both" }
+        # minutes until it turns itself off; 0 is until turned off (1 to 1440)
+        Duration { Type: number, Default: 0 }
+        # the glyph while off
+        Icon_Off { Type: icon, Default: "mdi:coffee-off-outline" }
+        # the glyph while on
+        Icon_On { Type: icon, Default: "mdi:coffee" }
+        # show the time left next to the glyph while timed
+        Show_Remaining { Type: boolean, Default: true }
+        # say a change aloud, politely (a failure is always said)
+        Announce { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        present { Type: boolean, Description: "An interface for Mode is on the bus." }
+        active { Type: boolean, Description: "A cookie is held." }
+        partial { Type: boolean, Description: "Mode asked for both and only one is held." }
+        remaining { Type: number, Description: "Seconds left on the timer, 0 when none." }
+        label { Type: string, Description: "The time left as text, empty when not shown." }
+        others { Type: boolean, Description: "Another application inhibits sleep now." }
+        error { Type: string, Description: "The last failure, empty when none." }
+        glyph { Type: string, Description: "The icon for the state." }
+        name { Type: string, Description: "The accessible name." }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| present |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_2 |>
+        Children {
+            Button {
+                Name: Toggle
+                Icon: <| glyph |>
+                Label: <| name |>
+                On_Click: toggle
+            }
+            Text { Name: Remaining, Text: <| label |>, Wrap: NONE, A11y_Hidden: true }
+            If <| others |> {
+                SVG { Icon: "mdi:circle-small", Width: 12, Height: 12, A11y_Hidden: true }
+            }
+        }
+    }
+}

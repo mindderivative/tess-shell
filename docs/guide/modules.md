@@ -31,6 +31,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [GPU](#gpu) | How busy the graphics card is as a meter (AMD: |
 | [Icon](#icon) | An icon from an icon set or a file, sized by one number |
 | [Image](#image) | A picture from a file, with a placeholder while it loads |
+| [Keep_Awake](#keep_awake) | A button that keeps the screen from blanking or locking and the machine from sleeping while it is on, optionally for a set time |
 | [Label](#label) | A line of text in the theme's body type |
 | [List](#list) | A list of entries of which one, or a set, can be chosen |
 | [Marquee_Text](#marquee_text) | A line of text that scrolls when it is wider than its box |
@@ -3004,6 +3005,79 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 <!-- END generated: module:Bluetooth_List -->
 
+
+
+## Keep_Awake
+
+A button that keeps the screen from blanking or locking and the machine from sleeping while it is on. It asks the desktop's own inhibit interfaces on the session bus, the same calls a video player makes: KWin's `org.freedesktop.ScreenSaver` for the screen and powerdevil's `org.freedesktop.PowerManagement.Inhibit` for sleep (`Mode`: `Screen`, `Sleep` or `Both`), and holds the cookie each returns. The desktop drops an inhibit when the shell leaves the bus, so a stop or a crash cannot leave the machine awake; the module also gives each cookie back on `off` and on stop, and only ever with a cookie it was just given. It is **off at every start** (nothing is saved); a startup script can call `on`.
+
+With `Duration` above 0 (minutes, up to 1440) it turns itself off after that time, shows the time left next to the glyph (`Show_Remaining`), ticks once a second only while it runs, and says "Keep awake ended" once. With `Both` and one interface missing it takes the one that exists (`partial`); with none of them on the bus the button is not there and takes no room. If an `Inhibit` call fails or does not answer in 5 seconds the module stays off, shows the failure and says it assertively; with `Both`, a failed second call gives the first back. When the desktop service restarts while on, the cookie is gone: the module goes off and says "Keep Awake was released by the desktop". A small dot shows that *another* application inhibits sleep (informational): the module reads `HasInhibit` at the start and follows `HasInhibitChanged`, leaves out its own cookie, and shows nothing in `Screen` mode. If one of the held parts goes away (the desktop service restarts) with `Both`, the whole thing ends and says so, rather than staying half on. Every use of the module shares one state, so one `Keep_Awake` in the shell is enough; a second use that asks for another `Mode` or `Duration` is told in the log, and the first use's values are used. A cookie that arrives after you pressed off, or after the shell stopped, is given back at once. `Announce` says on and off politely; the state is also in the button's accessible name ("Keep awake, on, 59:12 left") and the glyph changes shape, so it is never color alone. An unknown `Mode` or a `Duration` out of range is an error when the file is read. Not built: the logind inhibitor (it needs a file descriptor) and a list of durations.
+
+<!-- BEGIN generated: module:Keep_Awake -->
+A button that keeps the screen from blanking or locking and the machine from sleeping while it is on, optionally for a set time. Off at every start.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Mode` | string | `"Both"` | What to keep awake: Screen, Sleep or Both. |
+| `Duration` | number | `0` | Minutes until it turns itself off, 1 to 1440; 0 is until turned off. |
+| `Icon_Off` | icon | `"mdi:coffee-off-outline"` | The glyph while off. |
+| `Icon_On` | icon | `"mdi:coffee"` | The glyph while on. |
+| `Show_Remaining` | boolean | `true` | Show the time left next to the glyph while timed. |
+| `Announce` | boolean | `false` | Say a change aloud, politely; a failure is always said. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Keep_Awake.off()` | Turn Keep Awake off; nothing when it is off. |
+| `Keep_Awake.on()` | Turn Keep Awake on; nothing when it is on. |
+| `Keep_Awake.toggle()` | Turn Keep Awake on (for `Duration` minutes, if set) or off. |
+
+<!-- END generated: module:Keep_Awake -->
+
+<!-- BEGIN generated: example-set:05-modules/keep-awake -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Keep Awake button that keeps the screen awake for an hour. It is off at every start. Every
+# use of the module shares one state, so one button is enough.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Keep_Awake { Mode: Screen, Duration: 60 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/keep-awake -->
 
 ## Wifi_List
 

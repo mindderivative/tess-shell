@@ -1254,6 +1254,8 @@ MODULE_NOTES: dict[str, str] = {
     "or clear. Text only; a flagged secret is never read or stored; memory only unless Persist.",
     "Clipboard_History_List": "The content of the Clipboard_History Popup: the Record switch, "
     "Clear and the entries.",
+    "Keep_Awake": "A button that keeps the screen from blanking or locking and the machine from "
+    "sleeping while it is on, optionally for a set time. Off at every start.",
     "Weather": "The weather of one place from Open-Meteo: a condition glyph and the temperature, "
     "and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a "
     "fixed host, on a worker thread.",
@@ -1426,6 +1428,13 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     "off is memory only.",
     ("Clipboard_History", "Ignore_Apps"): "Reserved: the clipboard names no source application.",
     ("Clipboard_History", "Icon"): "The glyph of the button.",
+    ("Keep_Awake", "Mode"): "What to keep awake: Screen, Sleep or Both.",
+    ("Keep_Awake", "Duration"): "Minutes until it turns itself off, 1 to 1440; 0 is until "
+    "turned off.",
+    ("Keep_Awake", "Icon_Off"): "The glyph while off.",
+    ("Keep_Awake", "Icon_On"): "The glyph while on.",
+    ("Keep_Awake", "Show_Remaining"): "Show the time left next to the glyph while timed.",
+    ("Keep_Awake", "Announce"): "Say a change aloud, politely; a failure is always said.",
     ("Weather", "Latitude"): "Degrees, -90 to 90; the place is never looked up.",
     ("Weather", "Longitude"): "Degrees, -180 to 180.",
     ("Weather", "Place"): "The name shown; it is never sent.",
