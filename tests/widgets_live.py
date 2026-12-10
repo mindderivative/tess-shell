@@ -99,6 +99,8 @@ STANDARD = (
     "Wifi_List_Panel",
     "Clipboard_History",
     "Clipboard_History_List",
+    "Keyboard_Layout",
+    "Keyboard_Layout_List",
     "Weather",
     "Weather_List",
     "Notification_Mirror",

@@ -32,6 +32,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Icon](#icon) | An icon from an icon set or a file, sized by one number |
 | [Image](#image) | A picture from a file, with a placeholder while it loads |
 | [Keep_Awake](#keep_awake) | A button that keeps the screen from blanking or locking and the machine from sleeping while it is on, optionally for a set time |
+| [Keyboard_Layout](#keyboard_layout) | A button that shows the active keyboard layout as a short code and switches to the next one, or opens a list to choose one (KWin's keyboard layouts) |
+| [Keyboard_Layout_List](#keyboard_layout_list) | The content of the Keyboard_Layout Popup: |
 | [Label](#label) | A line of text in the theme's body type |
 | [List](#list) | A list of entries of which one, or a set, can be chosen |
 | [Marquee_Text](#marquee_text) | A line of text that scrolls when it is wider than its box |
@@ -3006,6 +3008,95 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 <!-- END generated: module:Bluetooth_List -->
 
 
+
+## Keyboard_Layout
+
+A button that shows the active keyboard layout as a short code ("US", "DE"; `Show_Variant` adds the variant, `Case` is `Upper`, `Lower` or `Keep`). Press it to switch to the next layout, or with `Menu` to open a list of the layouts (long name and code, the active one marked with a check and "active" in its accessible name) and choose one. The wheel over the button switches to the next or previous layout (`Scroll`). It is a front for KWin's keyboard layouts interface (`org.kde.keyboard`, on the session bus): the layouts are configured in the system settings, and Plasma's own indicator follows the same signal.
+
+**The label changes only when the desktop reports `layoutChanged`**, never from the return of a call, so it cannot disagree with the compositor and a keyboard shortcut is seen too. `layoutListChanged` and a restart of KWin read the list again; an index outside the list triggers one re-read, then shows an error. With one layout the module is hidden (`Hide_When_Single`, default true) or a plain label with no action; without the service it is not there and takes no room, and the bus is asked first whether anybody owns the name, so nothing is started. A failed call, or `setLayout` answering false, shows an error and is said assertively; `Announce` says a change politely. Idle there is no timer, no frame and no traffic. Not built: adding or reordering layouts (the system settings own them), per-window layouts and an on-screen layout card.
+
+<!-- BEGIN generated: module:Keyboard_Layout -->
+A button that shows the active keyboard layout as a short code and switches to the next one, or opens a list to choose one (KWin's keyboard layouts).
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Case` | string | `"Upper"` | Upper, Lower or Keep: the case of the short code. |
+| `Show_Variant` | boolean | `false` | Add the variant to the code. |
+| `Menu` | boolean | `false` | A press opens a list of the layouts instead of switching to the next. |
+| `Scroll` | boolean | `true` | The wheel over the button switches the layout. |
+| `Hide_When_Single` | boolean | `true` | Hide the module when there is only one layout. |
+| `Announce` | boolean | `false` | Say a layout change aloud, politely; a failure is always said. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Keyboard_Layout.activate()` | A press: open the menu (with `Menu`) or switch to the next layout. |
+| `Keyboard_Layout.choose(index)` | Switch to the layout at this place of the list. |
+| `Keyboard_Layout.close()` | Close the list. |
+| `Keyboard_Layout.next()` | Switch to the next layout; the label follows when the desktop says it changed. |
+| `Keyboard_Layout.open()` | Open the list of layouts. |
+| `Keyboard_Layout.previous()` | Switch to the previous layout. |
+| `Keyboard_Layout.scroll(delta?)` | The wheel over the button: next for a step down, previous for a step up (`Scroll`). |
+
+<!-- END generated: module:Keyboard_Layout -->
+
+<!-- BEGIN generated: example-set:05-modules/keyboard-layout -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A keyboard layout button: it shows the active layout ("US") and switches to the next one when
+# pressed; with `Menu` it opens a list instead. It is not on the Bar with a single layout.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Keyboard_Layout { Show_Variant: true, Menu: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/keyboard-layout -->
+
+## Keyboard_Layout_List
+
+The content of the Popup `Keyboard_Layout_Popup`, which the shell provides: the layouts to choose from.
+
+<!-- BEGIN generated: module:Keyboard_Layout_List -->
+The content of the Keyboard_Layout Popup: the layouts to choose from.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Keyboard_Layout_List -->
 
 ## Keep_Awake
 

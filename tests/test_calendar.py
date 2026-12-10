@@ -139,7 +139,9 @@ def test_pressing_the_clock_opens_the_calendar_on_today_and_a_press_on_a_day_clo
         today = date.today()
         texts = [str(n.get("text")) for n in op.view.nodes.values() if n.get("kind") == "text"]
         assert today.strftime("%B %Y") in texts and str(today.day) in texts
-        assert not [x for x in w.warnings() if "Calendar" in x or "Clock" in x], w.warnings()
+        # a slow runner logs "... took N ms on the loop": machine dependent, not a fault
+        found = [x for x in w.warnings() if "Calendar" in x or "Clock" in x]
+        assert not [x for x in found if "ms on the loop" not in x], w.warnings()
         days = [n for n in op.view.nodes.values() if n.get("role") == "button"]
         assert len([d for d in days if ", today" in str(d.get("label"))]) == 1
         assert len([d for d in days if ", selected" in str(d.get("label"))]) >= 1

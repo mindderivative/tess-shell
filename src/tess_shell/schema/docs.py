@@ -1256,6 +1256,9 @@ MODULE_NOTES: dict[str, str] = {
     "Clear and the entries.",
     "Keep_Awake": "A button that keeps the screen from blanking or locking and the machine from "
     "sleeping while it is on, optionally for a set time. Off at every start.",
+    "Keyboard_Layout": "A button that shows the active keyboard layout as a short code and "
+    "switches to the next one, or opens a list to choose one (KWin's keyboard layouts).",
+    "Keyboard_Layout_List": "The content of the Keyboard_Layout Popup: the layouts to choose from.",
     "Weather": "The weather of one place from Open-Meteo: a condition glyph and the temperature, "
     "and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a "
     "fixed host, on a worker thread.",
@@ -1435,6 +1438,14 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Keep_Awake", "Icon_On"): "The glyph while on.",
     ("Keep_Awake", "Show_Remaining"): "Show the time left next to the glyph while timed.",
     ("Keep_Awake", "Announce"): "Say a change aloud, politely; a failure is always said.",
+    ("Keyboard_Layout", "Case"): "Upper, Lower or Keep: the case of the short code.",
+    ("Keyboard_Layout", "Show_Variant"): "Add the variant to the code.",
+    ("Keyboard_Layout", "Menu"): "A press opens a list of the layouts instead of switching to "
+    "the next.",
+    ("Keyboard_Layout", "Scroll"): "The wheel over the button switches the layout.",
+    ("Keyboard_Layout", "Hide_When_Single"): "Hide the module when there is only one layout.",
+    ("Keyboard_Layout", "Announce"): "Say a layout change aloud, politely; a failure is always "
+    "said.",
     ("Weather", "Latitude"): "Degrees, -90 to 90; the place is never looked up.",
     ("Weather", "Longitude"): "Degrees, -180 to 180.",
     ("Weather", "Place"): "The name shown; it is never sent.",

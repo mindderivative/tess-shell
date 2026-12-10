@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.80",
+  "schema_version": "1.81",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -33038,6 +33038,251 @@
         }
       ]
     },
+    "Keyboard_Layout": {
+      "doc": "A button that shows the active keyboard layout as a short code and switches to the next one, or opens a list to choose one (KWin's keyboard layouts).",
+      "params": {
+        "Case": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Upper\"",
+          "doc": "Upper, Lower or Keep: the case of the short code.",
+          "required": false
+        },
+        "Show_Variant": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Add the variant to the code.",
+          "required": false
+        },
+        "Menu": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "A press opens a list of the layouts instead of switching to the next.",
+          "required": false
+        },
+        "Scroll": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "The wheel over the button switches the layout.",
+          "required": false
+        },
+        "Hide_When_Single": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Hide the module when there is only one layout.",
+          "required": false
+        },
+        "Announce": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Say a layout change aloud, politely; a failure is always said.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "present": {
+          "type": "boolean",
+          "doc": "The module is shown."
+        },
+        "layout": {
+          "type": "string",
+          "doc": "The short code of the active layout."
+        },
+        "variant": {
+          "type": "string",
+          "doc": "Its variant, empty when none."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The long name of the active layout."
+        },
+        "index": {
+          "type": "number",
+          "doc": "The place of the active layout in the list."
+        },
+        "count": {
+          "type": "number",
+          "doc": "How many layouts there are."
+        },
+        "error": {
+          "type": "string",
+          "doc": "The last failure, empty when none."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "can_act": {
+          "type": "boolean",
+          "doc": "There is more than one layout to switch to."
+        },
+        "description": {
+          "type": "string",
+          "doc": "The accessible description."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "activate",
+          "doc": "A press: open the menu (with `Menu`) or switch to the next layout.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "choose",
+          "doc": "Switch to the layout at this place of the list.",
+          "args": [
+            {
+              "name": "index",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "close",
+          "doc": "Close the list.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "next",
+          "doc": "Switch to the next layout; the label follows when the desktop says it changed.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the list of layouts.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "previous",
+          "doc": "Switch to the previous layout.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "scroll",
+          "doc": "The wheel over the button: next for a step down, previous for a step up (`Scroll`).",
+          "args": [
+            {
+              "name": "delta",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        }
+      ]
+    },
+    "Keyboard_Layout_List": {
+      "doc": "The content of the Keyboard_Layout Popup: the layouts to choose from.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Label": {
       "doc": "A line of text in the theme's body type.",
       "params": {
@@ -38287,6 +38532,18 @@
           "unit": "%"
         },
         "doc": "The Wi-Fi switch and the networks the Wifi_List button opens."
+      },
+      "Keyboard_Layout_Popup": {
+        "shown_by": "Keyboard_Layout",
+        "content": "Keyboard_Layout_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The list of keyboard layouts the Keyboard_Layout button opens."
       },
       "Weather_Popup": {
         "shown_by": "Weather",

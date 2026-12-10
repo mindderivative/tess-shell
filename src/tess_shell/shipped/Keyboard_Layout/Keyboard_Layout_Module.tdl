@@ -1,0 +1,79 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Keyboard_Layout
+---
+
+# A button that shows the active keyboard layout as a short code ("US", "DE") and switches to the
+# next one when pressed, or opens a list to choose one (`Menu`). A front for KWin's keyboard layouts
+# interface on the session bus (`org.kde.keyboard`); the layouts are configured in the system
+# settings, and Plasma's own indicator follows the same signal. The label changes only when the
+# desktop says the layout changed, so a keyboard shortcut is seen too. With one layout the module is
+# hidden (`Hide_When_Single`); without the service it is not there and takes no room. Idle there is
+# no timer and no traffic. Actions: `activate`, `next`, `previous`, `choose`, `scroll`, `open`,
+# `close`. The Popup is the shell's own, Keyboard_Layout_Popup.
+Module {
+    Params {
+        # Upper, Lower or Keep: the case of the short code
+        Case { Type: string, Default: "Upper" }
+        # add the variant to the code ("US-INTL")
+        Show_Variant { Type: boolean, Default: false }
+        # a press opens a list of the layouts instead of switching to the next
+        Menu { Type: boolean, Default: false }
+        # the wheel over the button switches
+        Scroll { Type: boolean, Default: true }
+        # hide the module when there is only one layout
+        Hide_When_Single { Type: boolean, Default: true }
+        # say a layout change aloud, politely (a failure is always said)
+        Announce { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        present { Type: boolean, Description: "The module is shown." }
+        layout { Type: string, Description: "The short code of the active layout." }
+        variant { Type: string, Description: "Its variant, empty when none." }
+        name { Type: string, Description: "The long name of the active layout." }
+        index { Type: number, Description: "The place of the active layout in the list." }
+        count { Type: number, Description: "How many layouts there are." }
+        error { Type: string, Description: "The last failure, empty when none." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        can_act { Type: boolean, Description: "There is more than one layout to switch to." }
+        description { Type: string, Description: "The accessible description." }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| present |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        On_Scroll { Action: scroll, delta: <| event.delta |> }
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Layout
+                Text: <| layout |>
+                Label: "Keyboard layout"
+                Description: <| description |>
+                Enabled: <| can_act |>
+                On_Click: activate
+            }
+        }
+    }
+}

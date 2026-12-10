@@ -1,0 +1,39 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Keyboard_Layout_List
+---
+
+# The content of the Popup Keyboard_Layout_Popup (Keyboard_Layout): one row for each layout, the
+# long name then the short code, the active one marked with a check glyph and "active" in its
+# accessible name (never color alone). A press or Enter chooses it. It reads `caller.data`; the
+# Keyboard_Layout module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Keyboard layouts"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 260
+        Children {
+            If <| caller.data.has_error |> {
+                Text { Name: Error, Text: <| caller.data.error |>, Wrap: WORD }
+            }
+            Menu {
+                Label: "Keyboard layouts"
+                Children {
+                    For l In <| caller.data.layouts |> Key <| l.index |> {
+                        MenuItem {
+                            Text: <| l.name + "  " + l.code |>
+                            Icon: <| "mdi:check" if l.active else "mdi:circle-small" |>
+                            Label: <| l.label |>
+                            On_Click { Action: Call, Target: "Keyboard_Layout.choose", index: <| l.index |> }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
