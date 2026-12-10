@@ -1119,7 +1119,7 @@ Terminal { Cols: 100, Rows: 24 }
 | `Reveals` | `NONE` `OPEN` `CLOSED` | `NONE` |  | Makes the block an expander: OPEN or CLOSED is the state the module wants; the block raises On_Changed (event.value true or false) when its size has finished easing there. NONE is a plain block. |
 | `Menu_Item` | true or false | `false` |  | Makes the block take the pointer as a menu item. |
 | `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
-| `Shell` | text | none |  | The program a Terminal runs: your login shell ($SHELL) when absent. |
+| `Shell` | text | none |  | Selects the login shell a Terminal runs: "$SHELL" (or the shell's own path); no other program is accepted. Your login shell when absent. |
 | `Cols` | whole number | `80` |  | The columns of a Terminal's grid (default 80). |
 | `Rows` | whole number | `24` |  | The rows of a Terminal's grid (default 24). |
 | `Scrollback_Lines` | whole number | none |  | How many lines a Terminal keeps above the grid. |

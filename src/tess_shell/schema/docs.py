@@ -224,7 +224,8 @@ KEY_DOCS: dict[str, str] = {
     # scroll box and marquee
     "Orientation": "The scrolling direction: VERTICAL or HORIZONTAL.",
     "Scroll_Offset": "How far the content is scrolled, in pixels.",
-    "Shell": "The program a Terminal runs: your login shell ($SHELL) when absent.",
+    "Shell": 'Selects the login shell a Terminal runs: "$SHELL" (or the shell\'s own path); '
+    "no other program is accepted. Your login shell when absent.",
     "Cols": "The columns of a Terminal's grid (default 80).",
     "Rows": "The rows of a Terminal's grid (default 24).",
     "Scrollback_Lines": "How many lines a Terminal keeps above the grid.",

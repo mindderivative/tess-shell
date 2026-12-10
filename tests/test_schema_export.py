@@ -221,7 +221,7 @@ def every_key() -> list[tuple[str, str, str, dict[str, Any]]]:
 
 
 def test_top_level_shape() -> None:
-    assert D["schema_version"] == "1.76"
+    assert D["schema_version"] == "1.77"
     assert D["shell_version"]
     assert list(D) == [
         "schema_version",
@@ -503,8 +503,8 @@ def test_every_exported_key_takes_a_value_of_its_kind() -> None:
             continue
         if name in D["blocks"] and key in blocks.A11Y_STATE:
             pass  # a module's layout writes these: the harness is one
-        if collides(spec, key):
-            continue
+        if collides(spec, key) or (name, key) == ("Terminal", "Shell"):
+            continue  # Shell takes the login shell only (tests/test_terminal_block.py)
         found = probe_each(spec, [f"{key}: {value}"])[0]
         problems = [f for f in found if f.rule in BAD]
         if problems:
@@ -826,7 +826,7 @@ def test_the_command_prints_valid_json(capsys: pytest.CaptureFixture[str]) -> No
 
 def test_the_command_takes_json_before_the_command_too(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--json", "schema"]) == 0
-    assert json.loads(capsys.readouterr().out)["schema_version"] == "1.76"
+    assert json.loads(capsys.readouterr().out)["schema_version"] == "1.77"
 
 
 def test_out_writes_the_file_and_prints_nothing(

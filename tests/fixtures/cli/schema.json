@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.76",
+  "schema_version": "1.77",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -17368,8 +17368,8 @@
           "choices": null,
           "enum": null,
           "default": null,
-          "doc": "The program a Terminal runs: your login shell ($SHELL) when absent.",
-          "slot": true,
+          "doc": "Selects the login shell a Terminal runs: \"$SHELL\" (or the shell's own path); no other program is accepted. Your login shell when absent.",
+          "slot": false,
           "required": false,
           "built": true,
           "group": "Content",

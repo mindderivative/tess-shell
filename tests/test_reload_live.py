@@ -160,9 +160,9 @@ def test_saving_a_changed_bar_height_changes_the_reserved_zone_in_about_300_ms(
     run.edit_shell("Height: 32", "Height: 48")
     run.wait(r"reloaded \(Main_Shell\.tdl\)")
     delay = stamp(run.line("reloaded (Main_Shell.tdl)")) - saved
-    # about 300 ms on a quiet machine; a loaded runner measured 521: the bound is a second, still
-    # far from a reload that waits for a poll
-    assert delay < 1.0, f"the reload landed {delay * 1000:.0f} ms after the save"
+    # about 300 ms on a quiet machine; loaded runners measured 521 and 1361: the bound is three
+    # seconds, still far from a reload that waits for a poll
+    assert delay < 3.0, f"the reload landed {delay * 1000:.0f} ms after the save"
     wait_for_y(private_sway, top + 48)
     assert "size (0, 48) zone 48" in run.text() and run.count(r"reloaded \(") == 1
     assert run.stop() == 0

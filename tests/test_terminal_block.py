@@ -3,7 +3,6 @@ shell by default, no Width or Height). The terminal starts a real shell, as the 
 
 from __future__ import annotations
 
-import os
 import time
 
 import pytest
@@ -19,7 +18,7 @@ def settle(w: object) -> None:
 
 
 def test_a_terminal_is_a_grid_of_cells_that_runs_a_shell() -> None:
-    with running('Terminal { Name: Term, Cols: 40, Rows: 8, Shell: "/bin/sh" }') as w:
+    with running('Terminal { Name: Term, Cols: 40, Rows: 8, Shell: "$SHELL" }') as w:
         settle(w)
         node = w.view.nodes["Term"]
         assert node.get("kind") == "terminal"
@@ -34,7 +33,9 @@ def test_the_default_grid_is_80_by_24_and_the_default_shell_is_the_login_shell()
 
     row = BLOCKS["Terminal"]
     assert (row.defaults["cols"], row.defaults["rows"]) == (80, 24)
-    assert row.defaults["shell"] == (os.environ.get("SHELL") or "/bin/sh")
+    from tess_shell.binder.convert import login_shell
+
+    assert row.defaults["shell"] == login_shell()
     with running("Terminal { Name: Term }") as w:
         settle(w)
         node = w.view.nodes["Term"]
@@ -58,7 +59,7 @@ def test_the_leave_chord_hides_the_panel_that_holds_the_terminal() -> None:
         "Shell { Monitor { Name: Main, Index: 0, Children { "
         "Bar { Name: Top_Bar, Edge: TOP, Width: EXPAND, Height: 32, Children { Spacer { } } } "
         "Panel { Name: Term, Layer: OVERLAY, Anchor: [TOP], Keyboard: EXCLUSIVE, Width: AUTO, "
-        'Height: AUTO, Children { Terminal { Name: T, Cols: 40, Rows: 8, Shell: "/bin/sh" } } } '
+        'Height: AUTO, Children { Terminal { Name: T, Cols: 40, Rows: 8, Shell: "$SHELL" } } } '
         "} } }"
     )
     with running("", body=body, home="Term") as w:
@@ -69,3 +70,52 @@ def test_the_leave_chord_hides_the_panel_that_holds_the_terminal() -> None:
         settle(w)
         assert w.surface("Term").hidden is True
         w.host.stop_all()
+
+
+def terminal_findings(shell_key: str) -> list[str]:
+    import tess_dl
+
+    from tess_shell.schema.shell import read_shell
+    from tests.shell_samples import HEADER
+
+    body = (
+        "Shell { Monitor { Name: Main, Index: 0, Children { Bar { Name: Top_Bar, Edge: TOP, "
+        f"Width: EXPAND, Height: 32, Children {{ FlexBox {{ Children {{ Terminal {{ {shell_key} }} "
+        "} } } } } } }"
+    )
+    result = tess_dl.parse(HEADER + body, path="Shells/Main_Shell.tdl")
+    assert not result.errors and result.document is not None
+    _, findings = read_shell(result.document, "Shells/Main_Shell.tdl", lambda p: "")
+    return [f"{f.severity}: {f.message}" for f in findings if f.severity == "error"]
+
+
+def test_shell_selects_the_login_shell_and_nothing_else() -> None:
+    from tess_shell.binder.convert import login_shell
+
+    assert terminal_findings("") == []
+    assert terminal_findings('Shell: "$SHELL"') == []
+    assert terminal_shell('Shell: "$SHELL"') == login_shell()  # the engine gets a real path
+    assert terminal_findings(f'Shell: "{login_shell()}"') == []
+    for other in ('Shell: "/usr/bin/python3"', 'Shell: "/bin/sh -c id"', "Shell: 3"):
+        assert any("Shell selects the login shell only" in m for m in terminal_findings(other)), (
+            other
+        )
+
+
+def terminal_shell(shell_key: str) -> str:
+    import tess_dl
+
+    from tess_shell.schema.shell import read_shell
+    from tests.shell_samples import HEADER
+
+    body = (
+        "Shell { Monitor { Name: Main, Index: 0, Children { Bar { Name: Top_Bar, Edge: TOP, "
+        f"Width: EXPAND, Height: 32, Children {{ FlexBox {{ Children {{ Terminal {{ {shell_key} }} "
+        "} } } } } } }"
+    )
+    result = tess_dl.parse(HEADER + body, path="Shells/Main_Shell.tdl")
+    assert result.document is not None
+    shell, _ = read_shell(result.document, "Shells/Main_Shell.tdl", lambda p: "")
+    assert shell is not None
+    node = shell.monitors[0].surfaces[0].children[0].children[0]
+    return str(node.props["Shell"].value)

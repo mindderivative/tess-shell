@@ -301,7 +301,8 @@ BLOCKS: dict[str, tuple[dict[str, str], dict[str, str]]] = {
         },
     ),
     "Spacer": (COMMON, {}),
-    # a terminal emulator (the engine's own): it runs ``Shell`` (the user's login shell when absent)
+    # a terminal emulator (the engine's own): it runs the user's login shell (``Shell`` can only
+    # select it)
     # in a grid of ``Cols`` by ``Rows`` cells and takes the keyboard when it is focused
     "Terminal": (
         {

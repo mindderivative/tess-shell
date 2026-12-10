@@ -537,8 +537,11 @@ def test_off_then_on_again_restores_the_subscriptions() -> None:
         assert wait_for(lambda: r.fake.present() == [])
         r.shortcuts.update([LAUNCHER], True)
         assert wait_for(lambda: r.fake.present() == ["Toggle_Launcher"])
-        r.fake.press("Toggle_Launcher")
-        assert wait_for(lambda: r.pressed == [LAUNCHER])
+        for _ in range(5):  # the match rule may still be on its way to the bus: press again
+            r.fake.press("Toggle_Launcher")
+            if wait_for(lambda: bool(r.pressed), 1.0):
+                break
+        assert r.pressed and set(r.pressed) == {LAUNCHER}
 
 
 def test_the_press_time_on_the_bus_thread_is_recorded_and_tiny(

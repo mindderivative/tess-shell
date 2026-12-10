@@ -65,7 +65,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.76"
+SCHEMA_VERSION = "1.77"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -730,6 +730,7 @@ def _block_spec(name: str) -> Json:
     if name in blocks.BLOCK_EVENTS:  # a tooltip opens on the pointer: a Text raises none
         keys["Tooltip"] = _key(name, "Tooltip", "tooltip", slot=True)
     for key, kind in props.items():
+        login = name == "Terminal" and key == "Shell"  # a literal only: it names the login shell
         keys[key] = _key(
             name,
             key,
@@ -737,8 +738,8 @@ def _block_spec(name: str) -> Json:
             choices=_choices(name, key),
             default=_default(name, key),
             required=key in alone,
-            slot=not (name == m.FIELD and key == "Multiline"),
-            tokens=True,
+            slot=not (name == m.FIELD and key == "Multiline") and not login,
+            tokens=not login,
             module_only=key in blocks.A11Y_STATE,
         )
     styles: dict[str, Json] = {}

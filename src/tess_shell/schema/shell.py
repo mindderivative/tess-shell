@@ -17,6 +17,7 @@ import tess_dl
 from tess_dl import Block, Document, Property
 
 from tess_shell.binder import model as m
+from tess_shell.binder.convert import LOGIN_SHELL_NAME, login_shell
 from tess_shell.config.confine import PathOutsideConfig
 from tess_shell.schema import blocks
 from tess_shell.schema.findings import Finding, Severity, nearest
@@ -668,6 +669,25 @@ def _use(ctx: _Ctx, block: Block) -> m.UseNode | None:
     )
 
 
+def _login_shell(ctx: _Ctx, prop: Property) -> bool:
+    """A Terminal's ``Shell`` selects the user's login shell and nothing else: a string that is
+    ``"$SHELL"`` or the login shell's own path, never a slot (a slot could name another program).
+    Anything else is an error naming the key, and the terminal is not given a program."""
+    if isinstance(prop.value, tess_dl.String) and prop.value.value in (
+        LOGIN_SHELL_NAME,
+        login_shell(),
+    ):
+        return True
+    ctx.add(
+        prop.value_origin,
+        "bad-value",
+        'Shell selects the login shell only: write Shell: "$SHELL" (a Terminal never runs '
+        "another program)",
+        'write Shell: "$SHELL", or leave Shell out',
+    )
+    return False
+
+
 def _block(ctx: _Ctx, block: Block) -> Child | None:
     if block.type == m.CONTENT:
         return _content(ctx, block)
@@ -723,6 +743,11 @@ def _block(ctx: _Ctx, block: Block) -> Child | None:
                     continue
                 kind = prop_keys.get(key) or style_keys[key]
                 value = _typed(ctx, block.type, entry, kind, read_text=kind == "svg_source")
+                if block.type == "Terminal" and key == "Shell":
+                    if not _login_shell(ctx, entry):
+                        continue
+                    # whichever spelling was written, the terminal is given the login shell's path
+                    value = m.Text(login_shell(), origin=ctx.origin(entry.key_origin))
                 if value is not None:
                     props[key] = value
                     prop_at[key] = entry.key_origin

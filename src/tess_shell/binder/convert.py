@@ -11,6 +11,8 @@ schema uses them.
 
 from __future__ import annotations
 
+import os
+import pwd
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -377,6 +379,36 @@ def radius(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = ()) 
             numbers.append(n)
         return {name: tuple(_num(x) for x in tess_utils.expand_radius(numbers))}
     raise _bad(value, "one number or four")
+
+
+def etc_shells() -> frozenset[str]:
+    """The login shells the system lists in ``/etc/shells`` (none when it cannot be read)."""
+    try:
+        with open("/etc/shells", encoding="utf-8", errors="replace") as handle:
+            lines = [line.strip() for line in handle]
+    except OSError:
+        return frozenset()
+    return frozenset(line for line in lines if line.startswith("/"))
+
+
+def login_shell() -> str:
+    """The user's login shell: the passwd entry's, else ``$SHELL``, and only one that
+    ``/etc/shells`` lists and that can run; ``/bin/sh`` when none does. A Terminal runs this and
+    nothing else."""
+    listed = etc_shells()
+    candidates: list[str] = []
+    try:
+        candidates.append(pwd.getpwuid(os.getuid()).pw_shell)
+    except KeyError, OSError:
+        pass
+    candidates.append(os.environ.get("SHELL", ""))
+    for path in candidates:
+        if path in listed and os.access(path, os.X_OK):
+            return path
+    return "/bin/sh"
+
+
+LOGIN_SHELL_NAME = "$SHELL"
 
 
 def font_family(value: Value, names: tuple[str, ...], choices: tuple[str, ...] = ()) -> Converted:

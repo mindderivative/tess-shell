@@ -10,10 +10,11 @@ written in ``Style`` it wins over the property (Block Reference, R2).
 from __future__ import annotations
 
 import dataclasses
-import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
+
+from tess_shell.binder.convert import login_shell
 
 
 @dataclass(frozen=True, slots=True)
@@ -314,7 +315,7 @@ _ROWS: dict[str, BlockRow] = {
     "Spacer": BlockRow("box", keys=_COMMON, style={}, defaults={"flex_grow": 1}),
     # a terminal emulator (the engine's): sized by its grid, so it takes no Width or Height; the
     # shell, the grid and the scrollback are fixed when it is made. The shell is the user's login
-    # shell (``$SHELL``) unless ``Shell`` names a program.
+    # shell (the passwd entry's or ``$SHELL``, listed in /etc/shells); ``Shell`` can only select it.
     "Terminal": BlockRow(
         "terminal",
         keys={
@@ -327,7 +328,7 @@ _ROWS: dict[str, BlockRow] = {
             "Font_Size": _k("font_size", "positive"),
         },
         style={},
-        defaults={"cols": 80, "rows": 24, "shell": os.environ.get("SHELL") or "/bin/sh"},
+        defaults={"cols": 80, "rows": 24, "shell": login_shell()},
     ),
     "SVG": BlockRow(
         "svg",
