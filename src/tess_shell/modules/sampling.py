@@ -116,6 +116,22 @@ def find_temperature(root: Path, sensor: str, channel: int) -> tuple[Path, str, 
     return None
 
 
+def find_gpu_busy(root: Path, card: str) -> Path | None:
+    """The ``gpu_busy_percent`` file (AMD) of the card named ``card`` (``card1``), or of the first
+    card that has one when ``card`` is empty, under ``root`` (``/sys/class/drm``)."""
+    try:
+        cards = sorted(p for p in root.glob("card[0-9]*") if p.name.isalnum())
+    except OSError:
+        return None
+    for path in cards:
+        if card and path.name != card:
+            continue
+        busy = path / "device" / "gpu_busy_percent"
+        if busy.is_file():
+            return busy
+    return None
+
+
 def celsius(milli: str) -> float:
     """The text of a ``temp*_input`` file (millidegrees Celsius) as degrees."""
     return int(milli.strip()) / 1000.0

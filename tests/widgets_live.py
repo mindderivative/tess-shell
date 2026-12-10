@@ -78,6 +78,7 @@ STANDARD = (
     "CPU",
     "Memory",
     "Disk",
+    "GPU",
     "Temperature",
     "Network_Speed",
     "Monitor",

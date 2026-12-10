@@ -26,6 +26,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Clock](#clock) | The time, with a tooltip that shows the date and, with Calendar: |
 | [Disk](#disk) | The used share of the file system of a folder as a meter, sampled on a thread of its own; |
 | [Expander](#expander) | A block that shows or hides its content with an animation |
+| [GPU](#gpu) | How busy the graphics card is as a meter (AMD: |
 | [Icon](#icon) | An icon from an icon set or a file, sized by one number |
 | [Image](#image) | A picture from a file, with a placeholder while it loads |
 | [Label](#label) | A line of text in the theme's body type |
@@ -2245,9 +2246,9 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# Five resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# Six resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
 # with its own thresholds, the temperature of the processor and the speed of the network in both
-# directions. Each samples on a thread of its own every `Interval` seconds.
+# directions, and the graphics card. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -2273,6 +2274,7 @@ Shell {
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
                             Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
                             Network_Speed { Direction: BOTH, Max: 50000000 }
+                            GPU { }
                         }
                     }
                 }
@@ -2330,6 +2332,27 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 <!-- END generated: module:Temperature -->
 
+## GPU
+
+How busy the graphics card is, in percent, from the `gpu_busy_percent` file of an **AMD** card under `/sys/class/drm/cardN/device`. `Card` is the card's name (`card1`); empty takes the first card that has the file. A machine without that file (NVIDIA and Intel need a vendor interface, which is not built) gives no value, an en dash, and one warning in the log; the module reads a file any user can read and never runs a program. `Metric` is `BUSY`, the only one. See [CPU](#cpu) for the level, the texts and the keys.
+
+<!-- BEGIN generated: module:GPU -->
+How busy the graphics card is as a meter (AMD: gpu_busy_percent), sampled on a thread of its own; no value on a card without that file.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Label` | string | `"GPU"` | The name shown before the value; empty shows the value alone. |
+| `Display` | string | `"TEXT"` | TEXT shows a level cue, the label and the value; BAR adds a thin bar. |
+| `Card` | string | `""` | The card's name (card1); empty is the first card with a gpu_busy_percent file. |
+| `Metric` | string | `"BUSY"` | BUSY, the only metric. |
+| `Warn_At` | number | `75` | The level WARNING starts at this value (in percent) and goes up. |
+| `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
+| `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:GPU -->
+
 ## Meter_Face
 
 The look the three meters share. It has no Python of its own and is not used on its own: the meters send it what to show.
@@ -2380,9 +2403,9 @@ File `Shells/Main_Shell.tdl`:
 TDL: 0.2
 Name: Main_Shell
 ---
-# Five resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
+# Six resource meters in a Bar: the CPU as text, the memory with a thin bar, the disk of a folder
 # with its own thresholds, the temperature of the processor and the speed of the network in both
-# directions. Each samples on a thread of its own every `Interval` seconds.
+# directions, and the graphics card. Each samples on a thread of its own every `Interval` seconds.
 Shell {
     Monitor {
         Name: Main
@@ -2408,6 +2431,7 @@ Shell {
                             Disk { Mount: "/", Label: "Root", Interval: 30, Critical_At: 95 }
                             Temperature { Sensor: "k10temp", Warn_At: 80, Critical_At: 95 }
                             Network_Speed { Direction: BOTH, Max: 50000000 }
+                            GPU { }
                         }
                     }
                 }

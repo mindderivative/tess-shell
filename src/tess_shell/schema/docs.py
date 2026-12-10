@@ -1193,6 +1193,8 @@ MODULE_NOTES: dict[str, str] = {
     "thread of its own; optionally with a thin bar.",
     "Disk": "The used share of the file system of a folder as a meter, sampled on a thread of its "
     "own; optionally with a thin bar.",
+    "GPU": "How busy the graphics card is as a meter (AMD: gpu_busy_percent), sampled on a thread "
+    "of its own; no value on a card without that file.",
     "Temperature": "One temperature as a meter: a sensor of the hardware monitor (hwmon, found by "
     "its name), in Celsius or Fahrenheit, with a level.",
     "Network_Speed": "The network speed as a meter: bytes a second received and sent, in the unit "
@@ -1290,6 +1292,14 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Disk", "Critical_At"): "The level CRITICAL starts at this value (in percent) and goes up.",
     ("Disk", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
     ("Disk", "Mount"): "The folder whose file system is measured (default /).",
+    ("GPU", "Label"): "The name shown before the value; empty shows the value alone.",
+    ("GPU", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a thin bar.",
+    ("GPU", "Card"): "The card's name (card1); empty is the first card with a gpu_busy_percent "
+    "file.",
+    ("GPU", "Metric"): "BUSY, the only metric.",
+    ("GPU", "Warn_At"): "The level WARNING starts at this value (in percent) and goes up.",
+    ("GPU", "Critical_At"): "The level CRITICAL starts at this value (in percent) and goes up.",
+    ("GPU", "Interval"): "Seconds between two readings (at least 0.5, default 2).",
     ("Temperature", "Label"): "The name shown before the value; empty shows the value alone.",
     ("Temperature", "Display"): "TEXT shows a level cue, the label and the value; BAR adds a thin "
     "bar.",
