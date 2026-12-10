@@ -1,0 +1,35 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A clipboard history button. Press it for the text you copied recently: copy one back, pin it,
+# delete it or clear the list. Text only, in memory only, and a password manager's copies are
+# never kept. It is not on the Bar when the desktop gives no clipboard access.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Clipboard_History { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

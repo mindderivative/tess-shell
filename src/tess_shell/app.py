@@ -59,6 +59,7 @@ from tess_shell.services.api import ServiceUnavailable
 from tess_shell.services.apps import AppService
 from tess_shell.services.audio import AudioService
 from tess_shell.services.bus import ServiceThread
+from tess_shell.services.clipboard import EngineClipboard
 from tess_shell.services.control import NAME, ControlService, ErrorLog
 from tess_shell.services.icons import IconService
 from tess_shell.services.kwin import KWinService
@@ -588,6 +589,7 @@ def _run(options: Options, lock: InstanceLock, early: EarlyStop) -> ExitCode:
             call_soon=handle.call_soon,
         )
         host.apps = apps
+        host.clipboard = EngineClipboard(app)  # nothing connects until a module subscribes
         host.surfaces = manager  # ctx.surface: hide, focus and shown, for the module's own Panel
         host.call_soon = handle.call_soon  # ctx.call_soon: back to the loop thread
         host.focus = manager.mode  # ctx.focus: shortcut mode and the default focus

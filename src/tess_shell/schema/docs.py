@@ -1244,6 +1244,10 @@ MODULE_NOTES: dict[str, str] = {
     "devices. Absent, with no room, when there is no adapter.",
     "Bluetooth_List": "The content of the Bluetooth Popup: the switch, the paired devices and the "
     "settings button.",
+    "Clipboard_History": "The recent plain text you copied, in a popup to copy back, pin, delete "
+    "or clear. Text only; a flagged secret is never read or stored; memory only unless Persist.",
+    "Clipboard_History_List": "The content of the Clipboard_History Popup: the Record switch, "
+    "Clear and the entries.",
     "Weather": "The weather of one place from Open-Meteo: a condition glyph and the temperature, "
     "and a popup with the details, the next 8 hours and the next 5 days. One HTTPS request to a "
     "fixed host, on a worker thread.",
@@ -1400,6 +1404,13 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Bluetooth", "Icon"): "The glyph of the On state; the other states keep their own.",
     ("Bluetooth", "Settings_App"): "The desktop entry the settings button starts; empty is no "
     "button.",
+    ("Clipboard_History", "Max_Entries"): "How many entries are kept, 1 to 100.",
+    ("Clipboard_History", "Max_Size"): "The longest text kept, in characters, 1 to 100000; "
+    "a longer one is cut.",
+    ("Clipboard_History", "Persist"): "Keep the history in a file with mode 600 across restarts; "
+    "off is memory only.",
+    ("Clipboard_History", "Ignore_Apps"): "Reserved: the clipboard names no source application.",
+    ("Clipboard_History", "Icon"): "The glyph of the button.",
     ("Weather", "Latitude"): "Degrees, -90 to 90; the place is never looked up.",
     ("Weather", "Longitude"): "Degrees, -180 to 180.",
     ("Weather", "Place"): "The name shown; it is never sent.",

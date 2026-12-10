@@ -30,6 +30,7 @@ from tess_shell.schema.shell import read_module, read_module_params, read_shell,
 from tess_shell.services.api import (
     AppsPort,
     AudioPort,
+    ClipboardPort,
     DBusPort,
     IconsPort,
     TrayPort,
@@ -93,6 +94,8 @@ STANDARD = (
     "Quick_Settings",
     "Quick_Settings_List",
     "Bluetooth_List",
+    "Clipboard_History",
+    "Clipboard_History_List",
     "Weather",
     "Weather_List",
     "Notification_Mirror",
@@ -239,6 +242,7 @@ def running(
     tray: TrayPort | None = None,
     windows: WindowsPort | None = None,
     apps: AppsPort | None = None,
+    clipboard: ClipboardPort | None = None,
     uid_of: Callable[[str], str] | None = None,
     call_soon: Callable[[Callable[[], None]], None] | None = None,
     extra_py: dict[str, str] | None = None,
@@ -291,6 +295,7 @@ def running(
         host.tray = tray
         host.windows = windows
         host.apps = apps
+        host.clipboard = clipboard
         host.surfaces = manager  # ctx.surface: hide, focus and shown
         host.call_soon = call_soon or getattr(dbus, "call_soon", None)  # a Layer has one
         live = Widgets(manager, host, store, home=home)

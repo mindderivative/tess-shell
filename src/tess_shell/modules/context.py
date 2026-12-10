@@ -24,6 +24,7 @@ from tess_shell.services.api import (
     AppInfo,
     AppsPort,
     AudioPort,
+    ClipboardPort,
     DBusPort,
     IconsPort,
     LaunchResult,
@@ -260,6 +261,7 @@ class ModuleContext:
         apps: Callable[[], AppsPort | None] | None = None,
         surfaces: Callable[[], SurfacePort | None] | None = None,
         callbacks: CallbackRecord | None = None,
+        clipboard: Callable[[], ClipboardPort | None] | None = None,
     ) -> None:
         self.name = name
         self._callbacks = callbacks  # the host's record of the callback that is running
@@ -279,6 +281,7 @@ class ModuleContext:
         self._apps: ModuleApps | None = None
         self._surfaces = surfaces
         self._surface: ModuleSurface | None = None
+        self._clipboard_port = clipboard
         self._call_soon = call_soon
         self._focus_port = focus
         self._focus: ModuleFocus | None = None
@@ -574,6 +577,16 @@ class ModuleContext:
                 raise RuntimeError("the shell has no surfaces")
             self._surface = ModuleSurface(self, port)
         return self._surface
+
+    @property
+    def clipboard(self) -> ClipboardPort:
+        """The engine's clipboard (``available``, ``on_change``, ``read_text``, ``write_text``):
+        what a clipboard history needs, and no more. Raises ``RuntimeError`` when the shell has
+        none."""
+        port = self._clipboard_port() if self._clipboard_port else None
+        if port is None:
+            raise RuntimeError("the shell has no clipboard")
+        return port
 
     def send_available(self, use: UseRecord) -> None:
         """Give a use that appeared after the layer sent ``available`` its current value (the

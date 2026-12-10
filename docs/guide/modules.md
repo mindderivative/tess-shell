@@ -23,6 +23,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [CPU](#cpu) | The processor load as a meter: |
 | [Calendar](#calendar) | The month of the Clock's calendar: |
 | [Checkbox](#checkbox) | A box that is checked or not, with an optional text beside it |
+| [Clipboard_History](#clipboard_history) | The recent plain text you copied, in a popup to copy back, pin, delete or clear |
+| [Clipboard_History_List](#clipboard_history_list) | The content of the Clipboard_History Popup: |
 | [Clock](#clock) | The time, with a tooltip that shows the date and, with Calendar: |
 | [Disk](#disk) | The used share of the file system of a folder as a meter, sampled on a thread of its own; |
 | [Expander](#expander) | A block that shows or hides its content with an animation |
@@ -2999,6 +3001,102 @@ This module has no params of its own.
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
 <!-- END generated: module:Bluetooth_List -->
+
+
+## Clipboard_History
+
+A button for the clipboard history: the plain text you copied recently, in a popup. Each entry shows its first two lines and its time and length, with **Copy** (puts it back on the clipboard as plain text; it does not paste, you paste with your own keys), **Pin** or Unpin, and **Delete**. Pinned entries come first, marked with a pin glyph, and stay through the limit and Clear. **Clear unpinned** (it keeps pinned entries; unpin one to remove it, or Delete it) asks first, in place, with Cancel before the button that clears, and removes the entries that are not pinned. The Record switch pauses recording: what is copied while paused is never kept. A text equal to one already listed moves to the top. The text on the clipboard when the shell starts, or when recording resumes, is not captured. Not built yet: the search field and the keys of the list (Up, Down, Enter, Delete); every entry has its own buttons.
+
+It is **text only**: an image, a file or rich text is ignored without its data being read. The kind of a copy is decided from its MIME types before anything is read, and a copy a password manager flags with `x-kde-passwordManagerHint` is never read, stored, listed, counted or logged, not even masked or by length. The text of a copy is never logged and nothing is sent anywhere. Nothing is polled: the module reacts to the engine's clipboard event, and reads one change at a time on a worker thread. A longer text than `Max_Size` (1 to 100000 characters) is cut and shown with its full length; a selection over 1 MiB, or with a NUL character, is not kept, and all entries together are held to 2 million characters (the oldest unpinned go first).
+
+The history is in memory only, and gone when the shell stops. With `Persist` on it is a file `clipboard-history.json` in the shell's data folder (`$XDG_DATA_HOME/tesserae-shell`) with mode 600; it never holds a flagged text, a file with another mode or owner is ignored with a warning, and turning `Persist` off removes it. `Max_Entries` is held to 1 to 100 (a value outside is clamped with one warning), and at most one less than that many can be pinned. `Ignore_Apps` is reserved: the clipboard names no source application, so it changes nothing yet.
+
+It needs the engine's clipboard (`tesserae-engine` 0.6.18.dev6 or later) and a desktop with a data-control protocol (KWin and sway have one). Without either the button is not there and takes no room, with one warning that names the reason.
+
+<!-- BEGIN generated: module:Clipboard_History -->
+The recent plain text you copied, in a popup to copy back, pin, delete or clear. Text only; a flagged secret is never read or stored; memory only unless Persist.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Max_Entries` | number | `25` | How many entries are kept, 1 to 100. |
+| `Max_Size` | number | `10000` | The longest text kept, in characters, 1 to 100000; a longer one is cut. |
+| `Persist` | boolean | `false` | Keep the history in a file with mode 600 across restarts; off is memory only. |
+| `Ignore_Apps` | string | `""` | Reserved: the clipboard names no source application. |
+| `Icon` | icon | `"mdi:clipboard-text-clock"` | The glyph of the button. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Clipboard_History.cancel_clear()` | Drop the question; nothing is removed. |
+| `Clipboard_History.clear()` | Ask to remove every entry that is not pinned (the popup asks first). |
+| `Clipboard_History.close()` | Close the popup. |
+| `Clipboard_History.confirm_clear()` | Remove every entry that is not pinned, after the question. |
+| `Clipboard_History.copy(id)` | Put an entry back on the clipboard as plain text. It does not paste. |
+| `Clipboard_History.delete(id)` | Remove one entry. |
+| `Clipboard_History.open()` | Open the popup (or close it when it is open). |
+| `Clipboard_History.pin(id)` | Pin an entry, or unpin it: a pinned entry stays through the limit and Clear. |
+| `Clipboard_History.set_recording(on)` | Pause or resume recording; what was copied while paused is never recorded. |
+
+<!-- END generated: module:Clipboard_History -->
+
+<!-- BEGIN generated: example-set:05-modules/clipboard-history -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A clipboard history button. Press it for the text you copied recently: copy one back, pin it,
+# delete it or clear the list. Text only, in memory only, and a password manager's copies are
+# never kept. It is not on the Bar when the desktop gives no clipboard access.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Clipboard_History { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/clipboard-history -->
+
+## Clipboard_History_List
+
+The content of the Popup `Clipboard_History_Popup`, which the shell provides: the header with the Record switch, the Clear question and the entries.
+
+<!-- BEGIN generated: module:Clipboard_History_List -->
+The content of the Clipboard_History Popup: the Record switch, Clear and the entries.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Clipboard_History_List -->
 
 ## Quick_Settings
 

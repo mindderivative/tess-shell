@@ -527,6 +527,43 @@ class LaunchResult:
     name: str
 
 
+@dataclass(frozen=True, slots=True)
+class ClipboardChange:
+    """One change of a selection, as the engine reports it: the MIME types on offer (untrusted
+    text, never used as a path or a command), whether it is the primary selection, whether this
+    process made it, and the opaque event the data is read through. No data, no source."""
+
+    mimes: tuple[str, ...]
+    primary: bool = False
+    own: bool = False
+    event: object = None
+
+
+class ClipboardPort(Protocol):
+    """``ctx.clipboard`` (Clipboard History Module): the engine's clipboard, with no data until it
+    is asked for. ``available`` is False when the desktop offers no data-control protocol (or the
+    engine has no clipboard); ``reason`` says why. Callbacks run on the loop thread."""
+
+    @property
+    def available(self) -> bool: ...
+
+    @property
+    def reason(self) -> str: ...
+
+    def on_change(self, callback: Callable[[ClipboardChange], None]) -> Subscription:
+        """``callback(change)`` for each change of either selection (your own writes too)."""
+        ...
+
+    def read_text(self, change: ClipboardChange) -> str | None:
+        """The plain text of ``change`` (UTF-8), or ``None`` when there is none or the selection
+        has changed since. Blocks up to half a second: call it from a worker thread."""
+        ...
+
+    def write_text(self, text: str) -> bool:
+        """Offer ``text`` as plain text (and no secret flag); False when it could not be."""
+        ...
+
+
 class AppsPort(Protocol):
     """What the module host needs of the application service (``services.apps.AppService``)."""
 

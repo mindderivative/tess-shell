@@ -1,0 +1,74 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Clipboard_History
+---
+
+# A button for the clipboard history: the plain text you copied recently, in a popup where you copy
+# one back, pin it, delete it or clear the list. Text only: an image, a file or rich text is never
+# read. What a password manager flags (`x-kde-passwordManagerHint`) is never read, stored, listed,
+# counted or logged, and what you copied is never logged. The history is in memory only and gone
+# when the shell stops, unless `Persist` is on: then it is a file with mode 600 in the shell's data
+# folder (never with a flagged text), and turning `Persist` off removes the file. Nothing is sent
+# anywhere. The module watches the clipboard through the engine's event (no polling, no helper
+# program); with no clipboard access on the desktop, or an engine without a clipboard, the button is
+# not there and takes no room. Copying back writes plain text and does not paste.
+# Actions: `open`, `close`, `copy`, `pin`, `delete`, `clear`, `confirm_clear`, `cancel_clear`,
+# `set_recording`. The Popup is the shell's own, Clipboard_History_Popup.
+Module {
+    Params {
+        # how many entries are kept (1 to 100); pinned ones count, and at most one less than this
+        # many can be pinned
+        Max_Entries { Type: number, Default: 25 }
+        # the longest text kept, in characters; a longer one is cut and marked as cut
+        Max_Size { Type: number, Default: 10000 }
+        # keep the history in a file with mode 600 across restarts (off: memory only)
+        Persist { Type: boolean, Default: false }
+        # reserved: the clipboard names no source application, so this changes nothing yet
+        Ignore_Apps { Type: string, Default: "" }
+        # the glyph of the button
+        Icon { Type: icon, Default: "mdi:clipboard-text-clock" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "The desktop gives access to the clipboard." }
+        recording { Type: boolean, Description: "Recording is on (false while paused)." }
+        glyph { Type: string, Description: "The icon of the button (the Icon param)." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        count { Type: number, Description: "How many entries are kept." }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| available |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Open
+                Icon: <| glyph |>
+                Label: "Clipboard history"
+                Description: <| tooltip |>
+                On_Click: open
+            }
+        }
+    }
+}

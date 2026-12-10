@@ -1,0 +1,99 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Clipboard_History_List
+---
+
+# The content of the Popup Clipboard_History_Popup (Clipboard_History): a header with the Record
+# switch and Clear, then the entries (pinned first, a pin glyph says which; each with Copy, Pin or
+# Unpin, and Delete). Clear asks first, in place, with Cancel before the button that clears. It
+# reads `caller.data`; the Clipboard_History module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Clipboard history"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 360
+        Children {
+            FlexBox {
+                Name: Header
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_3 |>
+                Children {
+                    Text { Name: Title, Text: "Clipboard history", Wrap: NONE, Flex_Grow: 1, A11y_Hidden: true }
+                    Text { Name: State, Text: <| caller.data.record_label |>, Wrap: NONE, A11y_Hidden: true }
+                    Toggle {
+                        Label: "Record the clipboard"
+                        Checked: <| caller.data.recording |>
+                        On_Changed { Action: Call, Target: "Clipboard_History.set_recording", on: <| event.value |> }
+                    }
+                }
+            }
+            If <| caller.data.confirming |> {
+                FlexBox {
+                    Name: Confirm
+                    Role: GROUP
+                    Label: "Clear the history?"
+                    Flex: HORIZONTAL
+                    Align_Items: CENTER
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        Text { Text: "Clear all entries that are not pinned?", Wrap: WORD, Flex_Grow: 1 }
+                        Button { Name: Cancel, Text: "Cancel", On_Click { Action: Call, Target: "Clipboard_History.cancel_clear" } }
+                        Button { Name: Confirm_Clear, Text: "Clear", On_Click { Action: Call, Target: "Clipboard_History.confirm_clear" } }
+                    }
+                }
+            }
+            If <| not caller.data.confirming and caller.data.has_entries |> {
+                Button { Name: Clear, Text: "Clear unpinned", Description: "Removes every entry that is not pinned; pinned entries stay", On_Click { Action: Call, Target: "Clipboard_History.clear" } }
+            }
+            If <| not caller.data.has_entries |> {
+                Text { Name: Empty, Text: "Nothing copied yet", Wrap: NONE }
+            }
+            ScrollBox {
+                Name: Entries
+                Flex_Grow: 1
+                Children {
+                    FlexBox {
+                        Name: Entry_List
+                        Role: LIST
+                        Label: "Clipboard entries"
+                        Flex: VERTICAL
+                        Spacing: <| space.step_2 |>
+                        Children {
+                            For e In <| caller.data.entries |> Key <| e.id |> {
+                                FlexBox {
+                                    Role: LISTITEM
+                                    Label: <| e.name |>
+                                    Flex: HORIZONTAL
+                                    Align_Items: CENTER
+                                    Spacing: <| space.step_2 |>
+                                    Children {
+                                        If <| e.pinned |> {
+                                            SVG { Icon: "mdi:pin", Width: 16, Height: 16, A11y_Hidden: true }
+                                        }
+                                        FlexBox {
+                                            Flex: VERTICAL
+                                            Flex_Grow: 1
+                                            Children {
+                                                Text { Text: <| e.preview |>, Wrap: WORD, A11y_Hidden: true }
+                                                Text { Text: <| e.meta |>, Wrap: NONE, A11y_Hidden: true }
+                                            }
+                                        }
+                                        Button { Text: "Copy", Label: <| "Copy " + e.preview |>, On_Click { Action: Call, Target: "Clipboard_History.copy", id: <| e.id |> } }
+                                        Button { Icon: <| e.pin_icon |>, Label: <| e.pin_label + " " + e.preview |>, On_Click { Action: Call, Target: "Clipboard_History.pin", id: <| e.id |> } }
+                                        Button { Icon: "mdi:delete", Label: <| "Delete " + e.preview |>, On_Click { Action: Call, Target: "Clipboard_History.delete", id: <| e.id |> } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -115,6 +115,7 @@ Explained in [Modules](guide/modules.md), one set for each module the shell ship
 | `05-modules/run-button` | [Run_Button](guide/modules.md#run_button): a button that runs a command and shows done or failed, and one that asks first | |
 | `05-modules/screenshot` | [Screenshot](guide/modules.md#screenshot): a button with a three second countdown | |
 | `05-modules/weather` | [Weather](guide/modules.md#weather): the weather of one place, with the details and the next days in a popup | |
+| `05-modules/clipboard-history` | [Clipboard_History](guide/modules.md#clipboard_history): the recent copied text, text only; absent without clipboard access | |
 | `05-modules/bluetooth` | [Bluetooth](guide/modules.md#bluetooth): the adapter switch and the paired devices; absent with no adapter | |
 | `05-modules/quick-settings` | [Quick_Settings](guide/modules.md#quick_settings): a status cluster and a panel of switches, profile and sliders | |
 | `05-modules/stopwatch-timer` | [Stopwatch](guide/modules.md#stopwatch) and [Timer](guide/modules.md#timer): a stopwatch and two countdowns, one without a notification | |

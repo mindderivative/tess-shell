@@ -38,6 +38,7 @@ from tess_shell.schema.model import ModuleDef
 from tess_shell.services.api import (
     AppsPort,
     AudioPort,
+    ClipboardPort,
     DBusPort,
     IconsPort,
     SurfacePort,
@@ -154,6 +155,7 @@ class ModuleHost:
         self.tray: TrayPort | None = None  # set by the app: the tray host (ctx.tray)
         self.focus: FocusPort | None = None  # set by the app: shortcut mode (ctx.focus)
         self.windows: WindowsPort | None = None  # set by the app: the window list (ctx.windows)
+        self.clipboard: ClipboardPort | None = None  # set by the app (ctx.clipboard)
         self.apps: AppsPort | None = None  # set by the app: the application index (ctx.apps)
         self.surfaces: SurfacePort | None = None  # set by the app: the surfaces (ctx.surface)
         # set by the app: run a function on the loop thread (ctx.call_soon)
@@ -331,6 +333,7 @@ class ModuleHost:
             lambda: self.apps,
             lambda: self.surfaces,
             self.callbacks,
+            clipboard=lambda: self.clipboard,
         )
         ctx.declared_events = frozenset(definition.events)
         instance = classes[0].__new__(classes[0])
