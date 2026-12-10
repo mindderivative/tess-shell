@@ -82,6 +82,13 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
             f"{_LOOK}, Children {{ Clipboard_History_List {{ }} }} }}",
         ),
     ),
+    "Wifi_List": (
+        (
+            "Wifi_List_Popup",
+            "Popup { Name: Wifi_List_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            f"{_LOOK}, Children {{ Wifi_List_Panel {{ }} }} }}",
+        ),
+    ),
     "Weather": (
         (
             "Weather_Popup",
@@ -189,6 +196,7 @@ DOCS: dict[str, str] = {
     "Notification_Mirror_Popup": "The list of notifications the Notification_Mirror button opens.",
     "Quick_Settings_Popup": "The switches, profile and sliders the Quick_Settings button opens.",
     "Bluetooth_Popup": "The adapter switch and the paired devices the Bluetooth button opens.",
+    "Wifi_List_Popup": "The Wi-Fi switch and the networks the Wifi_List button opens.",
     "Clipboard_History_Popup": "The recent copied text the Clipboard_History button opens.",
     "Weather_Popup": "The details and the forecast the Weather button opens.",
     "Power_Menu_Popup": "The menu the Power_Menu button opens: the actions, or the question of "

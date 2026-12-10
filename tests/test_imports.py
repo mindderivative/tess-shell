@@ -93,6 +93,8 @@ RULES: dict[str, set[str] | None] = {
     "modules.weather": {"tess_shell.modules.netfetch"},
     # the Bluetooth: BlueZ's objects and the calls (standard library only)
     "modules.bluetooth": set(),
+    # the Wi-Fi List: the networks, rows and the join (standard library only)
+    "modules.wifi": set(),
     # the Clipboard History: the entries, the file and the classification (standard library only)
     "modules.clipboard_history": set(),
     # the Quick Settings: the services it fronts (the Bluetooth model, standard library only)
@@ -117,6 +119,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.screenshot",
         "tess_shell.modules.weather",
         "tess_shell.modules.bluetooth",
+        "tess_shell.modules.wifi",
         "tess_shell.modules.clipboard_history",
         "tess_shell.modules.quick_settings",
         "tess_shell.modules.notification_mirror",

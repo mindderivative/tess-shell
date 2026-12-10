@@ -791,6 +791,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Quick_Settings_Popup` | Quick_Settings | Quick_Settings_List | 60 % | The switches, profile and sliders the Quick_Settings button opens. |
 | `Bluetooth_Popup` | Bluetooth | Bluetooth_List | 60 % | The adapter switch and the paired devices the Bluetooth button opens. |
 | `Clipboard_History_Popup` | Clipboard_History | Clipboard_History_List | 60 % | The recent copied text the Clipboard_History button opens. |
+| `Wifi_List_Popup` | Wifi_List | Wifi_List_Panel | 60 % | The Wi-Fi switch and the networks the Wifi_List button opens. |
 | `Weather_Popup` | Weather | Weather_List | 60 % | The details and the forecast the Weather button opens. |
 | `Audio_Outputs` | Audio | Audio_Outputs | 400 px | The list of sound outputs the Audio module's secondary click opens. |
 

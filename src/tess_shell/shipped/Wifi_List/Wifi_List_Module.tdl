@@ -1,0 +1,74 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Wifi_List
+---
+
+# A button for Wi-Fi (NetworkManager, on the system bus): its glyph shows off, not connected or the
+# signal of the connected network, and the popup switches Wi-Fi, lists the networks in range and
+# joins one NetworkManager has SAVED. It never asks for, reads or stores a password (it never calls
+# GetSecrets or AddAndActivateConnection and registers no agent), so a network that is not saved is
+# listed but joined with the desktop's own network settings (the popup has a button for them). It
+# works beside plasma-nm and does not replace it. Network names and saved connection names stay in
+# memory and out of the log. Idle there is no timer, no poll and no scan: a scan is asked for when
+# the popup opens, at most once every ten seconds. With no NetworkManager or no Wi-Fi device the
+# button is not there and takes no room.
+# Actions: `open`, `close`, `set_enabled`, `join`, `disconnect`, `rescan`, `open_settings`. The
+# Popup is the shell's own, Wifi_List_Popup.
+Module {
+    Params {
+        # the glyph of the button; empty follows the connection
+        Icon { Type: icon, Default: "" }
+        # how many networks the list shows (1 to 100), the strongest first
+        Max_Networks { Type: number, Default: 20 }
+        # list networks that are not saved (shown, not joinable); false hides them
+        Show_Unknown { Type: boolean, Default: true }
+        # the desktop entry the settings button starts; empty is no button
+        Settings_App { Type: string, Default: "kcm_networkmanagement" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        present { Type: boolean, Description: "NetworkManager is there and has a Wi-Fi device." }
+        enabled { Type: boolean, Description: "Wi-Fi is on." }
+        blocked { Type: boolean, Description: "Wi-Fi is turned off by a hardware switch." }
+        glyph { Type: string, Description: "The icon for the state." }
+        name { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        error { Type: string, Description: "The last failure, empty when none." }
+        count { Type: number, Description: "How many networks are listed." }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| present |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Open
+                Icon: <| glyph |>
+                Label: <| name |>
+                Description: <| tooltip |>
+                On_Click: open
+            }
+        }
+    }
+}

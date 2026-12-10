@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.77",
+  "schema_version": "1.78",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -37524,6 +37524,233 @@
       ],
       "actions": []
     },
+    "Wifi_List": {
+      "doc": "A button for Wi-Fi (NetworkManager): the switch, the networks in range and a join of the saved ones. It never asks for or stores a password. Absent, with no room, when there is no Wi-Fi device.",
+      "params": {
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"\"",
+          "doc": "The glyph of the button; empty follows the connection.",
+          "required": false
+        },
+        "Max_Networks": {
+          "type": "number",
+          "kind": "number",
+          "default": "20",
+          "doc": "How many networks the list shows, 1 to 100, the strongest first.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Show_Unknown": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "List networks that are not saved (shown, not joinable); false hides them.",
+          "required": false
+        },
+        "Settings_App": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"kcm_networkmanagement\"",
+          "doc": "The desktop entry the settings button starts; empty is no button.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "present": {
+          "type": "boolean",
+          "doc": "NetworkManager is there and has a Wi-Fi device."
+        },
+        "enabled": {
+          "type": "boolean",
+          "doc": "Wi-Fi is on."
+        },
+        "blocked": {
+          "type": "boolean",
+          "doc": "Wi-Fi is turned off by a hardware switch."
+        },
+        "glyph": {
+          "type": "string",
+          "doc": "The icon for the state."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "error": {
+          "type": "string",
+          "doc": "The last failure, empty when none."
+        },
+        "count": {
+          "type": "number",
+          "doc": "How many networks are listed."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the popup.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "disconnect",
+          "doc": "Disconnect the connected network.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "join",
+          "doc": "Join a saved network the popup lists. It never asks for a password.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the popup (or close it when it is open); it asks for a scan.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open_settings",
+          "doc": "Start the system's network settings.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "rescan",
+          "doc": "Ask for a scan (at most one every ten seconds).",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "set_enabled",
+          "doc": "Switch Wi-Fi on or off.",
+          "args": [
+            {
+              "name": "on",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        }
+      ]
+    },
+    "Wifi_List_Panel": {
+      "doc": "The content of the Wifi_List Popup: the switch, the networks and the settings button.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Workspace_Item": {
       "doc": "One button of the Workspaces row: a desktop's number or name.",
       "params": {
@@ -37843,6 +38070,18 @@
           "unit": "%"
         },
         "doc": "The recent copied text the Clipboard_History button opens."
+      },
+      "Wifi_List_Popup": {
+        "shown_by": "Wifi_List",
+        "content": "Wifi_List_Panel",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The Wi-Fi switch and the networks the Wifi_List button opens."
       },
       "Weather_Popup": {
         "shown_by": "Weather",

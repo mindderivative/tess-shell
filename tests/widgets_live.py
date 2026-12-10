@@ -94,6 +94,8 @@ STANDARD = (
     "Quick_Settings",
     "Quick_Settings_List",
     "Bluetooth_List",
+    "Wifi_List",
+    "Wifi_List_Panel",
     "Clipboard_History",
     "Clipboard_History_List",
     "Weather",

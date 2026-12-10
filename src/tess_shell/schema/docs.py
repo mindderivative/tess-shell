@@ -1245,6 +1245,11 @@ MODULE_NOTES: dict[str, str] = {
     "devices. Absent, with no room, when there is no adapter.",
     "Bluetooth_List": "The content of the Bluetooth Popup: the switch, the paired devices and the "
     "settings button.",
+    "Wifi_List": "A button for Wi-Fi (NetworkManager): the switch, the networks in range and a "
+    "join of the saved ones. It never asks for or stores a password. Absent, with no room, when "
+    "there is no Wi-Fi device.",
+    "Wifi_List_Panel": "The content of the Wifi_List Popup: the switch, the networks and the "
+    "settings button.",
     "Clipboard_History": "The recent plain text you copied, in a popup to copy back, pin, delete "
     "or clear. Text only; a flagged secret is never read or stored; memory only unless Persist.",
     "Clipboard_History_List": "The content of the Clipboard_History Popup: the Record switch, "
@@ -1404,6 +1409,15 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Bluetooth", "Show_Unnamed"): "List paired devices that have no name.",
     ("Bluetooth", "Icon"): "The glyph of the On state; the other states keep their own.",
     ("Bluetooth", "Settings_App"): "The desktop entry the settings button starts; empty is no "
+    "button.",
+    ("Wifi_List", "Icon"): "The glyph of the button; empty follows the connection.",
+    (
+        "Wifi_List",
+        "Max_Networks",
+    ): "How many networks the list shows, 1 to 100, the strongest first.",
+    ("Wifi_List", "Show_Unknown"): "List networks that are not saved (shown, not joinable); false "
+    "hides them.",
+    ("Wifi_List", "Settings_App"): "The desktop entry the settings button starts; empty is no "
     "button.",
     ("Clipboard_History", "Max_Entries"): "How many entries are kept, 1 to 100.",
     ("Clipboard_History", "Max_Size"): "The longest text kept, in characters, 1 to 100000; "

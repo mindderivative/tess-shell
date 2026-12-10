@@ -15,7 +15,7 @@ POPUPS = SECTION["popups"]
 
 
 def test_the_version_is_1_7_and_popups_is_the_section_before_shortcuts() -> None:
-    assert D["schema_version"] == "1.77"
+    assert D["schema_version"] == "1.78"
     assert list(D)[-3] == "popups" and set(SECTION) == {"monitors", "popups"}
     assert SECTION["monitors"] == default_popups.MONITORS
 
@@ -24,7 +24,7 @@ def test_every_shipped_popup_is_listed_once_with_the_module_that_brings_it() -> 
     wanted = {name for pairs in default_popups.POPUPS.values() for name, _ in pairs}
     assert set(POPUPS) == wanted  # none missing, none invented
     assert (
-        len(POPUPS) == len(wanted) == 12
+        len(POPUPS) == len(wanted) == 13
     )  # names are unique (a dict key cannot repeat: count them)
     by_module = {
         module: [name for name, _ in pairs] for module, pairs in default_popups.POPUPS.items()

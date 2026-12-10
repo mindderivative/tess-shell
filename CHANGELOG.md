@@ -536,6 +536,9 @@ The release in short: the shell gets machine and server monitors, a way to run a
 
 
 - Bluetooth: the list of devices is one Tab stop with the keys of the UX note: Up, Down, Home and End move the marked row, a typed letter jumps to the next name that starts with it, and Enter does what the row's button does (Connect, Disconnect or Cancel); the row buttons are no longer Tab stops (action `key`, schema export bumped).
+- New shipped module `Wifi_List` (and its Popup `Wifi_List_Popup`, content `Wifi_List_Panel`): a Wi-Fi button with a switch, the networks in range and a join of networks NetworkManager has saved, through the system bus beside plasma-nm. It never asks for, reads or stores a password (no `GetSecrets`, no `AddAndActivateConnection`, no agent), keeps network and connection names out of the log, scans only when the popup opens (at most every ten seconds) and takes no room without a Wi-Fi device (schema export 1.78).
+
+
 - New shipped module `Clipboard_History` (and its Popup `Clipboard_History_Popup`, content `Clipboard_History_List`): the recent plain text you copied, in a popup to copy one back, pin it, delete it or clear the list. Text only: an image or a file is never read. A copy a password manager flags (`x-kde-passwordManagerHint`) is never read, stored, listed, counted or logged, and no copied text is ever logged. Memory only unless `Persist` (a file with mode 600, never with a flagged text; turning it off removes it); sizes and counts are capped; nothing is sent anywhere and nothing is polled. It needs the engine's clipboard (`tesserae-engine` 0.6.18.dev6 or later) and a desktop with a data-control protocol; without either the button is not there (schema export 1.76).
 
 

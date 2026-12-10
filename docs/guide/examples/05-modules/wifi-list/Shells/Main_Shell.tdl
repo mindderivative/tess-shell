@@ -1,0 +1,35 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Wi-Fi button. Press it to switch Wi-Fi, see the networks in range and join one NetworkManager
+# has saved. It never asks for a password: a network that is not saved is joined with the
+# network settings. It is not on the Bar when there is no Wi-Fi device.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Wifi_List { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,94 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Wifi_List_Panel
+---
+
+# The content of the Popup Wifi_List_Popup (Wifi_List): the Wi-Fi switch with a reason line, the
+# networks (a signal glyph, a lock for a secured one, the name and the state in words, and Join,
+# Disconnect or nothing), and the settings button. A network that is not saved says so and has no
+# Join. It reads `caller.data`; the Wifi_List module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Wi-Fi"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 340
+        Children {
+            FlexBox {
+                Name: Power
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_3 |>
+                Children {
+                    Text { Name: Title, Text: "Wi-Fi", Wrap: NONE, Flex_Grow: 1, A11y_Hidden: true }
+                    Toggle {
+                        Label: "Wi-Fi"
+                        Checked: <| caller.data.enabled |>
+                        Enabled: <| caller.data.switch_enabled |>
+                        On_Changed { Action: Call, Target: "Wifi_List.set_enabled", on: <| event.value |> }
+                    }
+                }
+            }
+            If <| caller.data.has_reason |> {
+                Text { Name: Reason, Text: <| caller.data.reason |>, Wrap: WORD }
+            }
+            If <| not caller.data.has_networks |> {
+                Text { Name: Empty, Text: <| caller.data.empty |>, Wrap: NONE }
+            }
+            ScrollBox {
+                Name: Networks
+                Flex_Grow: 1
+                Children {
+                    FlexBox {
+                        Name: Network_List
+                        Role: LIST
+                        Label: "Wi-Fi networks"
+                        Flex: VERTICAL
+                        Spacing: <| space.step_2 |>
+                        Children {
+                            For n In <| caller.data.networks |> Key <| n.id |> {
+                                FlexBox {
+                                    Role: LISTITEM
+                                    Label: <| n.label |>
+                                    Flex: HORIZONTAL
+                                    Align_Items: CENTER
+                                    Spacing: <| space.step_2 |>
+                                    Children {
+                                        SVG { Icon: <| n.glyph |>, Width: 24, Height: 24, A11y_Hidden: true }
+                                        If <| n.secured |> {
+                                            SVG { Icon: "mdi:lock", Width: 16, Height: 16, A11y_Hidden: true }
+                                        }
+                                        FlexBox {
+                                            Flex: VERTICAL
+                                            Flex_Grow: 1
+                                            Children {
+                                                Text { Text: <| n.name |>, Wrap: NONE, A11y_Hidden: true }
+                                                Text { Text: <| n.state |>, Wrap: WORD, A11y_Hidden: true }
+                                            }
+                                        }
+                                        If <| n.has_error |> {
+                                            SVG { Icon: "mdi:alert-circle", Width: 16, Height: 16, Foreground: $color.error, A11y_Hidden: true }
+                                        }
+                                        If <| n.action == "Join" |> {
+                                            Button { Text: "Join", Label: <| "Join " + n.name |>, On_Click { Action: Call, Target: "Wifi_List.join", id: <| n.id |> } }
+                                        }
+                                        If <| n.action == "Disconnect" |> {
+                                            Button { Text: "Disconnect", Label: <| "Disconnect " + n.name |>, On_Click { Action: Call, Target: "Wifi_List.disconnect" } }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.has_settings |> {
+                Button { Name: Settings, Text: "Network settings", On_Click { Action: Call, Target: "Wifi_List.open_settings" } }
+            }
+        }
+    }
+}

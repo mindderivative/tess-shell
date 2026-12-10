@@ -69,6 +69,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Volume_OSD](#volume_osd) | The volume on-screen display: |
 | [Weather](#weather) | The weather of one place from Open-Meteo: |
 | [Weather_List](#weather_list) | The content of the Weather Popup: |
+| [Wifi_List](#wifi_list) | A button for Wi-Fi (NetworkManager): |
+| [Wifi_List_Panel](#wifi_list_panel) | The content of the Wifi_List Popup: |
 | [Workspace_Item](#workspace_item) | One button of the Workspaces row: |
 | [Workspaces](#workspaces) | The virtual desktops as buttons: |
 
@@ -3002,6 +3004,94 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 <!-- END generated: module:Bluetooth_List -->
 
+
+## Wifi_List
+
+A button for Wi-Fi on Linux (NetworkManager, on the system bus), a second client beside the desktop's own applet (plasma-nm), which it does not replace. Its glyph shows off, not connected, or the signal of the connected network in steps. Press it for a popup with the Wi-Fi switch and the networks in range: each row has a signal glyph, a lock for a secured network, the name and a state in words (`Connected`, `Connecting`, `Saved`, or `Not saved: join it with the network settings`). Several access points with one name are one row with the strongest; a hidden name is not listed. Rows are sorted connected first, then saved, then by signal. **Join** (on a saved row) activates that saved connection; **Disconnect** (on the connected row) drops it. Opening the popup asks for a scan, at most once every ten seconds, and the list follows NetworkManager's signals; there is no timer and no polling. The switch is disabled with "Turned off by a switch" when a hardware switch has Wi-Fi off.
+
+**It never handles a password.** It never calls `GetSecrets` or `AddAndActivateConnection` and registers no secrets agent, so a network that is not saved is listed but cannot be joined here: use the network settings (a button in the popup; `Settings_App`, a desktop entry id, empty is no button). A saved network that needs a secret NetworkManager does not have fails with "Needs a password: use the network settings", announced assertively. Network names show the surroundings and saved connection names show places: they stay in memory and out of the log, files and the network. Nothing joins by itself; only a press does. With no NetworkManager or no Wi-Fi device the module is not there and takes no room. Not built: joining an unsaved or hidden network, forgetting or editing a connection, a list key handler (each row has its own buttons), and live signal-strength updates between scans.
+
+<!-- BEGIN generated: module:Wifi_List -->
+A button for Wi-Fi (NetworkManager): the switch, the networks in range and a join of the saved ones. It never asks for or stores a password. Absent, with no room, when there is no Wi-Fi device.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Icon` | icon | `""` | The glyph of the button; empty follows the connection. |
+| `Max_Networks` | number | `20` | How many networks the list shows, 1 to 100, the strongest first. |
+| `Show_Unknown` | boolean | `true` | List networks that are not saved (shown, not joinable); false hides them. |
+| `Settings_App` | string | `"kcm_networkmanagement"` | The desktop entry the settings button starts; empty is no button. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Wifi_List.close()` | Close the popup. |
+| `Wifi_List.disconnect()` | Disconnect the connected network. |
+| `Wifi_List.join(id)` | Join a saved network the popup lists. It never asks for a password. |
+| `Wifi_List.open()` | Open the popup (or close it when it is open); it asks for a scan. |
+| `Wifi_List.open_settings()` | Start the system's network settings. |
+| `Wifi_List.rescan()` | Ask for a scan (at most one every ten seconds). |
+| `Wifi_List.set_enabled(on)` | Switch Wi-Fi on or off. |
+
+<!-- END generated: module:Wifi_List -->
+
+<!-- BEGIN generated: example-set:05-modules/wifi-list -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Wi-Fi button. Press it to switch Wi-Fi, see the networks in range and join one NetworkManager
+# has saved. It never asks for a password: a network that is not saved is joined with the
+# network settings. It is not on the Bar when there is no Wi-Fi device.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Wifi_List { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/wifi-list -->
+
+## Wifi_List_Panel
+
+The content of the Popup `Wifi_List_Popup`, which the shell provides: the switch, the reason line, the networks and the settings button.
+
+<!-- BEGIN generated: module:Wifi_List_Panel -->
+The content of the Wifi_List Popup: the switch, the networks and the settings button.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Wifi_List_Panel -->
 
 ## Clipboard_History
 
