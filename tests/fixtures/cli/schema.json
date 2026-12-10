@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.74",
+  "schema_version": "1.75",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -31374,6 +31374,29 @@
             {
               "name": "id",
               "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "key",
+          "doc": "A key on the list of devices: Up, Down, Home, End, a letter, Enter.",
+          "args": [
+            {
+              "name": "key",
+              "required": true
+            },
+            {
+              "name": "ctrl",
+              "required": false
+            },
+            {
+              "name": "alt",
+              "required": false
+            },
+            {
+              "name": "meta",
+              "required": false
             }
           ],
           "kwargs": false

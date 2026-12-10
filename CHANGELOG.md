@@ -533,3 +533,6 @@ The release in short: the shell gets machine and server monitors, a way to run a
 
 - New shipped module `Network_Speed`: the network speed as a meter (bytes a second received and sent, in the unit that fits), from two reads of `/proc/net/dev`; one interface or every physical one, DOWN, UP or BOTH, and no level unless you set `Warn_At` or `Critical_At` (schema export bumped).
 - New shipped module `GPU`: how busy the graphics card is as a meter, from `gpu_busy_percent` of an AMD card; no value and one warning on a card without it (schema export bumped).
+
+
+- Bluetooth: the list of devices is one Tab stop with the keys of the UX note: Up, Down, Home and End move the marked row, a typed letter jumps to the next name that starts with it, and Enter does what the row's button does (Connect, Disconnect or Cancel); the row buttons are no longer Tab stops (action `key`, schema export bumped).

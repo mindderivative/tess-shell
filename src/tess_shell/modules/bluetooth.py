@@ -9,6 +9,7 @@ The shipped module extends ``Module`` directly and keeps its ``@action`` methods
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -173,6 +174,9 @@ class Ui:
     cancelled: set[str] = field(default_factory=set)
     errors: dict[str, str] = field(default_factory=dict)
     footer: str = ""
+    lit: str = ""  # the row the keys are on (a device path), "" for none
+    search: str = ""  # the letters typed to jump to a name, ended a second after the last one
+    typed_at: float = 0.0
 
 
 def state_text(dev: Dev, ui: Ui, show_battery: bool) -> str:
@@ -187,6 +191,40 @@ def state_text(dev: Dev, ui: Ui, show_battery: bool) -> str:
     return "Not connected"
 
 
+SEARCH_PAUSE = 1.0  # seconds after which typed letters start a new search
+
+
+def next_lit(rows: list[Dev], lit: str, key: str) -> str:
+    """The row the keys move to: Down and Up go one row (the first Down lights the first row, the
+    first Up the last; no wrap), Home and End to the ends. ``""`` when there are no rows."""
+    if not rows:
+        return ""
+    ids = [d.path for d in rows]
+    at = ids.index(lit) if lit in ids else -1
+    if key == "arrow_down":
+        return ids[min(at + 1, len(ids) - 1)]
+    if key == "arrow_up":
+        return ids[len(ids) - 1 if at < 0 else max(at - 1, 0)]
+    if key == "home":
+        return ids[0]
+    if key == "end":
+        return ids[-1]
+    return lit
+
+
+def jump_to(rows: list[Dev], lit: str, search: str) -> str:
+    """The next row after ``lit`` (round the end) whose name starts with ``search``, any case; the
+    row stays when none does."""
+    if not rows or not search:
+        return lit
+    ids = [d.path for d in rows]
+    start = ids.index(lit) + 1 if lit in ids else 0
+    for d in rows[start:] + rows[:start]:
+        if d.shown_name.casefold().startswith(search.casefold()):
+            return d.path
+    return lit
+
+
 def row_of(dev: Dev, ui: Ui, show_battery: bool) -> dict[str, Any]:
     glyph, word = type_of(dev.icon)
     connecting = dev.path in ui.connecting
@@ -199,6 +237,7 @@ def row_of(dev: Dev, ui: Ui, show_battery: bool) -> dict[str, Any]:
         "connected": dev.connected,
         "connecting": connecting,
         "has_error": dev.path in ui.errors,
+        "lit": dev.path == ui.lit,
         "action": "Cancel" if connecting else "Disconnect" if dev.connected else "Connect",
         "label": f"{dev.shown_name}, {word}, {text}",
     }
@@ -347,6 +386,8 @@ class BluetoothMixin:
                 sub.cancel()
         self.ui.connecting.discard(path)
         self.ui.errors.pop(path, None)
+        if self.ui.lit == path:
+            self.ui.lit = ""
         self.publish()
         if self.model.adapter is None:
             self.close_popup()
@@ -485,10 +526,43 @@ class BluetoothMixin:
             return
         self.ui.power_error = ""
         self.ui.footer = ""
+        self.ui.lit = ""
         self.ctx.popup(POPUP, data=self.popup_data(use), use=use)
 
     def do_close(self, event: Any) -> None:
         self.close_popup()
+
+    def do_key(
+        self, event: Any, key: str, ctrl: bool = False, alt: bool = False, meta: bool = False
+    ) -> None:
+        """A key on the list of devices (one Tab stop): Up, Down, Home and End move the lit row,
+        a typed letter jumps to the next name that starts with it, and Enter does what the row's
+        button does (Connect, Disconnect or Cancel). A key with Ctrl, Alt or Meta is not ours."""
+        if ctrl or alt or meta or not isinstance(key, str):
+            return
+        rows = self.model.rows()
+        ui = self.ui
+        if key in ("arrow_down", "arrow_up", "home", "end"):
+            ui.lit = next_lit(rows, ui.lit, key)
+        elif key == "enter":
+            dev = next((d for d in rows if d.path == ui.lit), None)
+            if dev is None:
+                return
+            if dev.path in ui.connecting:
+                self.do_disconnect(event, dev.path)  # Cancel
+            elif dev.connected:
+                self.do_disconnect(event, dev.path)
+            else:
+                self.do_connect(event, dev.path)
+            return
+        elif len(key) == 1 and key.isprintable():
+            now = time.monotonic()
+            ui.search = (ui.search + key) if now - ui.typed_at < SEARCH_PAUSE else key
+            ui.typed_at = now
+            ui.lit = jump_to(rows, ui.lit, ui.search)
+        else:
+            return
+        self.publish()
 
     def do_set_power(self, event: Any, on: bool) -> None:
         adapter = self.model.adapter

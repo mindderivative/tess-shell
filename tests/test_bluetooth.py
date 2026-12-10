@@ -366,3 +366,68 @@ def test_cancel_calls_disconnect_once_and_the_canceled_connect_is_not_an_error(
     assert [c for c in world.bluez.calls if c[1] == "Disconnect"] == [(HEADSET, "Disconnect")]
     row = next(r for r in world.popup_data["devices"] if r["id"] == HEADSET)
     assert not row["connecting"] and not row["has_error"] and row["state"] == "Not connected"
+
+
+# -- the keys of the device list --------------------------------------------------------------
+
+
+def devs() -> list[B.Dev]:
+    m = B.Model()
+    m.load(objects())
+    m.show_unnamed = False
+    return m.rows()  # Headset, Mouse
+
+
+def test_the_arrows_home_and_end_move_the_lit_row_without_a_wrap() -> None:
+    rows = devs()
+    a, b = rows[0].path, rows[1].path
+    assert B.next_lit(rows, "", "arrow_down") == a  # the first Down lights the first row
+    assert B.next_lit(rows, "", "arrow_up") == b  # the first Up the last
+    assert B.next_lit(rows, a, "arrow_down") == b and B.next_lit(rows, b, "arrow_down") == b
+    assert B.next_lit(rows, a, "arrow_up") == a and B.next_lit(rows, b, "home") == a
+    assert B.next_lit(rows, a, "end") == b and B.next_lit(rows, a, "x") == a
+    assert B.next_lit([], "", "arrow_down") == ""
+
+
+def test_a_typed_letter_jumps_to_the_next_name_that_starts_with_it_round_the_end() -> None:
+    rows = devs()
+    a, b = rows[0].path, rows[1].path
+    assert B.jump_to(rows, "", "m") == b and B.jump_to(rows, "", "H") == a
+    assert B.jump_to(rows, b, "h") == a  # round the end
+    assert B.jump_to(rows, a, "z") == a  # none: the row stays
+    assert B.jump_to(rows, "", "mo") == b and B.jump_to(rows, "", "") == ""
+
+
+def test_enter_does_what_the_rows_button_does_and_modified_keys_are_not_ours(world: World) -> None:
+    world.bluez.service.up()
+    assert world.wait(lambda v: v.get("present") is True)
+    world.act("open")
+    world.act("key", "enter")  # nothing is lit: nothing happens
+    world.act("key", "arrow_down")
+    row = next(r for r in world.popup_data["devices"] if r["lit"])
+    assert row["id"] == HEADSET and row["action"] == "Connect"
+    world.act("key", "arrow_down", True)  # Ctrl+Down: not ours
+    assert next(r for r in world.popup_data["devices"] if r["lit"])["id"] == HEADSET
+    world.act("key", "enter")  # Connect
+    assert world.wait(lambda v: v.get("connected_count") == 1)
+    world.act("key", "enter")  # the row now says Disconnect
+    assert world.wait(lambda v: v.get("connected_count") == 0)
+    world.act("key", "m")  # a letter jumps to Mouse
+    assert next(r for r in world.popup_data["devices"] if r["lit"])["id"] == MOUSE
+    assert [c[1] for c in world.bluez.calls] == ["Connect", "Disconnect"]
+
+
+def test_enter_on_a_row_that_is_connecting_cancels_it(world: World) -> None:
+    world.bluez.service.up()
+    assert world.wait(lambda v: v.get("present") is True)
+    world.bluez.hang = True
+    world.act("open")
+    world.act("key", "arrow_down")
+    world.act("key", "enter")  # Connect: it hangs
+    time.sleep(0.3)
+    world.pump.drain()
+    assert next(r for r in world.popup_data["devices"] if r["lit"])["action"] == "Cancel"
+    world.act("key", "enter")  # Cancel: Disconnect
+    time.sleep(0.4)
+    world.pump.drain()
+    assert [c[1] for c in world.bluez.calls] == ["Connect", "Disconnect"]

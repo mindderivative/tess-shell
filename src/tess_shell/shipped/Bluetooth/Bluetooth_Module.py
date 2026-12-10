@@ -43,3 +43,10 @@ class Bluetooth(BluetoothMixin, Module):
     def open_settings(self, event: Event) -> None:
         """Start the system's Bluetooth settings."""
         self.do_open_settings(event)
+
+    @action
+    def key(
+        self, event: Event, key: str, ctrl: bool = False, alt: bool = False, meta: bool = False
+    ) -> None:
+        """A key on the list of devices: Up, Down, Home, End, a letter, Enter."""
+        self.do_key(event, key, ctrl, alt, meta)

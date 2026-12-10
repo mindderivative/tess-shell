@@ -6,7 +6,9 @@ Name: Bluetooth_List
 
 # The content of the Popup Bluetooth_Popup (Bluetooth): the power switch with a line of reason or
 # error under it, the paired devices (each with Connect, Disconnect or Cancel and the state), and
-# the settings button. It reads `caller.data`; the Bluetooth module keeps the state (`Call`
+# the settings button. The list of devices is one Tab stop: Up, Down, Home and End move the marked
+# row (`›`), a letter jumps to the next name that starts with it, and Enter does what the row's
+# button does; the row buttons are for the pointer and are no Tab stops. It reads `caller.data`; the Bluetooth module keeps the state (`Call`
 # actions on it).
 Module {
     FlexBox {
@@ -49,6 +51,7 @@ Module {
                         Label: "Bluetooth devices"
                         Flex: VERTICAL
                         Spacing: <| space.step_2 |>
+                        On_Key_Down { Action: Call, Target: "Bluetooth.key", key: <| event.key |>, ctrl: <| event.ctrl |>, alt: <| event.alt |>, meta: <| event.meta |> }
                         Children {
                             For d In <| caller.data.devices |> Key <| d.id |> {
                                 FlexBox {
@@ -58,6 +61,7 @@ Module {
                                     Align_Items: CENTER
                                     Spacing: <| space.step_2 |>
                                     Children {
+                                        Text { Text: <| "›" if d.lit else " " |>, Width: 8, Wrap: NONE, A11y_Hidden: true }
                                         SVG { Icon: <| d.icon |>, Width: 24, Height: 24, A11y_Hidden: true }
                                         FlexBox {
                                             Flex: VERTICAL
@@ -71,10 +75,10 @@ Module {
                                             SVG { Icon: "mdi:alert-circle", Width: 16, Height: 16, Foreground: $color.error, A11y_Hidden: true }
                                         }
                                         If <| d.action == "Connect" |> {
-                                            Button { Text: "Connect", Label: <| "Connect " + d.name |>, On_Click { Action: Call, Target: "Bluetooth.connect", id: <| d.id |> } }
+                                            Button { Focusable: false, Text: "Connect", Label: <| "Connect " + d.name |>, On_Click { Action: Call, Target: "Bluetooth.connect", id: <| d.id |> } }
                                         }
                                         If <| d.action != "Connect" |> {
-                                            Button { Text: <| d.action |>, Label: <| d.action + " " + d.name |>, On_Click { Action: Call, Target: "Bluetooth.disconnect", id: <| d.id |> } }
+                                            Button { Focusable: false, Text: <| d.action |>, Label: <| d.action + " " + d.name |>, On_Click { Action: Call, Target: "Bluetooth.disconnect", id: <| d.id |> } }
                                         }
                                     }
                                 }
