@@ -654,3 +654,19 @@ def test_installing_the_package_for_mode_p_copies_it_to_a_temporary_scripts_fold
     assert folder.name == PACKAGE_ID
     assert (folder / "metadata.json").is_file() and (folder / "contents/code/main.js").is_file()
     assert (folder / "contents/code/main.js").read_text() == main_script().read_text()
+
+
+def test_an_action_with_an_unsafe_script_folder_is_refused_and_loads_nothing(
+    tmp_path: Path,
+) -> None:
+    with rig(tmp_path) as r:
+        r.start()
+        real = tmp_path / "real"
+        real.mkdir(mode=0o700)
+        link = tmp_path / "link"
+        link.symlink_to(real)  # a link where the private folder should be
+        r.kwin._runtime = link
+        loads = len(r.fake.names("loadScript"))
+        assert r.kwin.act_at_pointer().result(5) is False
+        assert len(r.fake.names("loadScript")) == loads and list(real.iterdir()) == []
+        assert wait_for(lambda: any("not private to you" in x for x in r.log(level="WARNING")))

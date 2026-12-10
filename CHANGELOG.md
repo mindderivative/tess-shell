@@ -540,3 +540,6 @@ The release in short: the shell gets machine and server monitors, a way to run a
 
 
 - The Terminal block's `Shell` key now selects the user's login shell only: `"$SHELL"` or the login shell's own path; any other value (or a slot) is an error naming the key and the file, and a Terminal never runs another program. The login shell is the passwd entry's, else `$SHELL`, and only one `/etc/shells` lists (`/bin/sh` when none does). Schema export 1.76.
+
+
+- KWin window actions (click-away, close and the like): the script KWin is asked to load is written only into a folder that is yours and private (not a link, mode 700); under `/tmp`, when there is no `XDG_RUNTIME_DIR`, another user could have made that folder first. The file is created new with mode 600 and is never written through a link.

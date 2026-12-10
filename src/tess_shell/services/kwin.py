@@ -38,6 +38,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import stat
 import threading
 from collections.abc import Callable
 from concurrent.futures import Future
@@ -151,6 +152,38 @@ def parse_windows(raw: str) -> tuple[WindowInfo, ...] | None:
             )
         )
     return tuple(out)
+
+
+class UnsafeFolder(OSError):
+    """The script folder is not one only the user can use (another owner, a link, a file)."""
+
+
+def write_private_script(folder: Path, path: Path, text: str) -> None:
+    """Write a script KWin will run as the user into ``folder``, only when the folder is the
+    user's own and private: the fallback under ``/tmp`` is a name another local user could have
+    made first (with a link, or open to them), and KWin runs what it is pointed at. The file is
+    made new, mode 600 from the start, never through a link. A folder that is the user's own but
+    open to others (a mode like 755) is closed to mode 700; any other doubt raises
+    :class:`UnsafeFolder`, and a failed write leaves no file."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    except FileExistsError as exc:  # something that is not a folder is in the way
+        raise UnsafeFolder(f"{folder} is not a folder only you can use") from exc
+    info = folder.lstat()  # not stat: a link to a folder is not the folder
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise UnsafeFolder(f"{folder} is not a folder only you can use")
+    if info.st_mode & 0o077:
+        folder.chmod(0o700)
+        if folder.lstat().st_mode & 0o077:
+            raise UnsafeFolder(f"{folder} is not a folder only you can use")
+    path.unlink(missing_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+    except OSError:
+        path.unlink(missing_ok=True)  # no half-written script is left for KWin to find
+        raise
 
 
 class KWinService:
@@ -539,10 +572,22 @@ class KWinService:
         self._action_count += 1
         name = f"{PACKAGE_ID}-{kind}-{self._action_count}"
         folder = self._runtime_dir()
-        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
         path = folder / f"{kind}-{self._action_count}.js"
-        path.write_text(text, encoding="utf-8")
-        path.chmod(0o600)
+        try:
+            write_private_script(folder, path, text)
+        except UnsafeFolder as exc:
+            self._warn_once(
+                f"action-folder:{kind}",
+                f"kwin: {kind}: the script folder is not private to you ({exc}); nothing done",
+            )
+            return False
+        except OSError as exc:
+            self._warn_once(
+                f"action-write:{kind}",
+                f"kwin: {kind}: the script could not be written ({exc.strerror or exc}); "
+                "nothing done",
+            )
+            return False
         try:
             number = await self._scripting("loadScript", "ss", [str(path), name])
             if not isinstance(number, int) or number < 0:
