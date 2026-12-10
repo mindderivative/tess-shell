@@ -1601,6 +1601,8 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Tasks", "desktop"): "CURRENT shows the windows on the current virtual desktop (and those "
     "on all desktops), ALL those on every desktop.",
     ("Tasks", "show_empty"): "Keeps the module's space when there is no window.",
+    ("Tasks", "Pinned"): "Desktop entry ids of applications kept in the row as launchers while "
+    "they have no window, comma separated; a press starts the application.",
     ("Tasks", "announce"): "Says aloud, politely, a window of the row that opens, closes or wants "
     "attention, once for a change (off by default).",
     ("Toggle", "Checked"): "Whether the switch is on; set from outside.",

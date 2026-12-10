@@ -16,7 +16,9 @@ Name: Tasks
 # `announce` has the module say a window that opens, closes or wants attention (ctx.announce); the layer sends
 # `available` (KWin is on the session bus). With no KWin, no script, no window yet or (unless
 # `show_empty`) no window the module is hidden: its root is `Visible: false`, which takes no space
-# in the Bar. Task_Item is the button; the module's own `monitor` and `desktop` choose the windows.
+# in the Bar. `Pinned` (desktop entry ids, comma separated) keeps a launcher button for each pinned
+# application that has no window (`pinned`, `has_pinned`); a press runs `launch`, which starts only
+# an id of that list, through the application index. Task_Item is the button; the module's own `monitor` and `desktop` choose the windows.
 Module {
     Params {
         # the window's title beside the icon
@@ -31,6 +33,9 @@ Module {
         desktop { Type: string, Default: CURRENT }
         # keep the module's space when there is no window
         show_empty { Type: boolean, Default: false }
+        # desktop entry ids of applications to keep in the row as launchers while they have no
+        # window, comma separated (`org.kde.dolphin, firefox`); a press starts the application
+        Pinned { Type: string, Default: "" }
         # say aloud, politely, a window that opens, closes or wants attention (off by default:
         # the specification names no announcement)
         announce { Type: boolean, Default: false }
@@ -40,6 +45,18 @@ Module {
         available { Type: boolean, Description: "The KWin script runs." }
         ready { Type: boolean, Description: "The window list is known." }
         has_windows { Type: boolean, Description: "There is a window to show." }
+        has_pinned { Type: boolean, Description: "There is a pinned launcher to show." }
+        pinned {
+            Type: list
+            Description: "The pinned launchers whose application has no window."
+            Fields {
+                id { Type: string, Description: "The desktop entry id." }
+                name { Type: string, Description: "The application's name." }
+                icon { Type: string, Description: "The application's icon." }
+                disabled { Type: boolean, Description: "The application is not installed." }
+                label { Type: string, Description: "The accessible name." }
+            }
+        }
         windows {
             Type: list
             Description: "The windows to show."
@@ -59,7 +76,7 @@ Module {
 
     FlexBox {
         Name: Root
-        Visible: <| available and ready and (has_windows or params.show_empty) |>
+        Visible: <| available and ready and (has_windows or has_pinned or params.show_empty) |>
         Role: GROUP
         Label: "Tesserae Shell windows"
         Flex: HORIZONTAL
@@ -67,6 +84,18 @@ Module {
         Spacing: <| space.step_2 |>
         On_Scroll { Action: cycle, delta: <| event.delta |> }
         Children {
+            For p In <| pinned |> Key <| p.id |> {
+                Task_Item {
+                    icon: <| p.icon |>
+                    title: <| p.name |>
+                    label: <| p.label |>
+                    minimized: <| p.disabled |>
+                    show_title: <| params.show_title |>
+                    max_width: <| params.max_width |>
+                    icon_size: <| params.icon_size |>
+                    On_Click { Action: launch, id: <| p.id |> }
+                }
+            }
             For w In <| windows |> Key <| w.id |> {
                 Task_Item {
                     icon: <| w.icon |>

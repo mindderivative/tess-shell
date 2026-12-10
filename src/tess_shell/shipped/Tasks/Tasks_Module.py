@@ -21,6 +21,7 @@ shipped ``application-outline``.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any
@@ -38,6 +39,32 @@ INTERFACE = "org.kde.KWin.VirtualDesktopManager"
 FALLBACK_ICON = "mdi:application-outline"
 MONITORS = ("THIS", "ALL")
 DESKTOPS = ("CURRENT", "ALL")
+
+
+PINNED_MAX = 30  # the longest pinned list
+
+
+def parse_pinned(text: object) -> tuple[list[str], list[str]]:
+    """``(ids, refused)`` from the ``Pinned`` param, a comma separated list of desktop entry ids
+    (``org.kde.dolphin, firefox``). An id is letters, digits and ``. _ - +``; anything else is
+    refused (it is never started), a repeat is dropped, and the list stops at ``PINNED_MAX``."""
+    ids: list[str] = []
+    refused: list[str] = []
+    for part in str(text or "").split(","):
+        entry = part.strip()
+        if not entry:
+            continue
+        bare = entry.removesuffix(".desktop")
+        if not bare or not all(c.isascii() and (c.isalnum() or c in "._-+") for c in bare):
+            refused.append(entry)
+        elif bare not in ids and len(ids) < PINNED_MAX:
+            ids.append(bare)
+    return ids, refused
+
+
+def app_key(app: str) -> str:
+    """An application as windows and pins name it, compared without case or ``.desktop``."""
+    return app.removesuffix(".desktop").casefold()
 
 
 def label_of(window: WindowInfo, name: str = "") -> str:
@@ -70,6 +97,9 @@ class Tasks(Module):
         self.names: dict[str, str] = {}  # application -> its desktop entry's Name
         self.naming: set[str] = set()  # names the worker is reading
         self.all_ids: set[str] = set()  # every window of the last list, whatever its row
+        self.warned: set[str] = set()
+        self.apps_sub: Subscription | None = None  # the application index, once something is pinned
+        self.starting: dict[str, float] = {}  # pinned id -> when its start may be asked again
 
     # -- start and stop -------------------------------------------------------------------------
 
@@ -232,6 +262,48 @@ class Tasks(Module):
             )
         return out
 
+    def warn_once(self, text: str) -> None:
+        if text not in self.warned:
+            self.warned.add(text)
+            self.ctx.log.warning(text)
+
+    def pinned_ids(self, use: UseRecord) -> list[str]:
+        ids, refused = parse_pinned(use.params.get("Pinned", ""))
+        for entry in refused:
+            self.warn_once(f"Tasks: the pinned id {entry!r} is not a desktop entry id: skipped")
+        return ids
+
+    def pinned_rows(
+        self, use: UseRecord, rows: list[dict[str, Any]], size: int
+    ) -> list[dict[str, Any]]:
+        """The pinned launchers whose application has no window in this row: a button that starts
+        the application. An id with no desktop entry is kept, disabled, with the id as its name."""
+        ids = self.pinned_ids(use)
+        if not ids:
+            return []  # nothing pinned: the application index is not even asked for
+        if self.apps_sub is None:  # the index may still be loading: show again when it is built
+            self.apps_sub = self.ctx.apps.on_changed(self.refresh)
+        open_apps = {app_key(row["app"]) for row in rows}
+        known = self.ctx.apps.ready
+        out: list[dict[str, Any]] = []
+        for app in ids:
+            if app_key(app) in open_apps:
+                continue
+            missing = known and self.ctx.apps.get(app) is None
+            if missing:
+                self.warn_once(f"Tasks: the pinned application {app} has no desktop entry")
+            name = app if missing else self.name(app)
+            out.append(
+                {
+                    "id": app,
+                    "name": name,
+                    "icon": self.icon(app, size),
+                    "disabled": missing,
+                    "label": f"{name}, not installed" if missing else f"Start {name}",
+                }
+            )
+        return out
+
     def refresh(self) -> None:
         """Send each use what changed for it; a list that changes nothing sends nothing."""
         service = self.ctx.windows if self.windows_sub is not None else None
@@ -240,7 +312,14 @@ class Tasks(Module):
         for use in list(self.ctx.uses.values()):
             rows = self.rows(use, windows)
             self.shown[use.key] = [row["id"] for row in rows]
-            values: dict[str, Any] = {"ready": ready, "windows": rows, "has_windows": bool(rows)}
+            pinned = self.pinned_rows(use, rows, int(use.params.get("icon_size") or 18))
+            values: dict[str, Any] = {
+                "ready": ready,
+                "windows": rows,
+                "has_windows": bool(rows),
+                "pinned": pinned,
+                "has_pinned": bool(pinned),
+            }
             asked = bool(use.params.get("announce"))
             said = self.announcement(use, ready, rows, windows) if asked else ""
             for key, value in values.items():
@@ -302,6 +381,32 @@ class Tasks(Module):
             self.ctx.windows.minimize(id)
         else:
             self.ctx.windows.activate(id)
+
+    @action
+    def launch(self, event: Event, id: str) -> None:
+        """A press on a pinned launcher: start the application through the shell's application
+        index, by its desktop entry id (never a string run as a command). Only an id of this
+        module's own ``Pinned`` list is started."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or id not in self.pinned_ids(use):
+            return
+        if not self.ctx.apps.ready:
+            self.ctx.announce("Applications are still loading", politeness="polite")
+            return
+        if self.ctx.apps.get(id) is None:
+            self.ctx.announce("That application is not installed", politeness="assertive")
+            return
+        now = time.monotonic()
+        if self.starting.get(id, 0.0) > now:
+            return  # a press on its way is enough: a double click starts it once
+        self.starting[id] = now + 2.0
+
+        def done(result: Any) -> None:
+            self.starting.pop(id, None)
+            if not getattr(result, "ok", True):
+                self.ctx.announce(f"Could not start {self.name(id)}", politeness="assertive")
+
+        self.ctx.apps.launch(id, use=event.use, on_done=done)
 
     @action
     def key(self, event: Event, id: str) -> None:

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.78",
+  "schema_version": "1.79",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -35881,6 +35881,13 @@
           "doc": "Keeps the module's space when there is no window.",
           "required": false
         },
+        "Pinned": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "Desktop entry ids of applications kept in the row as launchers while they have no window, comma separated; a press starts the application.",
+          "required": false
+        },
         "announce": {
           "type": "boolean",
           "kind": "bool",
@@ -35909,6 +35916,36 @@
         "has_windows": {
           "type": "boolean",
           "doc": "There is a window to show."
+        },
+        "has_pinned": {
+          "type": "boolean",
+          "doc": "There is a pinned launcher to show."
+        },
+        "pinned": {
+          "type": "list",
+          "doc": "The pinned launchers whose application has no window.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "The desktop entry id."
+            },
+            "name": {
+              "type": "string",
+              "doc": "The application's name."
+            },
+            "icon": {
+              "type": "string",
+              "doc": "The application's icon."
+            },
+            "disabled": {
+              "type": "boolean",
+              "doc": "The application is not installed."
+            },
+            "label": {
+              "type": "string",
+              "doc": "The accessible name."
+            }
+          }
         },
         "windows": {
           "type": "list",
@@ -36030,6 +36067,17 @@
         {
           "name": "key",
           "doc": "A key on a focused task: Delete closes its window (the middle click's keyboard twin).",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "launch",
+          "doc": "A press on a pinned launcher: start the application through the shell's application index, by its desktop entry id (never a string run as a command). Only an id of this module's own ``Pinned`` list is started.",
           "args": [
             {
               "name": "id",

@@ -3637,6 +3637,8 @@ Shell {
 
 The open windows as a row of buttons, one for each window with its application's icon and, with `show_title`, its title. A click on a window that is not active activates it (un-minimizing it); a click on the active window minimizes it; a middle click asks it to close; the wheel over the row activates the next or previous window. The list comes from the shell's own **KWin script** (KWin has no call that lists windows), so `Tasks` needs `KWin { Script: RUNTIME }` (the default) or `PERSISTENT`; with `OFF` it stays hidden, and it is hidden too with no KWin or no window. The active window takes the `:selected` look, a minimized one is dimmed, and one that wants attention shows a small mark in the warning color.
 
+**Pinned launchers.** `Pinned` is a comma separated list of desktop entry ids (`org.kde.dolphin, firefox`). Each pinned application that has no window in the row shows a launcher button (named "Start Firefox"); a press starts the application through the shell's application index, detached, by its id: only an id of the `Pinned` list is ever started, never a string from a window or a file. An application that has a window shows its window buttons instead, in the usual place. An id that matches no desktop entry is kept, shown dimmed with the id as its name ("..., not installed"), logged once, and does nothing but say so. An id that is not made of letters, digits and `. _ - +` is skipped with a warning; the list stops at 30. A pinned launcher keeps the row visible when there is no window. Not built yet from the Tasks Parity note: pinning from a menu (and the state file for it), grouping by application, drag reorder and the context menu.
+
 <!-- BEGIN generated: module:Tasks -->
 The open windows as a row of buttons, from the shell's KWin script; a click activates, minimizes or closes a window.
 
@@ -3648,6 +3650,7 @@ The open windows as a row of buttons, from the shell's KWin script; a click acti
 | `monitor` | string | `"THIS"` | THIS shows the windows on the module's own monitor, ALL those on every monitor. |
 | `desktop` | string | `"CURRENT"` | CURRENT shows the windows on the current virtual desktop (and those on all desktops), ALL those on every desktop. |
 | `show_empty` | boolean | `false` | Keeps the module's space when there is no window. |
+| `Pinned` | string | `""` | Desktop entry ids of applications kept in the row as launchers while they have no window, comma separated; a press starts the application. |
 | `announce` | boolean | `false` | Says aloud, politely, a window of the row that opens, closes or wants attention, once for a change (off by default). |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
@@ -3660,6 +3663,7 @@ Actions a `Call` may run:
 | `Tasks.close(id)` | A middle click: ask the window to close. |
 | `Tasks.cycle(delta?)` | The wheel over a row: activate the next (`delta` > 0, a step down) or the previous window of that row, wrapping round. |
 | `Tasks.key(id)` | A key on a focused task: Delete closes its window (the middle click's keyboard twin). |
+| `Tasks.launch(id)` | A press on a pinned launcher: start the application through the shell's application index, by its desktop entry id (never a string run as a command). Only an id of this module's own `Pinned` list is started. |
 
 <!-- END generated: module:Tasks -->
 
@@ -3702,7 +3706,7 @@ Shell {
                         Spacing: 16
                         Padding: [12, 0, 12, 0]
                         Children {
-                            Tasks { show_title: true, max_width: 180, monitor: THIS, desktop: CURRENT }
+                            Tasks { show_title: true, max_width: 180, monitor: THIS, desktop: CURRENT, Pinned: "org.kde.dolphin, firefox" }
                         }
                     }
                 }
