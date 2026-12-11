@@ -21,9 +21,13 @@ shipped ``application-outline``.
 
 from __future__ import annotations
 
+import json
+import os
+import stat
 import time
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from tess_shell import Module, action
@@ -63,6 +67,69 @@ def parse_pinned(text: object) -> tuple[list[str], list[str]]:
     return ids, refused
 
 
+STATE_VERSION = 1
+STATE_MAX = 64 * 1024  # bytes read from tasks.json
+
+
+def state_path() -> Path:
+    """``tasks.json`` in the shell's data folder: the pinned ids the user changed from an action."""
+    base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
+    return Path(base) / "tesserae-shell" / "tasks.json"
+
+
+def read_state(path: Path) -> tuple[list[str] | None, str]:
+    """``(pins, problem)``: the pinned ids the file holds, or ``None`` when there is no file or it
+    is not usable (``problem`` then says why, empty for no file). Every id is checked: the file is
+    not trusted, and it holds ids only, never a window title."""
+    try:
+        # not through a link, and only a regular file (a FIFO would block the start), and not more
+        # than STATE_MAX bytes: a file this module wrote holds up to 30 short ids
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None, ""
+    except OSError as exc:
+        return None, f"cannot be read ({exc.strerror or exc})"
+    with os.fdopen(fd, "rb") as handle:
+        if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+            return None, "it is not a regular file"
+        raw_bytes = handle.read(STATE_MAX + 1)
+    if len(raw_bytes) > STATE_MAX:
+        return None, "it is too large"
+    try:
+        data = json.loads(raw_bytes.decode("utf-8"))
+        raw = data["pins"]
+        if data["version"] != STATE_VERSION or not isinstance(raw, list):
+            return None, "it is not a file of this version"
+        if not all(isinstance(x, str) for x in raw):
+            return None, "a pin is not a text"
+    except ValueError, KeyError, TypeError, RecursionError:
+        return None, "it cannot be read"
+    ids, refused = parse_pinned(",".join(raw))
+    if refused:
+        return None, "a pin is not a desktop entry id"
+    return ids, ""
+
+
+def write_state(path: Path, pins: list[str]) -> None:
+    """The pins as a file with mode 600, all or nothing (a new temporary file, never through a
+    link). Raises ``OSError``."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = path.parent.lstat()
+    if stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and info.st_mode & 0o077:
+        path.parent.chmod(0o700)  # a folder of ours that others could list: closed
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.unlink(missing_ok=True)
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump({"version": STATE_VERSION, "pins": pins}, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def app_key(app: str) -> str:
     """An application as windows and pins name it, compared without case or ``.desktop``."""
     return app.removesuffix(".desktop").casefold()
@@ -99,6 +166,8 @@ class Tasks(Module):
         self.naming: set[str] = set()  # names the worker is reading
         self.all_ids: set[str] = set()  # every window of the last list, whatever its row
         self.warned: set[str] = set()
+        self.state_pins: list[str] | None = None  # the user's pins (tasks.json); None: the param
+        self.state_file = state_path()
         self.groups: dict[str, dict[str, list[str]]] = {}  # use key -> entry id -> window ids
         self.apps_sub: Subscription | None = None  # the application index, once something is pinned
         self.starting: dict[str, float] = {}  # pinned id -> when its start may be asked again
@@ -106,6 +175,7 @@ class Tasks(Module):
     # -- start and stop -------------------------------------------------------------------------
 
     def start(self) -> None:
+        self.load_state()
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tasks-icons")
         desktops = self.ctx.dbus.session().proxy(KWIN, PATH, INTERFACE)
         self.subs = [
@@ -317,10 +387,53 @@ class Tasks(Module):
             self.ctx.log.warning(text)
 
     def pinned_ids(self, use: UseRecord) -> list[str]:
+        """The pinned ids: the user's own list (``tasks.json``, once an action changed it) or else
+        the ``Pinned`` param of the use."""
+        if self.state_pins is not None:
+            return list(self.state_pins)
         ids, refused = parse_pinned(use.params.get("Pinned", ""))
         for entry in refused:
             self.warn_once(f"Tasks: the pinned id {entry!r} is not a desktop entry id: skipped")
         return ids
+
+    def load_state(self) -> None:
+        """Read the user's pins at start. A file that cannot be used is moved aside once (so the
+        next change starts fresh) and the param is used."""
+        pins, problem = read_state(self.state_file)
+        if pins is not None:
+            self.state_pins = pins
+        elif problem:
+            self.warn_once(f"Tasks: tasks.json is ignored: {problem}")
+            try:
+                os.replace(self.state_file, self.state_file.with_name("tasks.json.bad"))
+            except OSError:
+                pass
+
+    def first_use(self) -> UseRecord | None:
+        return next(iter(self.ctx.uses.values()), None)
+
+    def current_pins(self) -> list[str]:
+        use = self.first_use()
+        return self.pinned_ids(use) if use is not None else []
+
+    def set_pins(self, pins: list[str]) -> None:
+        """Make ``pins`` the user's list, save it (a failure is told once; the next change
+        retries) and show it."""
+        self.state_pins = pins[:PINNED_MAX]
+        try:
+            write_state(self.state_file, self.state_pins)
+        except OSError as exc:
+            self.warn_once(f"Tasks: tasks.json could not be saved ({exc.strerror or exc})")
+        self.refresh()
+
+    def app_of(self, ident: Any) -> str:
+        """The desktop entry id an action names: an id as written, or a window's application."""
+        if not isinstance(ident, str):
+            return ""
+        window = self.window(ident)
+        text = (window.app if window is not None else ident).removesuffix(".desktop")
+        ids, refused = parse_pinned(text)
+        return ids[0] if ids and not refused else ""
 
     def pinned_rows(
         self, use: UseRecord, rows: list[dict[str, Any]], size: int
@@ -444,6 +557,68 @@ class Tasks(Module):
         current = next((i for i, w in enumerate(windows) if w.active and not w.minimized), None)
         target = windows[0] if current is None else windows[(current + 1) % len(windows)]
         self.ctx.windows.activate(target.id)
+
+    @action
+    def pin(self, event: Event, id: str) -> None:
+        """Pin an application (its desktop entry id, or the id of one of its windows): it stays in
+        the row as a launcher while it has no window. Saved in `tasks.json`, which then wins over
+        the `Pinned` param until `reset`."""
+        app = self.app_of(id)
+        pins = self.current_pins()
+        if not app or app in pins or len(pins) >= PINNED_MAX:
+            return
+        self.set_pins([*pins, app])
+        self.ctx.announce(f"{self.name(app)} pinned", politeness="polite")
+
+    @action
+    def unpin(self, event: Event, id: str) -> None:
+        """Unpin an application."""
+        app = self.app_of(id)
+        pins = self.current_pins()
+        if app and app in pins:
+            self.set_pins([p for p in pins if p != app])
+            self.ctx.announce(f"{self.name(app)} unpinned", politeness="polite")
+
+    @action
+    def move(self, event: Event, id: str, index: int) -> None:
+        """Move a pinned launcher to a place (0 is the first) among the pinned ones."""
+        app = self.app_of(id)
+        pins = self.current_pins()
+        if not app or app not in pins or isinstance(index, bool) or not isinstance(index, int):
+            return
+        target = min(max(index, 0), len(pins) - 1)
+        if pins.index(app) == target:
+            return
+        pins.remove(app)
+        pins.insert(target, app)
+        self.set_pins(pins)
+        self.ctx.announce(
+            f"{self.name(app)}, position {target + 1} of {len(pins)}", politeness="polite"
+        )
+
+    @action
+    def reset(self, event: Event) -> None:
+        """Forget the user's changes: the `Pinned` param's list is used again."""
+        self.state_pins = None
+        try:
+            self.state_file.unlink(missing_ok=True)
+            self.state_file.with_name("tasks.json.bad").unlink(missing_ok=True)
+        except OSError as exc:
+            self.warn_once(f"Tasks: tasks.json could not be removed ({exc.strerror or exc})")
+        self.refresh()
+
+    @action
+    def pinned_key(self, event: Event, id: str) -> None:
+        """A key on a pinned launcher: Alt+Left and Alt+Right move it one place."""
+        if not event.alt or event.ctrl or event.meta or event.shift:
+            return
+        if event.key not in ("arrow_left", "arrow_right"):
+            return
+        pins = self.current_pins()
+        app = self.app_of(id)
+        if app in pins:
+            step = -1 if event.key == "arrow_left" else 1
+            self.move(event, app, pins.index(app) + step)
 
     @action
     def launch(self, event: Event, id: str) -> None:

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.85",
+  "schema_version": "1.86",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -37090,6 +37090,60 @@
         {
           "name": "launch",
           "doc": "A press on a pinned launcher: start the application through the shell's application index, by its desktop entry id (never a string run as a command). Only an id of this module's own ``Pinned`` list is started.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "move",
+          "doc": "Move a pinned launcher to a place (0 is the first) among the pinned ones.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "index",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "pin",
+          "doc": "Pin an application (its desktop entry id, or the id of one of its windows): it stays in the row as a launcher while it has no window. Saved in `tasks.json`, which then wins over the `Pinned` param until `reset`.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "pinned_key",
+          "doc": "A key on a pinned launcher: Alt+Left and Alt+Right move it one place.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "reset",
+          "doc": "Forget the user's changes: the `Pinned` param's list is used again.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "unpin",
+          "doc": "Unpin an application.",
           "args": [
             {
               "name": "id",
