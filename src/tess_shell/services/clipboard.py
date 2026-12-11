@@ -20,6 +20,8 @@ from tess_shell.services.api import ClipboardChange
 TEXT = "text/plain;charset=utf-8"
 PLAIN = "text/plain"
 SECRET_MIME = "x-kde-passwordmanagerhint"
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+IMAGE_LIMIT = 64 << 20  # bytes: what the engine accepts in one write
 READ_LIMIT = 1 << 20  # bytes: a larger selection is not read into the history
 READ_TIMEOUT = 0.5  # seconds: the owner of the selection answers or the read is skipped
 
@@ -122,6 +124,14 @@ class EngineClipboard:
                     return None
                 return bytes(data).decode("utf-8", errors="replace")
         return None
+
+    def write_image(self, png: bytes) -> bool:
+        if not self._probe() or not png.startswith(PNG_MAGIC) or len(png) > IMAGE_LIMIT:
+            return False
+        try:
+            return bool(self._clip().write({"image/png": bytes(png)}))
+        except Exception:
+            return False
 
     def write_text(self, text: str) -> bool:
         if not self._probe():

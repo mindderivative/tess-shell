@@ -12,16 +12,16 @@ Name: Screenshot
 # `Settings { Shortcuts { Take { Keys: "Ctrl+Alt+S", Action: Call, Target: "Screenshot.capture" } } }`.
 #
 # What the portal captures is chosen in the portal's own dialog: which targets a KDE portal offers
-# is not settled yet, so `Mode` only words the tooltip for now. The image is not put on the
-# clipboard yet either (the engine's clipboard takes text only): `Copy_To_Clipboard` is read and
-# ignored with one warning in the log, and the file is saved.
+# is not settled yet, so `Mode` only words the tooltip for now. With `Copy_To_Clipboard` the image
+# is also offered on the clipboard as `image/png` (the engine's clipboard; a PNG up to 64 MiB); the
+# message says what worked, and without a clipboard the file is saved and one warning says why.
 Module {
     Params {
         # the tooltip's word for what the button captures: FULL, WINDOW or REGION
         Mode { Type: string, Default: "REGION" }
         # seconds to count down before the portal is called, 0 to 60
         Delay { Type: number, Default: 0 }
-        # put the image on the clipboard (ignored for now: see above)
+        # put the image on the clipboard as image/png
         Copy_To_Clipboard { Type: boolean, Default: true }
         # write a file; with both false the file is written anyway
         Save { Type: boolean, Default: true }

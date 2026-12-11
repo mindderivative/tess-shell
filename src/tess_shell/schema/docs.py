@@ -1397,8 +1397,8 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Screenshot", "Mode"): "FULL, WINDOW or REGION: what the tooltip says the button captures "
     "(the portal's own dialog picks the target for now).",
     ("Screenshot", "Delay"): "Seconds to count down before the portal is called, 0 to 60.",
-    ("Screenshot", "Copy_To_Clipboard"): "Put the image on the clipboard (ignored for now: the "
-    "engine's clipboard takes text only).",
+    ("Screenshot", "Copy_To_Clipboard"): "Put the image on the clipboard as image/png (needs the "
+    "engine's clipboard; the file is saved either way unless Save is off).",
     ("Screenshot", "Save"): "Write a file; with both this and Copy_To_Clipboard false the file "
     "is written anyway.",
     ("Screenshot", "Folder"): "The folder for the files; empty is Screenshots in the Pictures "

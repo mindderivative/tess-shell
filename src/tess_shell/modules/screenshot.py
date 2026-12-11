@@ -11,7 +11,7 @@ import asyncio
 import os
 import shutil
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlparse
@@ -101,9 +101,32 @@ def save_copy(source: Path, folder: Path, at: float) -> Path:
     return target
 
 
-def message_for(code: int, results: Mapping[str, Any], save: bool, folder: Path, at: float) -> str:
-    """What happened, as the short message the module shows (empty after a cancel). Reads the file
-    once; runs on a worker thread."""
+MAX_IMAGE = 64 << 20  # the engine's limit for one clipboard write
+NOT_WRITABLE = "the folder is not writable"
+
+
+def copy_image(source: Path, copy: Callable[[bytes], bool]) -> bool:
+    """Read the captured file once and hand its bytes to ``copy`` (the clipboard); False when the
+    file is too large or ``copy`` refuses. Never raises."""
+    try:
+        if source.stat().st_size > MAX_IMAGE:
+            return False
+        return bool(copy(source.read_bytes()))
+    except Exception:
+        return False
+
+
+def message_for(
+    code: int,
+    results: Mapping[str, Any],
+    save: bool,
+    folder: Path,
+    at: float,
+    copy: Callable[[bytes], bool] | None = None,
+) -> str:
+    """What happened, as the short message the module shows (empty after a cancel). ``copy``, when
+    given, puts the image on the clipboard (it returns whether it did). Reads the file; runs on a
+    worker thread."""
     if code == 1:
         return ""
     if code != 0:
@@ -111,13 +134,26 @@ def message_for(code: int, results: Mapping[str, Any], save: bool, folder: Path,
     source = path_of(results.get("uri", ""))
     if source is None or not source.is_file():
         return UNREADABLE
-    if not save:
-        return "Screenshot taken"
-    try:
-        target = save_copy(source, folder, at)
-    except OSError:
-        return "Could not save: the folder is not writable"
-    return f"Saved {target.name}"
+    copied = copy_image(source, copy) if copy is not None else None
+    name = ""
+    if save:
+        try:
+            name = save_copy(source, folder, at).name
+        except OSError:
+            return (
+                f"Copied, could not save: {NOT_WRITABLE}"
+                if copied
+                else f"Could not save: {NOT_WRITABLE}"
+            )
+    if copied is None:
+        return f"Saved {name}" if save else "Screenshot taken"
+    if copied:
+        return f"Copied and saved {name}" if save else "Copied"
+    return (
+        f"Saved {name}, could not copy to the clipboard"
+        if save
+        else ("Could not copy to the clipboard")
+    )
 
 
 class ScreenshotMixin:
@@ -252,17 +288,13 @@ class ScreenshotMixin:
         self.token = f"tess_shell_{os.getpid()}_{self.serial}"
         copy = bool(use.params.get("Copy_To_Clipboard", True))
         save = bool(use.params.get("Save", True)) or not copy
-        if copy and not self.warned_clipboard:
-            self.warned_clipboard = True
-            self.ctx.log.warning(
-                "Copy_To_Clipboard is ignored: the engine's clipboard takes text only"
-            )
+        writer = self.clipboard_writer() if copy else None
         if not use.params.get("Save", True) and not copy:
             self.ctx.log.warning("Copy_To_Clipboard and Save are both false: Save is used")
         folder = folder_of(use.params.get("Folder", ""))
         self.publish_all()
         bus = self.ctx.dbus.session()
-        future = bus.run(self.portal(bus, self.token, save, folder))
+        future = bus.run(self.portal(bus, self.token, save, folder, writer))
 
         def done(f: Any) -> None:
             try:
@@ -274,7 +306,30 @@ class ScreenshotMixin:
 
         future.add_done_callback(done)
 
-    async def portal(self, bus: Any, token: str, save: bool, folder: Path) -> str:
+    def clipboard_writer(self) -> Callable[[bytes], bool]:
+        """The function that puts a PNG on the clipboard, or one that always says no (with one
+        warning naming why) when the desktop or the engine has no clipboard."""
+        try:
+            port = self.ctx.clipboard
+            if port.available:
+                writer: Callable[[bytes], bool] = port.write_image
+                return writer
+            reason = port.reason
+        except Exception:
+            reason = "the shell has no clipboard"
+        if not self.warned_clipboard:
+            self.warned_clipboard = True
+            self.ctx.log.warning(f"Copy_To_Clipboard: the clipboard is not available: {reason}")
+        return lambda png: False
+
+    async def portal(
+        self,
+        bus: Any,
+        token: str,
+        save: bool,
+        folder: Path,
+        copy: Callable[[bytes], bool] | None = None,
+    ) -> str:
         # the portal's own dialog picks what to capture: the ``target`` option and what
         # ``AvailableTargets`` means on KDE are not settled, so none is sent (Screenshot Module)
         code, results = await bus.request(
@@ -288,7 +343,7 @@ class ScreenshotMixin:
             token=token,
         )
         at = time.time()
-        return await asyncio.to_thread(message_for, code, results, save, folder, at)
+        return await asyncio.to_thread(message_for, code, results, save, folder, at, copy)
 
     def close_request(self) -> None:
         bus = self.ctx.dbus.session()
@@ -304,5 +359,9 @@ class ScreenshotMixin:
                 self.message.pop(key, None)
         self.publish_all()
         if message:
-            failed = message in (UNREADABLE, DENIED) or message.startswith(("Could not", "The "))
+            failed = (
+                message in (UNREADABLE, DENIED)
+                or message.startswith(("Could not", "The "))
+                or "could not" in message
+            )
             self.ctx.announce(message, politeness="assertive" if failed else "polite")

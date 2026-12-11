@@ -65,6 +65,76 @@ def test_the_other_responses_have_their_own_words(tmp_path: Path) -> None:
     assert "not writable" in S.message_for(0, uri, True, blocked / "sub", 0)
 
 
+def test_the_image_goes_to_the_clipboard_and_the_message_says_what_worked(tmp_path: Path) -> None:
+    source = png(tmp_path)
+    uri = {"uri": source.as_uri()}
+    got: list[bytes] = []
+
+    def good(data: bytes) -> bool:
+        got.append(data)
+        return True
+
+    out = tmp_path / "out"
+    assert S.message_for(0, uri, True, out, 1_700_000_000.0, good).startswith("Copied and saved ")
+    assert got == [source.read_bytes()]  # the file's own bytes, read once for the clipboard
+    assert S.message_for(0, uri, False, out, 0, good) == "Copied"
+    assert S.message_for(0, uri, True, out, 1_700_000_001.0, lambda d: False).endswith(
+        ", could not copy to the clipboard"
+    )
+    assert (
+        S.message_for(0, uri, False, out, 0, lambda d: False) == "Could not copy to the clipboard"
+    )
+    blocked = tmp_path / "file"
+    blocked.write_text("x")
+    assert S.message_for(0, uri, True, blocked / "sub", 0, good) == (
+        "Copied, could not save: the folder is not writable"
+    )
+    assert S.message_for(0, uri, True, blocked / "sub", 0, lambda d: False).startswith(
+        "Could not save"
+    )
+
+    def raises(data: bytes) -> bool:
+        raise RuntimeError("gone")
+
+    assert S.message_for(0, uri, False, out, 0, raises) == "Could not copy to the clipboard"
+    before = len(got)
+    assert S.message_for(1, {}, True, out, 0, good) == ""
+    assert len(got) == before  # a cancel copies nothing
+
+
+def test_a_file_over_the_engine_limit_is_not_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = png(tmp_path)
+    monkeypatch.setattr(S, "MAX_IMAGE", 3)
+    called: list[bytes] = []
+    assert S.copy_image(source, lambda d: called.append(d) or True) is False and called == []
+
+
+def test_the_engine_port_offers_only_a_png_and_only_as_image_png() -> None:
+    from tess_shell.services.clipboard import EngineClipboard
+
+    class Clip:
+        def __init__(self) -> None:
+            self.writes: list[dict[str, bytes]] = []
+
+        def supported(self) -> str:
+            return "ext-data-control-v1"
+
+        def read_event(self, *a: Any) -> None:
+            return None
+
+        def write(self, items: dict[str, bytes], primary: bool = False) -> bool:
+            self.writes.append(items)
+            return True
+
+    clip = Clip()
+    port = EngineClipboard(SimpleNamespace(clipboard=clip, on=lambda *a: None, off=lambda *a: None))
+    assert port.write_image(b"\x89PNG\r\n\x1a\nrest") is True
+    assert clip.writes == [{"image/png": b"\x89PNG\r\n\x1a\nrest"}]
+    assert port.write_image(b"not a png") is False and len(clip.writes) == 1
+
+
 # -- the module -----------------------------------------------------------------------------------
 
 
@@ -155,7 +225,8 @@ def test_with_no_delay_one_press_makes_one_request_and_saves(tmp_path: Path) -> 
     m.do_capture(event)
     assert len(bus.requests) == 1 and bus.requests[0]["args"][4] == [""]
     assert ctx.sent["state"] == S.IDLE and ctx.sent["message"].startswith("Saved Screenshot_")
-    assert ctx.logged == ["Copy_To_Clipboard is ignored: the engine's clipboard takes text only"]
+    assert len(ctx.logged) == 1 and "the clipboard is not available" in ctx.logged[0]
+    assert ctx.sent["message"].endswith(", could not copy to the clipboard")  # saved, no clipboard
     assert bus.proxies == [S.PORTAL]  # the portal is watched from the start
 
 

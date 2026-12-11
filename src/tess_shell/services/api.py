@@ -563,6 +563,12 @@ class ClipboardPort(Protocol):
         """Offer ``text`` as plain text (and no secret flag); False when it could not be."""
         ...
 
+    def write_image(self, png: bytes) -> bool:
+        """Offer ``png`` (a PNG file's bytes) as ``image/png`` and nothing else; False when it is
+        not a PNG, is over 64 MiB, or could not be offered. May block up to two seconds: call it
+        from a worker thread."""
+        ...
+
 
 class AppsPort(Protocol):
     """What the module host needs of the application service (``services.apps.AppService``)."""

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.82",
+  "schema_version": "1.83",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -35735,7 +35735,7 @@
           "type": "boolean",
           "kind": "bool",
           "default": "true",
-          "doc": "Put the image on the clipboard (ignored for now: the engine's clipboard takes text only).",
+          "doc": "Put the image on the clipboard as image/png (needs the engine's clipboard; the file is saved either way unless Save is off).",
           "required": false
         },
         "Save": {
