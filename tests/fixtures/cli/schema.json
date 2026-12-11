@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.81",
+  "schema_version": "1.82",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -36177,6 +36177,17 @@
           "default": "false",
           "doc": "The window wants attention: a small mark in the warning color.",
           "required": false
+        },
+        "count": {
+          "type": "number",
+          "kind": "number",
+          "default": "1",
+          "doc": "How many windows the button stands for; two or more show a number.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
         }
       },
       "root_block": "FlexBox",
@@ -36281,6 +36292,20 @@
           "kind": "bool",
           "default": "false",
           "doc": "Keeps the module's space when there is no window.",
+          "required": false
+        },
+        "Group": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"NONE\"",
+          "doc": "NONE shows one button for each window; APP one button for all the windows of an application, with a count and a press that shows them one after the other.",
+          "required": false
+        },
+        "Show_Count": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Show the number of windows on a grouped button.",
           "required": false
         },
         "Pinned": {
@@ -36388,6 +36413,10 @@
             "label": {
               "type": "string",
               "doc": "The accessible name."
+            },
+            "count": {
+              "type": "number",
+              "doc": "How many windows the entry stands for."
             }
           }
         }

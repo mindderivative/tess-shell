@@ -1621,6 +1621,10 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Tasks", "desktop"): "CURRENT shows the windows on the current virtual desktop (and those "
     "on all desktops), ALL those on every desktop.",
     ("Tasks", "show_empty"): "Keeps the module's space when there is no window.",
+    ("Tasks", "Group"): "NONE shows one button for each window; APP one button for all the windows "
+    "of an application, with a count and a press that shows them one after the other.",
+    ("Tasks", "Show_Count"): "Show the number of windows on a grouped button.",
+    ("Task_Item", "count"): "How many windows the button stands for; two or more show a number.",
     ("Tasks", "Pinned"): "Desktop entry ids of applications kept in the row as launchers while "
     "they have no window, comma separated; a press starts the application.",
     ("Tasks", "announce"): "Says aloud, politely, a window of the row that opens, closes or wants "

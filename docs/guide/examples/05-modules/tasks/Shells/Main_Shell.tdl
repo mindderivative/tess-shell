@@ -21,7 +21,7 @@ Shell {
                         Spacing: 16
                         Padding: [12, 0, 12, 0]
                         Children {
-                            Tasks { show_title: true, max_width: 180, monitor: THIS, desktop: CURRENT, Pinned: "org.kde.dolphin, firefox" }
+                            Tasks { show_title: true, max_width: 180, monitor: THIS, desktop: CURRENT, Pinned: "org.kde.dolphin, firefox", Group: APP }
                         }
                     }
                 }

@@ -3802,7 +3802,7 @@ Shell {
 
 The open windows as a row of buttons, one for each window with its application's icon and, with `show_title`, its title. A click on a window that is not active activates it (un-minimizing it); a click on the active window minimizes it; a middle click asks it to close; the wheel over the row activates the next or previous window. The list comes from the shell's own **KWin script** (KWin has no call that lists windows), so `Tasks` needs `KWin { Script: RUNTIME }` (the default) or `PERSISTENT`; with `OFF` it stays hidden, and it is hidden too with no KWin or no window. The active window takes the `:selected` look, a minimized one is dimmed, and one that wants attention shows a small mark in the warning color.
 
-**Pinned launchers.** `Pinned` is a comma separated list of desktop entry ids (`org.kde.dolphin, firefox`). Each pinned application that has no window in the row shows a launcher button (named "Start Firefox"); a press starts the application through the shell's application index, detached, by its id: only an id of the `Pinned` list is ever started, never a string from a window or a file. An application that has a window shows its window buttons instead, in the usual place. An id that matches no desktop entry is kept, shown dimmed with the id as its name ("..., not installed"), logged once, and does nothing but say so. An id that is not made of letters, digits and `. _ - +` is skipped with a warning; the list stops at 30. A pinned launcher keeps the row visible when there is no window. Not built yet from the Tasks Parity note: pinning from a menu (and the state file for it), grouping by application, drag reorder and the context menu.
+**Pinned launchers.** `Pinned` is a comma separated list of desktop entry ids (`org.kde.dolphin, firefox`). Each pinned application that has no window in the row shows a launcher button (named "Start Firefox"); a press starts the application through the shell's application index, detached, by its id: only an id of the `Pinned` list is ever started, never a string from a window or a file. An application that has a window shows its window buttons instead, in the usual place. An id that matches no desktop entry is kept, shown dimmed with the id as its name ("..., not installed"), logged once, and does nothing but say so. An id that is not made of letters, digits and `. _ - +` is skipped with a warning; the list stops at 30. A pinned launcher keeps the row visible when there is no window. **Grouping.** `Group: APP` makes one button for all the windows of an application (windows with no application stay separate buttons). The button is the application's, shows a count from two windows up (`Show_Count`), is marked active when any of its windows is, wants attention when any does, and is minimized-looking only when all are; its accessible name says "3 windows" and the states in words. A press activates the first window, and each further press the next one, round the group; a single-window button behaves as before. A middle click or Delete does not close a group (closing every window of an application would need a question first: not built). `Group: NONE`, the default, keeps one button per window. Not built yet from the Tasks Parity note: pinning from a menu (and the state file for it), drag reorder, the context menu, the scroll cycling within a group and previews.
 
 <!-- BEGIN generated: module:Tasks -->
 The open windows as a row of buttons, from the shell's KWin script; a click activates, minimizes or closes a window.
@@ -3815,6 +3815,8 @@ The open windows as a row of buttons, from the shell's KWin script; a click acti
 | `monitor` | string | `"THIS"` | THIS shows the windows on the module's own monitor, ALL those on every monitor. |
 | `desktop` | string | `"CURRENT"` | CURRENT shows the windows on the current virtual desktop (and those on all desktops), ALL those on every desktop. |
 | `show_empty` | boolean | `false` | Keeps the module's space when there is no window. |
+| `Group` | string | `"NONE"` | NONE shows one button for each window; APP one button for all the windows of an application, with a count and a press that shows them one after the other. |
+| `Show_Count` | boolean | `true` | Show the number of windows on a grouped button. |
 | `Pinned` | string | `""` | Desktop entry ids of applications kept in the row as launchers while they have no window, comma separated; a press starts the application. |
 | `announce` | boolean | `false` | Says aloud, politely, a window of the row that opens, closes or wants attention, once for a change (off by default). |
 
@@ -3871,7 +3873,7 @@ Shell {
                         Spacing: 16
                         Padding: [12, 0, 12, 0]
                         Children {
-                            Tasks { show_title: true, max_width: 180, monitor: THIS, desktop: CURRENT, Pinned: "org.kde.dolphin, firefox" }
+                            Tasks { show_title: true, max_width: 180, monitor: THIS, desktop: CURRENT, Pinned: "org.kde.dolphin, firefox", Group: APP }
                         }
                     }
                 }
@@ -3903,6 +3905,7 @@ One button of the Tasks row: an application's icon and a window's title.
 | `active` | boolean | `false` | The window is the active one: the block takes the :selected look. |
 | `minimized` | boolean | `false` | The window is minimized: the button is drawn dimmed. |
 | `attention` | boolean | `false` | The window wants attention: a small mark in the warning color. |
+| `count` | number | `1` | How many windows the button stands for; two or more show a number. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 

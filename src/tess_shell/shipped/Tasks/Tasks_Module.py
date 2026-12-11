@@ -39,6 +39,7 @@ INTERFACE = "org.kde.KWin.VirtualDesktopManager"
 FALLBACK_ICON = "mdi:application-outline"
 MONITORS = ("THIS", "ALL")
 DESKTOPS = ("CURRENT", "ALL")
+GROUPS = ("NONE", "APP")
 
 
 PINNED_MAX = 30  # the longest pinned list
@@ -98,6 +99,7 @@ class Tasks(Module):
         self.naming: set[str] = set()  # names the worker is reading
         self.all_ids: set[str] = set()  # every window of the last list, whatever its row
         self.warned: set[str] = set()
+        self.groups: dict[str, dict[str, list[str]]] = {}  # use key -> entry id -> window ids
         self.apps_sub: Subscription | None = None  # the application index, once something is pinned
         self.starting: dict[str, float] = {}  # pinned id -> when its start may be asked again
 
@@ -128,6 +130,8 @@ class Tasks(Module):
             raise ValueError(f"monitor must be one of {', '.join(MONITORS)}")
         if use.params.get("desktop") not in DESKTOPS:
             raise ValueError(f"desktop must be one of {', '.join(DESKTOPS)}")
+        if use.params.get("Group", "NONE") not in GROUPS:
+            raise ValueError(f"Group must be one of {', '.join(GROUPS)}")
 
     def use_added(self, use: UseRecord) -> None:
         self.subscribe()
@@ -249,6 +253,7 @@ class Tasks(Module):
             name = self.name(window.app)
             out.append(
                 {
+                    "count": 1,
                     "id": window.id,
                     "title": window.title,
                     "app": window.app,
@@ -260,6 +265,50 @@ class Tasks(Module):
                     "label": label_of(window, name),
                 }
             )
+        if params.get("Group", "NONE") == "APP":
+            out = self.grouped(use, out)
+        else:
+            self.groups[use.key] = {}
+        return out
+
+    def grouped(self, use: UseRecord, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """One entry for all the windows of one application (the first window's place): the
+        entry's id is its first window's, ``count`` the windows, active when any is active, wanting
+        attention when any does, minimized only when all are. A window with no application is its
+        own entry. ``self.groups`` keeps each entry's window ids for the press."""
+        entries: dict[str, dict[str, Any]] = {}
+        members: dict[str, list[dict[str, Any]]] = {}
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            key = app_key(row["app"]) or f"window:{row['id']}"
+            if key not in entries:
+                entries[key] = dict(row)
+                members[key] = [row]
+                out.append(entries[key])
+            else:
+                members[key].append(row)
+        groups: dict[str, list[str]] = {}
+        for key, entry in entries.items():
+            rows_of = members[key]
+            groups[entry["id"]] = [r["id"] for r in rows_of]
+            if len(rows_of) < 2:
+                continue
+            entry["count"] = len(rows_of)
+            entry["title"] = entry["name"]  # the entry is the application, not one window
+            entry["active"] = any(r["active"] for r in rows_of)
+            entry["attention"] = any(r["attention"] for r in rows_of)
+            entry["minimized"] = all(r["minimized"] for r in rows_of)
+            states = [
+                words
+                for flag, words in (
+                    (entry["active"], "active"),
+                    (entry["minimized"], "minimized"),
+                    (entry["attention"], "wants attention"),
+                )
+                if flag
+            ]
+            entry["label"] = ", ".join([entry["name"], f"{len(rows_of)} windows", *states])
+        self.groups[use.key] = groups
         return out
 
     def warn_once(self, text: str) -> None:
@@ -374,6 +423,10 @@ class Tasks(Module):
     def activate(self, event: Event, id: str) -> None:
         """A click on a button: the active window is minimized, any other is activated
         (un-minimizing it). The row changes when KWin has acted and the script reports."""
+        members = self.groups.get(event.use, {}).get(id, [id])
+        if len(members) > 1:
+            self.press_group(members)
+            return
         window = self.window(id)
         if window is None:
             return
@@ -381,6 +434,16 @@ class Tasks(Module):
             self.ctx.windows.minimize(id)
         else:
             self.ctx.windows.activate(id)
+
+    def press_group(self, members: list[str]) -> None:
+        """A press on an entry of several windows: the first one, and each further press the next
+        (round the group), so every window can be reached from the one button."""
+        windows = [w for m in members if (w := self.window(m)) is not None]
+        if not windows:
+            return
+        current = next((i for i, w in enumerate(windows) if w.active and not w.minimized), None)
+        target = windows[0] if current is None else windows[(current + 1) % len(windows)]
+        self.ctx.windows.activate(target.id)
 
     @action
     def launch(self, event: Event, id: str) -> None:
@@ -417,6 +480,8 @@ class Tasks(Module):
     @action
     def close(self, event: Event, id: str) -> None:
         """A middle click: ask the window to close."""
+        if len(self.groups.get(event.use, {}).get(id, [id])) > 1:
+            return  # closing every window of an application needs a question first: not built
         if self.window(id) is not None:
             self.ctx.windows.close_window(id)
 
