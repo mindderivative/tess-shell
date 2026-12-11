@@ -18,7 +18,9 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
 | [Bluetooth](#bluetooth) | A button for Bluetooth (BlueZ): |
 | [Bluetooth_List](#bluetooth_list) | The content of the Bluetooth Popup: |
+| [Brightness](#brightness) | A button for the screen brightness (PowerDevil): |
 | [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
+| [Brightness_Panel](#brightness_panel) | The content of the Brightness Popup: |
 | [Button](#button) | A pressable control with an optional icon and text |
 | [CPU](#cpu) | The processor load as a meter: |
 | [Calendar](#calendar) | The month of the Clock's calendar: |
@@ -3008,6 +3010,97 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 <!-- END generated: module:Bluetooth_List -->
 
 
+
+
+## Brightness
+
+A button for the screen brightness. Its icon is a sun in three steps (one third each, as the Brightness OSD), `Show_Percent` adds the number, the **wheel** steps the level by `Step` percent (a step up of the wheel brightens), and a press opens a popup with a slider (`Slider`). It follows PowerDevil's brightness control on the session bus, the same source as the [Brightness_OSD](#brightness_osd) and the [Quick_Settings](#quick_settings) slider, so the brightness keys, Plasma's own applet and this button always agree.
+
+**The shown level changes only when PowerDevil reports it**, never from the module's own call. The module never sets a level below `Minimum` percent (default 5), so a scroll or a drag cannot turn the screen fully dark (`Minimum: 0` turns this guard off). A slider drag sends at most 20 sets a second and the final value on release. `Silent` (default true) uses `setBrightnessSilent` so Plasma's own on-screen card stays quiet and the shell's OSD can show its own. A failed set shows an error, is said assertively, and the real level stays shown. `Announce` says the level politely, at most once a second. Idle there is no timer and no polling. Without PowerDevil on the bus (the bus is asked who owns the name first, so nothing is started) the button is not there and takes no room, with one warning. Not built yet: the logind fallback (`Fallback` is reserved) and brightness of external monitors over DDC.
+
+<!-- BEGIN generated: module:Brightness -->
+A button for the screen brightness (PowerDevil): a sun icon in three steps, a wheel to step it and a popup with a slider. Never sets a level below Minimum.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Show_Percent` | boolean | `false` | The number next to the icon. |
+| `Slider` | boolean | `true` | A press opens a popup with a slider. |
+| `Step` | number | `5` | Percent per wheel step, 1 to 25. |
+| `Minimum` | number | `5` | The lowest level the module sets, 0 to 50 percent; 0 turns the not-fully-dark guard off. |
+| `Silent` | boolean | `true` | Use setBrightnessSilent so Plasma's own OSD stays quiet. |
+| `Fallback` | boolean | `true` | Reserved: use logind when PowerDevil is absent (not built yet). |
+| `Icon` | icon | `""` | A glyph instead of the three suns; empty keeps them. |
+| `Announce` | boolean | `false` | Say the level aloud, politely, at most once a second. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Brightness.close()` | Close the popup. |
+| `Brightness.open()` | Open the slider popup (or close it when it is open). |
+| `Brightness.scroll(delta?)` | The wheel over the button: a step down of the wheel lowers the brightness. |
+| `Brightness.set_percent(percent, final?)` | Ask for a brightness level, never below `Minimum`; the display follows the desktop. |
+| `Brightness.step(delta)` | Raise (delta above 0) or lower (below 0) the brightness by `Step` percent. |
+
+<!-- END generated: module:Brightness -->
+
+<!-- BEGIN generated: example-set:05-modules/brightness -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A brightness button: a sun icon (and the percent), a wheel to step the brightness and a popup
+# slider. It follows PowerDevil, so the brightness keys and Plasma's applet agree with it. It is not
+# on the Bar without PowerDevil.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Brightness { Show_Percent: true, Step: 10 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/brightness -->
+
+## Brightness_Panel
+
+The content of the Popup `Brightness_Popup`, which the shell provides: the slider and the percent.
+
+<!-- BEGIN generated: module:Brightness_Panel -->
+The content of the Brightness Popup: the slider and the percent.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Brightness_Panel -->
 
 ## Keyboard_Layout
 

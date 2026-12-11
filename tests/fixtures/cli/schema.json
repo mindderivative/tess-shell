@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.83",
+  "schema_version": "1.84",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -31480,6 +31480,212 @@
       ],
       "actions": []
     },
+    "Brightness": {
+      "doc": "A button for the screen brightness (PowerDevil): a sun icon in three steps, a wheel to step it and a popup with a slider. Never sets a level below Minimum.",
+      "params": {
+        "Show_Percent": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "The number next to the icon.",
+          "required": false
+        },
+        "Slider": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "A press opens a popup with a slider.",
+          "required": false
+        },
+        "Step": {
+          "type": "number",
+          "kind": "number",
+          "default": "5",
+          "doc": "Percent per wheel step, 1 to 25.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Minimum": {
+          "type": "number",
+          "kind": "number",
+          "default": "5",
+          "doc": "The lowest level the module sets, 0 to 50 percent; 0 turns the not-fully-dark guard off.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Silent": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Use setBrightnessSilent so Plasma's own OSD stays quiet.",
+          "required": false
+        },
+        "Fallback": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Reserved: use logind when PowerDevil is absent (not built yet).",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"\"",
+          "doc": "A glyph instead of the three suns; empty keeps them.",
+          "required": false
+        },
+        "Announce": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Say the level aloud, politely, at most once a second.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "ready": {
+          "type": "boolean",
+          "doc": "PowerDevil is there and the level is known."
+        },
+        "percent": {
+          "type": "number",
+          "doc": "The level, 0 to 100."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "The level as text, empty unless Show_Percent."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon for the level."
+        },
+        "source": {
+          "type": "string",
+          "doc": "Where the level comes from."
+        },
+        "error": {
+          "type": "string",
+          "doc": "The last failure, empty when none."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        },
+        "slider": {
+          "type": "boolean",
+          "doc": "A press opens the slider popup."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the popup.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the slider popup (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "scroll",
+          "doc": "The wheel over the button: a step down of the wheel lowers the brightness.",
+          "args": [
+            {
+              "name": "delta",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_percent",
+          "doc": "Ask for a brightness level, never below `Minimum`; the display follows the desktop.",
+          "args": [
+            {
+              "name": "percent",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "step",
+          "doc": "Raise (delta above 0) or lower (below 0) the brightness by `Step` percent.",
+          "args": [
+            {
+              "name": "delta",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        }
+      ]
+    },
     "Brightness_OSD": {
       "doc": "The screen brightness on-screen display: an icon, a bar and the percent for a moment when KDE's power management reports a new brightness; it goes in a click-through Panel.",
       "params": {
@@ -31525,6 +31731,60 @@
           "doc": "The brightness, 0 to 100."
         }
       },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Brightness_Panel": {
+      "doc": "The content of the Brightness Popup: the slider and the percent.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
       "declared_events": [],
       "common_keys": [
         "Density",
@@ -38573,6 +38833,18 @@
           "unit": "%"
         },
         "doc": "The list of keyboard layouts the Keyboard_Layout button opens."
+      },
+      "Brightness_Popup": {
+        "shown_by": "Brightness",
+        "content": "Brightness_Panel",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The brightness slider the Brightness button opens."
       },
       "Weather_Popup": {
         "shown_by": "Weather",

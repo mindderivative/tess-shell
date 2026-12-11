@@ -1,0 +1,42 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Brightness_Panel
+---
+
+# The content of the Popup Brightness_Popup (Brightness): a slider with the percent beside it. It
+# reads `caller.data`; the Brightness module keeps the state (`Call` actions on it). The slider
+# steps by `Step` on the arrow keys.
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Brightness"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Children {
+            If <| caller.data.has_error |> {
+                Text { Name: Failure, Text: <| caller.data.error |>, Wrap: WORD, Foreground: $color.error }
+            }
+            FlexBox {
+                Name: Row
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_2 |>
+                Children {
+                    SVG { Icon: "mdi:brightness-6", Width: 24, Height: 24, A11y_Hidden: true }
+                    Slider {
+                        Value: <| caller.data.percent |>
+                        Label: <| caller.data.label |>
+                        Value_Text: <| caller.data.text |>
+                        Width: 200
+                        On_Changed { Action: Call, Target: "Brightness.set_percent", percent: <| event.value |> }
+                        On_Released { Action: Call, Target: "Brightness.set_percent", percent: <| event.value |>, final: true }
+                    }
+                    Text { Name: Percent, Text: <| caller.data.text |>, Wrap: NONE, A11y_Hidden: true }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,83 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Brightness
+---
+
+# A button for the screen brightness: a sun icon in three steps (and, with `Show_Percent`, the
+# number), a wheel to step it, and a popup with a slider. It follows PowerDevil's brightness control
+# on the session bus (the source the Brightness_OSD and the Quick_Settings slider use), so the
+# brightness keys, Plasma's own applet and this button all agree. The shown level changes only when
+# PowerDevil reports it, and the module never sets a level below `Minimum` percent. Without
+# PowerDevil the button is not there and takes no room (the logind fallback is not built yet).
+# Idle there is no timer and no polling. Actions: `open`, `close`, `set_percent`, `step`, `scroll`.
+# The Popup is the shell's own, Brightness_Popup.
+Module {
+    Params {
+        # the number next to the icon
+        Show_Percent { Type: boolean, Default: false }
+        # a press opens a popup with a slider
+        Slider { Type: boolean, Default: true }
+        # percent per wheel step or key step, 1 to 25
+        Step { Type: number, Default: 5 }
+        # the lowest level the module sets, 0 to 50 percent
+        Minimum { Type: number, Default: 5 }
+        # use setBrightnessSilent so Plasma's own OSD stays quiet
+        Silent { Type: boolean, Default: true }
+        # reserved: use logind when PowerDevil is absent (not built yet)
+        Fallback { Type: boolean, Default: true }
+        # a glyph instead of the three suns; empty keeps them
+        Icon { Type: icon, Default: "" }
+        # say the level aloud, politely, at most once a second
+        Announce { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        ready { Type: boolean, Description: "PowerDevil is there and the level is known." }
+        percent { Type: number, Description: "The level, 0 to 100." }
+        readout { Type: string, Description: "The level as text, empty unless Show_Percent." }
+        icon { Type: string, Description: "The icon for the level." }
+        source { Type: string, Description: "Where the level comes from." }
+        error { Type: string, Description: "The last failure, empty when none." }
+        label { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+        slider { Type: boolean, Description: "A press opens the slider popup." }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| ready |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_2 |>
+        On_Scroll { Action: scroll, delta: <| event.delta |> }
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Level
+                Icon: <| icon |>
+                Label: <| label |>
+                Description: <| tooltip |>
+                On_Click: open
+            }
+            Text { Name: Readout, Text: <| readout |>, Wrap: NONE, A11y_Hidden: true }
+        }
+    }
+}

@@ -101,6 +101,8 @@ STANDARD = (
     "Clipboard_History_List",
     "Keyboard_Layout",
     "Keyboard_Layout_List",
+    "Brightness",
+    "Brightness_Panel",
     "Weather",
     "Weather_List",
     "Notification_Mirror",
