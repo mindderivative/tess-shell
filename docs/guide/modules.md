@@ -4121,6 +4121,8 @@ The launcher: a text field over a list of the installed applications that narrow
 | `show_comment` | boolean | `true` | Shows the generic name, else the comment, under each name. |
 | `icon_size` | number | `24` | The size of each application icon in pixels. |
 | `placeholder` | string | `"Search applications"` | The hint the empty text field shows. |
+| `providers` | string | `"Applications"` | The result providers that are on, comma separated: Applications and Calculator (Pinned, Actions, Command and Web are not built yet). |
+| `calc_digits` | number | `12` | The significant digits of a calculator result, 6 to 15. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 

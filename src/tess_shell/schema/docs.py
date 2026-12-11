@@ -1639,6 +1639,9 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Applications", "show_comment"): "Shows the generic name, else the comment, under each name.",
     ("Applications", "icon_size"): "The size of each application icon in pixels.",
     ("Applications", "placeholder"): "The hint the empty text field shows.",
+    ("Applications", "providers"): "The result providers that are on, comma separated: "
+    "Applications and Calculator (Pinned, Actions, Command and Web are not built yet).",
+    ("Applications", "calc_digits"): "The significant digits of a calculator result, 6 to 15.",
     ("Tasks", "show_title"): "Shows each window's title beside its icon.",
     ("Tasks", "max_width"): "The widest a button gets, in pixels.",
     ("Tasks", "icon_size"): "The size of each icon in pixels; 0 is the density level's.",

@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any
 
 from tess_shell import Module, action
+from tess_shell.modules import calculator
 
 if TYPE_CHECKING:
     from tess_shell.module import Event
@@ -27,6 +28,26 @@ if TYPE_CHECKING:
     from tess_shell.services.api import AppInfo, LaunchResult, Subscription
 
 FALLBACK_ICON = "mdi:application-outline"
+CALC_ID = "calc:result"  # the id of the calculator's one row
+# the providers built so far (Launcher Extras); the others are named in the spec and not built yet
+PROVIDERS = ("Applications", "Calculator")
+NOT_BUILT = ("Pinned", "Actions", "Command", "Web")
+
+
+def providers_of(text: object) -> list[str]:
+    """The ``providers`` param as a list of built provider names (``ValueError`` for an unknown or
+    not yet built one)."""
+    names = [n.strip() for n in str(text or "Applications").split(",") if n.strip()]
+    for name in names:
+        if name in NOT_BUILT:
+            raise ValueError(
+                f"the provider {name} is not built yet (built: {', '.join(PROVIDERS)})"
+            )
+        if name not in PROVIDERS:
+            raise ValueError(f"unknown provider {name!r} (one of {', '.join(PROVIDERS)})")
+    return names or ["Applications"]
+
+
 FIELD = "query"  # the ``Name`` of the text field in the layout
 MODIFIERS = ("ctrl", "alt", "meta")
 
@@ -38,6 +59,7 @@ class State:
         "heard",
         "heard_message",
         "message",
+        "calc",
         "pending",
         "query",
         "results",
@@ -48,6 +70,7 @@ class State:
     def __init__(self) -> None:
         self.query = ""
         self.results: list[AppInfo] = []
+        self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
         self.selected = 0  # the index of the selected row
         self.message = ""  # "Could not start <name>"
         self.sent: dict[str, Any] = {}  # the last value sent, by key
@@ -96,6 +119,10 @@ class Applications(Module):
         size = use.params.get("icon_size")
         if isinstance(size, bool) or not isinstance(size, int | float) or size <= 0:
             raise ValueError(f"icon_size is a size in pixels, above 0, not {size!r}")
+        providers_of(use.params.get("providers", "Applications"))
+        digits = use.params.get("calc_digits", 12)
+        if isinstance(digits, bool) or not isinstance(digits, int | float) or not 6 <= digits <= 15:
+            raise ValueError(f"calc_digits is 6 to 15 significant digits, not {digits!r}")
 
     def use_added(self, use: UseRecord) -> None:
         self.states.setdefault(use.key, State())
@@ -173,11 +200,33 @@ class Applications(Module):
     def compute(self, use: UseRecord, state: State, keep: str | None = None) -> None:
         """Make the results of the use's query; ``keep`` is the id that stays selected if it is
         still there (the list changed under the user), else the first row is."""
+        state.calc = self.calculation(use, state.query)
+        if state.calc is not None:  # a trigger shows only its own row
+            state.results, state.selected = [], 0
+            return
         state.results = self.ctx.apps.search(state.query, self.rows(use))
         index = 0
         if keep is not None:
             index = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
         state.selected = index
+
+    def calculation(self, use: UseRecord, query: str) -> tuple[str, str] | None:
+        """The calculator's row for a query that starts with ``=`` (when the provider is on):
+        ``(what is shown, the expression)``; ``None`` when there is no row (another query, or text
+        that is not an expression). The text never reaches ``eval`` (``modules.calculator``)."""
+        if not query.startswith("=") or "Calculator" not in providers_of(
+            use.params.get("providers", "Applications")
+        ):
+            return None
+        expression = query[1:].strip()
+        try:
+            result = calculator.evaluate(expression)
+        except calculator.CalcError:
+            return None
+        if result.value is None:
+            return calculator.NOT_A_NUMBER, expression
+        digits = int(use.params.get("calc_digits") or 12)
+        return calculator.show(result.value, digits), expression
 
     def send(self, use: UseRecord, key: str, value: Any) -> None:
         state = self.states[use.key]
@@ -190,7 +239,7 @@ class Applications(Module):
             return ""
         if state.message:
             return state.message
-        if state.results:
+        if state.results or state.calc is not None:
             return ""
         return "No results" if state.query.strip() else "No applications found"
 
@@ -208,10 +257,19 @@ class Applications(Module):
                 "name": a.name,
                 "comment": a.generic_name or a.comment,
                 "icon": self.icon(a.id, size),
+                "kind": "APP",
             }
             for a in state.results
         ]
-        chosen = state.results[state.selected].id if state.results else ""
+        if state.calc is not None:
+            shown, expression = state.calc
+            rows = [
+                {
+                    "id": CALC_ID, "name": shown, "comment": expression,
+                    "icon": "mdi:calculator", "kind": "CALC",
+                }
+            ]  # fmt: skip
+        chosen = rows[state.selected]["id"] if rows else ""
         message = self.empty_text(state)
         values: dict[str, Any] = {
             "ready": self.ctx.apps.ready,
@@ -222,6 +280,7 @@ class Applications(Module):
             "has_results": bool(rows),
             "row_count": len(rows),  # the layout multiplies it by ``density.row_height``
             "message": message,
+            "mode": "CALC" if state.calc is not None else "SEARCH",
         }
         said = self.announcement(state, rows, chosen, message, settle)
         for key, value in values.items():
@@ -342,7 +401,9 @@ class Applications(Module):
         if found is None:
             return
         use, state = found
-        if state.results:
+        if state.calc is not None:
+            self.copy_result(use, state)
+        elif state.results:
             self.start_app(use, state.results[state.selected])
 
     @action
@@ -352,9 +413,49 @@ class Applications(Module):
         if found is None:
             return
         use, state = found
+        if id == CALC_ID and state.calc is not None:
+            self.copy_result(use, state)
+            return
         app = next((a for a in state.results if a.id == id), None)
         if app is not None:
             self.start_app(use, app)
+
+    def copy_result(self, use: UseRecord, state: State) -> None:
+        """Enter on the calculator's row: the result goes to the clipboard as text (the engine's
+        text path; the write can wait up to two seconds, so it runs on the worker), the field is
+        cleared and the Panel hides. Nothing is kept. "Not a number" is not copied."""
+        assert state.calc is not None
+        text = state.calc[0]
+        if text == calculator.NOT_A_NUMBER or self.pool is None:
+            return
+        try:
+            port = self.ctx.clipboard
+            ok_port = port.available
+        except Exception:
+            port, ok_port = None, False
+
+        def work() -> None:
+            ok = bool(ok_port and port is not None and port.write_text(text))
+            self.ctx.call_soon(lambda: self.copied(use, ok))
+
+        try:
+            self.pool.submit(work)
+        except RuntimeError:  # the module stopped
+            return
+
+    def copied(self, use: UseRecord, ok: bool) -> None:
+        state = self.states.get(use.key)
+        if state is None:
+            return
+        if ok:
+            state.query, state.message = "", ""
+            self.compute(use, state)
+            self.refresh(use)
+            self.ctx.surface.hide(use)
+        else:
+            state.message = "Could not copy the result"
+            state.heard_message = ""
+            self.refresh(use)
 
     def start_app(self, use: UseRecord, app: AppInfo) -> None:
         """Start ``app``. The token is asked for now (inside the key or click that starts it); when

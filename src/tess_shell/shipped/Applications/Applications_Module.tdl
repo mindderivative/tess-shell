@@ -16,7 +16,9 @@ Name: Applications
 # rows; the list is `row_count * density.row_height` high), `message` ("No results", "No applications found" or "Could not start <name>";
 # empty otherwise). The module says aloud, politely (ctx.announce), the selected row, "No
 # results" and "Could not start <name>". The shipped Panel `Launcher` holds this module; bind a key
-# to open it (`Shortcuts { Toggle_Launcher: "Meta+Space" }`).
+# to open it (`Shortcuts { Toggle_Launcher: "Meta+Space" }`). With `providers: "Applications, Calculator"`
+# a query that starts with `=` shows one row with the result (`=2*(3+4)` is 14) and Enter copies it
+# as text; `mode` is then CALC.
 #
 # Accessibility: the text field's name is its placeholder, the list is named "Results" and each row
 # (role LISTITEM, state `selected`) is named by the application's name and its comment.
@@ -32,6 +34,11 @@ Module {
         icon_size { Type: number, Default: 24 }
         # the hint the empty text field shows
         placeholder { Type: string, Default: "Search applications" }
+        # the result providers that are on, comma separated: Applications and Calculator (Pinned,
+        # Actions, Command and Web of Launcher Extras are not built yet)
+        providers { Type: string, Default: "Applications" }
+        # the significant digits of a calculator result, 6 to 15
+        calc_digits { Type: number, Default: 12 }
     }
     # what this module sends: the names a slot of its layout reads
     Values {
@@ -41,6 +48,7 @@ Module {
         selected_id { Type: string, Description: "The id of the selected application." }
         message { Type: string, Description: "What the list says when there is nothing to show." }
         ready { Type: boolean, Description: "The application index is built." }
+        mode { Type: string, Description: "SEARCH, or CALC while a query starts with =." }
         results {
             Type: list
             Description: "The matching applications."
@@ -49,6 +57,7 @@ Module {
                 name { Type: string, Description: "The name." }
                 comment { Type: string, Description: "The generic name or comment." }
                 icon { Type: string, Description: "The icon, as the Icon block takes it." }
+                kind { Type: string, Description: "APP, or CALC for the calculator's row." }
             }
         }
     }

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.86",
+  "schema_version": "1.87",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30635,6 +30635,24 @@
           "default": "\"Search applications\"",
           "doc": "The hint the empty text field shows.",
           "required": false
+        },
+        "providers": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Applications\"",
+          "doc": "The result providers that are on, comma separated: Applications and Calculator (Pinned, Actions, Command and Web are not built yet).",
+          "required": false
+        },
+        "calc_digits": {
+          "type": "number",
+          "kind": "number",
+          "default": "12",
+          "doc": "The significant digits of a calculator result, 6 to 15.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
         }
       },
       "root_block": "FlexBox",
@@ -30670,6 +30688,10 @@
           "type": "boolean",
           "doc": "The application index is built."
         },
+        "mode": {
+          "type": "string",
+          "doc": "SEARCH, or CALC while a query starts with =."
+        },
         "results": {
           "type": "list",
           "doc": "The matching applications.",
@@ -30689,6 +30711,10 @@
             "icon": {
               "type": "string",
               "doc": "The icon, as the Icon block takes it."
+            },
+            "kind": {
+              "type": "string",
+              "doc": "APP, or CALC for the calculator's row."
             }
           }
         }
