@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.87",
+  "schema_version": "1.88",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30640,7 +30640,14 @@
           "type": "string",
           "kind": "string",
           "default": "\"Applications\"",
-          "doc": "The result providers that are on, comma separated: Applications and Calculator (Pinned, Actions, Command and Web are not built yet).",
+          "doc": "The result providers that are on, comma separated: Applications, Pinned and Calculator (Actions, Command and Web are not built yet).",
+          "required": false
+        },
+        "pinned": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "Desktop entry ids shown first on an empty query, in this order (needs the Pinned provider).",
           "required": false
         },
         "calc_digits": {

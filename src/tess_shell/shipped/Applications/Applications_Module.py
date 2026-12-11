@@ -30,8 +30,23 @@ if TYPE_CHECKING:
 FALLBACK_ICON = "mdi:application-outline"
 CALC_ID = "calc:result"  # the id of the calculator's one row
 # the providers built so far (Launcher Extras); the others are named in the spec and not built yet
-PROVIDERS = ("Applications", "Calculator")
-NOT_BUILT = ("Pinned", "Actions", "Command", "Web")
+PROVIDERS = ("Applications", "Pinned", "Calculator")
+NOT_BUILT = ("Actions", "Command", "Web")
+PINNED_MAX = 30
+
+
+def pinned_of(text: object) -> list[str]:
+    """The ``pinned`` param as desktop entry ids (with or without ``.desktop``), in order, without
+    repeats, at most ``PINNED_MAX``. An id of anything but letters, digits and ``. _ - +`` is left
+    out: it could name nothing, and it is never looked up."""
+    out: list[str] = []
+    for part in str(text or "").split(","):
+        entry = part.strip()
+        bare = entry.removesuffix(".desktop")
+        if bare and all(c.isascii() and (c.isalnum() or c in "._-+") for c in bare):
+            if entry not in out and len(out) < PINNED_MAX:
+                out.append(entry)
+    return out
 
 
 def providers_of(text: object) -> list[str]:
@@ -120,6 +135,8 @@ class Applications(Module):
         if isinstance(size, bool) or not isinstance(size, int | float) or size <= 0:
             raise ValueError(f"icon_size is a size in pixels, above 0, not {size!r}")
         providers_of(use.params.get("providers", "Applications"))
+        if not isinstance(use.params.get("pinned", ""), str):
+            raise ValueError("pinned is desktop entry ids, comma separated")
         digits = use.params.get("calc_digits", 12)
         if isinstance(digits, bool) or not isinstance(digits, int | float) or not 6 <= digits <= 15:
             raise ValueError(f"calc_digits is 6 to 15 significant digits, not {digits!r}")
@@ -204,11 +221,29 @@ class Applications(Module):
         if state.calc is not None:  # a trigger shows only its own row
             state.results, state.selected = [], 0
             return
-        state.results = self.ctx.apps.search(state.query, self.rows(use))
+        state.results = self.apps_for(use, state.query)
         index = 0
         if keep is not None:
             index = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
         state.selected = index
+
+    def apps_for(self, use: UseRecord, query: str) -> list[AppInfo]:
+        """The applications for ``query``. With ``Pinned`` on and an empty query, the pinned ones
+        come first in the user's order (an id that matches no entry is skipped with one debug
+        line), then the rest as the index ranks them."""
+        limit = self.rows(use)
+        found = self.ctx.apps.search(query, limit)
+        if query.strip() or "Pinned" not in providers_of(use.params.get("providers", "")):
+            return found
+        pinned: list[AppInfo] = []
+        for entry in pinned_of(use.params.get("pinned", "")):
+            app = self.ctx.apps.get(entry)
+            if app is None:
+                self.ctx.log.debug(f"pinned: {entry} matches no application")
+            elif app.id not in {p.id for p in pinned}:
+                pinned.append(app)
+        rest = [a for a in self.ctx.apps.search(query, limit + len(pinned)) if a not in pinned]
+        return (pinned + rest)[:limit]
 
     def calculation(self, use: UseRecord, query: str) -> tuple[str, str] | None:
         """The calculator's row for a query that starts with ``=`` (when the provider is on):

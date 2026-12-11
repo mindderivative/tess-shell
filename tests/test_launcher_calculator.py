@@ -99,6 +99,7 @@ class Ctx:
             ready=True,
             search=lambda q, n: self.searches.append(q) or [],
             refresh=lambda: None,
+            get=lambda entry: None,
             on_changed=lambda cb: SimpleNamespace(cancel=lambda: None),
         )
         self.surface = SimpleNamespace(
@@ -256,5 +257,78 @@ def test_calc_digits_limit_the_shown_result() -> None:
     try:
         type_query(m, ctx, event, "=1/3")
         assert ctx.sent["results"][0]["name"] == "0.333333"
+    finally:
+        m.stop()
+
+
+# -- the Pinned provider --------------------------------------------------------------------------
+
+
+def apps_module(
+    params: dict[str, Any], installed: list[str], ranked: list[str]
+) -> tuple[Any, Ctx, Event]:
+    """The module over an index of ``installed`` applications, ``ranked`` being the order the
+    index gives an empty query."""
+    infos = {
+        i: SimpleNamespace(id=i, name=i.title(), generic_name="", comment="") for i in installed
+    }
+    m, ctx, event = module(**params)
+    log: list[str] = []
+    ctx.log = SimpleNamespace(debug=log.append, warning=lambda m: None)
+    ctx.debug_log = log  # type: ignore[attr-defined]
+    ctx.apps.search = lambda q, n: [infos[r] for r in ranked][:n]
+    ctx.apps.get = lambda entry: infos.get(entry.removesuffix(".desktop"))
+    return m, ctx, event
+
+
+def test_pinned_apps_come_first_on_an_empty_query_in_the_users_order() -> None:
+    m, ctx, event = apps_module(
+        {"providers": "Applications, Pinned", "pinned": "kate.desktop, firefox, ghost, kate"},
+        ["a", "b", "firefox", "kate"],
+        ["a", "b", "firefox", "kate"],
+    )
+    try:
+        type_query(m, ctx, event, "")
+        assert [r["id"] for r in ctx.sent["results"]] == ["kate", "firefox", "a", "b"]
+        assert any("ghost matches no application" in line for line in ctx.debug_log)  # type: ignore[attr-defined]
+        type_query(m, ctx, event, "a")  # a query: the index's own ranking, no pins first
+        assert [r["id"] for r in ctx.sent["results"]][0] == "a"
+    finally:
+        m.stop()
+
+
+def test_the_pinned_list_is_cut_to_the_rows_shown_and_off_by_default() -> None:
+    m, ctx, event = apps_module(
+        {"providers": "Applications, Pinned", "pinned": "d, c", "max_results": 3},
+        ["a", "b", "c", "d"],
+        ["a", "b", "c", "d"],
+    )
+    try:
+        type_query(m, ctx, event, "")
+        assert [r["id"] for r in ctx.sent["results"]] == ["d", "c", "a"]
+    finally:
+        m.stop()
+    plain, pctx, pevent = apps_module({"pinned": "d"}, ["a", "d"], ["a", "d"])
+    try:
+        type_query(plain, pctx, pevent, "")
+        assert [r["id"] for r in pctx.sent["results"]] == ["a", "d"]  # no provider: as built
+    finally:
+        plain.stop()
+
+
+def test_bad_pinned_ids_are_never_looked_up() -> None:
+    assert A.pinned_of("a, b.desktop, rm -rf /, $(x), a/b, , a") == ["a", "b.desktop"]
+    assert len(A.pinned_of(",".join(f"app{i}" for i in range(50)))) == A.PINNED_MAX
+    m, ctx, event = apps_module(
+        {"providers": "Applications, Pinned", "pinned": "../../etc/passwd, ok"},
+        ["ok", "z"],
+        ["z", "ok"],
+    )
+    looked: list[str] = []
+    real = ctx.apps.get
+    ctx.apps.get = lambda entry: looked.append(entry) or real(entry)
+    try:
+        type_query(m, ctx, event, "")
+        assert set(looked) == {"ok"} and [r["id"] for r in ctx.sent["results"]] == ["ok", "z"]
     finally:
         m.stop()
