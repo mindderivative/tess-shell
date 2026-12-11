@@ -375,9 +375,16 @@ ctx.audio.set_muted(muted: bool) -> Future[None]
 ctx.audio.toggle_mute() -> Future[None]
 ctx.audio.toggle_mic() -> Future[None]
 ctx.audio.set_output(name: str) -> Future[None]
+ctx.audio.on_mixer_changed(callback: Callable[[MixerState | None], None]) -> Subscription
+ctx.audio.set_stream_volume(stream: int, percent: float) -> Future[None]
+ctx.audio.set_stream_muted(stream: int, muted: bool) -> Future[None]
+ctx.audio.move_stream(stream: int, output: str) -> Future[None]
+ctx.audio.set_input_volume(source: int, percent: float) -> Future[None]
+ctx.audio.set_input_muted(source: int, muted: bool) -> Future[None]
+ctx.audio.set_default_input(source: int) -> Future[None]
 ```
 
-The sound server, through the shell's own client of the PulseAudio protocol (`pipewire-pulse` or PulseAudio). `on_changed`'s callback runs on the service thread, once with the current state when it is known and then each time it differs; `None` means the server went away. `AudioState` has `output: Output | None`, `volume: int` (percent, may be above 100), `muted`, `has_mic`, `mic_muted` and `outputs: tuple[Output, ...]`; an `Output` has `name`, `description` and `kind` (`SPEAKER`, `HEADPHONES`, `HDMI`, `BLUETOOTH` or `OTHER`). The setters return a future at once; `set_output` fails with `AudioError` in the future for an unknown output. The shell's `Audio` module is written on this.
+The sound server, through the shell's own client of the PulseAudio protocol (`pipewire-pulse` or PulseAudio). `on_changed`'s callback runs on the service thread, once with the current state when it is known and then each time it differs; `None` means the server went away. `AudioState` has `output: Output | None`, `volume: int` (percent, may be above 100), `muted`, `has_mic`, `mic_muted` and `outputs: tuple[Output, ...]`; an `Output` has `name`, `description` and `kind` (`SPEAKER`, `HEADPHONES`, `HDMI`, `BLUETOOTH` or `OTHER`). The setters return a future at once; `set_output` fails with `AudioError` in the future for an unknown output. The shell's `Audio` module is written on this. The mixer calls follow the playing streams: `on_mixer_changed` delivers a `MixerState` (`streams`, each with `id`, `name`, `media`, `icon`, `volume`, `muted` and `output`; `inputs`, each with `id`, `name`, `volume`, `muted` and `default`; `outputs`; `default_output`), once when it is read and then when it differs. The server's stream events are followed only while a mixer subscription exists, and nothing of the streams is kept after the last one is canceled. A stream's `media` is often a track or page title: show it only to the user and never log it. The shell's own streams are not listed. The setters take only ids of the last state (`AudioError` in the future for any other, for a monitor given as an input, and for a stream whose volume the server does not let a client change); `move_stream` does not change the default output.
 
 #### `ctx.icons`
 

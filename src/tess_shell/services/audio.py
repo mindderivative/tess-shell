@@ -36,16 +36,23 @@ from tess_shell.services.api import (
     AudioError,
     AudioState,
     AudioUnavailable,
+    MixerCallback,
+    MixerInput,
+    MixerState,
+    MixerStream,
     Output,
     Subscription,
 )
 from tess_shell.services.bus import ServiceThread
 from tess_shell.services.pulse_native import (
+    MASK_ALL,
+    MASK_MIXER,
     NO_INDEX,
     Device,
     PulseAuthError,
     PulseClient,
     PulseError,
+    Stream,
     default_socket,
     read_cookie,
     scaled,
@@ -174,6 +181,18 @@ class _Sub:
         self.service.service.post(lambda: self.service.drop(self))
 
 
+class _MixerSub:
+    def __init__(self, service: AudioService, module: str, callback: MixerCallback) -> None:
+        self.service, self.module, self.callback = service, module, callback
+        self.cancelled = False
+
+    def cancel(self) -> None:
+        self.cancelled = True
+        self.service.service.post(
+            lambda: self.service.service.submit(self.service.drop_mixer(self))
+        )
+
+
 class AudioService:
     """See the module docstring. ``socket`` is the server's socket (a test names its own; ``None``
     asks the environment, :func:`~tess_shell.services.pulse_native.default_socket`); ``env`` is the
@@ -196,6 +215,9 @@ class AudioService:
         self._clock = clock
         self._started = False
         self._subs: list[_Sub] = []
+        self._mixer_subs: list[_MixerSub] = []
+        self._mixer_state: MixerState | None = None
+        self._streams: list[Stream] = []
         self._state: AudioState | None = None
         self._settled = False  # the first connect has ended (a connection or a failure)
         self._client: PulseClient | None = None
@@ -338,7 +360,7 @@ class AudioService:
     async def _session(self, client: PulseClient) -> None:
         self._client = client
         try:
-            await client.subscribe()
+            await client.subscribe(MASK_MIXER if self._mixer_subs else MASK_ALL)
             self._dirty = True
             await self._refresh()
         except (PulseError, ConnectionError, OSError) as exc:
@@ -368,6 +390,8 @@ class AudioService:
                 self._sinks, self._sources = sinks, sources
                 self._default_sink = server.default_sink
                 self._default_source = server.default_source
+                if self._mixer_subs:
+                    self._streams = await client.streams()
                 self._apply()
         except (PulseError, ConnectionError, OSError) as exc:
             logger.debug(f"audio: a read failed: {exc}")  # the connection's loss follows
@@ -395,6 +419,7 @@ class AudioService:
                 tuple(output_of(d) for d in self._sinks),
             )
         )
+        self._publish_mixer()
 
     @staticmethod
     def _device(devices: list[Device], name: str) -> Device | None:
@@ -438,6 +463,139 @@ class AudioService:
     def drop(self, sub: _Sub) -> None:  # service thread
         if sub in self._subs:
             self._subs.remove(sub)
+
+    # -- the mixer (service thread) ---------------------------------------------------------------
+
+    def _mixer_of(self) -> MixerState:
+        """The streams, inputs and outputs as a module shows them. The shell's own streams are left
+        out; a stream with no application name is "Unnamed stream"."""
+        mine = str(os.getpid())
+        sink_names = {d.index: d.name for d in self._sinks}
+        streams = tuple(
+            MixerStream(
+                s.index,
+                s.props.get("application.name") or "Unnamed stream",
+                s.props.get("media.name", ""),
+                s.props.get("application.icon_name", ""),
+                s.percent,
+                s.mute,
+                sink_names.get(s.sink, ""),
+            )
+            for s in sorted(self._streams, key=lambda x: x.index)
+            if s.props.get("application.process.id") != mine
+        )
+        inputs = tuple(
+            MixerInput(
+                d.index,
+                d.description or d.props.get("device.description", "") or d.name,
+                d.percent,
+                d.mute,
+                d.name == self._default_source,
+            )
+            for d in self._sources
+            if not is_monitor(d)
+        )
+        return MixerState(
+            streams, inputs, tuple(output_of(d) for d in self._sinks), self._default_sink
+        )
+
+    def _publish_mixer(self) -> None:
+        if not self._mixer_subs:
+            return
+        state = self._mixer_of()
+        if state == self._mixer_state:
+            return
+        self._mixer_state = state
+        for sub in list(self._mixer_subs):
+            self._notify_mixer(sub, state)
+
+    def _notify_mixer(self, sub: _MixerSub, state: MixerState | None) -> None:
+        if sub.cancelled:
+            return
+        try:
+            sub.callback(state)
+        except Exception:
+            logger.bind(source=f"module:{sub.module}").opt(exception=True).error(
+                "a mixer callback raised"
+            )
+
+    async def add_mixer(self, sub: _MixerSub) -> None:
+        """A mixer subscriber: the first one makes the server send the streams' events and reads
+        them (one full read); later ones get the state at once."""
+        if sub.cancelled:
+            return
+        first = not self._mixer_subs
+        self._mixer_subs.append(sub)
+        client = self._client
+        if client is None:
+            self._notify_mixer(sub, None)
+            return
+        if first:
+            try:
+                await client.subscribe(MASK_MIXER)
+                self._streams = await client.streams()
+            except (PulseError, ConnectionError, OSError) as exc:
+                logger.debug(f"audio: the mixer read failed: {exc}")
+                return
+            self._mixer_state = None
+            self._publish_mixer()
+        elif self._mixer_state is not None:
+            self._notify_mixer(sub, self._mixer_state)
+
+    async def drop_mixer(self, sub: _MixerSub) -> None:
+        if sub not in self._mixer_subs:
+            return
+        self._mixer_subs.remove(sub)
+        if self._mixer_subs:
+            return
+        self._streams, self._mixer_state = [], None  # nothing of the streams is kept
+        client = self._client
+        if client is not None:
+            try:
+                await client.subscribe(MASK_ALL)
+            except PulseError, ConnectionError, OSError:
+                pass
+
+    def _stream(self, stream: int) -> Stream:
+        found = next((s for s in self._streams if s.index == stream), None)
+        if found is None:
+            raise AudioError("that stream is not playing")
+        return found
+
+    def _input(self, source: int) -> Device:
+        found = next((d for d in self._sources if d.index == source and not is_monitor(d)), None)
+        if found is None:
+            raise AudioError("that input is not listed")
+        return found
+
+    async def set_stream_volume(self, stream: int, percent: float) -> None:
+        client, found = self._need(), self._stream(stream)
+        if not found.volume_writable:
+            raise AudioError("that stream's volume cannot be changed")
+        await client.set_stream_volume(found.index, scaled(found.volume, percent))
+
+    async def set_stream_muted(self, stream: int, muted: bool) -> None:
+        client, found = self._need(), self._stream(stream)
+        await client.set_stream_mute(found.index, muted)
+
+    async def move_stream(self, stream: int, output: str) -> None:
+        client, found = self._need(), self._stream(stream)
+        sink = self._device(self._sinks, output)
+        if sink is None:
+            raise AudioError(f"the sound server has no output {output!r}")
+        await client.move_stream(found.index, sink.index)
+
+    async def set_input_volume(self, source: int, percent: float) -> None:
+        client, found = self._need(), self._input(source)
+        await client.set_source_volume(found.index, scaled(found.volume, percent))
+
+    async def set_input_muted(self, source: int, muted: bool) -> None:
+        client, found = self._need(), self._input(source)
+        await client.set_source_mute(found.index, muted)
+
+    async def set_default_input(self, source: int) -> None:
+        client, found = self._need(), self._input(source)
+        await client.set_default_source(found.name)
 
     # -- the setters (service thread; each is a coroutine the helper runs) ------------------------
 
@@ -519,6 +677,7 @@ class _ModuleAudio:
         self._audio = audio
         self.module = module
         self._subs: list[_Sub] = []
+        self._mixer_subs: list[_MixerSub] = []
         self.log = logger.bind(source=f"module:{module}")
 
     @property
@@ -570,7 +729,37 @@ class _ModuleAudio:
     def set_output(self, name: str) -> concurrent.futures.Future[None]:
         return self._run("set_output", lambda: self._audio.set_output(name))
 
+    def on_mixer_changed(self, callback: MixerCallback) -> Subscription:
+        sub = _MixerSub(self._audio, self.module, callback)
+        self._mixer_subs.append(sub)
+        self._audio.ensure_started()
+        self._audio.service.submit(self._audio.add_mixer(sub))
+        return sub
+
+    def set_stream_volume(self, stream: int, percent: float) -> concurrent.futures.Future[None]:
+        return self._run(
+            "set_stream_volume", lambda: self._audio.set_stream_volume(stream, percent)
+        )
+
+    def set_stream_muted(self, stream: int, muted: bool) -> concurrent.futures.Future[None]:
+        return self._run("set_stream_muted", lambda: self._audio.set_stream_muted(stream, muted))
+
+    def move_stream(self, stream: int, output: str) -> concurrent.futures.Future[None]:
+        return self._run("move_stream", lambda: self._audio.move_stream(stream, output))
+
+    def set_input_volume(self, source: int, percent: float) -> concurrent.futures.Future[None]:
+        return self._run("set_input_volume", lambda: self._audio.set_input_volume(source, percent))
+
+    def set_input_muted(self, source: int, muted: bool) -> concurrent.futures.Future[None]:
+        return self._run("set_input_muted", lambda: self._audio.set_input_muted(source, muted))
+
+    def set_default_input(self, source: int) -> concurrent.futures.Future[None]:
+        return self._run("set_default_input", lambda: self._audio.set_default_input(source))
+
     def close(self) -> None:
         for sub in self._subs:
             sub.cancel()
         self._subs.clear()
+        for mixer in self._mixer_subs:
+            mixer.cancel()
+        self._mixer_subs.clear()

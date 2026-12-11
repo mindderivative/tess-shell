@@ -313,6 +313,46 @@ def audio_set_output(c: ProcessHandle, name: str) -> Any:
     return c.ctx.audio.set_output(name)
 
 
+@serve("audio.on_mixer_changed", "loop")
+def audio_on_mixer_changed(c: ProcessHandle, sid: int) -> None:
+    c.subscribe(
+        sid,
+        c.ctx.audio.on_mixer_changed(
+            lambda state: c.cb(sid, None if state is None else asdict(state))
+        ),
+    )
+
+
+@serve("audio.set_stream_volume", "loop")
+def audio_set_stream_volume(c: ProcessHandle, stream: int, percent: float) -> Any:
+    return c.ctx.audio.set_stream_volume(stream, percent)
+
+
+@serve("audio.set_stream_muted", "loop")
+def audio_set_stream_muted(c: ProcessHandle, stream: int, muted: bool) -> Any:
+    return c.ctx.audio.set_stream_muted(stream, muted)
+
+
+@serve("audio.move_stream", "loop")
+def audio_move_stream(c: ProcessHandle, stream: int, output: str) -> Any:
+    return c.ctx.audio.move_stream(stream, output)
+
+
+@serve("audio.set_input_volume", "loop")
+def audio_set_input_volume(c: ProcessHandle, source: int, percent: float) -> Any:
+    return c.ctx.audio.set_input_volume(source, percent)
+
+
+@serve("audio.set_input_muted", "loop")
+def audio_set_input_muted(c: ProcessHandle, source: int, muted: bool) -> Any:
+    return c.ctx.audio.set_input_muted(source, muted)
+
+
+@serve("audio.set_default_input", "loop")
+def audio_set_default_input(c: ProcessHandle, source: int) -> Any:
+    return c.ctx.audio.set_default_input(source)
+
+
 @serve("tray.on_host", "loop")
 def tray_on_host(c: ProcessHandle, sid: int) -> None:
     c.subscribe(sid, c.ctx.tray.on_host(lambda hosted: c.cb(sid, hosted)))

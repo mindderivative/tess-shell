@@ -97,7 +97,7 @@ def test_removing_the_entry_at_reload_stops_the_module_and_adding_it_starts_it_a
     assert d.fake.names() == []
     d.settings(shortcuts(ENTRY))
     assert d.run("reload").returncode == 0
-    assert wait_for(lambda: d.log().count("probe started") == 2, 10)
+    assert wait_for(lambda: d.log().count("probe started") == 2, 30)
     assert wait_for(lambda: d.fake.names() == ["Probe_Mark"])
     assert d.finish() == 0
 

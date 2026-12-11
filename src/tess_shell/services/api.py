@@ -282,6 +282,42 @@ class AudioState:
 AudioCallback = Callable[[AudioState | None], None]
 
 
+@dataclass(frozen=True, slots=True)
+class MixerStream:
+    """One playing application stream (Audio Mixer Module). ``media`` is the stream's own name
+    (often a track or page title): private, shown only in the module's own popup."""
+
+    id: int  # the server's index of the stream; only ids of the last state are ever sent back
+    name: str  # the application's name ("Unnamed stream" when it has none)
+    media: str
+    icon: str  # the application's icon name, "" when it has none
+    volume: int  # mean of the channels in percent
+    muted: bool
+    output: str  # the name of the output it plays on
+
+
+@dataclass(frozen=True, slots=True)
+class MixerInput:
+    """One input device (a microphone; monitors are left out)."""
+
+    id: int
+    name: str
+    volume: int
+    muted: bool
+    default: bool
+
+
+@dataclass(frozen=True, slots=True)
+class MixerState:
+    streams: tuple[MixerStream, ...]  # in the order of the server's stream index
+    inputs: tuple[MixerInput, ...]
+    outputs: tuple[Output, ...]
+    default_output: str  # the name of the default output, "" when none
+
+
+MixerCallback = Callable[[MixerState | None], None]
+
+
 class ModuleAudio(Protocol):
     """``ctx.audio``: the sound server, through the shell's own client of the PulseAudio native
     protocol. Nothing connects until it is first used. Everything runs on the ``dbus`` service
@@ -327,6 +363,31 @@ class ModuleAudio(Protocol):
         """Make the output ``name`` the default. Raises :class:`AudioError` in the future if the
         server has no such output."""
         ...
+
+    def on_mixer_changed(self, callback: MixerCallback) -> Subscription:
+        """``callback(state)`` on the service thread with the playing streams, the inputs and the
+        outputs: once as soon as they are read, then when they differ from the last one handed
+        over; ``None`` while there is no server. The server's stream events are followed only while
+        a mixer subscription exists, and nothing of the streams is kept after the last one is
+        canceled."""
+        ...
+
+    def set_stream_volume(self, stream: int, percent: float) -> concurrent.futures.Future[None]:
+        """Scale every channel of a stream (an id of the last mixer state) to ``percent``, 0 to
+        100. :class:`AudioError` in the future for an id that is not listed."""
+        ...
+
+    def set_stream_muted(self, stream: int, muted: bool) -> concurrent.futures.Future[None]: ...
+
+    def move_stream(self, stream: int, output: str) -> concurrent.futures.Future[None]:
+        """Move a stream to the output named ``output``; the default output does not change."""
+        ...
+
+    def set_input_volume(self, source: int, percent: float) -> concurrent.futures.Future[None]: ...
+
+    def set_input_muted(self, source: int, muted: bool) -> concurrent.futures.Future[None]: ...
+
+    def set_default_input(self, source: int) -> concurrent.futures.Future[None]: ...
 
     def close(self) -> None:
         """Cancel every subscription of the module."""

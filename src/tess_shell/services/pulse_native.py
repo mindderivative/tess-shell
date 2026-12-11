@@ -36,16 +36,20 @@ TIMEOUT = 5.0  # seconds a command waits for its reply
 # command numbers (pulsecore/native-common.h)
 ERROR, REPLY, AUTH, SET_CLIENT_NAME = 0, 2, 8, 9
 GET_SERVER_INFO, GET_SINK_INFO_LIST, GET_SOURCE_INFO_LIST = 20, 22, 24
-SUBSCRIBE, SET_SINK_VOLUME, SET_SINK_MUTE, SET_SOURCE_MUTE = 35, 36, 39, 40
-SET_DEFAULT_SINK = 44
+GET_SINK_INPUT_INFO_LIST = 30
+SUBSCRIBE, SET_SINK_VOLUME, SET_SINK_INPUT_VOLUME, SET_SOURCE_VOLUME = 35, 36, 37, 38
+SET_SINK_MUTE, SET_SOURCE_MUTE = 39, 40
+SET_DEFAULT_SINK, SET_DEFAULT_SOURCE = 44, 45
 SUBSCRIBE_EVENT = 66
+MOVE_SINK_INPUT, SET_SINK_INPUT_MUTE = 67, 69
 # error codes (pulse/def.h)
 ERR_ACCESS = 1
 
 # the subscription masks, and the event word: the facility in the low 4 bits, the type in bits 4-5
-MASK_SINK, MASK_SOURCE, MASK_SERVER = 0x01, 0x02, 0x80
-MASK_ALL = MASK_SINK | MASK_SOURCE | MASK_SERVER
-FACILITY_SINK, FACILITY_SOURCE, FACILITY_SERVER = 0, 1, 7
+MASK_SINK, MASK_SOURCE, MASK_SINK_INPUT, MASK_SERVER = 0x01, 0x02, 0x04, 0x80
+MASK_ALL = MASK_SINK | MASK_SOURCE | MASK_SERVER  # what the Audio module follows
+MASK_MIXER = MASK_ALL | MASK_SINK_INPUT  # the mixer popup also follows the playing streams
+FACILITY_SINK, FACILITY_SOURCE, FACILITY_SINK_INPUT, FACILITY_SERVER = 0, 1, 2, 7
 TYPE_NEW, TYPE_CHANGE, TYPE_REMOVE = 0x00, 0x10, 0x20
 
 # the type of a port (pa_device_port_type_t); a server of protocol 34 or later sends it
@@ -261,6 +265,54 @@ class Device:
             if port.name == self.active_port:
                 return port.kind
         return ""
+
+
+@dataclass(slots=True)
+class Stream:
+    """A playing application stream (a sink input) as the server describes it."""
+
+    index: int
+    name: str  # the stream's own name (often a track or page title: private, see the mixer)
+    client: int
+    sink: int  # the sink it plays on
+    volume: list[int]
+    mute: bool
+    props: dict[str, str]
+    corked: bool = False  # paused
+    has_volume: bool = True
+    volume_writable: bool = True
+
+    @property
+    def percent(self) -> int:
+        return round(sum(self.volume) / len(self.volume) * 100 / NORM) if self.volume else 0
+
+
+def parse_streams(r: Reader, version: int) -> list[Stream]:
+    """The list a ``GET_SINK_INPUT_INFO_LIST`` reply holds (pulsecore ``sink_input_fill_tagstruct``)."""  # noqa: E501
+    out: list[Stream] = []
+    while not r.done():
+        index, name = r.u32(), r.string() or ""
+        r.u32()  # the owner module
+        client, sink = r.u32(), r.u32()
+        r.skip(b"a", 6)  # sample specification
+        r.channel_map()
+        volume = r.cvolume()
+        r.skip(b"U", 8)  # buffer latency
+        r.skip(b"U", 8)  # sink latency
+        r.string()  # resample method
+        r.string()  # driver
+        mute = r.boolean() if version >= 11 else False
+        props = r.proplist() if version >= 13 else {}
+        corked = r.boolean() if version >= 19 else False
+        has_volume, writable = True, True
+        if version >= 20:
+            has_volume, writable = r.boolean(), r.boolean()
+        if version >= 21:
+            r.format_info()
+        out.append(
+            Stream(index, name, client, sink, volume, mute, props, corked, has_volume, writable)
+        )
+    return out
 
 
 @dataclass(frozen=True, slots=True)
@@ -485,6 +537,26 @@ class PulseClient:
             )
         except TimeoutError as exc:
             raise PulseError("the server did not answer the read in time") from exc
+
+    async def streams(self) -> list[Stream]:
+        """The playing streams (sink inputs)."""
+        return parse_streams(await self.call(GET_SINK_INPUT_INFO_LIST), self.version)
+
+    async def set_stream_volume(self, index: int, volume: list[int]) -> None:
+        await self.call(SET_SINK_INPUT_VOLUME, Tag().u32(index).cvolume(volume))
+
+    async def set_stream_mute(self, index: int, muted: bool) -> None:
+        await self.call(SET_SINK_INPUT_MUTE, Tag().u32(index).boolean(muted))
+
+    async def move_stream(self, index: int, sink_index: int) -> None:
+        """Move a stream to another sink (by index); the default output does not change."""
+        await self.call(MOVE_SINK_INPUT, Tag().u32(index).u32(sink_index).string(None))
+
+    async def set_source_volume(self, index: int, volume: list[int]) -> None:
+        await self.call(SET_SOURCE_VOLUME, Tag().u32(index).string(None).cvolume(volume))
+
+    async def set_default_source(self, name: str) -> None:
+        await self.call(SET_DEFAULT_SOURCE, Tag().string(name))
 
     async def set_sink_volume(self, index: int, volume: list[int]) -> None:
         await self.call(SET_SINK_VOLUME, Tag().u32(index).string(None).cvolume(volume))

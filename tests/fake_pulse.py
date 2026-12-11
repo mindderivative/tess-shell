@@ -37,17 +37,24 @@ from tess_shell.services.pulse_native import (
     ERROR,
     FACILITY_SERVER,
     FACILITY_SINK,
+    FACILITY_SINK_INPUT,
     FACILITY_SOURCE,
     GET_SERVER_INFO,
     GET_SINK_INFO_LIST,
+    GET_SINK_INPUT_INFO_LIST,
     GET_SOURCE_INFO_LIST,
+    MOVE_SINK_INPUT,
     NORM,
     REPLY,
     SET_CLIENT_NAME,
     SET_DEFAULT_SINK,
+    SET_DEFAULT_SOURCE,
+    SET_SINK_INPUT_MUTE,
+    SET_SINK_INPUT_VOLUME,
     SET_SINK_MUTE,
     SET_SINK_VOLUME,
     SET_SOURCE_MUTE,
+    SET_SOURCE_VOLUME,
     SUBSCRIBE,
     SUBSCRIBE_EVENT,
     TYPE_CHANGE,
@@ -91,6 +98,20 @@ class FakeDevice:
         return [round(percent * NORM / 100)] * len(self.volume)
 
 
+@dataclass
+class FakeStream:
+    """A playing stream (a sink input)."""
+
+    index: int
+    name: str
+    sink: int
+    volume: list[int]
+    mute: bool = False
+    props: dict[str, str] = field(default_factory=dict)
+    corked: bool = False
+    writable: bool = True
+
+
 class FakePulse:
     """See the module docstring."""
 
@@ -106,6 +127,7 @@ class FakePulse:
         self.cookie = cookie  # a cookie the clients must send (``None``: any is accepted)
         self.sinks: list[FakeDevice] = []
         self.sources: list[FakeDevice] = []
+        self.streams: list[FakeStream] = []
         self.default_sink = ""
         self.default_source = ""
         self.commands: list[tuple[str, tuple[Any, ...]]] = []  # the setters a client called
@@ -310,6 +332,52 @@ class FakePulse:
 
         self.sync(go)
 
+    def add_stream(
+        self,
+        app: str,
+        sink: str,
+        *,
+        media: str = "",
+        icon: str = "",
+        percent: float = 100,
+        pid: int = 4242,
+        writable: bool = True,
+    ) -> FakeStream:
+        """A stream of an application on a sink, as the server lists it."""
+        props = {"application.name": app, "application.process.id": str(pid)}
+        if media:
+            props["media.name"] = media
+        if icon:
+            props["application.icon_name"] = icon
+        stream = FakeStream(
+            self._index(), media or app, self.sink(sink).index, [round(percent * NORM / 100)] * 2
+        )
+        stream.props, stream.writable = props, writable
+
+        def add() -> None:
+            self.streams.append(stream)
+            self._event(FACILITY_SINK_INPUT, TYPE_NEW, stream.index)
+
+        self.sync(add)
+        return stream
+
+    def remove_stream(self, index: int) -> None:
+        def remove() -> None:
+            self.streams[:] = [s for s in self.streams if s.index != index]
+            self._event(FACILITY_SINK_INPUT, TYPE_REMOVE, index)
+
+        self.sync(remove)
+
+    def set_stream_volume(self, index: int, percent: float) -> None:
+        """Another client changes a stream's volume."""
+
+        def go() -> None:
+            stream = next(s for s in self.streams if s.index == index)
+            stream.volume = [round(percent * NORM / 100)] * len(stream.volume)
+            self._event(FACILITY_SINK_INPUT, TYPE_CHANGE, index)
+
+        self.sync(go)
+
     def set_active_port(self, name: str, port: str) -> None:
         def go() -> None:
             sink = self.sink(name)
@@ -335,7 +403,12 @@ class FakePulse:
 
     # -- the protocol -------------------------------------------------------------------------
     def _event(self, facility: int, kind: int, index: int) -> None:
-        mask = {FACILITY_SINK: 0x01, FACILITY_SOURCE: 0x02, FACILITY_SERVER: 0x80}[facility]
+        mask = {
+            FACILITY_SINK: 0x01,
+            FACILITY_SOURCE: 0x02,
+            FACILITY_SINK_INPUT: 0x04,
+            FACILITY_SERVER: 0x80,
+        }[facility]
         payload = Tag().u32(SUBSCRIBE_EVENT).u32(NO_INDEX).u32(facility | kind).u32(index)
         for writer, subscribed in list(self._writers.items()):
             if subscribed & mask:
@@ -402,6 +475,54 @@ class FakePulse:
             dev = self._by_index(self.sinks if sink else self.sources, index)
             self._set_mute(dev, muted, FACILITY_SINK if sink else FACILITY_SOURCE)
             self._reply(writer, tag)
+        elif command == GET_SINK_INPUT_INFO_LIST:
+            self._reply(writer, tag, self._stream_list())
+        elif command == SET_SINK_INPUT_VOLUME:
+            index, volume = r.u32(), r.cvolume()
+            self.commands.append(("set_stream_volume", (index, volume)))
+            stream = next((s for s in self.streams if s.index == index), None)
+            if stream is None:
+                self._error(writer, tag, 5)
+            else:
+                stream.volume = volume
+                self._event(FACILITY_SINK_INPUT, TYPE_CHANGE, index)
+                self._reply(writer, tag)
+        elif command == SET_SINK_INPUT_MUTE:
+            index, muted = r.u32(), r.boolean()
+            self.commands.append(("set_stream_mute", (index, muted)))
+            stream = next((s for s in self.streams if s.index == index), None)
+            if stream is None:
+                self._error(writer, tag, 5)
+            else:
+                stream.mute = muted
+                self._event(FACILITY_SINK_INPUT, TYPE_CHANGE, index)
+                self._reply(writer, tag)
+        elif command == MOVE_SINK_INPUT:
+            index, sink, _name = r.u32(), r.u32(), r.string()
+            self.commands.append(("move_stream", (index, sink)))
+            stream = next((s for s in self.streams if s.index == index), None)
+            if stream is None or not any(s.index == sink for s in self.sinks):
+                self._error(writer, tag, 5)
+            else:
+                stream.sink = sink
+                self._event(FACILITY_SINK_INPUT, TYPE_CHANGE, index)
+                self._reply(writer, tag)
+        elif command == SET_SOURCE_VOLUME:
+            index, _name, volume = r.u32(), r.string(), r.cvolume()
+            self.commands.append(("set_source_volume", (index, volume)))
+            source = self._by_index(self.sources, index)
+            source.volume = volume
+            self._event(FACILITY_SOURCE, TYPE_CHANGE, index)
+            self._reply(writer, tag)
+        elif command == SET_DEFAULT_SOURCE:
+            name = r.string() or ""
+            self.commands.append(("set_default_source", (name,)))
+            if not any(s.name == name for s in self.sources):
+                self._error(writer, tag, 5)
+            else:
+                self.default_source = name
+                self._event(FACILITY_SERVER, TYPE_CHANGE, NO_INDEX)
+                self._reply(writer, tag)
         elif command == SET_DEFAULT_SINK:
             name = r.string() or ""
             self.commands.append(("set_default_sink", (name,)))
@@ -423,6 +544,26 @@ class FakePulse:
         t.sample_spec().string(self.default_sink).string(self.default_source).u32(0xC0FFEE)
         if self.version >= 15:
             t.channel_map([1, 2])
+        return t
+
+    def _stream_list(self) -> Tag:
+        """The sink input list, written from the protocol (pulsecore protocol-native.c)."""
+        t = Tag()
+        v = self.version
+        for s in self.streams:
+            t.u32(s.index).string(s.name).u32(NO_INDEX).u32(s.index + 1000).u32(s.sink)
+            t.sample_spec().channel_map([1, 2][: len(s.volume)]).cvolume(s.volume)
+            t.usec(0).usec(0).string("speex-float-1").string("fake")
+            if v >= 11:
+                t.boolean(s.mute)
+            if v >= 13:
+                t.proplist(s.props)
+            if v >= 19:
+                t.boolean(s.corked)
+            if v >= 20:
+                t.boolean(True).boolean(s.writable)
+            if v >= 21:
+                t.format_info()
         return t
 
     def _device_list(self, devices: list[FakeDevice], *, sink: bool) -> Tag:

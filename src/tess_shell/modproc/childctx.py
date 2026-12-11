@@ -41,6 +41,9 @@ from tess_shell.services.api import (
     AudioState,
     BlockingCallError,
     LaunchResult,
+    MixerInput,
+    MixerState,
+    MixerStream,
     Output,
     ServiceError,
     ServiceState,
@@ -576,6 +579,17 @@ def _state(d: Mapping[str, Any] | None) -> AudioState | None:
     )
 
 
+def _mixer_state(d: Mapping[str, Any] | None) -> MixerState | None:
+    if d is None:
+        return None
+    return MixerState(
+        tuple(MixerStream(**s) for s in d["streams"]),
+        tuple(MixerInput(**i) for i in d["inputs"]),
+        tuple(Output(**o) for o in d["outputs"]),
+        d["default_output"],
+    )
+
+
 class ProxyAudioPort:
     def __init__(self, link: Link) -> None:
         self._c = link
@@ -625,6 +639,32 @@ class ProxyAudio:
 
     def set_output(self, name: str) -> concurrent.futures.Future[None]:
         return self._c.call_future("audio.set_output", name)
+
+    def on_mixer_changed(self, callback: Callable[[MixerState | None], None]) -> Sub:
+        def pre(state: Mapping[str, Any] | None) -> tuple[Any, ...]:
+            return (_mixer_state(state),)
+
+        sid = self._c.register(callback, "aio", pre)
+        self._c.cmd("audio.on_mixer_changed", sid)
+        return Sub(self._c, sid)
+
+    def set_stream_volume(self, stream: int, percent: float) -> concurrent.futures.Future[None]:
+        return self._c.call_future("audio.set_stream_volume", stream, percent)
+
+    def set_stream_muted(self, stream: int, muted: bool) -> concurrent.futures.Future[None]:
+        return self._c.call_future("audio.set_stream_muted", stream, muted)
+
+    def move_stream(self, stream: int, output: str) -> concurrent.futures.Future[None]:
+        return self._c.call_future("audio.move_stream", stream, output)
+
+    def set_input_volume(self, source: int, percent: float) -> concurrent.futures.Future[None]:
+        return self._c.call_future("audio.set_input_volume", source, percent)
+
+    def set_input_muted(self, source: int, muted: bool) -> concurrent.futures.Future[None]:
+        return self._c.call_future("audio.set_input_muted", source, muted)
+
+    def set_default_input(self, source: int) -> concurrent.futures.Future[None]:
+        return self._c.call_future("audio.set_default_input", source)
 
     def close(self) -> None:
         return None
