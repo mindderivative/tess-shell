@@ -1,0 +1,170 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Audio_Mixer_Panel
+---
+
+# The content of the Popup Audio_Mixer_Popup (Audio_Mixer): the default output with a slider and a
+# mute button, then a row for each playing application (name, slider, percent, mute, and a button
+# that lists the outputs to move it to), then the input devices (name, slider, mute, a radio mark
+# for the default). Mute shows a different icon, never color alone. It reads `caller.data`; the
+# Audio_Mixer module keeps the state (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Audio mixer"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 380
+        Children {
+            If <| caller.data.has_error |> {
+                Text { Name: Failure, Text: <| caller.data.error |>, Wrap: WORD, Foreground: $color.error }
+            }
+            FlexBox {
+                Name: Output
+                Flex: HORIZONTAL
+                Align_Items: CENTER
+                Spacing: <| space.step_2 |>
+                Children {
+                    Button {
+                        Icon: <| caller.data.output_icon |>
+                        Label: <| "Unmute " + caller.data.header if caller.data.output_muted else "Mute " + caller.data.header |>
+                        On_Click { Action: Call, Target: "Audio_Mixer.toggle_output_mute" }
+                    }
+                    Slider {
+                        Value: <| caller.data.output_volume |>
+                        Label: <| "Volume of " + caller.data.header |>
+                        Value_Text: <| caller.data.output_text |>
+                        Width: 200
+                        Step: <| caller.data.step |>
+                        On_Changed { Action: Call, Target: "Audio_Mixer.set_output_volume", percent: <| event.value |> }
+                        On_Released { Action: Call, Target: "Audio_Mixer.set_output_volume", percent: <| event.value |>, final: true }
+                    }
+                    Text { Text: <| caller.data.output_text |>, Wrap: NONE, A11y_Hidden: true }
+                }
+            }
+            If <| not caller.data.has_streams |> {
+                Text { Name: Empty, Text: <| caller.data.empty |>, Wrap: NONE }
+            }
+            ScrollBox {
+                Name: Streams
+                Flex_Grow: 1
+                Children {
+                    FlexBox {
+                        Name: Stream_List
+                        Role: LIST
+                        Label: "Applications"
+                        Flex: VERTICAL
+                        Spacing: <| space.step_2 |>
+                        Children {
+                            For s In <| caller.data.streams |> Key <| s.id |> {
+                                FlexBox {
+                                    Role: LISTITEM
+                                    Label: <| s.name |>
+                                    Flex: VERTICAL
+                                    Spacing: <| space.step_2 |>
+                                    Children {
+                                        Text { Text: <| s.name |>, Wrap: NONE, A11y_Hidden: true }
+                                        If <| s.has_media |> {
+                                            Text { Text: <| s.media |>, Wrap: NONE, A11y_Hidden: true }
+                                        }
+                                        FlexBox {
+                                            Flex: HORIZONTAL
+                                            Align_Items: CENTER
+                                            Spacing: <| space.step_2 |>
+                                            Children {
+                                                Button {
+                                                    Icon: <| s.mute_icon |>
+                                                    Label: <| s.mute_label |>
+                                                    On_Click { Action: Call, Target: "Audio_Mixer.toggle_stream_mute", id: <| s.id |> }
+                                                }
+                                                Slider {
+                                                    Value: <| s.volume |>
+                                                    Label: <| s.slider_label |>
+                                                    Value_Text: <| s.text |>
+                                                    Width: 170
+                                                    Step: <| caller.data.step |>
+                                                    On_Changed { Action: Call, Target: "Audio_Mixer.set_stream_volume", id: <| s.id |>, percent: <| event.value |> }
+                                                    On_Released { Action: Call, Target: "Audio_Mixer.set_stream_volume", id: <| s.id |>, percent: <| event.value |>, final: true }
+                                                }
+                                                Text { Text: <| s.text |>, Wrap: NONE, A11y_Hidden: true }
+                                                Button {
+                                                    Icon: "mdi:swap-horizontal"
+                                                    Label: <| s.move_label |>
+                                                    On_Click { Action: Call, Target: "Audio_Mixer.show_move", id: <| s.id |> }
+                                                }
+                                            }
+                                        }
+                                        If <| s.moving |> {
+                                            FlexBox {
+                                                Role: LIST
+                                                Label: "Outputs"
+                                                Flex: VERTICAL
+                                                Children {
+                                                    For o In <| s.outputs |> Key <| o.name |> {
+                                                        Button {
+                                                            Text: <| ("• " + o.text) if o.current else o.text |>
+                                                            Label: <| o.label |>
+                                                            On_Click { Action: Call, Target: "Audio_Mixer.move_stream", id: <| s.id |>, output: <| o.name |> }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.has_more |> {
+                Text { Name: More, Text: <| caller.data.more |>, Wrap: NONE }
+            }
+            If <| caller.data.has_inputs |> {
+                FlexBox {
+                    Name: Inputs
+                    Role: LIST
+                    Label: "Inputs"
+                    Flex: VERTICAL
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        For i In <| caller.data.inputs |> Key <| i.id |> {
+                            FlexBox {
+                                Role: LISTITEM
+                                Label: <| i.name |>
+                                Flex: HORIZONTAL
+                                Align_Items: CENTER
+                                Spacing: <| space.step_2 |>
+                                Children {
+                                    Button {
+                                        Icon: <| i.radio_icon |>
+                                        Label: <| i.default_label |>
+                                        On_Click { Action: Call, Target: "Audio_Mixer.set_default_input", id: <| i.id |> }
+                                    }
+                                    Text { Text: <| i.name |>, Wrap: NONE, A11y_Hidden: true }
+                                    Button {
+                                        Icon: <| i.mute_icon |>
+                                        Label: <| i.mute_label |>
+                                        On_Click { Action: Call, Target: "Audio_Mixer.toggle_input_mute", id: <| i.id |> }
+                                    }
+                                    Slider {
+                                        Value: <| i.volume |>
+                                        Label: <| i.slider_label |>
+                                        Value_Text: <| i.text |>
+                                        Width: 120
+                                        Step: <| caller.data.step |>
+                                        On_Changed { Action: Call, Target: "Audio_Mixer.set_input_volume", id: <| i.id |>, percent: <| event.value |> }
+                                        On_Released { Action: Call, Target: "Audio_Mixer.set_input_volume", id: <| i.id |>, percent: <| event.value |>, final: true }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

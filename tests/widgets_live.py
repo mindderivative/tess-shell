@@ -103,6 +103,8 @@ STANDARD = (
     "Keyboard_Layout_List",
     "Brightness",
     "Brightness_Panel",
+    "Audio_Mixer",
+    "Audio_Mixer_Panel",
     "Weather",
     "Weather_List",
     "Notification_Mirror",

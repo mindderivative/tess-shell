@@ -93,6 +93,8 @@ RULES: dict[str, set[str] | None] = {
     "modules.weather": {"tess_shell.modules.netfetch"},
     # the Bluetooth: BlueZ's objects and the calls (standard library only)
     "modules.bluetooth": set(),
+    # the Audio Mixer: the rows and the setters over ctx.audio (standard library only)
+    "modules.audio_mixer": set(),
     # the Brightness: the level, the floor and the set (standard library only)
     "modules.brightness": set(),
     # the Keyboard Layout: the list and the label (standard library only)
@@ -125,6 +127,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.screenshot",
         "tess_shell.modules.weather",
         "tess_shell.modules.bluetooth",
+        "tess_shell.modules.audio_mixer",
         "tess_shell.modules.brightness",
         "tess_shell.modules.keyboard_layout",
         "tess_shell.modules.wifi",

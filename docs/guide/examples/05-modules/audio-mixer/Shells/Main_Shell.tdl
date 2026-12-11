@@ -1,0 +1,34 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# An audio mixer button: it opens one volume row for each application that is playing sound,
+# the inputs and the default output. Stream titles are not shown unless `Show_Media` is on.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Audio_Mixer { Show_Count: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

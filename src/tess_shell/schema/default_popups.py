@@ -103,6 +103,13 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
             f"{_LOOK}, Children {{ Brightness_Panel {{ }} }} }}",
         ),
     ),
+    "Audio_Mixer": (
+        (
+            "Audio_Mixer_Popup",
+            "Popup { Name: Audio_Mixer_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            f"{_LOOK}, Children {{ Audio_Mixer_Panel {{ }} }} }}",
+        ),
+    ),
     "Weather": (
         (
             "Weather_Popup",
@@ -214,6 +221,7 @@ DOCS: dict[str, str] = {
     "Clipboard_History_Popup": "The recent copied text the Clipboard_History button opens.",
     "Keyboard_Layout_Popup": "The list of keyboard layouts the Keyboard_Layout button opens.",
     "Brightness_Popup": "The brightness slider the Brightness button opens.",
+    "Audio_Mixer_Popup": "The volume of each playing application the Audio_Mixer button opens.",
     "Weather_Popup": "The details and the forecast the Weather button opens.",
     "Power_Menu_Popup": "The menu the Power_Menu button opens: the actions, or the question of "
     "one.",

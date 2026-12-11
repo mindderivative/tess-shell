@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.84",
+  "schema_version": "1.85",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30979,6 +30979,327 @@
         }
       ]
     },
+    "Audio_Mixer": {
+      "doc": "A button that opens a mixer: a volume row for each application playing sound (mute, move to another output), the input devices and the default output. Never logs a stream's title.",
+      "params": {
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:tune-vertical\"",
+          "doc": "The glyph of the button.",
+          "required": false
+        },
+        "Show_Media": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Show each stream's own name (a track or page title) under the application's name.",
+          "required": false
+        },
+        "Show_Inputs": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "The inputs section of the popup.",
+          "required": false
+        },
+        "Show_Count": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "A number of playing streams next to the button (follows the streams while on).",
+          "required": false
+        },
+        "Step": {
+          "type": "number",
+          "kind": "number",
+          "default": "5",
+          "doc": "Percent per key or wheel step on a slider, 1 to 25.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Announce": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Say a stream starting or stopping aloud, politely, at most once a second.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "ready": {
+          "type": "boolean",
+          "doc": "A sound server is reachable."
+        },
+        "state": {
+          "type": "string",
+          "doc": "CLOSED or OPEN (the popup)."
+        },
+        "stream_count": {
+          "type": "number",
+          "doc": "How many streams are playing (while followed)."
+        },
+        "badge": {
+          "type": "string",
+          "doc": "The count as text, empty when not shown."
+        },
+        "error": {
+          "type": "string",
+          "doc": "The last failure, empty when none."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "tooltip": {
+          "type": "string",
+          "doc": "The text of the tooltip."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the popup.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "move_stream",
+          "doc": "Move a listed stream to an output; the default output does not change.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "output",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the mixer popup (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "set_default_input",
+          "doc": "Make a listed input device the default input.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_input_volume",
+          "doc": "Set the volume of a listed input device, 0 to 100.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "percent",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_output_volume",
+          "doc": "Set the volume of the default output (as the Audio module does).",
+          "args": [
+            {
+              "name": "percent",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "set_stream_volume",
+          "doc": "Set the volume of a listed stream, 0 to 100.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "percent",
+              "required": true
+            },
+            {
+              "name": "final",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "show_move",
+          "doc": "Show or hide the list of outputs a stream can be moved to.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "toggle",
+          "doc": "Open the mixer popup, or close it when it is open.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "toggle_input_mute",
+          "doc": "Mute or unmute a listed input device.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "toggle_output_mute",
+          "doc": "Mute or unmute the default output.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "toggle_stream_mute",
+          "doc": "Mute or unmute a listed stream.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        }
+      ]
+    },
+    "Audio_Mixer_Panel": {
+      "doc": "The content of the Audio_Mixer Popup: the output, the streams and the inputs.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Audio_Outputs": {
       "doc": "The content of the Audio module's outputs Popup: one row per output.",
       "params": {},
@@ -38845,6 +39166,18 @@
           "unit": "%"
         },
         "doc": "The brightness slider the Brightness button opens."
+      },
+      "Audio_Mixer_Popup": {
+        "shown_by": "Audio_Mixer",
+        "content": "Audio_Mixer_Panel",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The volume of each playing application the Audio_Mixer button opens."
       },
       "Weather_Popup": {
         "shown_by": "Weather",

@@ -380,6 +380,11 @@ def test_airplane_turns_off_the_radios_that_were_on_and_restores_only_those(worl
     assert world.wait(lambda: world.fakes.bluez.adapter.values["Powered"] is False)
     assert world.fakes.nm.values["WwanEnabled"] is False
     assert world.instance.state.saved == {"wifi", "bluetooth"}
+    # the module has to have SEEN both radios go off (their signals), or the second press is read
+    # as "something is on": turn them off again instead of restoring
+    assert world.wait(
+        lambda: world.instance.state.wifi_on is False and not world.instance.state.bluez.powered
+    )
     world.act("toggle", "Airplane")
     assert world.wait(lambda: world.fakes.nm.values["WirelessEnabled"] is True)
     assert world.wait(lambda: world.fakes.bluez.adapter.values["Powered"] is True)

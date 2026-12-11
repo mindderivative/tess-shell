@@ -13,6 +13,8 @@ Each section below says what the module shows, lists its parameters (generated f
 |---|---|
 | [Applications](#applications) | The launcher: |
 | [Audio](#audio) | The default sound output: |
+| [Audio_Mixer](#audio_mixer) | A button that opens a mixer: |
+| [Audio_Mixer_Panel](#audio_mixer_panel) | The content of the Audio_Mixer Popup: |
 | [Audio_Outputs](#audio_outputs) | The content of the Audio module's outputs Popup: |
 | [Badge](#badge) | A pill with a count, or a dot, in the error color |
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
@@ -3011,6 +3013,103 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 
 
+
+
+## Audio_Mixer
+
+A button that opens a mixer popup: the default output with a slider and a mute button, then **one row for each application that is playing sound** (the application's name, a slider and percent, a mute button, and a button that lists the outputs to move that stream to), then the **input devices** (name, slider, mute, and a radio mark for the default input; a monitor is not an input). A mute shows a different icon, never color alone. It uses the shell's own client of the sound server (`pipewire-pulse` or PulseAudio), no D-Bus, and works with the same server Plasma's volume applet uses: both may change the same streams.
+
+**The values shown follow the server's events**, never the module's own calls. A drag sends at most 20 sets a second per slider and the value on release. A move changes only that stream's output, not the default output. The playing streams are followed **only while the popup is open** (or `Show_Count` is on, which adds a number next to the button); with the popup closed and no count the module holds no subscription for them and its idle cost is nothing. The shell's own streams are not listed, a stream with no application name is "Unnamed stream", and more than 50 streams show the first 50 and "and N more".
+
+**Privacy:** a stream's own name (`media`) is often a track or page title. It is shown only in this popup and only with `Show_Media` (default false), and it is never logged, announced or sent anywhere. No stream data is kept after the popup closes and nothing is written to disk. Only the ids the last list showed are ever sent back to the server. A failed set shows an error and is announced assertively; the row keeps the server's last value. If the server goes away the popup closes and the lists are read again on reconnect. Without a sound server the button is not there and takes no room. Every use of the module shares one state and takes its params (`Show_Media`, `Show_Inputs`, `Step`) from the first use. A popup closed by a click elsewhere or by Escape ends the stream subscription at the next server event (there is no popup-closed callback yet), so until then the list is still held in memory. Names and titles are cut at 200 characters and at most 20 inputs and outputs are listed. Not built: the application's icon from the icon theme (rows have no icon yet), balance and channel controls, volumes above 100 %, and a keyboard handler for the rows (each control is a Tab stop).
+
+<!-- BEGIN generated: module:Audio_Mixer -->
+A button that opens a mixer: a volume row for each application playing sound (mute, move to another output), the input devices and the default output. Never logs a stream's title.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Icon` | icon | `"mdi:tune-vertical"` | The glyph of the button. |
+| `Show_Media` | boolean | `false` | Show each stream's own name (a track or page title) under the application's name. |
+| `Show_Inputs` | boolean | `true` | The inputs section of the popup. |
+| `Show_Count` | boolean | `false` | A number of playing streams next to the button (follows the streams while on). |
+| `Step` | number | `5` | Percent per key or wheel step on a slider, 1 to 25. |
+| `Announce` | boolean | `false` | Say a stream starting or stopping aloud, politely, at most once a second. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Audio_Mixer.close()` | Close the popup. |
+| `Audio_Mixer.move_stream(id, output)` | Move a listed stream to an output; the default output does not change. |
+| `Audio_Mixer.open()` | Open the mixer popup (or close it when it is open). |
+| `Audio_Mixer.set_default_input(id)` | Make a listed input device the default input. |
+| `Audio_Mixer.set_input_volume(id, percent, final?)` | Set the volume of a listed input device, 0 to 100. |
+| `Audio_Mixer.set_output_volume(percent, final?)` | Set the volume of the default output (as the Audio module does). |
+| `Audio_Mixer.set_stream_volume(id, percent, final?)` | Set the volume of a listed stream, 0 to 100. |
+| `Audio_Mixer.show_move(id)` | Show or hide the list of outputs a stream can be moved to. |
+| `Audio_Mixer.toggle()` | Open the mixer popup, or close it when it is open. |
+| `Audio_Mixer.toggle_input_mute(id)` | Mute or unmute a listed input device. |
+| `Audio_Mixer.toggle_output_mute()` | Mute or unmute the default output. |
+| `Audio_Mixer.toggle_stream_mute(id)` | Mute or unmute a listed stream. |
+
+<!-- END generated: module:Audio_Mixer -->
+
+<!-- BEGIN generated: example-set:05-modules/audio-mixer -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# An audio mixer button: it opens one volume row for each application that is playing sound,
+# the inputs and the default output. Stream titles are not shown unless `Show_Media` is on.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Audio_Mixer { Show_Count: true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/audio-mixer -->
+
+## Audio_Mixer_Panel
+
+The content of the Popup `Audio_Mixer_Popup`, which the shell provides: the output, the stream rows and the inputs.
+
+<!-- BEGIN generated: module:Audio_Mixer_Panel -->
+The content of the Audio_Mixer Popup: the output, the streams and the inputs.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Audio_Mixer_Panel -->
 
 ## Brightness
 

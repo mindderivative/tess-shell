@@ -794,6 +794,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Wifi_List_Popup` | Wifi_List | Wifi_List_Panel | 60 % | The Wi-Fi switch and the networks the Wifi_List button opens. |
 | `Keyboard_Layout_Popup` | Keyboard_Layout | Keyboard_Layout_List | 60 % | The list of keyboard layouts the Keyboard_Layout button opens. |
 | `Brightness_Popup` | Brightness | Brightness_Panel | 60 % | The brightness slider the Brightness button opens. |
+| `Audio_Mixer_Popup` | Audio_Mixer | Audio_Mixer_Panel | 60 % | The volume of each playing application the Audio_Mixer button opens. |
 | `Weather_Popup` | Weather | Weather_List | 60 % | The details and the forecast the Weather button opens. |
 | `Audio_Outputs` | Audio | Audio_Outputs | 400 px | The list of sound outputs the Audio module's secondary click opens. |
 

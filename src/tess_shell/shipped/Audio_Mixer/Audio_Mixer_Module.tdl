@@ -1,0 +1,78 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Audio_Mixer
+---
+
+# A button that opens a mixer: one volume row for each application that is playing sound (with a
+# mute and a move to another output), the input devices (volume, mute, which is the default), and
+# the default output's volume. It uses the shell's own client of the sound server (the PulseAudio
+# protocol of pipewire-pulse), no D-Bus. The playing streams are followed only while the popup is
+# open (or `Show_Count` is on); a stream's own name, often a track or page title, is shown only with
+# `Show_Media` and never logged or announced. The values shown follow the server's events, never
+# the module's own calls. Every use shares one state (the first use's params). Without a sound server the button is not there and takes no room.
+# Actions: `open`, `toggle`, `close`, `set_stream_volume`, `toggle_stream_mute`, `show_move`,
+# `move_stream`, `set_input_volume`, `toggle_input_mute`, `set_default_input`,
+# `set_output_volume`, `toggle_output_mute`. The Popup is the shell's own, Audio_Mixer_Popup.
+Module {
+    Params {
+        # the glyph of the button
+        Icon { Type: icon, Default: "mdi:tune-vertical" }
+        # show each stream's own name (a track or page title) under the application's name
+        Show_Media { Type: boolean, Default: false }
+        # the inputs section of the popup
+        Show_Inputs { Type: boolean, Default: true }
+        # a number of playing streams next to the button (follows the streams while on)
+        Show_Count { Type: boolean, Default: false }
+        # percent per key or wheel step on a slider, 1 to 25
+        Step { Type: number, Default: 5 }
+        # say a stream starting or stopping aloud, politely, at most once a second
+        Announce { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        ready { Type: boolean, Description: "A sound server is reachable." }
+        state { Type: string, Description: "CLOSED or OPEN (the popup)." }
+        stream_count { Type: number, Description: "How many streams are playing (while followed)." }
+        badge { Type: string, Description: "The count as text, empty when not shown." }
+        error { Type: string, Description: "The last failure, empty when none." }
+        label { Type: string, Description: "The accessible name." }
+        tooltip { Type: string, Description: "The text of the tooltip." }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| ready |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_2 |>
+        Tooltip {
+            Alignment: CENTER
+            Gap: 4
+            Children {
+                FlexBox {
+                    Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
+                    Children {
+                        Text {
+                            Text: <| tooltip |>
+                            Width: AUTO
+                            Height: AUTO
+                            Font_Size: 14
+                            Foreground: $color.inverse_on_surface
+                        }
+                    }
+                }
+            }
+        }
+        Children {
+            Button {
+                Name: Open
+                Icon: <| params.Icon |>
+                Label: <| label |>
+                Description: <| tooltip |>
+                On_Click: open
+            }
+            Text { Name: Badge, Text: <| badge |>, Wrap: NONE, A11y_Hidden: true }
+        }
+    }
+}
