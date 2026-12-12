@@ -17,6 +17,7 @@ import pytest
 from tess_shell.binder.model import Handler
 from tess_shell.modules.host import LoadedModule
 from tess_shell.services.api import (
+    ActionInfo,
     AppInfo,
     AudioError,
     AudioState,
@@ -122,6 +123,7 @@ class FakeApps:
 
     def __init__(self) -> None:
         self.launched: list[tuple[str, str | None]] = []
+        self.actions_run: list[str] = []
         self.changed: Callable[[], None] | None = None
         self.sub = Sub()
 
@@ -129,6 +131,9 @@ class FakeApps:
 
     def search(self, query: str, limit: int = 8) -> list[AppInfo]:
         return [APP] if "fire" in query else []
+
+    def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
+        return [ActionInfo("firefox", "Firefox", "private", "New Private Window")] if query else []
 
     def get(self, entry_id: str) -> AppInfo | None:
         return APP if entry_id.removesuffix(".desktop") == "firefox" else None
@@ -138,8 +143,10 @@ class FakeApps:
         entry_id: str,
         token: str | None = None,
         on_done: Callable[[LaunchResult], None] | None = None,
+        action: str = "",
     ) -> None:
         self.launched.append((entry_id, token))
+        self.actions_run.append(action)
         if on_done is not None:
             on_done(LaunchResult(True, "", "Firefox"))
 
@@ -430,7 +437,10 @@ class Ap(Module):
         found = apps.search("fire")
         self.ctx.send("search", [apps.ready, [(a.id, a.keywords) for a in found],
                                  apps.get("firefox.desktop").name, apps.get("none") is None])
-        apps.launch("firefox", use="Ap@u1", on_done=lambda r: self.ctx.send("done", [r.ok, r.name]))
+        acts = apps.search_actions("p")
+        self.ctx.send("actions", [[a.id, a.name] for a in acts])
+        apps.launch("firefox", use="Ap@u1", action="private",
+                    on_done=lambda r: self.ctx.send("done", [r.ok, r.name]))
         icons = self.ctx.icons
         missing = icons.theme_icon("missing", 16) is None
         self.ctx.send("icons", [icons.theme_icon("mail", 16, "/t"), missing,
@@ -451,6 +461,8 @@ class Ap(Module):
         "app:a:8",
         "Kate",
     ]
+    assert shell.rig.value("Ap@u1", "actions") == [["firefox#private", "New Private Window"]]
+    assert shell.apps.actions_run == ["private"], "the action id crossed the process boundary"
     assert shell.apps.launched == [("firefox", "token-123")], "the token came from the surface"
     shell.rig.pump(lambda: shell.apps.changed is not None)
     shell.apps.changed()  # type: ignore[misc]

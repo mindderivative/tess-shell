@@ -4121,7 +4121,7 @@ The launcher: a text field over a list of the installed applications that narrow
 | `show_comment` | boolean | `true` | Shows the generic name, else the comment, under each name. |
 | `icon_size` | number | `24` | The size of each application icon in pixels. |
 | `placeholder` | string | `"Search applications"` | The hint the empty text field shows. |
-| `providers` | string | `"Applications"` | The result providers that are on, comma separated: Applications, Pinned, Calculator and Web (Actions and Command are not built yet). |
+| `providers` | string | `"Applications"` | The result providers that are on, comma separated: Applications, Pinned, Actions, Calculator and Web (Command is not built yet). |
 | `pinned` | string | `""` | Desktop entry ids shown first on an empty query, in this order (needs the Pinned provider). |
 | `web_engines` | string | `""` | Web search engines for the Web provider, comma separated keyword=https URL with {q}; empty is no engine, so no row. |
 | `calc_digits` | number | `12` | The significant digits of a calculator result, 6 to 15. |

@@ -44,7 +44,9 @@ class Apps:
     def get(self, app: str) -> object | None:
         return object() if app.removesuffix(".desktop") in self.installed else None
 
-    def launch(self, app: str, *, use: str | None = None, on_done: Any = None) -> None:
+    def launch(
+        self, app: str, *, use: str | None = None, action: str = "", on_done: Any = None
+    ) -> None:
         self.launched.append((app, use))
         if on_done is not None and self.finish:
             on_done(SimpleNamespace(ok=self.ok, error="" if self.ok else "failed", name=app))

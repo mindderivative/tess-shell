@@ -39,13 +39,13 @@ import subprocess
 import threading
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Protocol
 
 from loguru import logger
 
-from tess_shell.services.api import AppInfo, LaunchResult, Subscription
+from tess_shell.services.api import ActionInfo, AppInfo, LaunchResult, Subscription
 from tess_shell.services.desktop_entries import ApplicationIndex, DesktopEntry
 
 RECORD_VARIABLE = "TESS_SHELL_LAUNCH_RECORD"  # the guard's recorder (see the module docstring)
@@ -101,6 +101,7 @@ class _Row:
     """One application as the search reads it: the text of each field, folded once."""
 
     entry: DesktopEntry
+    actions: tuple[str, ...]  # the folded names of the entry's actions, in its order
     name: str
     generic: str
     keywords: tuple[str, ...]
@@ -124,6 +125,7 @@ class _Row:
 def _row(entry: DesktopEntry) -> _Row:
     return _Row(
         entry,
+        tuple(fold(a.name) for a in entry.actions),
         fold(entry.name),
         fold(entry.generic_name),
         tuple(fold(k) for k in entry.keywords),
@@ -678,6 +680,28 @@ class AppService:
         ranked.sort(key=lambda r: r[:3])
         return [_info(r[3].entry) for r in ranked[: max(limit, 0)]]
 
+    def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
+        """The desktop actions that match ``query`` (see ``ModuleApps.search_actions``): every
+        word starts a word of the application's name or of the action's name, and at least one
+        starts a word of the action's name."""
+        words = fold(query).split()
+        if not words or limit <= 0:
+            return []
+        with self._lock:
+            rows = self._rows
+        found: list[tuple[int, str, int, ActionInfo]] = []
+        for row in rows:
+            for at, folded in enumerate(row.actions):
+                if not all(_word_starts(row.name, w) or _word_starts(folded, w) for w in words):
+                    continue
+                if not any(_word_starts(folded, w) for w in words):
+                    continue
+                action = row.entry.actions[at]
+                info = ActionInfo(row.entry.id, row.entry.name, action.id, action.name)
+                found.append((-self._counts.get(row.entry.id), row.name, at, info))
+        found.sort(key=lambda r: r[:3])
+        return [r[3] for r in found[:limit]]
+
     def get(self, entry_id: str) -> AppInfo | None:
         """The application with this id (with or without ``.desktop``), or ``None``."""
         with self._lock:
@@ -698,16 +722,19 @@ class AppService:
         entry_id: str,
         token: str | None = None,
         on_done: Callable[[LaunchResult], None] | None = None,
+        action: str = "",
     ) -> None:
-        """Start the application ``entry_id`` on the worker: ``on_done(result)`` is called on the
-        loop thread. ``token`` is an activation token, or ``None``."""
+        """Start the application ``entry_id`` on the worker, or its desktop action ``action``
+        (same rules: field codes removed, detached, the entry's ``Path`` and ``Terminal``):
+        ``on_done(result)`` is called on the loop thread. ``token`` is an activation token, or
+        ``None``."""
         with self._lock:
             pool = self._pool
         if pool is None:
             self._finish(on_done, LaunchResult(False, "the application service is not running", ""))
             return
         try:
-            pool.submit(self._launch, entry_id, token, on_done)
+            pool.submit(self._launch, entry_id, token, on_done, action)
         except RuntimeError:
             self._finish(on_done, LaunchResult(False, "the shell is stopping", ""))
 
@@ -752,12 +779,20 @@ class AppService:
         entry_id: str,
         token: str | None,
         on_done: Callable[[LaunchResult], None] | None,
+        action: str = "",
     ) -> None:
         entry = self.index.get(entry_id)
         if entry is None:
             logger.warning(f"applications: no application {entry_id}")
             self._finish(on_done, LaunchResult(False, f"no application {entry_id}", entry_id))
             return
+        if action:
+            chosen = next((a for a in entry.actions if a.id == action), None)
+            if chosen is None:
+                logger.warning(f"applications: {entry.id} has no action {action}")
+                self._finish(on_done, LaunchResult(False, f"no action {action}", entry.name))
+                return
+            entry = replace(entry, exec=chosen.exec)  # %c, Path and Terminal stay the entry's
         try:
             self._start(entry, token)
         except (LaunchError, OSError, SpawnRefused) as exc:

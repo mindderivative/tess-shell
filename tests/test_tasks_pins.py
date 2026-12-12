@@ -37,7 +37,9 @@ class Apps:
     def get(self, app: str) -> object:
         return object()
 
-    def launch(self, app: str, *, use: str | None = None, on_done: Any = None) -> None:
+    def launch(
+        self, app: str, *, use: str | None = None, action: str = "", on_done: Any = None
+    ) -> None:
         pass
 
     def on_changed(self, callback: Any) -> object:

@@ -178,6 +178,11 @@ def apps_search(c: ProcessHandle, query: str, limit: int) -> list[dict[str, Any]
     return [asdict(a) for a in _apps(c).search(query, limit)]
 
 
+@serve("apps.search_actions", "pool")
+def apps_search_actions(c: ProcessHandle, query: str, limit: int) -> list[dict[str, Any]]:
+    return [asdict(a) for a in _apps(c).search_actions(query, limit)]
+
+
 @serve("apps.get", "pool")
 def apps_get(c: ProcessHandle, entry_id: str) -> dict[str, Any] | None:
     found = _apps(c).get(entry_id)
@@ -185,9 +190,11 @@ def apps_get(c: ProcessHandle, entry_id: str) -> dict[str, Any] | None:
 
 
 @serve("apps.launch", "loop")
-def apps_launch(c: ProcessHandle, entry_id: str, token: str | None, sid: int) -> None:
+def apps_launch(
+    c: ProcessHandle, entry_id: str, token: str | None, sid: int, action: str = ""
+) -> None:
     done = (lambda result: c.cb(sid, asdict(result))) if sid else None
-    _apps(c).launch(entry_id, token, done)
+    _apps(c).launch(entry_id, token, done, action)
 
 
 @serve("apps.on_changed", "loop")

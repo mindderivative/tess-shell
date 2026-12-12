@@ -34,8 +34,8 @@ Module {
         icon_size { Type: number, Default: 24 }
         # the hint the empty text field shows
         placeholder { Type: string, Default: "Search applications" }
-        # the result providers that are on, comma separated: Applications, Pinned, Calculator and
-        # Web (Actions and Command of Launcher Extras are not built yet)
+        # the result providers that are on, comma separated: Applications, Pinned, Actions,
+        # Calculator and Web (Command of Launcher Extras is not built yet)
         providers { Type: string, Default: "Applications" }
         # desktop entry ids shown first on an empty query, in this order (with `Pinned` on)
         pinned { Type: string, Default: "" }
@@ -62,7 +62,7 @@ Module {
                 name { Type: string, Description: "The name." }
                 comment { Type: string, Description: "The generic name or comment." }
                 icon { Type: string, Description: "The icon, as the Icon block takes it." }
-                kind { Type: string, Description: "APP, CALC for the calculator's row or WEB for a web search." }
+                kind { Type: string, Description: "APP, ACTION for a desktop action of an application, CALC for the calculator's row or WEB for a web search." }
             }
         }
     }

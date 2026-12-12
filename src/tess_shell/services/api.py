@@ -580,6 +580,21 @@ class AppInfo:
 
 
 @dataclass(frozen=True, slots=True)
+class ActionInfo:
+    """One desktop action of an application (``[Desktop Action <action>]``), as the launcher lists
+    it: ``name`` is the action's own (localized) name, ``app_name`` the application's."""
+
+    app: str  # the desktop file's id
+    app_name: str
+    action: str
+    name: str
+
+    @property
+    def id(self) -> str:
+        return f"{self.app}#{self.action}"
+
+
+@dataclass(frozen=True, slots=True)
 class LaunchResult:
     """How a start ended: ``ok``, else ``error`` says why; ``name`` is the application's."""
 
@@ -646,6 +661,8 @@ class AppsPort(Protocol):
 
     def search(self, query: str, limit: int = ...) -> list[AppInfo]: ...
 
+    def search_actions(self, query: str, limit: int = ...) -> list[ActionInfo]: ...
+
     def get(self, entry_id: str) -> AppInfo | None: ...
 
     def launch(
@@ -653,6 +670,7 @@ class AppsPort(Protocol):
         entry_id: str,
         token: str | None = ...,
         on_done: Callable[[LaunchResult], None] | None = ...,
+        action: str = ...,
     ) -> None: ...
 
     def on_changed(self, callback: Callable[[], None]) -> Subscription: ...
@@ -680,6 +698,12 @@ class ModuleApps(Protocol):
         then the rest by name."""
         ...
 
+    def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
+        """The desktop actions that match ``query``, at most ``limit``: every word must match the
+        application's name or the action's name, and at least one the action's name (so a query that
+        names only an application lists none). Most started application first, then by name."""
+        ...
+
     def get(self, app: str) -> AppInfo | None:
         """The application with this desktop id (with or without ``.desktop``), or ``None``."""
         ...
@@ -689,11 +713,13 @@ class ModuleApps(Protocol):
         app: str,
         *,
         use: str | None = None,
+        action: str = "",
         on_done: Callable[[LaunchResult], None] | None = None,
     ) -> None:
-        """Start the application detached from the shell. ``use`` is the use whose surface asks for
-        the activation token (default: ``ctx.caller``); with none, or when the surface cannot get
-        one, it starts without a token."""
+        """Start the application detached from the shell, or with ``action`` (an id of its
+        ``Actions``) that action's command in the same way. ``use`` is the use whose surface asks
+        for the activation token (default: ``ctx.caller``); with none, or when the surface cannot
+        get one, it starts without a token."""
         ...
 
     def on_changed(self, callback: Callable[[], None]) -> Subscription:

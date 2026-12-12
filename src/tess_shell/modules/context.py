@@ -21,6 +21,7 @@ from tess_shell.modules.running import CallbackRecord, entry_name
 from tess_shell.modules.ticks import Cancellable, TickSource
 from tess_shell.plain import copy_plain
 from tess_shell.services.api import (
+    ActionInfo,
     AppInfo,
     AppsPort,
     AudioPort,
@@ -134,6 +135,9 @@ class ModuleApps:
     def search(self, query: str, limit: int = 8) -> list[AppInfo]:
         return self._port.search(query, limit)
 
+    def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
+        return self._port.search_actions(query, limit)
+
     def get(self, app: str) -> AppInfo | None:
         return self._port.get(app)
 
@@ -142,13 +146,14 @@ class ModuleApps:
         app: str,
         *,
         use: str | None = None,
+        action: str = "",
         on_done: Callable[[LaunchResult], None] | None = None,
     ) -> None:
         caller = self._ctx.caller
         key = use if use is not None else (caller.key if caller is not None else None)
         surfaces = self._surfaces()
         if key is None or surfaces is None:
-            self._port.launch(app, None, on_done)
+            self._port.launch(app, None, on_done, action)
             return
 
         def got(token: str | None) -> None:
@@ -156,7 +161,7 @@ class ModuleApps:
                 self._ctx.log.debug(f"activation token: received for {app}")
             else:
                 self._ctx.log.debug(f"activation token: none for {app}: launching without one")
-            self._port.launch(app, token, on_done)
+            self._port.launch(app, token, on_done, action)
 
         surfaces.request_token(key, got)
 

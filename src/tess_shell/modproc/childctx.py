@@ -36,6 +36,7 @@ from loguru import logger
 
 from tess_shell.modproc.wire import Channel
 from tess_shell.services.api import (
+    ActionInfo,
     AppInfo,
     AudioError,
     AudioState,
@@ -433,6 +434,9 @@ class ProxyAppsPort:
         found = self._c.rpc("apps.search", query, limit)
         return [a for a in (_app(d) for d in found) if a is not None]
 
+    def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
+        return [ActionInfo(**d) for d in self._c.rpc("apps.search_actions", query, limit)]
+
     def get(self, entry_id: str) -> AppInfo | None:
         return _app(self._c.rpc("apps.get", entry_id))
 
@@ -441,6 +445,7 @@ class ProxyAppsPort:
         entry_id: str,
         token: str | None = None,
         on_done: Callable[[LaunchResult], None] | None = None,
+        action: str = "",
     ) -> None:
         sid = 0
         if on_done is not None:
@@ -451,7 +456,7 @@ class ProxyAppsPort:
                 done(LaunchResult(**result))
 
             sid = self._c.register(finished, "raw")
-        self._c.cmd("apps.launch", entry_id, token, sid)
+        self._c.cmd("apps.launch", entry_id, token, sid, action)
 
     def on_changed(self, callback: Callable[[], None]) -> Sub:
         sid = self._c.register(callback, "raw")

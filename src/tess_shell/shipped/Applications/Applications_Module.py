@@ -18,7 +18,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeIs
 
 from tess_shell import Module, action
 from tess_shell.modules import calculator, web_search
@@ -27,10 +27,18 @@ if TYPE_CHECKING:
     from tess_shell.module import Event
     from tess_shell.modules.context import UseRecord
     from tess_shell.modules.ticks import Cancellable as TickSubscription
-    from tess_shell.services.api import AppInfo, LaunchResult, Subscription
+    from tess_shell.services.api import ActionInfo, AppInfo, LaunchResult, Subscription
 
 FALLBACK_ICON = "mdi:application-outline"
 CALC_ID = "calc:result"  # the id of the calculator's one row
+
+
+def is_action(item: AppInfo | ActionInfo) -> TypeIs[ActionInfo]:
+    """A desktop action (it has an ``action`` id); an application does not. (Module code does not
+    import the service's classes at run time.)"""
+    return hasattr(item, "action")
+
+
 WEB_ID = "web:search"  # the id of the web search row
 OPENER = "xdg-open"
 
@@ -48,8 +56,8 @@ def open_url(url: str) -> None:
 
 
 # the providers built so far (Launcher Extras); the others are named in the spec and not built yet
-PROVIDERS = ("Applications", "Pinned", "Calculator", "Web")
-NOT_BUILT = ("Actions", "Command")
+PROVIDERS = ("Applications", "Pinned", "Actions", "Calculator", "Web")
+NOT_BUILT = ("Command",)
 PINNED_MAX = 30
 
 
@@ -104,7 +112,7 @@ class State:
 
     def __init__(self) -> None:
         self.query = ""
-        self.results: list[AppInfo] = []
+        self.results: list[AppInfo | ActionInfo] = []  # an application, or a desktop action of one
         self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
         self.web: tuple[str, str, str, str] | None = None  # (row name, host, keyword, text)
         self.opening = False  # an address is on its way to the opener: Enter again waits
@@ -249,11 +257,30 @@ class Applications(Module):
         if state.calc is not None or state.web is not None:  # a trigger shows only its own row
             state.results, state.selected = [], 0
             return
-        state.results = self.apps_for(use, state.query)
+        state.results = self.with_actions(use, state.query, self.apps_for(use, state.query))
         index = 0
         if keep is not None:
             index = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
         state.selected = index
+
+    def with_actions(
+        self, use: UseRecord, query: str, apps: list[AppInfo]
+    ) -> list[AppInfo | ActionInfo]:
+        """``apps`` with the desktop actions that match ``query`` (``Actions`` on, a query typed):
+        each action goes just under its own application's row, and one whose application is not
+        in the list comes after the applications. At most ``max_results`` rows."""
+        out: list[AppInfo | ActionInfo] = list(apps)
+        if not query.strip() or "Actions" not in providers_of(use.params.get("providers", "")):
+            return out
+        limit = self.rows(use)
+        found = self.ctx.apps.search_actions(query, limit)
+        merged: list[AppInfo | ActionInfo] = []
+        for app in apps:
+            merged.append(app)
+            merged.extend(a for a in found if a.app == app.id)
+        shown = {a.id for a in merged}
+        merged.extend(a for a in found if a.id not in shown)
+        return merged[:limit]
 
     def apps_for(self, use: UseRecord, query: str) -> list[AppInfo]:
         """The applications for ``query``. With ``Pinned`` on and an empty query, the pinned ones
@@ -340,16 +367,7 @@ class Applications(Module):
         keep = state.results[state.selected].id if state.results else None
         self.compute(use, state, keep)
         size = int(use.params.get("icon_size") or 24)
-        rows = [
-            {
-                "id": a.id,
-                "name": a.name,
-                "comment": a.generic_name or a.comment,
-                "icon": self.icon(a.id, size),
-                "kind": "APP",
-            }
-            for a in state.results
-        ]
+        rows = [self.row_of(a, size) for a in state.results]
         if state.calc is not None:
             shown, expression = state.calc
             rows = [
@@ -384,6 +402,23 @@ class Applications(Module):
             self.send(use, key, value)
         if said:
             self.ctx.announce(said, use=use)
+
+    def row_of(self, item: AppInfo | ActionInfo, size: int) -> dict[str, Any]:
+        if is_action(item):
+            return {
+                "id": item.id,
+                "name": f"{item.app_name}: {item.name}",
+                "comment": item.app_name,
+                "icon": self.icon(item.app, size),
+                "kind": "ACTION",
+            }
+        return {
+            "id": item.id,
+            "name": item.name,
+            "comment": item.generic_name or item.comment,
+            "icon": self.icon(item.id, size),
+            "kind": "APP",
+        }
 
     def announcement(
         self, state: State, rows: list[dict[str, Any]], chosen: str, message: str, settle: bool
@@ -601,15 +636,17 @@ class Applications(Module):
             state.heard_message = ""
             self.refresh(use)
 
-    def start_app(self, use: UseRecord, app: AppInfo) -> None:
+    def start_app(self, use: UseRecord, app: AppInfo | ActionInfo) -> None:
         """Start ``app``. The token is asked for now (inside the key or click that starts it); when
         the start is made the field is cleared and the Panel hides, and when it failed the Panel
         stays open and says so."""
-        self.ctx.apps.launch(
-            app.id, use=use.key, on_done=lambda result: self.started(use, app, result)
-        )
+        done = lambda result: self.started(use, app, result)  # noqa: E731
+        if is_action(app):
+            self.ctx.apps.launch(app.app, use=use.key, action=app.action, on_done=done)
+        else:
+            self.ctx.apps.launch(app.id, use=use.key, on_done=done)
 
-    def started(self, use: UseRecord, app: AppInfo, result: LaunchResult) -> None:
+    def started(self, use: UseRecord, app: AppInfo | ActionInfo, result: LaunchResult) -> None:
         state = self.states.get(use.key)
         if state is None:
             return
@@ -619,7 +656,8 @@ class Applications(Module):
             self.refresh(use)
             self.ctx.surface.hide(use)
         else:
-            self.ctx.log.warning(f"could not start {app.name}: {result.error}")
-            state.message = f"Could not start {app.name}"
+            shown = f"{app.app_name}: {app.name}" if is_action(app) else app.name
+            self.ctx.log.warning(f"could not start {shown}: {result.error}")
+            state.message = f"Could not start {shown}"
             state.heard_message = ""  # a second failure of the same one is said again
             self.refresh(use)

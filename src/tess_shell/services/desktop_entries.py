@@ -29,6 +29,7 @@ reads nothing of the user's.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import threading
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -44,6 +45,19 @@ _ESCAPES = {"s": " ", "n": "\n", "t": "\t", "r": "\r", "\\": "\\"}
 
 class EntryError(ValueError):
     """A ``.desktop`` file that is not an application the index can use (the reason in text)."""
+
+
+MAX_ACTIONS = 20  # of one entry: a file that lists more is cut (a bad file must not flood the list)
+_ACTION_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
+
+
+@dataclass(frozen=True, slots=True)
+class DesktopAction:
+    """One ``[Desktop Action <id>]`` of an entry: a name and the command it runs."""
+
+    id: str
+    name: str
+    exec: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +81,7 @@ class DesktopEntry:
     hidden: bool
     only_show_in: tuple[str, ...]
     not_show_in: tuple[str, ...]
+    actions: tuple[DesktopAction, ...] = ()
 
     @property
     def app(self) -> str:
@@ -158,9 +173,9 @@ def environment_locale(env: Mapping[str, str]) -> str:
     return ""
 
 
-def read_group(text: str) -> dict[str, str]:
-    """The ``[Desktop Entry]`` group as written: key (with its ``[locale]``) to raw value. Raises
-    :class:`EntryError` when the file has no such group."""
+def read_group(text: str, group: str = "Desktop Entry", required: bool = True) -> dict[str, str]:
+    """A group as written (by default ``[Desktop Entry]``): key (with its ``[locale]``) to raw
+    value. Raises :class:`EntryError` when the file has no such group and ``required``."""
     keys: dict[str, str] = {}
     inside = False
     seen = False
@@ -171,7 +186,7 @@ def read_group(text: str) -> dict[str, str]:
         if line.startswith("["):
             if not line.endswith("]"):
                 raise EntryError(f"a group header is not closed: {line[:40]!r}")
-            inside = line[1:-1] == "Desktop Entry"
+            inside = line[1:-1] == group
             seen = seen or inside
             continue
         if not inside:
@@ -182,8 +197,8 @@ def read_group(text: str) -> dict[str, str]:
         key = key.strip()
         if key and key not in keys:  # a repeated key: the first stands
             keys[key] = value.strip()
-    if not seen:
-        raise EntryError("no [Desktop Entry] group")
+    if not seen and required:
+        raise EntryError(f"no [{group}] group")
     return keys
 
 
@@ -218,6 +233,21 @@ def parse_entry(
     name = string("Name")
     if not name:
         raise EntryError("no Name")
+    actions: list[DesktopAction] = []
+    for action_id in strings("Actions")[:MAX_ACTIONS]:
+        if not _ACTION_ID.fullmatch(action_id) or any(a.id == action_id for a in actions):
+            continue
+        group = read_group(text, f"Desktop Action {action_id}", required=False)
+
+        def local(key: str, group: dict[str, str] = group) -> str:
+            for locale in candidates:
+                value = group.get(f"{key}[{locale}]")
+                if value is not None:
+                    return unescape(value)
+            return unescape(group.get(key, ""))
+
+        if local("Name") and group.get("Exec", "").strip():
+            actions.append(DesktopAction(action_id, local("Name"), unescape(group["Exec"])))
     return DesktopEntry(
         id=entry_id,
         path=path,
@@ -236,6 +266,7 @@ def parse_entry(
         hidden=flag("Hidden"),
         only_show_in=strings("OnlyShowIn"),
         not_show_in=strings("NotShowIn"),
+        actions=tuple(actions),
     )
 
 

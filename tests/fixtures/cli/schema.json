@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.90",
+  "schema_version": "1.91",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30640,7 +30640,7 @@
           "type": "string",
           "kind": "string",
           "default": "\"Applications\"",
-          "doc": "The result providers that are on, comma separated: Applications, Pinned, Calculator and Web (Actions and Command are not built yet).",
+          "doc": "The result providers that are on, comma separated: Applications, Pinned, Actions, Calculator and Web (Command is not built yet).",
           "required": false
         },
         "pinned": {
@@ -30728,7 +30728,7 @@
             },
             "kind": {
               "type": "string",
-              "doc": "APP, CALC for the calculator's row or WEB for a web search."
+              "doc": "APP, ACTION for a desktop action of an application, CALC for the calculator's row or WEB for a web search."
             }
           }
         }

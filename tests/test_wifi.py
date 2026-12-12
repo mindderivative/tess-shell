@@ -231,7 +231,7 @@ class World:
         self.launched: list[tuple[str, Any]] = []
         self.launch_fails = False
 
-        def launch(app: str, token: Any = None, on_done: Any = None) -> None:
+        def launch(app: str, token: Any = None, on_done: Any = None, action: str = "") -> None:
             if self.launch_fails:
                 raise RuntimeError("no launcher")
             self.launched.append((app, token))
