@@ -603,7 +603,7 @@ class WifiMixin:
                     "label": row_label(r, failed), "has_error": bool(failed),
                     "action": (
                         "Disconnect" if r.connected else "Connecting" if r.connecting
-                        else "Join" if r.known else ""
+                        else "Join" if r.known else "Settings" if self.settings_app else ""
                     ),
                     "can_act": r.connected or r.known and not r.connecting,
                 }

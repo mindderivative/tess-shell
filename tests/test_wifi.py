@@ -225,8 +225,18 @@ class World:
             is_open=lambda name: self.popup_open,
         )
         self.rig.host.surfaces = SimpleNamespace(  # type: ignore[assignment]
-            announce=lambda keys, text, politeness: self.said.append((text, politeness)) or True
+            announce=lambda keys, text, politeness: self.said.append((text, politeness)) or True,
+            request_token=lambda key, got: got("token-1"),
         )
+        self.launched: list[tuple[str, Any]] = []
+        self.launch_fails = False
+
+        def launch(app: str, token: Any = None, on_done: Any = None) -> None:
+            if self.launch_fails:
+                raise RuntimeError("no launcher")
+            self.launched.append((app, token))
+
+        self.rig.host.apps = SimpleNamespace(launch=launch, start=lambda: None)  # type: ignore[assignment]
         code = (Path(W.__file__).parents[1] / "shipped/Wifi_List/Wifi_List_Module.py").read_text()
         self.loaded, findings = self.rig.load("Wifi_List", code)
         assert self.loaded is not None and findings == [], findings
@@ -311,7 +321,7 @@ def test_the_popup_lists_connected_then_saved_then_unknown_and_scans_once(world:
     assert [(r["name"], r["state"], r["action"]) for r in rows] == [
         ("HomeNet", "Connected", "Disconnect"),
         ("CafeNet", "Saved", "Join"),
-        ("GuestNet", W.NOT_SAVED, ""),
+        ("GuestNet", W.NOT_SAVED, "Settings"),
     ]  # the hidden access point is not listed
     world.act("close")
     world.act("open")  # rapid opens: one scan in ten seconds
@@ -523,3 +533,30 @@ def test_with_wifi_off_the_list_is_empty_and_no_scan_is_asked(world: World) -> N
     assert world.popup_data["networks"] == [] and world.popup_data["empty"] == "Wi-Fi is off"
     time.sleep(0.2)
     assert "RequestScan" not in world.nm.calls
+
+
+def test_a_network_that_is_not_saved_has_a_row_button_that_opens_the_network_settings(
+    world: World,
+) -> None:
+    world.nm.service.up()
+    assert world.wait(lambda v: v.get("present") is True)
+    rows = {r["name"]: r for r in refresh(world)}
+    assert [rows[n]["action"] for n in ("HomeNet", "CafeNet", "GuestNet")] == [
+        "Disconnect", "Join", "Settings",
+    ]  # fmt: skip
+    world.act("open_settings")  # what the row's button calls
+    assert world.launched == [("kcm_networkmanagement", "token-1")]  # by id, nothing else
+    assert not world.popup_open  # the popup closes
+    assert world.nm.calls.count("ActivateConnection") == 0 and "FORBIDDEN" not in world.nm.calls
+
+
+def test_a_failed_start_of_the_settings_is_said_and_no_setting_app_means_no_button(
+    world: World,
+) -> None:
+    world.nm.service.up()
+    assert world.wait(lambda v: v.get("present") is True)
+    world.launch_fails = True
+    world.act("open_settings")
+    assert ("Could not start the network settings", "assertive") in world.said
+    world.instance.settings_app = ""
+    assert {r["action"] for r in refresh(world)} == {"Disconnect", "Join", ""}

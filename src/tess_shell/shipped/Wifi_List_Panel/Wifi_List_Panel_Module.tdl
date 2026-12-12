@@ -76,6 +76,9 @@ Module {
                                         If <| n.action == "Join" |> {
                                             Button { Text: "Join", Label: <| "Join " + n.name |>, On_Click { Action: Call, Target: "Wifi_List.join", id: <| n.id |> } }
                                         }
+                                        If <| n.action == "Settings" |> {
+                                            Button { Text: "Open network settings", Label: <| "Open network settings to join " + n.name |>, On_Click { Action: Call, Target: "Wifi_List.open_settings" } }
+                                        }
                                         If <| n.action == "Disconnect" |> {
                                             Button { Text: "Disconnect", Label: <| "Disconnect " + n.name |>, On_Click { Action: Call, Target: "Wifi_List.disconnect" } }
                                         }
