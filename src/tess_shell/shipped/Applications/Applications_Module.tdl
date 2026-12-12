@@ -34,11 +34,14 @@ Module {
         icon_size { Type: number, Default: 24 }
         # the hint the empty text field shows
         placeholder { Type: string, Default: "Search applications" }
-        # the result providers that are on, comma separated: Applications, Pinned and Calculator
-        # (Actions, Command and Web of Launcher Extras are not built yet)
+        # the result providers that are on, comma separated: Applications, Pinned, Calculator and
+        # Web (Actions and Command of Launcher Extras are not built yet)
         providers { Type: string, Default: "Applications" }
         # desktop entry ids shown first on an empty query, in this order (with `Pinned` on)
         pinned { Type: string, Default: "" }
+        # web search engines for the Web provider: `keyword=https://example.org/?q={q}`, comma
+        # separated; empty is no engine, so no row. The address goes to xdg-open only on Enter.
+        web_engines { Type: string, Default: "" }
         # the significant digits of a calculator result, 6 to 15
         calc_digits { Type: number, Default: 12 }
     }
@@ -50,7 +53,7 @@ Module {
         selected_id { Type: string, Description: "The id of the selected application." }
         message { Type: string, Description: "What the list says when there is nothing to show." }
         ready { Type: boolean, Description: "The application index is built." }
-        mode { Type: string, Description: "SEARCH, or CALC while a query starts with =." }
+        mode { Type: string, Description: "SEARCH, CALC while a query starts with =, or WEB." }
         results {
             Type: list
             Description: "The matching applications."
@@ -59,7 +62,7 @@ Module {
                 name { Type: string, Description: "The name." }
                 comment { Type: string, Description: "The generic name or comment." }
                 icon { Type: string, Description: "The icon, as the Icon block takes it." }
-                kind { Type: string, Description: "APP, or CALC for the calculator's row." }
+                kind { Type: string, Description: "APP, CALC for the calculator's row or WEB for a web search." }
             }
         }
     }

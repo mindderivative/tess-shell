@@ -15,11 +15,13 @@ when the desktop's icon theme changes; until one is read a row shows the shipped
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any
 
 from tess_shell import Module, action
-from tess_shell.modules import calculator
+from tess_shell.modules import calculator, web_search
 
 if TYPE_CHECKING:
     from tess_shell.module import Event
@@ -29,9 +31,25 @@ if TYPE_CHECKING:
 
 FALLBACK_ICON = "mdi:application-outline"
 CALC_ID = "calc:result"  # the id of the calculator's one row
+WEB_ID = "web:search"  # the id of the web search row
+OPENER = "xdg-open"
+
+
+def open_url(url: str) -> None:
+    """Hand ``url`` to the desktop's opener: no shell, detached, nothing read back. Raises
+    ``OSError`` when it cannot start."""
+    subprocess.Popen(  # noqa: S603 - argv of two words; the URL is built by web_search
+        [OPENER, "--", url],  # "--": an address is never read as an option
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+
+
 # the providers built so far (Launcher Extras); the others are named in the spec and not built yet
-PROVIDERS = ("Applications", "Pinned", "Calculator")
-NOT_BUILT = ("Actions", "Command", "Web")
+PROVIDERS = ("Applications", "Pinned", "Calculator", "Web")
+NOT_BUILT = ("Actions", "Command")
 PINNED_MAX = 30
 
 
@@ -80,12 +98,16 @@ class State:
         "results",
         "selected",
         "sent",
+        "web",
+        "opening",
     )
 
     def __init__(self) -> None:
         self.query = ""
         self.results: list[AppInfo] = []
         self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
+        self.web: tuple[str, str, str, str] | None = None  # (row name, host, keyword, text)
+        self.opening = False  # an address is on its way to the opener: Enter again waits
         self.selected = 0  # the index of the selected row
         self.message = ""  # "Could not start <name>"
         self.sent: dict[str, Any] = {}  # the last value sent, by key
@@ -103,6 +125,10 @@ class Applications(Module):
         self.pending: set[tuple[str, int]] = set()  # icons the worker is making
         self.generation = 0  # counts icon-theme changes: a result of an older one is dropped
         self.tick_sub: TickSubscription | None = None  # the second that says a narrowed list's row
+        self.opener = open_url  # what opens an address (a test names its own)
+        self.opener_there = shutil.which(OPENER) is not None
+        self.warned_opener = False
+        self.engines: dict[str, tuple[str, dict[str, web_search.Engine]]] = {}  # use -> parsed
 
     # -- start and stop -------------------------------------------------------------------------
 
@@ -135,6 +161,7 @@ class Applications(Module):
         if isinstance(size, bool) or not isinstance(size, int | float) or size <= 0:
             raise ValueError(f"icon_size is a size in pixels, above 0, not {size!r}")
         providers_of(use.params.get("providers", "Applications"))
+        web_search.parse_engines(use.params.get("web_engines", ""))
         if not isinstance(use.params.get("pinned", ""), str):
             raise ValueError("pinned is desktop entry ids, comma separated")
         digits = use.params.get("calc_digits", 12)
@@ -218,7 +245,8 @@ class Applications(Module):
         """Make the results of the use's query; ``keep`` is the id that stays selected if it is
         still there (the list changed under the user), else the first row is."""
         state.calc = self.calculation(use, state.query)
-        if state.calc is not None:  # a trigger shows only its own row
+        state.web = None if state.calc is not None else self.web_search(use, state.query)
+        if state.calc is not None or state.web is not None:  # a trigger shows only its own row
             state.results, state.selected = [], 0
             return
         state.results = self.apps_for(use, state.query)
@@ -244,6 +272,32 @@ class Applications(Module):
                 pinned.append(app)
         rest = [a for a in self.ctx.apps.search(query, limit + len(pinned)) if a not in pinned]
         return (pinned + rest)[:limit]
+
+    def engines_of(self, use: UseRecord) -> dict[str, web_search.Engine]:
+        """The use's engines, parsed once (again only when the param changed)."""
+        raw = str(use.params.get("web_engines", "") or "")
+        cached = self.engines.get(use.key)
+        if cached is None or cached[0] != raw:
+            cached = (raw, web_search.parse_engines(raw))
+            self.engines[use.key] = cached
+        return cached[1]
+
+    def web_search(self, use: UseRecord, query: str) -> tuple[str, str, str, str] | None:
+        """The web row for ``keyword text`` when ``Web`` is on, the keyword is one of the user's
+        ``web_engines`` and the opener exists: ``(row name, engine, the URL)``. Nothing is
+        requested here: the address only goes to the opener on Enter."""
+        if "Web" not in providers_of(use.params.get("providers", "Applications")):
+            return None
+        if not self.opener_there:
+            if not self.warned_opener:
+                self.warned_opener = True
+                self.ctx.log.warning(f"the Web provider is off: {OPENER} is not installed")
+            return None
+        found = web_search.match(query, self.engines_of(use))
+        if found is None:
+            return None
+        engine, text = found
+        return f"Search {engine.host} for {text}", engine.host, engine.keyword, text
 
     def calculation(self, use: UseRecord, query: str) -> tuple[str, str] | None:
         """The calculator's row for a query that starts with ``=`` (when the provider is on):
@@ -274,7 +328,7 @@ class Applications(Module):
             return ""
         if state.message:
             return state.message
-        if state.results or state.calc is not None:
+        if state.results or state.calc is not None or state.web is not None:
             return ""
         return "No results" if state.query.strip() else "No applications found"
 
@@ -304,6 +358,14 @@ class Applications(Module):
                     "icon": "mdi:calculator", "kind": "CALC",
                 }
             ]  # fmt: skip
+        if state.web is not None:
+            name, engine = state.web[0], state.web[1]
+            rows = [
+                {
+                    "id": WEB_ID, "name": name, "comment": engine,
+                    "icon": "mdi:web", "kind": "WEB",
+                }
+            ]  # fmt: skip
         chosen = rows[state.selected]["id"] if rows else ""
         message = self.empty_text(state)
         values: dict[str, Any] = {
@@ -315,7 +377,7 @@ class Applications(Module):
             "has_results": bool(rows),
             "row_count": len(rows),  # the layout multiplies it by ``density.row_height``
             "message": message,
-            "mode": "CALC" if state.calc is not None else "SEARCH",
+            "mode": "CALC" if state.calc is not None else "WEB" if state.web else "SEARCH",
         }
         said = self.announcement(state, rows, chosen, message, settle)
         for key, value in values.items():
@@ -438,6 +500,8 @@ class Applications(Module):
         use, state = found
         if state.calc is not None:
             self.copy_result(use, state)
+        elif state.web is not None:
+            self.open_web(use, state)
         elif state.results:
             self.start_app(use, state.results[state.selected])
 
@@ -450,6 +514,9 @@ class Applications(Module):
         use, state = found
         if id == CALC_ID and state.calc is not None:
             self.copy_result(use, state)
+            return
+        if id == WEB_ID and state.web is not None:
+            self.open_web(use, state)
             return
         app = next((a for a in state.results if a.id == id), None)
         if app is not None:
@@ -477,6 +544,48 @@ class Applications(Module):
             self.pool.submit(work)
         except RuntimeError:  # the module stopped
             return
+
+    def open_web(self, use: UseRecord, state: State) -> None:
+        """Enter on the web row: the address goes to the desktop's opener, once, and only now (the
+        text leaves the machine for the engine the user wrote, never while typing). The field is
+        cleared and the Panel hides; nothing is kept."""
+        assert state.web is not None
+        if self.pool is None or state.opening:
+            return  # a second Enter waits for the first
+        engine = self.engines_of(use).get(state.web[2])
+        if engine is None:
+            return
+        url = web_search.url_of(engine, state.web[3])  # built now, on Enter, and not before
+        state.opening = True
+
+        def work() -> None:
+            try:
+                self.opener(url)
+                ok = True
+            except OSError:
+                ok = False
+            self.ctx.call_soon(lambda: self.opened(use, ok))
+
+        try:
+            self.pool.submit(work)
+        except RuntimeError:  # the module stopped
+            state.opening = False
+            return
+
+    def opened(self, use: UseRecord, ok: bool) -> None:
+        state = self.states.get(use.key)
+        if state is None:
+            return
+        state.opening = False
+        if ok:
+            state.query, state.message = "", ""
+            self.compute(use, state)
+            self.refresh(use)
+            self.ctx.surface.hide(use)
+        else:
+            state.message = "Could not open the web browser"
+            state.heard_message = ""
+            self.refresh(use)
 
     def copied(self, use: UseRecord, ok: bool) -> None:
         state = self.states.get(use.key)

@@ -1640,9 +1640,11 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Applications", "icon_size"): "The size of each application icon in pixels.",
     ("Applications", "placeholder"): "The hint the empty text field shows.",
     ("Applications", "providers"): "The result providers that are on, comma separated: "
-    "Applications, Pinned and Calculator (Actions, Command and Web are not built yet).",
+    "Applications, Pinned, Calculator and Web (Actions and Command are not built yet).",
     ("Applications", "pinned"): "Desktop entry ids shown first on an empty query, in this order "
     "(needs the Pinned provider).",
+    ("Applications", "web_engines"): "Web search engines for the Web provider, comma separated "
+    "keyword=https URL with {q}; empty is no engine, so no row.",
     ("Applications", "calc_digits"): "The significant digits of a calculator result, 6 to 15.",
     ("Tasks", "show_title"): "Shows each window's title beside its icon.",
     ("Tasks", "max_width"): "The widest a button gets, in pixels.",

@@ -167,7 +167,7 @@ def test_the_providers_param_names_only_built_ones() -> None:
     assert A.providers_of("Applications, Calculator") == ["Applications", "Calculator"]
     assert A.providers_of("") == ["Applications"]
     with pytest.raises(ValueError, match="not built yet"):
-        A.providers_of("Applications, Web")
+        A.providers_of("Applications, Command")
     with pytest.raises(ValueError, match="unknown provider"):
         A.providers_of("Telepathy")
     m = A.Applications()
