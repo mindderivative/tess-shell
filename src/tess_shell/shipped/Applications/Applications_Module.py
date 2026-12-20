@@ -15,8 +15,11 @@ when the desktop's icon theme changes; until one is read a row shows the shipped
 
 from __future__ import annotations
 
+import os
+import shlex
 import shutil
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, TypeIs
 
@@ -39,7 +42,8 @@ def is_action(item: AppInfo | ActionInfo) -> TypeIs[ActionInfo]:
     return hasattr(item, "action")
 
 
-WEB_ID = "web:search"  # the id of the web search row
+WEB_ID = "web:search"
+CMD_ID = "command:run"  # the id of the web search row
 OPENER = "xdg-open"
 
 
@@ -56,8 +60,10 @@ def open_url(url: str) -> None:
 
 
 # the providers built so far (Launcher Extras); the others are named in the spec and not built yet
-PROVIDERS = ("Applications", "Pinned", "Actions", "Calculator", "Web")
-NOT_BUILT = ("Command",)
+PROVIDERS = ("Applications", "Pinned", "Actions", "Calculator", "Command", "Web")
+FOUND_SECONDS = 5.0  # how long a path lookup of a command's program is remembered
+RERUN_SECONDS = 0.5  # after a command was started, Enter does nothing (a queued key repeat)
+COMMAND_MAX = 500  # characters of a typed command line
 PINNED_MAX = 30
 
 
@@ -76,14 +82,9 @@ def pinned_of(text: object) -> list[str]:
 
 
 def providers_of(text: object) -> list[str]:
-    """The ``providers`` param as a list of built provider names (``ValueError`` for an unknown or
-    not yet built one)."""
+    """The ``providers`` param as a list of provider names (``ValueError`` for an unknown one)."""
     names = [n.strip() for n in str(text or "Applications").split(",") if n.strip()]
     for name in names:
-        if name in NOT_BUILT:
-            raise ValueError(
-                f"the provider {name} is not built yet (built: {', '.join(PROVIDERS)})"
-            )
         if name not in PROVIDERS:
             raise ValueError(f"unknown provider {name!r} (one of {', '.join(PROVIDERS)})")
     return names or ["Applications"]
@@ -107,6 +108,8 @@ class State:
         "selected",
         "sent",
         "web",
+        "cmd",
+        "ran_at",
         "opening",
     )
 
@@ -115,6 +118,8 @@ class State:
         self.results: list[AppInfo | ActionInfo] = []  # an application, or a desktop action of one
         self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
         self.web: tuple[str, str, str, str] | None = None  # (row name, host, keyword, text)
+        self.cmd: tuple[str, list[str] | None] | None = None  # (row name, words or None: not found)
+        self.ran_at = 0.0  # when a command was last started (monotonic)
         self.opening = False  # an address is on its way to the opener: Enter again waits
         self.selected = 0  # the index of the selected row
         self.message = ""  # "Could not start <name>"
@@ -136,6 +141,7 @@ class Applications(Module):
         self.opener = open_url  # what opens an address (a test names its own)
         self.opener_there = shutil.which(OPENER) is not None
         self.warned_opener = False
+        self.found: dict[str, tuple[float, bool]] = {}  # program -> (when looked up, found)
         self.engines: dict[str, tuple[str, dict[str, web_search.Engine]]] = {}  # use -> parsed
 
     # -- start and stop -------------------------------------------------------------------------
@@ -253,8 +259,12 @@ class Applications(Module):
         """Make the results of the use's query; ``keep`` is the id that stays selected if it is
         still there (the list changed under the user), else the first row is."""
         state.calc = self.calculation(use, state.query)
-        state.web = None if state.calc is not None else self.web_search(use, state.query)
-        if state.calc is not None or state.web is not None:  # a trigger shows only its own row
+        state.cmd = None if state.calc is not None else self.command_of(use, state.query)
+        state.web = (
+            None if state.calc is not None or state.cmd else self.web_search(use, state.query)
+        )
+        if state.calc is not None or state.web is not None or state.cmd is not None:
+            # a trigger shows only its own row
             state.results, state.selected = [], 0
             return
         state.results = self.with_actions(use, state.query, self.apps_for(use, state.query))
@@ -299,6 +309,50 @@ class Applications(Module):
                 pinned.append(app)
         rest = [a for a in self.ctx.apps.search(query, limit + len(pinned)) if a not in pinned]
         return (pinned + rest)[:limit]
+
+    def command_of(self, use: UseRecord, query: str) -> tuple[str, list[str] | None] | None:
+        """The command row for ``> command line`` (``Command`` on): ``(row name, words)``, with
+        ``words`` ``None`` when the program is not found (the row says so and Enter does nothing).
+        The line is split like a shell splits words (``shlex``: quotes and backslash escapes): no
+        ``~``, ``$VAR``, pipe or pattern is expanded, and nothing is started here.
+        ``None`` when there is no row (another query, an empty or
+        unclosed line, control characters, too long)."""
+        if not query.startswith(">") or "Command" not in providers_of(
+            use.params.get("providers", "Applications")
+        ):
+            return None
+        line = query[1:].strip()
+        if not line or len(line) > COMMAND_MAX or not line.isprintable():
+            return None
+        try:
+            words = shlex.split(line)
+        except ValueError:
+            return None
+        if not words:
+            return None
+        program = words[0]
+        if not self.program_found(program):
+            return f"Not found: {program[:80]}", None
+        return f"Run: {line}", words
+
+    def program_found(self, program: str) -> bool:
+        """Is ``program`` on the path, or an absolute path to an executable file? Remembered for
+        a few seconds, so typing does not look at the path folders on every key (the service
+        checks again when the command starts)."""
+        now = time.monotonic()
+        seen = self.found.get(program)
+        if seen is not None and now - seen[0] < FOUND_SECONDS:
+            return seen[1]
+        if "/" in program:
+            found = (
+                program.startswith("/") and os.path.isfile(program) and os.access(program, os.X_OK)
+            )
+        else:
+            found = shutil.which(program) is not None
+        if len(self.found) >= 64:
+            self.found.clear()
+        self.found[program] = (now, found)
+        return found
 
     def engines_of(self, use: UseRecord) -> dict[str, web_search.Engine]:
         """The use's engines, parsed once (again only when the param changed)."""
@@ -355,7 +409,7 @@ class Applications(Module):
             return ""
         if state.message:
             return state.message
-        if state.results or state.calc is not None or state.web is not None:
+        if state.results or state.calc is not None or state.web is not None or state.cmd:
             return ""
         return "No results" if state.query.strip() else "No applications found"
 
@@ -374,6 +428,13 @@ class Applications(Module):
                 {
                     "id": CALC_ID, "name": shown, "comment": expression,
                     "icon": "mdi:calculator", "kind": "CALC",
+                }
+            ]  # fmt: skip
+        if state.cmd is not None:
+            rows = [
+                {
+                    "id": CMD_ID, "name": state.cmd[0], "comment": "Command",
+                    "icon": "mdi:console-line", "kind": "COMMAND",
                 }
             ]  # fmt: skip
         if state.web is not None:
@@ -395,7 +456,13 @@ class Applications(Module):
             "has_results": bool(rows),
             "row_count": len(rows),  # the layout multiplies it by ``density.row_height``
             "message": message,
-            "mode": "CALC" if state.calc is not None else "WEB" if state.web else "SEARCH",
+            "mode": "CALC"
+            if state.calc is not None
+            else "COMMAND"
+            if state.cmd is not None
+            else "WEB"
+            if state.web
+            else "SEARCH",
         }
         said = self.announcement(state, rows, chosen, message, settle)
         for key, value in values.items():
@@ -478,7 +545,8 @@ class Applications(Module):
         state.query, state.message = text, ""
         self.compute(use, state)
         self.refresh(use, settle=True)
-        self.ctx.log.debug(f"search {text!r}: {len(state.results)} results")
+        shown = "a command" if text.startswith(">") else repr(text)  # a command is never logged
+        self.ctx.log.debug(f"search {shown}: {len(state.results)} results")
 
     def move(self, use: UseRecord, state: State, step: int, wrap: bool) -> None:
         """Move the selection by ``step`` rows; a single step wraps round the ends, a page stops
@@ -501,7 +569,10 @@ class Applications(Module):
         if found is None or event.key is None:
             return
         use, state = found
-        self.ctx.log.debug(f"key {event.key}")  # what tells a log that the keys arrive at all
+        if (
+            len(event.key) > 1
+        ):  # a named key tells a log the keys arrive; a character is never logged
+            self.ctx.log.debug(f"key {event.key}")
         if any(getattr(event, name) for name in MODIFIERS):
             return  # Ctrl, Alt or Meta with a key is the user's shortcut, not the list's
         page = self.rows(use)
@@ -535,6 +606,10 @@ class Applications(Module):
         use, state = found
         if state.calc is not None:
             self.copy_result(use, state)
+        elif state.cmd is not None:
+            self.run_command(use, state)
+        elif time.monotonic() - state.ran_at < RERUN_SECONDS:
+            return  # a key repeat queued behind the Enter that started a command
         elif state.web is not None:
             self.open_web(use, state)
         elif state.results:
@@ -549,6 +624,9 @@ class Applications(Module):
         use, state = found
         if id == CALC_ID and state.calc is not None:
             self.copy_result(use, state)
+            return
+        if id == CMD_ID and state.cmd is not None:
+            self.run_command(use, state)
             return
         if id == WEB_ID and state.web is not None:
             self.open_web(use, state)
@@ -579,6 +657,21 @@ class Applications(Module):
             self.pool.submit(work)
         except RuntimeError:  # the module stopped
             return
+
+    def run_command(self, use: UseRecord, state: State) -> None:
+        """Enter on the command row: the words go to the shell's starter as they are (no shell, from
+        the home folder, detached), then the field is cleared and the Panel hides. A row that says
+        "Not found" does nothing. The line is neither logged nor kept."""
+        assert state.cmd is not None
+        words = state.cmd[1]
+        if words is None:
+            return
+        self.ctx.apps.run(words)
+        state.ran_at = time.monotonic()
+        state.query, state.message = "", ""
+        self.compute(use, state)
+        self.refresh(use)
+        self.ctx.surface.hide(use)
 
     def open_web(self, use: UseRecord, state: State) -> None:
         """Enter on the web row: the address goes to the desktop's opener, once, and only now (the

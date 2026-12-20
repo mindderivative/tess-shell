@@ -124,6 +124,7 @@ class FakeApps:
     def __init__(self) -> None:
         self.launched: list[tuple[str, str | None]] = []
         self.actions_run: list[str] = []
+        self.ran: list[tuple[list[str], str]] = []
         self.changed: Callable[[], None] | None = None
         self.sub = Sub()
 
@@ -149,6 +150,9 @@ class FakeApps:
         self.actions_run.append(action)
         if on_done is not None:
             on_done(LaunchResult(True, "", "Firefox"))
+
+    def run(self, argv: Any, cwd: str | None = None, origin: str = "") -> None:
+        self.ran.append((list(argv), origin))
 
     def on_changed(self, callback: Callable[[], None]) -> Sub:
         self.changed = callback
@@ -437,6 +441,7 @@ class Ap(Module):
         found = apps.search("fire")
         self.ctx.send("search", [apps.ready, [(a.id, a.keywords) for a in found],
                                  apps.get("firefox.desktop").name, apps.get("none") is None])
+        apps.run(["sleep", "1"])
         acts = apps.search_actions("p")
         self.ctx.send("actions", [[a.id, a.name] for a in acts])
         apps.launch("firefox", use="Ap@u1", action="private",
@@ -462,6 +467,7 @@ class Ap(Module):
         "Kate",
     ]
     assert shell.rig.value("Ap@u1", "actions") == [["firefox#private", "New Private Window"]]
+    assert shell.apps.ran == [(["sleep", "1"], "Ap: ctx.apps.run")]
     assert shell.apps.actions_run == ["private"], "the action id crossed the process boundary"
     assert shell.apps.launched == [("firefox", "token-123")], "the token came from the surface"
     shell.rig.pump(lambda: shell.apps.changed is not None)
@@ -676,3 +682,20 @@ def test_shell_call_timeout_is_exported_and_is_a_runtime_error_in_both_places() 
     assert tess_shell.ShellCallTimeout is childctx.ShellCallTimeout
     assert issubclass(tess_shell.ShellCallTimeout, RuntimeError)
     assert "ShellCallTimeout" in tess_shell.__all__
+
+
+def test_apps_run_of_the_broker_bounds_its_input_and_names_the_process_itself() -> None:
+    from types import SimpleNamespace
+
+    from tess_shell.modproc import broker
+
+    ran: list[tuple[Any, Any, str]] = []
+    handle = SimpleNamespace(
+        name="Mod", host=SimpleNamespace(apps=SimpleNamespace(run=lambda *a: ran.append(a)))
+    )
+    broker.apps_run(handle, ["sleep", "1"])  # type: ignore[arg-type]
+    assert ran == [(["sleep", "1"], None, "Mod: ctx.apps.run")]
+    for bad in ([], "sleep", ["a\0b"], [1], ["x"] * 257, ["x" * 5000]):
+        with pytest.raises(ValueError, match="bounded"):
+            broker.apps_run(handle, bad)  # type: ignore[arg-type]
+    assert len(ran) == 1

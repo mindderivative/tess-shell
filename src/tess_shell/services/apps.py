@@ -767,7 +767,7 @@ class AppService:
                 spec = build_run(argv, cwd, self._runner, self._env, self._home, False)
                 self._runner.spawn(spec)
             logger.info(f"applications: Run {argv[0]} started")
-        except (LaunchError, OSError) as exc:
+        except (LaunchError, OSError, ValueError) as exc:  # ValueError: a NUL in a word
             logger.warning(f"{origin}: Run: {exc}")
 
     def _finish(self, on_done: Callable[[LaunchResult], None] | None, result: LaunchResult) -> None:

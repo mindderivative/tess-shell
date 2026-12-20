@@ -7,8 +7,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from tess_shell.services.api import ActionInfo, AppInfo
 from tess_shell.services.desktop_entries import parse_entry
 from tests.launcher_rig import write_entry
@@ -144,5 +142,4 @@ def test_an_empty_query_asks_for_no_actions() -> None:
 
 def test_actions_are_a_built_provider_name() -> None:
     assert A.providers_of("Applications, Actions") == ["Applications", "Actions"]
-    with pytest.raises(ValueError, match="not built yet"):
-        A.providers_of("Command")
+    assert A.providers_of("Command") == ["Command"]

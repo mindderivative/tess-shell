@@ -458,6 +458,9 @@ class ProxyAppsPort:
             sid = self._c.register(finished, "raw")
         self._c.cmd("apps.launch", entry_id, token, sid, action)
 
+    def run(self, argv: Sequence[str], cwd: str | None = None, origin: str = "") -> None:
+        self._c.cmd("apps.run", list(argv))
+
     def on_changed(self, callback: Callable[[], None]) -> Sub:
         sid = self._c.register(callback, "raw")
         self._c.cmd("apps.on_changed", sid)

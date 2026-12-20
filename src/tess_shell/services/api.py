@@ -673,6 +673,8 @@ class AppsPort(Protocol):
         action: str = ...,
     ) -> None: ...
 
+    def run(self, argv: Sequence[str], cwd: str | None = ..., origin: str = ...) -> None: ...
+
     def on_changed(self, callback: Callable[[], None]) -> Subscription: ...
 
     def refresh(self) -> None: ...
@@ -720,6 +722,16 @@ class ModuleApps(Protocol):
         ``Actions``) that action's command in the same way. ``use`` is the use whose surface asks
         for the activation token (default: ``ctx.caller``); with none, or when the surface cannot
         get one, it starts without a token."""
+        ...
+
+    def run(self, argv: Sequence[str]) -> None:
+        """Start a command the user typed: ``argv`` as it is (no shell, no expansion), the program
+        on the path or an executable file, from the user's home folder, detached and in its own
+        scope like an application. Nothing is returned and no output is kept: a failure is one
+        warning that names the program and never the arguments. There is no user-action gating
+        here: a
+        module that may call it may start any program as the user (a module process is not a
+        sandbox, ``Security Model``)."""
         ...
 
     def on_changed(self, callback: Callable[[], None]) -> Subscription:

@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import time
 from collections import deque
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -164,6 +164,9 @@ class ModuleApps:
             self._port.launch(app, token, on_done, action)
 
         surfaces.request_token(key, got)
+
+    def run(self, argv: Sequence[str]) -> None:
+        self._port.run(argv, None, f"{self._ctx.name}: ctx.apps.run")
 
     def on_changed(self, callback: Callable[[], None]) -> ServiceSubscription:
         sub = self._port.on_changed(lambda: self._ctx.run_callback(callback))

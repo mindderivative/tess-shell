@@ -197,6 +197,16 @@ def apps_launch(
     _apps(c).launch(entry_id, token, done, action)
 
 
+@serve("apps.run", "loop")
+def apps_run(c: ProcessHandle, argv: list[str]) -> None:
+    # a module process is not a sandbox, and this has no user-action gating: the module decides
+    # when to run. The input is still bounded, and the log names the process, never its own text.
+    ok = isinstance(argv, list) and 0 < len(argv) <= 256
+    if not ok or not all(isinstance(a, str) and len(a) <= 4096 and "\0" not in a for a in argv):
+        raise ValueError(f"module {c.name}: apps.run: not a bounded list of words")
+    _apps(c).run(argv, None, f"{c.name}: ctx.apps.run")
+
+
 @serve("apps.on_changed", "loop")
 def apps_on_changed(c: ProcessHandle, sid: int) -> None:
     c.subscribe(sid, _apps(c).on_changed(lambda: c.cb(sid)))
