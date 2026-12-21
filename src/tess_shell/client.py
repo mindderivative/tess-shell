@@ -264,6 +264,18 @@ def text_status(status: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def text_actions(listed: dict[str, Any]) -> str:
+    """The listing of ``ListActions`` for a person: ``MODULE.ACTION(ARGUMENTS)`` one to a line,
+    then the surfaces ``show``, ``hide`` and ``toggle`` take."""
+    lines = ["actions (tesserae-shell call MODULE ACTION [ARG...]):"]
+    for module in listed.get("modules", []):
+        for act in module["actions"]:
+            lines.append(f"  {module['name']}.{act['name']}({', '.join(act['args'])})")
+    lines.append("surfaces (tesserae-shell show|hide|toggle NAME):")
+    lines.extend(f"  {s['name']} ({s['kind']})" for s in listed.get("surfaces", []))
+    return "\n".join(lines)
+
+
 def run(command: str, args: Any, options: Options) -> int:
     """Run a control command; the exit code."""
     warnings = _unit_warnings() if command == "status" else []
@@ -301,6 +313,10 @@ def _run(
         else:
             print(text_status(json.loads(text)))
             _print_warnings(warnings)
+        return int(ExitCode.OK)
+    if command == "actions":
+        (text,) = shell.call("ListActions")
+        print(text if options.json else text_actions(json.loads(text)))
         return int(ExitCode.OK)
     if command == "leave-shortcut-mode":
         (was,) = shell.call("ExitShortcutMode")

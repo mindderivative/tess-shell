@@ -9,7 +9,7 @@ tesserae-shell [OPTIONS] COMMAND [ARGUMENTS]
 The commands fall into three groups:
 
 * **Files and installation**, which need no running shell: `run`, `check`, `version`, `schema`, `migrate`, `install-session`, and the `kwin` commands.
-* **Control commands**, which talk to a running shell over the session bus: `reload`, `quit`, `status`, `show`, `hide`, `toggle`, `leave-shortcut-mode`, `call` and `log-level`. They import only the standard library and a small D-Bus client, so they start fast enough to be bound to a key.
+* **Control commands**, which talk to a running shell over the session bus: `reload`, `quit`, `status`, `actions`, `show`, `hide`, `toggle`, `leave-shortcut-mode`, `call` and `log-level`. They import only the standard library and a small D-Bus client, so they start fast enough to be bound to a key.
 * `run` itself, the shell.
 
 ## Options and commands
@@ -41,6 +41,7 @@ The commands, with the arguments and options each adds:
 | `tesserae-shell reload` | none | reload the running shell and report the errors |
 | `tesserae-shell quit` | none | stop the running shell |
 | `tesserae-shell status` | none | show the running shell's state (--json: the shell's own JSON) |
+| `tesserae-shell actions` | none | list what `call` and `show`, `hide` and `toggle` accept in the running shell |
 | `tesserae-shell show` | `name` | show a Panel or a Frame by its Name |
 | `tesserae-shell hide` | `name` | hide a Panel or a Frame by its Name |
 | `tesserae-shell toggle` | `name` | toggle a Panel or a Frame by its Name |
@@ -128,6 +129,7 @@ A control command asks the running shell, which owns the session bus name `io.gi
 | `tesserae-shell reload` | Checks every file and applies it, and answers after the apply: `reloaded (...) in N ms`, or the errors and exit 1. |
 | `tesserae-shell quit` | Stops the shell (`stopping`; exit 0 once it has been asked). |
 | `tesserae-shell status` | Shows the state, the versions, the monitors, the surfaces, the modules, the modules that run in a process of their own (name, process id, state, restarts used), the last errors and what the shell knows of its crashes (the unclean starts since the last clean stop, the time of the last crash, and whether it is in safe start). `--json` prints the shell's own JSON. |
+| `tesserae-shell actions` | Lists what `call` and `show`, `hide` and `toggle` accept in the running shell: each running module with its `@action`s and the names of their arguments (`Power_Menu.choose(id)`), then the Bars, Panels and Frames. Names only: never a parameter's value, a default or a line of the log. `--json` prints the document (`modules`, `surfaces`). With no shell running it exits 3. |
 | `tesserae-shell show NAME`, `hide NAME`, `toggle NAME` | Shows, hides or toggles a Panel, a Frame, a melded Panel or a strip by its `Name`. See [Surfaces](surfaces.md#showing-hiding-and-toggling) for what it answers. |
 | `tesserae-shell leave-shortcut-mode` | Leaves [shortcut mode](keyboard.md#shortcut-mode) whichever window has the keyboard (`left shortcut mode`, or `the shell was not in shortcut mode`; exit 0 either way). The way out when Escape no longer reaches the shell. |
 | `tesserae-shell call MODULE ACTION [ARG ...]` | Runs an `@action` of a module. Each `ARG` is a JSON value (`40`, `true`, `"text"`) or, if it is not valid JSON, the text itself. The answer is printed. |
@@ -263,6 +265,8 @@ positional arguments:
     quit                stop the running shell
     status              show the running shell's state (--json: the shell's
                         own JSON)
+    actions             list what `call` and `show`, `hide` and `toggle`
+                        accept in the running shell
     show                show a Panel or a Frame by its Name
     hide                hide a Panel or a Frame by its Name
     toggle              toggle a Panel or a Frame by its Name
@@ -441,6 +445,21 @@ options:
 ```text
 usage: tesserae-shell status [-h] [--config-dir PATH] [--json] [--quiet]
                              [--timeout SECONDS]
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  how long a control command waits for the shell (default
+                     5)
+```
+
+#### tesserae-shell actions --help
+
+```text
+usage: tesserae-shell actions [-h] [--config-dir PATH] [--json] [--quiet]
+                              [--timeout SECONDS]
 
 options:
   -h, --help         show this help message and exit

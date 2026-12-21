@@ -18,6 +18,7 @@ from loguru import logger
 from tess_shell import __version__
 from tess_shell.config.settings import LEVELS
 from tess_shell.logging import set_level
+from tess_shell.modules.actions import action_spec, actions_of
 from tess_shell.modules.host import ActionError, ModuleHost
 from tess_shell.reloader import Outcome, Reloader
 from tess_shell.services.control import CommandError
@@ -138,6 +139,27 @@ class ShellCommands:
             "errors": self._errors(),
             **recovery,
         }
+
+    def list_actions(self) -> dict[str, Any]:
+        """What ``call`` and ``show``, ``hide`` and ``toggle`` accept (IPC and CLI > Listing
+        Actions): each running module with its ``@action`` names and the names of their arguments
+        (read from the signature: never a value, never a default), and the Bars, Panels and Frames.
+        ``call`` names a module, so a module is listed once."""
+        modules: list[dict[str, Any]] = []
+        for name in sorted(self.host.loaded):
+            loaded = self.host.loaded[name]
+            if loaded.state != "running":
+                continue
+            actions = [
+                {"name": a, "args": list(action_spec(getattr(loaded.instance, a)).names)}
+                for a in actions_of(type(loaded.instance))
+            ]
+            modules.append({"name": name, "module": name, "actions": actions})
+        seen: dict[str, str] = {}
+        for info in self.manager.surface_infos():
+            seen.setdefault(info.name, info.kind)
+        surfaces = [{"name": n, "kind": k} for n, k in sorted(seen.items())]
+        return {"modules": modules, "surfaces": surfaces}
 
     def surface(self, action: str, name: str) -> tuple[bool, str]:
         return self.manager.control_surface(action, name)

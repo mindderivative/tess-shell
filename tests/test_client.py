@@ -97,6 +97,15 @@ def test_status_prints_a_summary_and_with_json_the_shells_own_text(tmp_path: Pat
         assert json.loads(data.stdout)["state"] == "running"
 
 
+def test_actions_prints_a_listing_and_with_json_the_shells_own_text(tmp_path: Path) -> None:
+    with rig() as r:
+        text = tesserae(r.bus.address, tmp_path, "actions")
+        assert text.returncode == 0
+        assert "  M.go(n)" in text.stdout and "  Launcher (panel)" in text.stdout
+        data = tesserae(r.bus.address, tmp_path, "actions", "--json")
+        assert json.loads(data.stdout)["surfaces"] == [{"name": "Launcher", "kind": "panel"}]
+
+
 def test_no_shell_is_exit_3_with_one_line_and_a_json_object(tmp_path: Path) -> None:
     with fake_bus() as bus:  # a bus with nobody on the name
         out = tesserae(bus.address, tmp_path, "status")
@@ -109,7 +118,7 @@ def test_no_shell_is_exit_3_with_one_line_and_a_json_object(tmp_path: Path) -> N
         assert as_json.returncode == 3
         data = json.loads(as_json.stdout)
         assert data["ok"] is False and data["exit"] == 3 and "no shell is running" in data["error"]
-        for command in ("reload", "quit", "toggle X", "call M A", "log-level info"):
+        for command in ("reload", "quit", "toggle X", "call M A", "log-level info", "actions"):
             assert tesserae(bus.address, tmp_path, *command.split()).returncode == 3, command
 
 

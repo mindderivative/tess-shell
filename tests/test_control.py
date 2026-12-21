@@ -71,6 +71,13 @@ class FakeCommands:
         self._note("status")
         return {"version": {"shell": "x"}, "monitors": [], "surfaces": [], "modules": []}
 
+    def list_actions(self) -> dict[str, Any]:
+        self._note("list_actions")
+        return {
+            "modules": [{"name": "M", "module": "M", "actions": [{"name": "go", "args": ["n"]}]}],
+            "surfaces": [{"name": "Launcher", "kind": "panel"}],
+        }
+
     def surface(self, action: str, name: str) -> tuple[bool, str]:
         self._note("surface")
         if name == "Nope":
@@ -248,6 +255,7 @@ def test_introspection_lists_the_methods_properties_and_signals() -> None:
         "Reload",
         "Quit",
         "Status",
+        "ListActions",
         "Show",
         "Hide",
         "Toggle",
@@ -356,6 +364,15 @@ def test_call_carries_json_in_and_json_out() -> None:
         assert c.ok("Call", "sss", ["Odd", "x", "[]"]) == ["null"]  # not plain data
         assert c.error("Call", "sss", ["M", "a", "not json"]).error_name == ERROR + "BadArguments"
         assert c.error("Call", "sss", ["M", "a", '{"a": 1}']).error_name == ERROR + "BadArguments"
+
+
+def test_list_actions_runs_on_the_loop_and_is_refused_while_not_running() -> None:
+    with rig() as r:
+        (out,) = r.client().ok("ListActions")
+        assert json.loads(out)["modules"][0]["actions"] == [{"name": "go", "args": ["n"]}]
+        assert r.commands.threads["list_actions"] == "fake-loop"
+    with rig(state="starting") as r:
+        assert r.client().error("ListActions").error_name == ERROR + "NotRunning"
 
 
 def test_commands_are_refused_while_the_shell_is_not_running() -> None:

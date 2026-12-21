@@ -66,6 +66,8 @@ class Commands(Protocol):
 
     def status(self) -> dict[str, Any]: ...
 
+    def list_actions(self) -> dict[str, Any]: ...
+
     def surface(self, action: str, name: str) -> tuple[bool, str]: ...
 
     def close_popup(self) -> None: ...
@@ -318,6 +320,7 @@ class ControlService:
             "Reload": _method("Reload", [], "bs", self._reload),
             "Quit": _method("Quit", [], "", self._quit),
             "Status": _method("Status", [], "s", self._status),
+            "ListActions": _method("ListActions", [], "s", self._list_actions),
             "Show": _method("Show", ["s"], "bs", lambda n: self._surface("Show", n)),
             "Hide": _method("Hide", ["s"], "bs", lambda n: self._surface("Hide", n)),
             "Toggle": _method("Toggle", ["s"], "bs", lambda n: self._surface("Toggle", n)),
@@ -420,6 +423,10 @@ class ControlService:
             )
         status = await self.on_loop(self.commands.status)
         return json.dumps({"state": self.state, "api_version": API_VERSION, **status})
+
+    async def _list_actions(self) -> str:
+        self._require_running()
+        return json.dumps(await self.on_loop(self.commands.list_actions))
 
     async def _surface(self, action: str, name: str) -> list[Any]:
         self._require_running()

@@ -26,6 +26,10 @@ _CONTROL: dict[str, tuple[str, list[tuple[str, str | None]]]] = {
     "reload": ("reload the running shell and report the errors", []),
     "quit": ("stop the running shell", []),
     "status": ("show the running shell's state (--json: the shell's own JSON)", []),
+    "actions": (
+        "list what `call` and `show`, `hide` and `toggle` accept in the running shell",
+        [],
+    ),
     "show": ("show a Panel or a Frame by its Name", [("name", None)]),
     "hide": ("hide a Panel or a Frame by its Name", [("name", None)]),
     "toggle": ("toggle a Panel or a Frame by its Name", [("name", None)]),
