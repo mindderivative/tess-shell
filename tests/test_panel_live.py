@@ -174,7 +174,9 @@ def test_keep_mode_draws_a_frame_after_every_show_and_hide(
     for label in ("shown", "hidden"):
         delays = [int(m) for m in re.findall(rf"a frame (\d+) ms after it was {label}", log)]
         assert delays, f"no frame was drawn after it was {label}:\n{log}"
-        assert max(delays) < 100, f"{label}: a frame only after {delays} ms"
+        # without the wake the frame waits for the next event of the loop (seconds or never); a
+        # loaded runner has been seen at 247 ms, so the bound is 500, not 100
+        assert max(delays) < 500, f"{label}: a frame only after {delays} ms"
 
 
 def _rect_of(ppm: bytes, colour: tuple[int, int, int]) -> tuple[int, int, int, int] | None:

@@ -285,9 +285,9 @@ def world(tmp_path: Path) -> Iterator[World]:
 def change(world: World, prop: str, value: bool, key: str) -> bool:
     """Set a property of the fake NetworkManager and wait for the module's value ``key`` to follow;
     set again if the first signal came before the module's match rule was on the bus."""
-    for _ in range(4):
+    for _ in range(5):  # a loaded runner answers late: wait longer before setting again
         world.nm.root.set(prop, value)
-        if world.wait(lambda v: v.get(key) is (value if key != "blocked" else not value), 1.0):
+        if world.wait(lambda v: v.get(key) is (value if key != "blocked" else not value), 2.0):
             return True
     return False
 
@@ -308,7 +308,10 @@ def test_with_no_owner_the_module_is_absent_and_calls_nothing_then_it_appears(wo
     time.sleep(0.3)
     assert world.values().get("present") is False and world.nm.calls == []
     world.nm.service.up()
-    assert world.wait(lambda v: v.get("present") is True)
+    # present comes first; the glyph and the tooltip follow the access points that are read after it
+    assert world.wait(
+        lambda v: v.get("present") is True and v.get("glyph") == "mdi:wifi-strength-3", 10.0
+    )
     v = world.values()
     assert v["enabled"] is True and v["blocked"] is False and v["glyph"] == "mdi:wifi-strength-3"
     assert v["tooltip"] == "Wi-Fi: HomeNet"

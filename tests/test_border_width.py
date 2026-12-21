@@ -209,15 +209,6 @@ def test_the_live_border_on_a_private_sway_has_the_exact_coverage_round_the_corn
     try:
         usable(private_sway, 26, 26, 26, 26)
         x0, y0, x1, y1 = 22, 22, 44, 44
-        got = 0.0
-        for _ in range(12):  # a loaded runner paints the border late: look again, up to ~7 s
-            time.sleep(0.6)
-            width, _, pixels = screenshot(private_sway)
-            got = sum(
-                pixels[(y * width + x) * 3 + 1] / 255 for y in range(y0, y1) for x in range(x0, x1)
-            )
-            if got > 0:
-                break
         spec = RingSpec(thickness=(24,) * 4, inner_radius=(14,) * 4, inner_border=2)  # type: ignore[arg-type]
         outer, inner = sorted(flatten(ring(spec, OUT).inner_border), key=lambda poly: -area(poly))
         want = sum(
@@ -230,6 +221,15 @@ def test_the_live_border_on_a_private_sway_has_the_exact_coverage_round_the_corn
             for y in range(y0, y1)
             for x in range(x0, x1)
         )
+        got = 0.0
+        for _ in range(20):  # a loaded runner paints the border late, and a first frame can hold
+            time.sleep(0.5)  # more or less of it: look again until it agrees, up to ~10 s
+            width, _, pixels = screenshot(private_sway)
+            got = sum(
+                pixels[(y * width + x) * 3 + 1] / 255 for y in range(y0, y1) for x in range(x0, x1)
+            )
+            if abs(got - want) / want < 0.03:
+                break
         assert abs(got - want) / want < 0.03, f"live {got:.2f}, exact {want:.2f}"
         stop(shell)
     finally:
