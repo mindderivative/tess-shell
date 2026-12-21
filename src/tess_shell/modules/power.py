@@ -52,10 +52,20 @@ TABLE: dict[str, Action] = {
         ),
         Action("Restart", "Restart", "mdi:restart", "Restart now?", "CanReboot", "Reboot"),
         Action("Shut_Down", "Shut down", "mdi:power", "Shut down now?", "CanPowerOff", "PowerOff"),
+        # not in the default list: a user adds it by name; it always asks (ALWAYS_CONFIRM)
+        Action(
+            "Reboot_To_Firmware",
+            "Restart into firmware setup",
+            "mdi:chip",
+            "Restart into the firmware setup?",
+            "CanRebootToFirmwareSetup",
+            None,
+        ),
     )
 }
 DEFAULT_ACTIONS = "Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down"
 DEFAULT_CONFIRM = "Log_Out, Hibernate, Restart, Shut_Down"
+ALWAYS_CONFIRM = ("Reboot_To_Firmware",)  # asks whatever the ``Confirm`` param says
 OFFER = ("yes", "challenge")  # the answers of a Can... call that show the item
 
 
@@ -152,9 +162,27 @@ class Logind:
                 except Exception:
                     pass  # no KDE service: the plain logind way
             await self.manager.call("TerminateSession", [sid], "s", timeout=CALL_TIMEOUT)
+        elif action == "Reboot_To_Firmware":
+            await self.reboot_to_firmware()
         else:
             assert found.call is not None
             await self.manager.call(found.call, [True], "b", timeout=CALL_TIMEOUT)
+
+    async def reboot_to_firmware(self) -> None:
+        """Arm the firmware flag, then reboot. The flag stays set in the firmware until the next
+        boot, so a reboot that fails or is denied clears it again before the error is shown. If
+        arming fails nothing else is called."""
+        await self.manager.call("SetRebootToFirmwareSetup", [True], "b", timeout=CALL_TIMEOUT)
+        try:
+            await self.manager.call("Reboot", [True], "b", timeout=CALL_TIMEOUT)
+        except Exception:
+            try:
+                await self.manager.call(
+                    "SetRebootToFirmwareSetup", [False], "b", timeout=CALL_TIMEOUT
+                )
+            except Exception:
+                pass  # the reboot's own error is the one to show
+            raise
 
 
 class PowerMixin:
@@ -220,6 +248,7 @@ class PowerMixin:
 
     def show(self, use: UseRecord, actions: Sequence[str], answers: Mapping[str, str]) -> None:
         confirm = check_names(str(use.params.get("Confirm", DEFAULT_CONFIRM)), "Confirm")
+        confirm = [*confirm, *ALWAYS_CONFIRM]
         shown = offered(actions, answers)
         self.state = {
             "use": use.key,

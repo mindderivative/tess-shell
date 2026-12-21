@@ -1401,8 +1401,8 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     "separated, matched exactly; their notifications are not listed or counted.",
     ("Notification_Mirror", "Icon"): "The icon of the button.",
     ("Power_Menu", "Actions"): "The actions and their order, comma separated: Lock, Log_Out, "
-    "Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is "
-    "left out.",
+    "Suspend, Hibernate, Restart, Shut_Down, and Reboot_To_Firmware (not in the default: add it "
+    "by name; it always asks first). One the machine cannot do (logind says so) is left out.",
     ("Power_Menu", "Confirm"): "The actions that ask first, comma separated.",
     ("Power_Menu", "Confirm_Timeout"): "Seconds before a question goes back to the list, 0 to "
     "120; 0 is never.",

@@ -285,3 +285,71 @@ def test_an_unknown_action_or_a_bad_timeout_is_reported_at_load() -> None:
                 if "Power_Menu" in f.message or "Confirm" in f.message or "Actions" in f.message
             ], (params, w.problems)
             w.host.stop_all()
+
+
+FIRMWARE = {**YES, "CanRebootToFirmwareSetup": "yes"}
+ACTIONS = 'Actions: "Lock, Restart, Reboot_To_Firmware"'
+
+
+def test_reboot_to_firmware_is_listed_only_when_asked_for_and_logind_says_yes() -> None:
+    assert "Reboot_To_Firmware" not in P.names_of(P.DEFAULT_ACTIONS)
+    assert P.offered(["Reboot_To_Firmware"], {"CanRebootToFirmwareSetup": "yes"}) == [
+        "Reboot_To_Firmware"
+    ]
+    assert P.offered(["Reboot_To_Firmware"], {"CanRebootToFirmwareSetup": "no"}) == []
+    assert P.offered(["Reboot_To_Firmware"], {}) == []
+    with menu(YES, ACTIONS) as w:  # logind does not offer it here
+        instance, use = open_menu(w)
+        assert [i["id"] for i in instance.data()["items"]] == ["Lock", "Restart"]
+        w.host.stop_all()
+
+
+def test_reboot_to_firmware_always_asks_even_when_confirm_is_empty_and_arms_then_reboots() -> None:
+    with menu(FIRMWARE, f'{ACTIONS}, Confirm: ""') as w:
+        instance, use = open_menu(w)
+        event = Event("click", use.key)
+        instance.choose(event, "Reboot_To_Firmware")
+        settle(w)
+        data = instance.data()
+        assert data["state"] == "CONFIRM" and data["question"] == "Restart into the firmware setup?"
+        assert acts(w) == []  # nothing is armed before the confirmation
+        instance.confirm(event)
+        settle(w)
+        assert acts(w) == [("SetRebootToFirmwareSetup", [True]), ("Reboot", [True])]
+        w.host.stop_all()
+
+
+def test_a_failed_reboot_clears_the_firmware_flag_and_a_failed_arming_calls_nothing_else() -> None:
+    with menu({**FIRMWARE, "Reboot": RuntimeError("denied")}, ACTIONS) as w:
+        instance, use = open_menu(w)
+        event = Event("click", use.key)
+        instance.choose(event, "Reboot_To_Firmware")
+        instance.confirm(event)
+        settle(w)
+        assert acts(w) == [
+            ("SetRebootToFirmwareSetup", [True]),
+            ("Reboot", [True]),
+            ("SetRebootToFirmwareSetup", [False]),
+        ]
+        assert "denied" in instance.data()["error"] and instance.inflight is False
+        w.host.stop_all()
+    with menu({**FIRMWARE, "SetRebootToFirmwareSetup": RuntimeError("no")}, ACTIONS) as w:
+        instance, use = open_menu(w)
+        event = Event("click", use.key)
+        instance.choose(event, "Reboot_To_Firmware")
+        instance.confirm(event)
+        settle(w)
+        assert acts(w) == [("SetRebootToFirmwareSetup", [True])]  # nothing else
+        assert "no" in instance.data()["error"]
+        w.host.stop_all()
+
+
+def test_a_confirmation_that_times_out_never_arms_the_flag() -> None:
+    with menu(FIRMWARE, f"{ACTIONS}, Confirm_Timeout: 2") as w:
+        instance, use = open_menu(w)
+        instance.choose(Event("click", use.key), "Reboot_To_Firmware")
+        for _ in range(2):
+            instance.count_down()
+        settle(w)
+        assert instance.data()["state"] == "LIST" and acts(w) == []
+        w.host.stop_all()

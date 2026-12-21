@@ -2932,6 +2932,8 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 A button that opens a menu of session and power actions: **Lock**, **Log out**, **Suspend**, **Hibernate**, **Restart** and **Shut down**. The shell asks systemd-logind what the machine can do when the menu opens and offers only that: Hibernate is there only where logind answers for it, and an action logind cannot do is left out even when you list it. The ones that end the session or the machine (`Confirm`, by default Log out, Hibernate, Restart and Shut down) ask first, in the menu itself: a question with **Cancel** first and the action's name second, going back to the list after `Confirm_Timeout` seconds (0 is never). Escape in the question returns to the list; Escape in the list closes the menu.
 
+**Restart into the firmware setup.** `Reboot_To_Firmware` is not in the default `Actions`: add it by name (`Actions: "Lock, Restart, Reboot_To_Firmware"`). It is listed only when logind says the machine can do it, and it always asks first ("Restart into the firmware setup?"), whatever `Confirm` says. After you confirm, the shell asks logind to arm the firmware flag and then to restart; if the restart fails or is denied it clears the flag again, so the machine does not enter the firmware setup at some later boot. A confirmation that times out arms nothing.
+
 Lock asks logind to lock your session (the same as `loginctl lock-session`), so the desktop's own lock screen shows. Log out on a KDE session (`XDG_CURRENT_DESKTOP` has KDE) goes through KDE's own logout so the session saves its state, and otherwise ends the session with logind (`loginctl terminate-session`). The others call logind with `interactive` on, so polkit may ask you. A failed call returns to the list with the reason, said aloud once. `Actions` and `Confirm` are comma separated lists of names (`"Lock, Shut_Down"`); an unknown name is an error at load. Linux with systemd and logind only.
 
 <!-- BEGIN generated: module:Power_Menu -->
@@ -2939,7 +2941,7 @@ A button that opens a menu of session and power actions (lock, log out, suspend,
 
 | Param | Type | Default | What it does |
 |---|---|---|---|
-| `Actions` | string | `"Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down"` | The actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is left out. |
+| `Actions` | string | `"Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down"` | The actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down, and Reboot_To_Firmware (not in the default: add it by name; it always asks first). One the machine cannot do (logind says so) is left out. |
 | `Confirm` | string | `"Log_Out, Hibernate, Restart, Shut_Down"` | The actions that ask first, comma separated. |
 | `Confirm_Timeout` | number | `10` | Seconds before a question goes back to the list, 0 to 120; 0 is never. |
 | `Icon` | icon | `"mdi:power"` | The icon of the button. |

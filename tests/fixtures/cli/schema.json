@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.95",
+  "schema_version": "1.96",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -35922,7 +35922,7 @@
           "type": "string",
           "kind": "string",
           "default": "\"Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down\"",
-          "doc": "The actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down. One the machine cannot do (logind says so) is left out.",
+          "doc": "The actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down, and Reboot_To_Firmware (not in the default: add it by name; it always asks first). One the machine cannot do (logind says so) is left out.",
           "required": false
         },
         "Confirm": {

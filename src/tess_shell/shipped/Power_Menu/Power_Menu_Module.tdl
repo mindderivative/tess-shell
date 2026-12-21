@@ -12,7 +12,8 @@ Name: Power_Menu
 Module {
     Params {
         # the actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart,
-        # Shut_Down; one logind says the machine cannot do is left out
+        # Shut_Down, and Reboot_To_Firmware (not in the default: add it by name; it always asks
+        # first); one logind says the machine cannot do is left out
         Actions { Type: string, Default: "Lock, Log_Out, Suspend, Hibernate, Restart, Shut_Down" }
         # which of them ask first
         Confirm { Type: string, Default: "Log_Out, Hibernate, Restart, Shut_Down" }
