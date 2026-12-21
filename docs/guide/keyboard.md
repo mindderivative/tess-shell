@@ -461,6 +461,60 @@ Shell {
 
 <!-- END generated: example-set:08-keyboard/custom-launcher -->
 
+The providers of the Launcher Extras are switched on in `providers` of the `Applications` module (the list below); this Panel has all of them, a pinned list and two web engines:
+
+<!-- BEGIN generated: example-set:08-keyboard/launcher-extras -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts { Toggle_Launcher: "Meta+Space" }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# A Panel written as Launcher replaces the shipped one whole: here a taller one near the top.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Panel {
+                Name: Launcher
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 80, 0, 0]
+                Width: 520
+                Height: 460
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 30% }
+                Children { Applications {
+                    max_results: 10
+                    placeholder: "Search, = sum, > command, g text"
+                    providers: "Applications, Pinned, Actions, Calculator, Command, Web"
+                    pinned: "org.kde.dolphin, firefox"
+                    web_engines: "g=https://duckduckgo.com/?q={q}, w=https://en.wikipedia.org/w/index.php?search={q}"
+                } }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:08-keyboard/launcher-extras -->
+
 * **Opening.** The field takes the keyboard focus and its text is selected, so typing starts a new search.
 * **Typing** narrows the list at once. Every word of the query must match, without case or accents. Best rank first: the start of the name, the start of a word of the name, anywhere in the name, the start of a word of the generic name or a keyword, then anywhere in the generic name, a keyword or the comment. Equal ranks are ordered by how often you started the application, then by name. An empty query lists the most started first, then the rest by name.
 * **Keys.** Down and Up move the selection and wrap; Page Down and Page Up move by the rows shown and stop at the ends; Enter starts the selected row; **Escape** clears the field and, with the field empty, hides the Panel. A click on a row starts it. A click on the desktop or on another application's window hides the Panel when it is on the OVERLAY layer, as the shipped one is (on every output; the click itself is taken by the Panel's closing, so it does not reach what you clicked, but under KWin the shell makes the application window under the pointer the active one, so it has the keyboard at once; elsewhere click again), and so does another Panel of the shell taking the keyboard from it. A click on another surface of the shell, such as its Bar, does not hide it: use Escape or the key.
