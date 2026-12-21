@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.94",
+  "schema_version": "1.95",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -35691,6 +35691,230 @@
       ],
       "actions": []
     },
+    "Peripherals": {
+      "doc": "The battery of wireless devices UPower knows (mouse, keyboard, headset, gamepad): the lowest one on the Bar, every one in a list when pressed.",
+      "params": {
+        "Only_Low": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Show a device only while its charge is at or below Threshold (or UPower warns).",
+          "required": false
+        },
+        "Threshold": {
+          "type": "number",
+          "kind": "number",
+          "default": "20",
+          "doc": "The percent at or below which a device is low, 1 to 99.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Hide_Charging": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Hide a device that is charging or full (UPower has no wired property).",
+          "required": false
+        },
+        "Show_Percent": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "The number next to the icon.",
+          "required": false
+        },
+        "Announce": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Say a device becoming low aloud, politely.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "available": {
+          "type": "boolean",
+          "doc": "UPower is on the bus and a device is shown."
+        },
+        "count": {
+          "type": "number",
+          "doc": "How many devices are shown."
+        },
+        "lowest": {
+          "type": "number",
+          "doc": "The lowest percentage shown, -1 when none."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon of the lowest device's kind."
+        },
+        "text": {
+          "type": "string",
+          "doc": "The lowest percentage as text."
+        },
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "devices": {
+          "type": "list",
+          "doc": "The devices shown, lowest first.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "A short stable id (not the path)."
+            },
+            "name": {
+              "type": "string",
+              "doc": "The device's name."
+            },
+            "kind": {
+              "type": "string",
+              "doc": "Mouse, Keyboard, Gaming input, Touchpad, Headset, Headphones or Other."
+            },
+            "icon": {
+              "type": "string",
+              "doc": "The kind's icon."
+            },
+            "percent": {
+              "type": "number",
+              "doc": "The charge, -1 when unknown."
+            },
+            "state": {
+              "type": "string",
+              "doc": "Charging, Discharging, Full, Empty or Unknown."
+            },
+            "low": {
+              "type": "boolean",
+              "doc": "The charge is low."
+            },
+            "label": {
+              "type": "string",
+              "doc": "The accessible name of the row."
+            }
+          }
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "close",
+          "doc": "Close the list.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the list of devices (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Peripherals_List": {
+      "doc": "The content of the Peripherals Popup: one row for each device.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "Power_Menu": {
       "doc": "A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine.",
       "params": {
@@ -39346,6 +39570,18 @@
           "unit": "%"
         },
         "doc": "The Wi-Fi switch and the networks the Wifi_List button opens."
+      },
+      "Peripherals_Popup": {
+        "shown_by": "Peripherals",
+        "content": "Peripherals_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The battery of each wireless device the Peripherals button opens."
       },
       "Keyboard_Layout_Popup": {
         "shown_by": "Keyboard_Layout",

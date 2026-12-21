@@ -1,0 +1,35 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The battery of wireless devices (mouse, keyboard, headset ...): the lowest one on the Bar, every
+# one in a list when pressed. Only_Low shows a device only while it is low. It is not on the Bar
+# when UPower has no such device.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Peripherals { Only_Low: true, Threshold: 25 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

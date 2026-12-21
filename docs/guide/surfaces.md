@@ -793,6 +793,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Bluetooth_Popup` | Bluetooth | Bluetooth_List | 60 % | The adapter switch and the paired devices the Bluetooth button opens. |
 | `Clipboard_History_Popup` | Clipboard_History | Clipboard_History_List | 60 % | The recent copied text the Clipboard_History button opens. |
 | `Wifi_List_Popup` | Wifi_List | Wifi_List_Panel | 60 % | The Wi-Fi switch and the networks the Wifi_List button opens. |
+| `Peripherals_Popup` | Peripherals | Peripherals_List | 60 % | The battery of each wireless device the Peripherals button opens. |
 | `Keyboard_Layout_Popup` | Keyboard_Layout | Keyboard_Layout_List | 60 % | The list of keyboard layouts the Keyboard_Layout button opens. |
 | `Brightness_Popup` | Brightness | Brightness_Panel | 60 % | The brightness slider the Brightness button opens. |
 | `Audio_Mixer_Popup` | Audio_Mixer | Audio_Mixer_Panel | 60 % | The volume of each playing application the Audio_Mixer button opens. |

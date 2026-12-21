@@ -101,6 +101,8 @@ STANDARD = (
     "Clipboard_History_List",
     "Keyboard_Layout",
     "Keyboard_Layout_List",
+    "Peripherals",
+    "Peripherals_List",
     "Brightness",
     "Brightness_Panel",
     "Audio_Mixer",

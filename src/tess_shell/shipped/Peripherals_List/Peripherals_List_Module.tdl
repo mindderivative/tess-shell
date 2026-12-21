@@ -1,0 +1,34 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Peripherals_List
+---
+
+# The content of the Popup Peripherals_Popup (Peripherals): one row for each device with its kind
+# icon, name, percentage and state word (a low charge is told by the number and the word, never
+# color alone). It reads `caller.data`; the Peripherals module keeps the state.
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Peripheral batteries"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 280
+        Children {
+            Menu {
+                Label: "Peripheral batteries"
+                Children {
+                    For d In <| caller.data.devices |> Key <| d.id |> {
+                        MenuItem {
+                            Text: <| d.name + "  " + (str(d.percent) + " %" if d.percent >= 0 else "?") + "  " + d.state |>
+                            Icon: <| "mdi:" + d.icon |>
+                            Label: <| d.label |>
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1261,6 +1261,9 @@ MODULE_NOTES: dict[str, str] = {
     "Keyboard_Layout": "A button that shows the active keyboard layout as a short code and "
     "switches to the next one, or opens a list to choose one (KWin's keyboard layouts).",
     "Keyboard_Layout_List": "The content of the Keyboard_Layout Popup: the layouts to choose from.",
+    "Peripherals": "The battery of wireless devices UPower knows (mouse, keyboard, headset, "
+    "gamepad): the lowest one on the Bar, every one in a list when pressed.",
+    "Peripherals_List": "The content of the Peripherals Popup: one row for each device.",
     "Brightness": "A button for the screen brightness (PowerDevil): a sun icon in three steps, a "
     "wheel to step it and a popup with a slider. Never sets a level below Minimum.",
     "Brightness_Panel": "The content of the Brightness Popup: the slider and the percent.",
@@ -1448,6 +1451,13 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Keep_Awake", "Icon_On"): "The glyph while on.",
     ("Keep_Awake", "Show_Remaining"): "Show the time left next to the glyph while timed.",
     ("Keep_Awake", "Announce"): "Say a change aloud, politely; a failure is always said.",
+    ("Peripherals", "Only_Low"): "Show a device only while its charge is at or below Threshold "
+    "(or UPower warns).",
+    ("Peripherals", "Threshold"): "The percent at or below which a device is low, 1 to 99.",
+    ("Peripherals", "Hide_Charging"): "Hide a device that is charging or full (UPower has no "
+    "wired property).",
+    ("Peripherals", "Show_Percent"): "The number next to the icon.",
+    ("Peripherals", "Announce"): "Say a device becoming low aloud, politely.",
     ("Keyboard_Layout", "Case"): "Upper, Lower or Keep: the case of the short code.",
     ("Keyboard_Layout", "Show_Variant"): "Add the variant to the code.",
     ("Keyboard_Layout", "Menu"): "A press opens a list of the layouts instead of switching to "

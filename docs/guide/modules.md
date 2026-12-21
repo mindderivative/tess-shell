@@ -53,6 +53,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Notes_Editor](#notes_editor) | The content of the Notes Popup: |
 | [Notification_Mirror](#notification_mirror) | A button with the unread count that opens a list of the desktop's notifications, read only (no Do Not Disturb: |
 | [Notification_Mirror_List](#notification_mirror_list) | The content of the Notification_Mirror Popup: |
+| [Peripherals](#peripherals) | The battery of wireless devices UPower knows (mouse, keyboard, headset, gamepad): |
+| [Peripherals_List](#peripherals_list) | The content of the Peripherals Popup: |
 | [Power_Menu](#power_menu) | A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine |
 | [Power_Menu_List](#power_menu_list) | The content of the Power_Menu Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
@@ -2839,6 +2841,92 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/notification-mirror -->
+
+## Peripherals
+
+The battery of wireless devices that UPower knows: mouse, keyboard, headset, headphones, gamepad and the like. The Bar shows the icon of the lowest one with its percentage; a press opens the Popup `Peripherals_Popup`, which the shell provides, with every shown device: its kind icon, name, percentage and a state word (Charging, Discharging, Full). The laptop's own battery and line power are never listed (that is [Battery](#battery)). It is not there, and takes no room, when UPower is not on the bus or no device matches; the bus is asked whether UPower has an owner first, so nothing is started.
+
+`Only_Low` shows a device only while its charge is at or below `Threshold` (20 by default) or UPower warns about it; `Hide_Charging` hides a device that is charging or full (UPower has no "wired" property, so this is the nearest thing). A low charge is told by the number and the word, never by color alone. Devices are sorted by charge, lowest first, an unknown charge last. The module only reads: it pairs, connects and changes nothing, and it does not notify (the desktop does that).
+
+**Privacy.** A device's name is shown on the Bar and in the list but is never written to the log, a file or an error text; the log holds a kind and a short id only. `status` and `actions` list no device name. There is no timer: a change comes from UPower's own signals. This needs a real wireless device to see anything.
+
+<!-- BEGIN generated: module:Peripherals -->
+The battery of wireless devices UPower knows (mouse, keyboard, headset, gamepad): the lowest one on the Bar, every one in a list when pressed.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Only_Low` | boolean | `false` | Show a device only while its charge is at or below Threshold (or UPower warns). |
+| `Threshold` | number | `20` | The percent at or below which a device is low, 1 to 99. |
+| `Hide_Charging` | boolean | `false` | Hide a device that is charging or full (UPower has no wired property). |
+| `Show_Percent` | boolean | `true` | The number next to the icon. |
+| `Announce` | boolean | `false` | Say a device becoming low aloud, politely. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Peripherals.close()` | Close the list. |
+| `Peripherals.open()` | Open the list of devices (or close it when it is open). |
+
+<!-- END generated: module:Peripherals -->
+
+<!-- BEGIN generated: example-set:05-modules/peripherals -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The battery of wireless devices (mouse, keyboard, headset ...): the lowest one on the Bar, every
+# one in a list when pressed. Only_Low shows a device only while it is low. It is not on the Bar
+# when UPower has no such device.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Peripherals { Only_Low: true, Threshold: 25 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/peripherals -->
+
+## Peripherals_List
+
+The content of the Popup `Peripherals_Popup`, which the shell provides: one row for each device. It is a layout only; the `Peripherals` module that opened it keeps the state. You do not write it.
+
+<!-- BEGIN generated: module:Peripherals_List -->
+The content of the Peripherals Popup: one row for each device.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Peripherals_List -->
 
 ## Power_Menu
 

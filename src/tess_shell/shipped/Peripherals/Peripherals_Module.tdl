@@ -1,0 +1,65 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Peripherals
+---
+
+# The battery of wireless devices UPower knows (mouse, keyboard, headset, gamepad ...): an icon of the
+# lowest one with its percentage, and a press opens the Popup Peripherals_Popup with every shown
+# device (kind icon, name, percentage, state). It reads UPower only and changes nothing; it is not
+# there (it takes no room) when UPower is not on the bus or no device matches. A device's name is
+# shown but never logged. The laptop's own battery and line power are never listed (that is the
+# Battery module). No timer: a change comes from UPower's signals. Actions: `open`, `close`.
+Module {
+    Params {
+        # show a device only while its charge is at or below Threshold (or UPower warns)
+        Only_Low { Type: boolean, Default: false }
+        # the percent at or below which a device is low, 1 to 99
+        Threshold { Type: number, Default: 20 }
+        # hide a device that is charging or full (UPower has no "wired" property)
+        Hide_Charging { Type: boolean, Default: false }
+        # the number next to the icon
+        Show_Percent { Type: boolean, Default: true }
+        # say a device becoming low aloud, politely
+        Announce { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        available { Type: boolean, Description: "UPower is on the bus and a device is shown." }
+        count { Type: number, Description: "How many devices are shown." }
+        lowest { Type: number, Description: "The lowest percentage shown, -1 when none." }
+        icon { Type: string, Description: "The icon of the lowest device's kind." }
+        text { Type: string, Description: "The lowest percentage as text." }
+        label { Type: string, Description: "The accessible name." }
+        devices {
+            Type: list
+            Description: "The devices shown, lowest first."
+            Fields {
+                id { Type: string, Description: "A short stable id (not the path)." }
+                name { Type: string, Description: "The device's name." }
+                kind { Type: string, Description: "Mouse, Keyboard, Gaming input, Touchpad, Headset, Headphones or Other." }
+                icon { Type: string, Description: "The kind's icon." }
+                percent { Type: number, Description: "The charge, -1 when unknown." }
+                state { Type: string, Description: "Charging, Discharging, Full, Empty or Unknown." }
+                low { Type: boolean, Description: "The charge is low." }
+                label { Type: string, Description: "The accessible name of the row." }
+            }
+        }
+    }
+
+    FlexBox {
+        Name: Root
+        Visible: <| available |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Children {
+            Button {
+                Name: Open
+                Icon: <| "mdi:" + icon |>
+                Text: <| text if params.Show_Percent else "" |>
+                Label: <| label |>
+                On_Click: open
+            }
+        }
+    }
+}
