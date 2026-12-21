@@ -1,0 +1,79 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The Default Desktop: one bar along the bottom edge, and the two on-screen displays.
+#
+#   left    the launcher button, then the open windows (grouped by application; the pinned
+#           applications `init` found on this machine stay as launchers)
+#   right   CPU and memory, the Wi-Fi list, sound, the battery (only where there is one), the
+#           clipboard history, keep awake, and the clock with its calendar
+#
+# A module whose source is not on this machine (no battery, no Wi-Fi device, no sound server) is
+# simply not there. The popups open above the bar. The launcher is the Panel the shell adds
+# because settings.tdl names Toggle_Launcher. Every line is yours to change; `tesserae-shell check`
+# tells you if one is wrong. `tesserae-shell init --starter` writes a larger shell to learn from.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Bottom_Bar
+                Edge: BOTTOM
+                Width: EXPAND
+                Height: 40
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 8
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT, Group: APP, Pinned: "" }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Wifi_List { }
+                            Audio { }
+                            Battery { }
+                            Clipboard_History { }
+                            Keep_Awake { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Volume_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Volume_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 160]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Brightness_OSD { duration: 1500 } }
+            }
+        }
+    }
+}

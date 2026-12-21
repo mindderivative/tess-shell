@@ -1,0 +1,19 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# The Default Desktop settings: the Default stylesheet and the Desktop one on top of it, the colors
+# follow the desktop's light or dark setting, and the keys that work from anywhere.
+#   Meta+Space  shows and hides the launcher
+#   the volume keys change the volume through the Audio module in the bar; the on-screen display
+#   shows each change (and so does one for the screen brightness).
+# Every line is yours to change. `tesserae-shell check` tells you if one is wrong.
+Settings {
+    Appearance { Stylesheets: [Default, Desktop], Scheme: DEFAULT }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}

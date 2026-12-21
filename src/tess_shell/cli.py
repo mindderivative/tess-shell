@@ -113,9 +113,14 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also import your modules' Python in throwaway processes (runs its top-level code)",
     )
-    add(
+    init = add(
         "init",
-        "write the starter configuration into the configuration folder (only if it is empty)",
+        "write the Default Desktop into the configuration folder (only if it is empty)",
+    )
+    init.add_argument(
+        "--starter",
+        action="store_true",
+        help="write the larger teaching starter instead of the Default Desktop",
     )
     add("version", "print versions")
     add("doctor", "check what the shell needs from the system and say what each gap switches off")
@@ -282,7 +287,7 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
     if command == "init":
         from tess_shell import init_command
 
-        return init_command.run(options)
+        return init_command.run(options, starter=args.starter)
     if command == "install-session":
         return _install_session(args, options, runner)
     if command in _CONTROL:

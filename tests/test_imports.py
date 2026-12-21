@@ -308,6 +308,7 @@ RULES: dict[str, set[str] | None] = {
     },
     # ``init`` writes the starter files into an empty configuration folder
     "init_command": {
+        "tess_shell.services.desktop_entries",
         "tess_shell.config.paths",
         "tess_shell.exit_codes",
         "tess_shell.options",

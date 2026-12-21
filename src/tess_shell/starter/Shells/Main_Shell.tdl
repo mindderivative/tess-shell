@@ -11,7 +11,7 @@ Name: Main_Shell
 #   Brightness_Panel   the same for the screen brightness
 #   Terminal_Drop  a drop-down terminal (F12, or the Terminal button)
 #
-# The homelab fields read http://192.168.4.202:9100: change the host to yours (a field whose
+# The homelab fields read http://monitor.example.invalid:9100: change the host to yours (a field whose
 # source cannot be read shows a dash and says so in its tooltip; nothing else happens).
 # The launcher is the Panel the shell adds because Settings names Toggle_Launcher.
 Shell {
@@ -68,8 +68,8 @@ Shell {
                             Button { Text: "Terminal", On_Click { Action: Toggle, Target: Terminal_Drop } }
                             Run_Button { Label: "Hello", Command: "notify-send Tesserae 'Hello from your own shell'" }
                             Spacer { }
-                            Monitor { Source: "http://192.168.4.202:9100/status.json", Source_Path: "/cpu/percent", Label: "Server CPU", Unit: "%", Interval: 15 }
-                            Monitor { Source: "http://192.168.4.202:9100/forgejo.json", Source_Path: "/forgejo_up", Label: "Forgejo", True_Text: "up", False_Text: "down", Interval: 15 }
+                            Monitor { Source: "http://monitor.example.invalid:9100/status.json", Source_Path: "/cpu/percent", Label: "Server CPU", Unit: "%", Interval: 15 }
+                            Monitor { Source: "http://monitor.example.invalid:9100/forgejo.json", Source_Path: "/forgejo_up", Label: "Forgejo", True_Text: "up", False_Text: "down", Interval: 15 }
                         }
                     }
                 }

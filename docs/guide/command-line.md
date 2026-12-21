@@ -34,7 +34,7 @@ The commands, with the arguments and options each adds:
 | `tesserae-shell run` | none | start the shell (default) |
 | `tesserae-shell migrate` | `--check` `--force` | bring the configuration files to the current format (--check lists what would change) |
 | `tesserae-shell check` | `--strict` `--import-modules` | validate settings and shell files |
-| `tesserae-shell init` | none | write the starter configuration into the configuration folder (only if it is empty) |
+| `tesserae-shell init` | `--starter` | write the Default Desktop into the configuration folder (only if it is empty) |
 | `tesserae-shell version` | none | print versions |
 | `tesserae-shell doctor` | none | check what the shell needs from the system and say what each gap switches off |
 | `tesserae-shell schema` | `--out FILE` | print the schema of the shell's files as JSON (with --json) |
@@ -261,7 +261,7 @@ positional arguments:
     migrate             bring the configuration files to the current format
                         (--check lists what would change)
     check               validate settings and shell files
-    init                write the starter configuration into the configuration
+    init                write the Default Desktop into the configuration
                         folder (only if it is empty)
     version             print versions
     doctor              check what the shell needs from the system and say
@@ -357,7 +357,7 @@ options:
 
 ```text
 usage: tesserae-shell init [-h] [--config-dir PATH] [--json] [--quiet]
-                           [--timeout SECONDS]
+                           [--timeout SECONDS] [--starter]
 
 options:
   -h, --help         show this help message and exit
@@ -366,6 +366,8 @@ options:
   --quiet            only warnings and errors
   --timeout SECONDS  how long a control command waits for the shell (default
                      5)
+  --starter          write the larger teaching starter instead of the Default
+                     Desktop
 ```
 
 #### tesserae-shell version --help

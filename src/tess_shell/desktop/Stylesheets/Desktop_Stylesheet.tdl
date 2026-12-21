@@ -1,0 +1,19 @@
+---
+TDL: 0.2
+Name: Desktop
+---
+# The Default Desktop's look, on top of Default: tokens only (no color is written here), so light
+# and dark both follow the theme. The bar's buttons are flat with a state layer, rows and menus are
+# rounded, and a divider is the outline color. Add your own rules after these.
+Stylesheet {
+    Rule {
+        Selector: "Button"
+        Background: $color.surface
+        Border_Width: 0
+        Corner_Radius: $shape.medium
+        Hover_Layer: $color.on_surface
+        Pressed_Layer: $color.on_surface
+    }
+    Rule { Selector: "MenuItem", Corner_Radius: $shape.medium }
+    Rule { Selector: "MenuItem::rule", Fill: $color.outline }
+}

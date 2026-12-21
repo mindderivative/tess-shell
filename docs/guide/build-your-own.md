@@ -1,6 +1,147 @@
 # Build your own shell
 
-This chapter shows **the starter**, a complete shell to run as it is and take apart, and then builds it again from an empty folder in ten steps, each one a configuration folder you can run.
+This chapter first shows **the Default Desktop**, the shell `tesserae-shell init` writes, then **the starter**, a larger complete shell to run as it is and take apart, and then builds it again from an empty folder in ten steps, each one a configuration folder you can run.
+
+## The Default Desktop
+
+`tesserae-shell init` writes the Default Desktop into an empty configuration folder: one bar along the bottom edge and nothing else on screen apart from the two on-screen displays. At the left are the launcher button and the open windows, grouped by application, with the browser, file manager and terminal you have installed kept as pinned launchers (`init` writes a pinned application only if its desktop entry is on your machine, and none if it finds none); at the right are the CPU and memory meters, the Wi-Fi list, sound, the battery (only where there is one), the clipboard history, keep awake, and the clock with its calendar. A module whose source is not on the machine (no battery, no Wi-Fi device) is not there, so the same files suit a desktop and a laptop. Popups open above the bar. Meta+Space shows and hides the launcher and the volume keys change the volume. Colors follow the desktop's light or dark setting (`Scheme: DEFAULT`) and come from one small stylesheet, `Desktop`, on top of `Default`: tokens only, no color written in it. It uses only the modules the shell ships; the drop-down terminal, the note pad and the monitors are in the starter below.
+
+<!-- BEGIN generated: example-set:00-start/desktop -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# The Default Desktop settings: the Default stylesheet and the Desktop one on top of it, the colors
+# follow the desktop's light or dark setting, and the keys that work from anywhere.
+#   Meta+Space  shows and hides the launcher
+#   the volume keys change the volume through the Audio module in the bar; the on-screen display
+#   shows each change (and so does one for the screen brightness).
+# Every line is yours to change. `tesserae-shell check` tells you if one is wrong.
+Settings {
+    Appearance { Stylesheets: [Default, Desktop], Scheme: DEFAULT }
+    Shortcuts {
+        Toggle_Launcher: "Meta+Space"
+        Volume_Up { Keys: "AudioRaiseVolume", Action: Call, Target: "Audio.step", delta: 5 }
+        Volume_Down { Keys: "AudioLowerVolume", Action: Call, Target: "Audio.step", delta: -5 }
+        Mute { Keys: "AudioMute", Action: Call, Target: "Audio.toggle_mute" }
+    }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The Default Desktop: one bar along the bottom edge, and the two on-screen displays.
+#
+#   left    the launcher button, then the open windows (grouped by application; the pinned
+#           applications `init` found on this machine stay as launchers)
+#   right   CPU and memory, the Wi-Fi list, sound, the battery (only where there is one), the
+#           clipboard history, keep awake, and the clock with its calendar
+#
+# A module whose source is not on this machine (no battery, no Wi-Fi device, no sound server) is
+# simply not there. The popups open above the bar. The launcher is the Panel the shell adds
+# because settings.tdl names Toggle_Launcher. Every line is yours to change; `tesserae-shell check`
+# tells you if one is wrong. `tesserae-shell init --starter` writes a larger shell to learn from.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Bottom_Bar
+                Edge: BOTTOM
+                Width: EXPAND
+                Height: 40
+                Keyboard: ON_DEMAND
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 8
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Button { Icon: "mdi:magnify", Label: "Applications", On_Click { Action: Toggle, Target: Launcher } }
+                            Tasks { show_title: true, max_width: 160, monitor: THIS, desktop: CURRENT, Group: APP, Pinned: "" }
+                            Spacer { }
+                            CPU { }
+                            Memory { }
+                            Wifi_List { }
+                            Audio { }
+                            Battery { }
+                            Clipboard_History { }
+                            Keep_Awake { }
+                            Clock { Calendar: true }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Volume_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Volume_OSD { duration: 1500 } }
+            }
+            Panel {
+                Name: Brightness_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 160]
+                Width: 300
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children { Brightness_OSD { duration: 1500 } }
+            }
+        }
+    }
+}
+```
+
+File `Stylesheets/Desktop_Stylesheet.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Desktop
+---
+# The Default Desktop's look, on top of Default: tokens only (no color is written here), so light
+# and dark both follow the theme. The bar's buttons are flat with a state layer, rows and menus are
+# rounded, and a divider is the outline color. Add your own rules after these.
+Stylesheet {
+    Rule {
+        Selector: "Button"
+        Background: $color.surface
+        Border_Width: 0
+        Corner_Radius: $shape.medium
+        Hover_Layer: $color.on_surface
+        Pressed_Layer: $color.on_surface
+    }
+    Rule { Selector: "MenuItem", Corner_Radius: $shape.medium }
+    Rule { Selector: "MenuItem::rule", Fill: $color.outline }
+}
+```
+
+<!-- END generated: example-set:00-start/desktop -->
+
+Write it with `tesserae-shell init` (it writes only into a folder that has no file in it, and says so and changes nothing otherwise), then `tesserae-shell run`. `tesserae-shell init --starter` writes the larger starter described next. Everything in either is yours to change.
 
 ## The starter
 
@@ -11,7 +152,7 @@ The starter is a complete configuration folder: a `settings.tdl` with the Defaul
 * two **on-screen displays**, for the volume and for the screen brightness, that show themselves when the value changes;
 * a **drop-down terminal**, a Panel at the top that takes the keyboard while it is shown.
 
-Meta+Space shows and hides the launcher, F12 the terminal, and the volume keys change the volume. Two fields in the bottom bar read `http://192.168.4.202:9100` (a homelab's status page): change the host to yours, or delete them; a field whose source cannot be read shows a dash and says so in its tooltip, and nothing else happens. `tesserae-shell check` lists every source a file reads.
+Meta+Space shows and hides the launcher, F12 the terminal, and the volume keys change the volume. Two fields in the bottom bar read `http://monitor.example.invalid:9100` (a placeholder for a homelab's status page): change the host to yours, or delete them; a field whose source cannot be read shows a dash and says so in its tooltip, and nothing else happens. `tesserae-shell check` lists every source a file reads.
 
 <!-- BEGIN generated: example-set:00-start/starter -->
 File `settings.tdl`:
@@ -54,7 +195,7 @@ Name: Main_Shell
 #   Brightness_Panel   the same for the screen brightness
 #   Terminal_Drop  a drop-down terminal (F12, or the Terminal button)
 #
-# The homelab fields read http://192.168.4.202:9100: change the host to yours (a field whose
+# The homelab fields read http://monitor.example.invalid:9100: change the host to yours (a field whose
 # source cannot be read shows a dash and says so in its tooltip; nothing else happens).
 # The launcher is the Panel the shell adds because Settings names Toggle_Launcher.
 Shell {
@@ -111,8 +252,8 @@ Shell {
                             Button { Text: "Terminal", On_Click { Action: Toggle, Target: Terminal_Drop } }
                             Run_Button { Label: "Hello", Command: "notify-send Tesserae 'Hello from your own shell'" }
                             Spacer { }
-                            Monitor { Source: "http://192.168.4.202:9100/status.json", Source_Path: "/cpu/percent", Label: "Server CPU", Unit: "%", Interval: 15 }
-                            Monitor { Source: "http://192.168.4.202:9100/forgejo.json", Source_Path: "/forgejo_up", Label: "Forgejo", True_Text: "up", False_Text: "down", Interval: 15 }
+                            Monitor { Source: "http://monitor.example.invalid:9100/status.json", Source_Path: "/cpu/percent", Label: "Server CPU", Unit: "%", Interval: 15 }
+                            Monitor { Source: "http://monitor.example.invalid:9100/forgejo.json", Source_Path: "/forgejo_up", Label: "Forgejo", True_Text: "up", False_Text: "down", Interval: 15 }
                         }
                     }
                 }
@@ -167,11 +308,11 @@ Shell {
 Write it into your configuration folder with
 
 ```sh
-tesserae-shell init
+tesserae-shell init --starter
 tesserae-shell run
 ```
 
-`init` writes the starter only into a folder that has no file in it (it says so and changes nothing otherwise, so it never replaces anything you have); `--config-dir PATH` picks another folder. Everything in it is yours to change: the shell reloads a file about 200 ms after you save it, `tesserae-shell check` says what is wrong, and the pieces are explained on the pages for [surfaces](surfaces.md), [modules](modules.md), [keyboard and shortcuts](keyboard.md) and [settings](settings.md).
+`init --starter` writes the starter only into a folder that has no file in it (it says so and changes nothing otherwise, so it never replaces anything you have); `--config-dir PATH` picks another folder. Everything in it is yours to change: the shell reloads a file about 200 ms after you save it, `tesserae-shell check` says what is wrong, and the pieces are explained on the pages for [surfaces](surfaces.md), [modules](modules.md), [keyboard and shortcuts](keyboard.md) and [settings](settings.md).
 
 ## The steps
 

@@ -1,5 +1,5 @@
-"""``tesserae-shell init`` writes the starter into an empty configuration folder and never
-overwrites anything."""
+"""``tesserae-shell init`` writes the Default Desktop (or, with ``--starter``, the teaching starter)
+into an empty configuration folder and never overwrites anything."""
 
 from __future__ import annotations
 
@@ -8,8 +8,15 @@ from pathlib import Path
 
 import pytest
 
+from tess_shell import init_command
 from tess_shell.cli import main
-from tess_shell.init_command import STARTER, starter_files
+from tess_shell.init_command import STARTER
+
+
+@pytest.fixture(autouse=True)
+def no_machine_entries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The pinned launchers come from the machine's desktop entries: a test fixes them."""
+    monkeypatch.setattr(init_command, "installed_entries", lambda: set())
 
 
 def snapshot(root: Path) -> dict[str, str]:
@@ -24,7 +31,7 @@ def test_init_writes_the_starter_into_a_folder_that_does_not_exist(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     folder = tmp_path / "new" / "config"
-    assert main(["init", "--config-dir", str(folder)]) == 0
+    assert main(["init", "--starter", "--config-dir", str(folder)]) == 0
     assert snapshot(folder) == snapshot(STARTER)
     assert "Shells/Main_Shell.tdl" in capsys.readouterr().out
 
@@ -32,7 +39,7 @@ def test_init_writes_the_starter_into_a_folder_that_does_not_exist(
 def test_init_accepts_the_empty_folders_the_shell_makes(tmp_path: Path) -> None:
     for name in ("Shells", "Modules", "Themes"):
         (tmp_path / name).mkdir()
-    assert main(["init", "--config-dir", str(tmp_path)]) == 0
+    assert main(["init", "--starter", "--config-dir", str(tmp_path)]) == 0
     assert snapshot(tmp_path) == snapshot(STARTER)
 
 
@@ -64,7 +71,8 @@ def test_init_json_says_what_it_wrote_or_why_not(
 ) -> None:
     assert main(["init", "--json", "--config-dir", str(tmp_path)]) == 0
     done = json.loads(capsys.readouterr().out)
-    assert done["ok"] is True and done["written"] == [p.as_posix() for p in starter_files()]
+    desktop = init_command.starter_files(init_command.DESKTOP)
+    assert done["ok"] is True and done["written"] == [p.as_posix() for p in desktop]
     assert main(["init", "--json", "--config-dir", str(tmp_path)]) == 1
     assert json.loads(capsys.readouterr().out)["ok"] is False
 
