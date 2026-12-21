@@ -7,6 +7,10 @@ Name: Clock
 Module {
     Style: Clock_Style.tdl
 
+    Events {
+        Day_Picked { Description: "A day was picked in the calendar (event.data.date is YYYY-MM-DD)" }
+    }
+
     Params {
         # a strftime pattern; empty is chosen by hour_cycle
         format { Type: string, Default: "" }

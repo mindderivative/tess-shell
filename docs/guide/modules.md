@@ -109,6 +109,8 @@ The time, with a tooltip that shows the date. With no `format` the shell uses `%
 
 **A calendar.** With `Calendar: true` a press (or Enter) on the clock opens the Popup `Clock_Calendar`, which the shell provides: the month as six weeks of seven days, a previous and a next month button, and the weekday names from the first day of the week (`Week_Start`: `AUTO` follows the locale, or `MONDAY`, `SUNDAY`, `SATURDAY`; `Show_Week_Numbers` adds a column of ISO week numbers). It opens on today. Today has a ring and the word *today* in its name, the day the keys are on is a filled circle and *selected*; days of the neighboring months are dimmed and still days. The keys: the arrows move a day or a week, Home and End the ends of the week, Page Up and Page Down a month (with Shift a year), Enter or Space picks the day and closes the Popup, Escape closes it. The calendar shows dates and picks none for anything yet: it is a quick look. Not built: events, a year list and a typed date.
 
+**The picked day.** Picking a day (Enter, Space or a press on it) raises the event `Day_Picked` with `event.data.date`, the day as plain text `YYYY-MM-DD`, so a handler on the call can use it: `On_Day_Picked { Action: Run, Command: "..." }` or a module action of your own. Moving the keys, changing the month and Escape raise nothing. The calendar keeps and logs no date.
+
 <!-- BEGIN generated: module:Clock -->
 The time, with a tooltip that shows the date and, with Calendar: true, a month calendar that a press opens.
 
@@ -123,7 +125,7 @@ The time, with a tooltip that shows the date and, with Calendar: true, a month c
 | `Week_Start` | string | `"AUTO"` | The first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY. |
 | `Show_Week_Numbers` | boolean | `false` | A column with the number of each week in the calendar. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Day_Picked`.
 
 Actions a `Call` may run:
 

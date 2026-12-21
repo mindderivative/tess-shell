@@ -229,6 +229,11 @@ class Clock(Module):
         self.cal = {"use": use.key, "shown": today, "focus": today}
         self.ctx.popup(self.POPUP, data=self.cal_data(use), use=use)
 
+    def picked(self, use: UseRecord) -> None:
+        """Raise ``Day_Picked`` for the day the keys are on: plain text ``YYYY-MM-DD`` and nothing
+        else (the calendar keeps and logs no date)."""
+        self.ctx.emit("Day_Picked", use=use, data={"date": self.cal["focus"].isoformat()})
+
     @action
     def cal_month(self, event: Event, step: int) -> None:
         """The previous or next month button: the month moves, the day the keys are on with it."""
@@ -241,10 +246,12 @@ class Clock(Module):
     @action
     def cal_pick(self, event: Event, day: str) -> None:
         """A day pressed: it is the day the keys are on, and the Popup closes."""
-        if self.cal_use() is None:
+        use = self.cal_use()
+        if use is None:
             return
         self.cal["focus"] = date.fromisoformat(day)
         self.ctx.close_popup(self.POPUP)
+        self.picked(use)
 
     @action
     def cal_key(self, event: Event, key: str, shift: bool = False) -> None:
@@ -255,6 +262,7 @@ class Clock(Module):
             return
         if key in ("enter", "space"):
             self.ctx.close_popup(self.POPUP)
+            self.picked(use)
             return
         if key == "escape":
             self.ctx.close_popup(self.POPUP)

@@ -203,3 +203,33 @@ def test_the_keys_reach_the_calendar_when_it_opens_from_a_click() -> None:
         press("escape")
         assert w.manager.popups.current is None
         w.host.stop_all()
+
+
+def test_picking_a_day_raises_day_picked_with_only_the_iso_date(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with clock("Calendar: true, Week_Start: MONDAY") as w:
+        press_clock(w)
+        inst = w.host.loaded["Clock"].instance
+        from tess_shell.module import Event
+
+        raised: list[tuple[str, dict[str, Any]]] = []
+        monkeypatch.setattr(
+            type(inst.ctx),
+            "emit",
+            lambda self, name, *, use=None, data=None: raised.append((name, data)),
+        )
+        key = inst.cal["use"]
+        inst.cal_key(Event("key", key), "arrow_right", False)  # moving picks nothing
+        inst.cal_month(Event("click", key), 1)
+        assert raised == []
+        day = inst.cal["focus"]
+        inst.cal_key(Event("key", key), "enter", False)
+        assert raised == [("Day_Picked", {"date": day.isoformat()})]
+        press_clock(w)
+        inst.cal_key(Event("key", inst.cal["use"]), "escape", False)  # closing picks nothing
+        assert len(raised) == 1
+        press_clock(w)
+        inst.cal_pick(Event("click", inst.cal["use"]), "2026-03-04")
+        assert raised[-1] == ("Day_Picked", {"date": "2026-03-04"})
+        w.host.stop_all()
