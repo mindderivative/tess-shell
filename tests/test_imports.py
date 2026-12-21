@@ -95,6 +95,7 @@ RULES: dict[str, set[str] | None] = {
     "modules.bluetooth": set(),
     # the launcher's web search: engines and addresses (standard library only)
     "modules.web_search": set(),
+    "modules.emoji": set(),
     # the launcher's calculator: a parser of its own (standard library only)
     "modules.calculator": set(),
     # the Audio Mixer: the rows and the setters over ctx.audio (standard library only)
@@ -133,6 +134,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.weather",
         "tess_shell.modules.bluetooth",
         "tess_shell.modules.web_search",
+        "tess_shell.modules.emoji",
         "tess_shell.modules.calculator",
         "tess_shell.modules.audio_mixer",
         "tess_shell.modules.brightness",

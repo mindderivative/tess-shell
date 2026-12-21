@@ -160,7 +160,7 @@ Explained in [Keyboard and shortcuts](guide/keyboard.md).
 | `08-keyboard/shortcut-mode` | Shortcut mode, which walks the surfaces with the keyboard |
 | `08-keyboard/launcher` | The Launcher the shell provides, and the shortcut that opens it |
 | `08-keyboard/custom-launcher` | A Panel written as `Launcher`, which replaces the shipped one whole |
-| `08-keyboard/launcher-extras` | The Launcher with every provider on: pinned favorites, desktop actions, `=` calculator, `>` command, and web search keywords |
+| `08-keyboard/launcher-extras` | The Launcher with every provider on: pinned favorites, desktop actions, `=` calculator, `>` command, `:` emoji, and web search keywords |
 
 ## Keeping the list true
 

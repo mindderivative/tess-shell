@@ -20,8 +20,8 @@ Shell {
                 Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 30% }
                 Children { Applications {
                     max_results: 10
-                    placeholder: "Search, = sum, > command, g text"
-                    providers: "Applications, Pinned, Actions, Calculator, Command, Web"
+                    placeholder: "Search, = sum, > command, g text, :emoji"
+                    providers: "Applications, Pinned, Actions, Calculator, Command, Web, Emoji"
                     pinned: "org.kde.dolphin, firefox"
                     web_engines: "g=https://duckduckgo.com/?q={q}, w=https://en.wikipedia.org/w/index.php?search={q}"
                 } }

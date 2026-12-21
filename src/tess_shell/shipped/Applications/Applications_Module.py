@@ -24,7 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, TypeIs
 
 from tess_shell import Module, action
-from tess_shell.modules import calculator, web_search
+from tess_shell.modules import calculator, emoji, web_search
 
 if TYPE_CHECKING:
     from tess_shell.module import Event
@@ -40,6 +40,17 @@ def is_action(item: AppInfo | ActionInfo) -> TypeIs[ActionInfo]:
     """A desktop action (it has an ``action`` id); an application does not. (Module code does not
     import the service's classes at run time.)"""
     return hasattr(item, "action")
+
+
+class EmojiItem:
+    """One row of the Emoji provider (an emoji and its name), in the list with the applications'
+    kind of rows."""
+
+    __slots__ = ("char", "id", "name")
+
+    def __init__(self, found: emoji.Emoji) -> None:
+        self.char, self.name = found.char, found.name
+        self.id = "emoji:" + found.char
 
 
 WEB_ID = "web:search"
@@ -60,7 +71,7 @@ def open_url(url: str) -> None:
 
 
 # the providers built so far (Launcher Extras); the others are named in the spec and not built yet
-PROVIDERS = ("Applications", "Pinned", "Actions", "Calculator", "Command", "Web")
+PROVIDERS = ("Applications", "Pinned", "Actions", "Calculator", "Command", "Web", "Emoji")
 FOUND_SECONDS = 5.0  # how long a path lookup of a command's program is remembered
 RERUN_SECONDS = 0.5  # after a command was started, Enter does nothing (a queued key repeat)
 COMMAND_MAX = 500  # characters of a typed command line
@@ -109,16 +120,19 @@ class State:
         "sent",
         "web",
         "cmd",
+        "emoji",
         "ran_at",
         "opening",
     )
 
     def __init__(self) -> None:
         self.query = ""
-        self.results: list[AppInfo | ActionInfo] = []  # an application, or a desktop action of one
+        # an application, a desktop action of one, or an emoji
+        self.results: list[AppInfo | ActionInfo | EmojiItem] = []
         self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
         self.web: tuple[str, str, str, str] | None = None  # (row name, host, keyword, text)
         self.cmd: tuple[str, list[str] | None] | None = None  # (row name, words or None: not found)
+        self.emoji = False  # the query is ``:words`` with Emoji on
         self.ran_at = 0.0  # when a command was last started (monotonic)
         self.opening = False  # an address is on its way to the opener: Enter again waits
         self.selected = 0  # the index of the selected row
@@ -267,11 +281,29 @@ class Applications(Module):
             # a trigger shows only its own row
             state.results, state.selected = [], 0
             return
-        state.results = self.with_actions(use, state.query, self.apps_for(use, state.query))
+        symbols = self.emoji_rows(use, state.query)
+        state.emoji = symbols is not None
+        if symbols is not None:  # ``:smile``: only emoji, or none
+            state.results = list(symbols)
+            state.selected = next((i for i, a in enumerate(symbols) if a.id == keep), 0)
+            return
+        state.results = [*self.with_actions(use, state.query, self.apps_for(use, state.query))]
         index = 0
         if keep is not None:
             index = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
         state.selected = index
+
+    def emoji_rows(self, use: UseRecord, query: str) -> list[EmojiItem] | None:
+        """The emoji rows for ``:words`` when ``Emoji`` is on (up to eight, from the shipped table);
+        ``None`` when the query is not one."""
+        if not query.startswith(":") or "Emoji" not in providers_of(
+            use.params.get("providers", "Applications")
+        ):
+            return None
+        words = emoji.query_of(query)
+        if words is None:
+            return None
+        return [EmojiItem(found) for found in emoji.search(words)]
 
     def with_actions(
         self, use: UseRecord, query: str, apps: list[AppInfo]
@@ -462,6 +494,8 @@ class Applications(Module):
             if state.cmd is not None
             else "WEB"
             if state.web
+            else "EMOJI"
+            if state.emoji
             else "SEARCH",
         }
         said = self.announcement(state, rows, chosen, message, settle)
@@ -470,7 +504,15 @@ class Applications(Module):
         if said:
             self.ctx.announce(said, use=use)
 
-    def row_of(self, item: AppInfo | ActionInfo, size: int) -> dict[str, Any]:
+    def row_of(self, item: AppInfo | ActionInfo | EmojiItem, size: int) -> dict[str, Any]:
+        if isinstance(item, EmojiItem):
+            return {
+                "id": item.id,
+                "name": f"{item.char}  {item.name}",
+                "comment": "",
+                "icon": "mdi:emoticon-outline",
+                "kind": "EMOJI",
+            }
         if is_action(item):
             return {
                 "id": item.id,
@@ -615,7 +657,7 @@ class Applications(Module):
         elif state.web is not None:
             self.open_web(use, state)
         elif state.results:
-            self.start_app(use, state.results[state.selected])
+            self.start_item(use, state, state.results[state.selected])
 
     @action
     def launch(self, event: Event, id: str) -> None:
@@ -633,17 +675,32 @@ class Applications(Module):
         if id == WEB_ID and state.web is not None:
             self.open_web(use, state)
             return
-        app = next((a for a in state.results if a.id == id), None)
-        if app is not None:
-            self.start_app(use, app)
+        item = next((a for a in state.results if a.id == id), None)
+        if item is not None:
+            self.start_item(use, state, item)
+
+    def start_item(
+        self, use: UseRecord, state: State, item: AppInfo | ActionInfo | EmojiItem
+    ) -> None:
+        """Enter or a click on a row: an emoji is copied as text, anything else is started."""
+        if isinstance(item, EmojiItem):
+            self.copy_text(use, item.char, "Could not copy the emoji")
+        else:
+            self.start_app(use, item)
 
     def copy_result(self, use: UseRecord, state: State) -> None:
         """Enter on the calculator's row: the result goes to the clipboard as text (the engine's
         text path; the write can wait up to two seconds, so it runs on the worker), the field is
         cleared and the Panel hides. Nothing is kept. "Not a number" is not copied."""
         assert state.calc is not None
-        text = state.calc[0]
-        if text == calculator.NOT_A_NUMBER or self.pool is None:
+        if state.calc[0] != calculator.NOT_A_NUMBER:
+            self.copy_text(use, state.calc[0], "Could not copy the result")
+
+    def copy_text(self, use: UseRecord, text: str, failure: str) -> None:
+        """``text`` goes to the clipboard as text (the engine's text path; the write can wait up to
+        two seconds, so it runs on the worker); on success the field is cleared and the Panel
+        hides, else ``failure`` is the message."""
+        if self.pool is None:
             return
         try:
             port = self.ctx.clipboard
@@ -653,7 +710,7 @@ class Applications(Module):
 
         def work() -> None:
             ok = bool(ok_port and port is not None and port.write_text(text))
-            self.ctx.call_soon(lambda: self.copied(use, ok))
+            self.ctx.call_soon(lambda: self.copied(use, ok, failure))
 
         try:
             self.pool.submit(work)
@@ -717,7 +774,7 @@ class Applications(Module):
             state.heard_message = ""
             self.refresh(use)
 
-    def copied(self, use: UseRecord, ok: bool) -> None:
+    def copied(self, use: UseRecord, ok: bool, failure: str = "Could not copy the result") -> None:
         state = self.states.get(use.key)
         if state is None:
             return
@@ -727,7 +784,7 @@ class Applications(Module):
             self.refresh(use)
             self.ctx.surface.hide(use)
         else:
-            state.message = "Could not copy the result"
+            state.message = failure
             state.heard_message = ""
             self.refresh(use)
 

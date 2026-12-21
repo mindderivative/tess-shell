@@ -1652,7 +1652,7 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Applications", "icon_size"): "The size of each application icon in pixels.",
     ("Applications", "placeholder"): "The hint the empty text field shows.",
     ("Applications", "providers"): "The result providers that are on, comma separated: "
-    "Applications, Pinned, Actions, Calculator, Command and Web.",
+    "Applications, Pinned, Actions, Calculator, Command, Web and Emoji.",
     ("Applications", "pinned"): "Desktop entry ids shown first on an empty query, in this order "
     "(needs the Pinned provider).",
     ("Applications", "web_engines"): "Web search engines for the Web provider, comma separated "

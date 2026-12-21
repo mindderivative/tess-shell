@@ -37,6 +37,13 @@ Entries start with "* ".
 
 * shipped/Handles/NOTICE.txt: the note that says so, by this project.
 
+* data/emoji.tsv: the emoji, their short names and keywords the launcher's Emoji
+  provider searches, taken from the Unicode CLDR English annotations
+  (common/annotations/en.xml) with the emoji set of Unicode's emoji-test.txt, as a
+  tab separated table (skin-tone variants left out). Copyright (c) Unicode, Inc.
+  Licence: Unicode License v3 (SPDX Unicode-3.0), https://www.unicode.org/license.txt;
+  the data is used as it is, with no change of a name.
+
 * shipped/Images/error.png: the 64 x 64 image shown in place of an image that
   cannot be decoded (a grey rounded square with a red cross). Made for
   Tesserae Shell; no third-party source is recorded for it. Licence: MIT, the
