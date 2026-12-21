@@ -102,7 +102,8 @@ def test_a_lone_surrogate_in_the_text_cannot_break_the_address() -> None:
 
 def web_module(**params: Any) -> tuple[Any, Ctx, Any, list[str]]:
     opened: list[str] = []
-    m, ctx, event = module(providers="Applications, Web", web_engines=ENGINES, **params)
+    params.setdefault("providers", "Applications, Web")
+    m, ctx, event = module(web_engines=ENGINES, **params)
     m.opener = opened.append
     m.opener_there = True
     return m, ctx, event, opened
@@ -227,3 +228,17 @@ def test_a_bad_engine_is_an_error_at_load_and_web_must_name_an_engine_to_show_a_
     m.validate_use(
         SimpleNamespace(params={**base, "web_engines": ""})
     )  # no engine: no row, no error
+
+
+def test_the_text_of_a_web_search_or_a_calculation_is_not_logged() -> None:
+    m, ctx, event, opened = web_module(providers="Applications, Web, Calculator")
+    lines: list[str] = []
+    ctx.log.debug = ctx.log.warning = lines.append
+    try:
+        type_query(m, ctx, event, "g my-secret-topic")
+        type_query(m, ctx, event, "=12345*6789")
+        type_query(m, ctx, event, "plain words")
+        assert not any("secret" in line or "12345" in line for line in lines)
+        assert any("plain words" in line for line in lines)  # an ordinary search still is
+    finally:
+        m.stop()

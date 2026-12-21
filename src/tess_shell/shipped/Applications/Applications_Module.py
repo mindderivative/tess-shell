@@ -545,7 +545,9 @@ class Applications(Module):
         state.query, state.message = text, ""
         self.compute(use, state)
         self.refresh(use, settle=True)
-        shown = "a command" if text.startswith(">") else repr(text)  # a command is never logged
+        # what a trigger row holds (a command, a web search, a sum) is never logged
+        trigger = "a command" if state.cmd else "a web search" if state.web else "a calculation"
+        shown = repr(text) if not (state.cmd or state.web or state.calc) else trigger
         self.ctx.log.debug(f"search {shown}: {len(state.results)} results")
 
     def move(self, use: UseRecord, state: State, step: int, wrap: bool) -> None:
