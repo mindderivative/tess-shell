@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.92",
+  "schema_version": "1.93",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -37118,7 +37118,7 @@
         },
         {
           "name": "key",
-          "doc": "A key on a focused task: Delete closes its window (the middle click's keyboard twin).",
+          "doc": "A key on a focused task: Delete closes its window (the middle click's keyboard twin); Menu, or Shift+F10, opens its menu.",
           "args": [
             {
               "name": "id",
@@ -37136,6 +37136,44 @@
               "required": true
             }
           ],
+          "kwargs": false
+        },
+        {
+          "name": "menu",
+          "doc": "A secondary click, the Menu key or Shift+F10 on a button: open its menu (a second one closes it). ``id`` is the button's: a window's, or a pinned application's.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "pinned",
+              "required": false
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "menu_cancel",
+          "doc": "No: back to the list.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "menu_choose",
+          "doc": "A row of the open menu. Only an id of the menu as it was built is acted on; a window that is gone since is skipped.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "menu_confirm",
+          "doc": "Yes: close every window of the entry that is still open.",
+          "args": [],
           "kwargs": false
         },
         {
@@ -37193,6 +37231,60 @@
           "kwargs": false
         }
       ]
+    },
+    "Tasks_Menu": {
+      "doc": "The content of the Tasks Popup: the menu of a button, or the question before all the windows of an application close.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
     },
     "Temperature": {
       "doc": "One temperature as a meter: a sensor of the hardware monitor (hwmon, found by its name), in Celsius or Fahrenheit, with a level.",
@@ -39176,6 +39268,18 @@
           "unit": "px"
         },
         "doc": "The menu the Power_Menu button opens: the actions, or the question of one."
+      },
+      "Tasks_Menu_Popup": {
+        "shown_by": "Tasks",
+        "content": "Tasks_Menu",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 400,
+          "unit": "px"
+        },
+        "doc": "The menu of a Tasks button: its windows, Start, Pin or Unpin and Close."
       },
       "Notification_Mirror_Popup": {
         "shown_by": "Notification_Mirror",

@@ -64,6 +64,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Stopwatch](#stopwatch) | A stopwatch: |
 | [Task_Item](#task_item) | One button of the Tasks row: |
 | [Tasks](#tasks) | The open windows as a row of buttons, from the shell's KWin script; |
+| [Tasks_Menu](#tasks_menu) | The content of the Tasks Popup: |
 | [Temperature](#temperature) | One temperature as a meter: |
 | [TextBox](#textbox) | Several lines of text that can wrap, be cut and be selected |
 | [TextEditor](#texteditor) | A multi-line text field |
@@ -3996,6 +3997,8 @@ The open windows as a row of buttons, one for each window with its application's
 
 **Pinned launchers.** `Pinned` is a comma separated list of desktop entry ids (`org.kde.dolphin, firefox`). Each pinned application that has no window in the row shows a launcher button (named "Start Firefox"); a press starts the application through the shell's application index, detached, by its id: only an id of the `Pinned` list is ever started, never a string from a window or a file. An application that has a window shows its window buttons instead, in the usual place. An id that matches no desktop entry is kept, shown dimmed with the id as its name ("..., not installed"), logged once, and does nothing but say so. An id that is not made of letters, digits and `. _ - +` is skipped with a warning; the list stops at 30. A pinned launcher keeps the row visible when there is no window. **Grouping.** `Group: APP` makes one button for all the windows of an application (windows with no application stay separate buttons). The button is the application's, shows a count from two windows up (`Show_Count`), is marked active when any of its windows is, wants attention when any does, and is minimized-looking only when all are; its accessible name says "3 windows" and the states in words. A press activates the first window, and each further press the next one, round the group; a single-window button behaves as before. A middle click or Delete does not close a group (closing every window of an application would need a question first: not built). `Group: NONE`, the default, keeps one button per window. **Your own pins.** The actions `Tasks.pin(id)`, `Tasks.unpin(id)`, `Tasks.move(id, index)` and `Tasks.reset()` change the pinned launchers from a shortcut or a button of your own (`id` is an application's desktop entry id, or the id of one of its windows for `pin`). The change is saved in `tasks.json` in the shell's data folder (`$XDG_DATA_HOME/tesserae-shell`), a file with mode 600 that holds desktop entry ids only (never a window title); once you have changed something that file wins over the `Pinned` param until `reset` removes it. A file that cannot be used (not the right version, an id that is not a desktop entry id) is moved aside as `tasks.json.bad` once, with one warning, and the param is used. A save that fails is told once and retried on the next change. With a pinned launcher focused, **Alt+Left** and **Alt+Right** move it one place and say "Firefox, position 2 of 5". Not built yet from the Tasks Parity note: the context menu, drag reorder, reordering of window buttons, the scroll cycling within a group and previews.
 
+**Menu of a button.** A secondary click, the Menu key or Shift+F10 on a button opens a small menu (the Popup `Tasks_Menu_Popup`, below the button; a Popup of that name in your shell file replaces it): for a button of several windows (`Group: APP`) each window, which a click activates; **Start** on a pinned launcher; **Pin** or **Unpin** (saved in `tasks.json`, the same as the `pin` and `unpin` actions); and **Close**. Closing the windows of an application that has more than one asks first ("Close 3 windows of Firefox?", Cancel before the button that does it). The menu acts only on its own rows, checked again when one is chosen (a window that is gone is skipped), never on a title or a string, and a second secondary click or Escape closes it. The menu lists window titles to you but never logs them.
+
 <!-- BEGIN generated: module:Tasks -->
 The open windows as a row of buttons, from the shell's KWin script; a click activates, minimizes or closes a window.
 
@@ -4021,8 +4024,12 @@ Actions a `Call` may run:
 | `Tasks.activate(id)` | A click on a button: the active window is minimized, any other is activated (un-minimizing it). The row changes when KWin has acted and the script reports. |
 | `Tasks.close(id)` | A middle click: ask the window to close. |
 | `Tasks.cycle(delta?)` | The wheel over a row: activate the next (`delta` > 0, a step down) or the previous window of that row, wrapping round. |
-| `Tasks.key(id)` | A key on a focused task: Delete closes its window (the middle click's keyboard twin). |
+| `Tasks.key(id)` | A key on a focused task: Delete closes its window (the middle click's keyboard twin); Menu, or Shift+F10, opens its menu. |
 | `Tasks.launch(id)` | A press on a pinned launcher: start the application through the shell's application index, by its desktop entry id (never a string run as a command). Only an id of this module's own `Pinned` list is started. |
+| `Tasks.menu(id, pinned?)` | A secondary click, the Menu key or Shift+F10 on a button: open its menu (a second one closes it). `id` is the button's: a window's, or a pinned application's. |
+| `Tasks.menu_cancel()` | No: back to the list. |
+| `Tasks.menu_choose(id)` | A row of the open menu. Only an id of the menu as it was built is acted on; a window that is gone since is skipped. |
+| `Tasks.menu_confirm()` | Yes: close every window of the entry that is still open. |
 | `Tasks.move(id, index)` | Move a pinned launcher to a place (0 is the first) among the pinned ones. |
 | `Tasks.pin(id)` | Pin an application (its desktop entry id, or the id of one of its windows): it stays in the row as a launcher while it has no window. Saved in `tasks.json`, which then wins over the `Pinned` param until `reset`. |
 | `Tasks.pinned_key(id)` | A key on a pinned launcher: Alt+Left and Alt+Right move it one place. |
@@ -4107,6 +4114,20 @@ One button of the Tasks row: an application's icon and a window's title.
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
 <!-- END generated: module:Task_Item -->
+
+
+## Tasks_Menu
+
+The content of the Popup `Tasks_Menu_Popup`, which the shell provides: the menu of a `Tasks` button, or the question before all the windows of an application are closed. It is a layout only; the `Tasks` module that opened it keeps the state and does the work. You do not write it.
+
+<!-- BEGIN generated: module:Tasks_Menu -->
+The content of the Tasks Popup: the menu of a button, or the question before all the windows of an application close.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Tasks_Menu -->
 
 ## Applications
 

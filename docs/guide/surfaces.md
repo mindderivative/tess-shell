@@ -787,6 +787,7 @@ Added to every Monitor with a Bar, Panel or Frame that shows the module in shown
 | `Clock_Calendar` | Clock | Calendar | 400 px | The month the Clock opens when it is pressed (Calendar: true). |
 | `Notes_Popup` | Notes | Notes_Editor | 400 px | The note pad the Notes button opens: an editor over a status line. |
 | `Power_Menu_Popup` | Power_Menu | Power_Menu_List | 400 px | The menu the Power_Menu button opens: the actions, or the question of one. |
+| `Tasks_Menu_Popup` | Tasks | Tasks_Menu | 400 px | The menu of a Tasks button: its windows, Start, Pin or Unpin and Close. |
 | `Notification_Mirror_Popup` | Notification_Mirror | Notification_Mirror_List | 60 % | The list of notifications the Notification_Mirror button opens. |
 | `Quick_Settings_Popup` | Quick_Settings | Quick_Settings_List | 60 % | The switches, profile and sliders the Quick_Settings button opens. |
 | `Bluetooth_Popup` | Bluetooth | Bluetooth_List | 60 % | The adapter switch and the paired devices the Bluetooth button opens. |

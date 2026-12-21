@@ -19,7 +19,10 @@ Name: Tasks
 # in the Bar. `Group: APP` makes one button of all the windows of an application (`count` says how
 # many; a press shows them one after the other). `Pinned` (desktop entry ids, comma separated) keeps a launcher button for each pinned
 # application that has no window (`pinned`, `has_pinned`); a press runs `launch`, which starts only
-# an id of that list, through the application index. Task_Item is the button; the module's own `monitor` and `desktop` choose the windows.
+# an id of that list, through the application index. A secondary click, the Menu key or Shift+F10
+# on a button opens its menu (the Popup `Tasks_Menu_Popup`, content `Tasks_Menu`): the windows of a
+# grouped button (Activate), Start for a pinned launcher, Pin or Unpin, and Close (all windows of
+# an application ask first). Task_Item is the button; the module's own `monitor` and `desktop` choose the windows.
 Module {
     Params {
         # the window's title beside the icon
@@ -101,6 +104,7 @@ Module {
                     max_width: <| params.max_width |>
                     icon_size: <| params.icon_size |>
                     On_Click { Action: launch, id: <| p.id |> }
+                    On_Secondary_Click { Action: menu, id: <| p.id |>, pinned: true }
                     On_Key_Down { Action: pinned_key, id: <| p.id |> }
                 }
             }
@@ -118,6 +122,7 @@ Module {
                     icon_size: <| params.icon_size |>
                     On_Click { Action: activate, id: <| w.id |> }
                     On_Middle_Click { Action: close, id: <| w.id |> }
+                    On_Secondary_Click { Action: menu, id: <| w.id |> }
                     On_Key_Down { Action: key, id: <| w.id |> }
                 }
             }

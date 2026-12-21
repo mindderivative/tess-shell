@@ -54,6 +54,13 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
             "Children { Power_Menu_List { } } }",
         ),
     ),
+    "Tasks": (
+        (
+            "Tasks_Menu_Popup",
+            f"Popup {{ Name: Tasks_Menu_Popup, Attach: BOTTOM, Gap: 4, {_LOOK}, "
+            "Children { Tasks_Menu { } } }",
+        ),
+    ),
     "Notification_Mirror": (
         (
             "Notification_Mirror_Popup",
@@ -223,6 +230,7 @@ DOCS: dict[str, str] = {
     "Brightness_Popup": "The brightness slider the Brightness button opens.",
     "Audio_Mixer_Popup": "The volume of each playing application the Audio_Mixer button opens.",
     "Weather_Popup": "The details and the forecast the Weather button opens.",
+    "Tasks_Menu_Popup": "The menu of a Tasks button: its windows, Start, Pin or Unpin and Close.",
     "Power_Menu_Popup": "The menu the Power_Menu button opens: the actions, or the question of "
     "one.",
 }

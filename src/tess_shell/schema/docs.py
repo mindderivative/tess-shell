@@ -1233,6 +1233,8 @@ MODULE_NOTES: dict[str, str] = {
     "suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones "
     "that end the session or the machine.",
     "Power_Menu_List": "The content of the Power_Menu Popup: the actions, or the question of one.",
+    "Tasks_Menu": "The content of the Tasks Popup: the menu of a button, or the question before "
+    "all the windows of an application close.",
     "Screenshot": "A button that takes a screenshot through the desktop's screenshot portal, with "
     "an optional countdown, and saves it to a folder; a press while it counts or waits cancels.",
     "Quick_Settings": "One button for the state of the system (network, sound, battery) that "

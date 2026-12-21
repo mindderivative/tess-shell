@@ -27,6 +27,7 @@ import stat
 import time
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -47,6 +48,8 @@ GROUPS = ("NONE", "APP")
 
 
 PINNED_MAX = 30  # the longest pinned list
+POPUP = "Tasks_Menu_Popup"
+MENU_WINDOWS = 12  # the windows a menu lists
 
 
 def parse_pinned(text: object) -> tuple[list[str], list[str]]:
@@ -170,6 +173,7 @@ class Tasks(Module):
         self.state_file = state_path()
         self.groups: dict[str, dict[str, list[str]]] = {}  # use key -> entry id -> window ids
         self.apps_sub: Subscription | None = None  # the application index, once something is pinned
+        self.menu_state: dict[str, Any] | None = None  # the open menu (use, entry, items, view)
         self.starting: dict[str, float] = {}  # pinned id -> when its start may be asked again
 
     # -- start and stop -------------------------------------------------------------------------
@@ -648,9 +652,157 @@ class Tasks(Module):
 
     @action
     def key(self, event: Event, id: str) -> None:
-        """A key on a focused task: Delete closes its window (the middle click's keyboard twin)."""
-        if event.key == "delete" and not (event.shift or event.ctrl or event.alt or event.meta):
+        """A key on a focused task: Delete closes its window (the middle click's keyboard twin);
+        Menu, or Shift+F10, opens its menu."""
+        if event.key == "context_menu" or (event.key == "f10" and event.shift):
+            self.menu(event, id)
+        elif event.key == "delete" and not (event.shift or event.ctrl or event.alt or event.meta):
             self.close(event, id)
+
+    # -- the menu of a button (Tasks Parity > Context menu) -------------------------------------
+
+    def menu_items(self, use: UseRecord, entry: str, pinned: bool) -> list[dict[str, Any]]:
+        """The rows of the menu of an entry: for a button of several windows each window
+        (Activate), then Pin or Unpin, and Close (or Start, for a pinned launcher with no window).
+        An id says what it does; a window's id is checked again when it is chosen."""
+        size = int(use.params.get("icon_size") or 18)
+        members = [] if pinned else self.groups.get(use.key, {}).get(entry, [entry])
+        windows = [w for m in members if (w := self.window(m)) is not None]
+        app = self.app_of(entry)
+        items: list[dict[str, Any]] = []
+        if len(windows) > 1:
+            for w in windows[:MENU_WINDOWS]:
+                shown = w.title or self.name(w.app)
+                items.append(
+                    {"id": f"window:{w.id}", "name": shown, "icon": self.icon(w.app, size)}
+                )
+            items.append({"id": "rule", "name": "", "icon": "", "separator": True})
+        if pinned and app and not (self.ctx.apps.ready and self.ctx.apps.get(app) is None):
+            items.append({"id": "start", "name": f"Start {self.name(app)}", "icon": "mdi:play"})
+        if app:
+            pins = self.pinned_ids(use)
+            if app in pins:
+                items.append({"id": "unpin", "name": "Unpin", "icon": "mdi:pin-off"})
+            elif len(pins) < PINNED_MAX:
+                items.append({"id": "pin", "name": "Pin", "icon": "mdi:pin"})
+        if windows:
+            many = len(windows) > 1
+            items.append(
+                {
+                    "id": "close",
+                    "name": f"Close all {len(windows)} windows" if many else "Close",
+                    "icon": "mdi:close",
+                }
+            )
+        if items and items[-1]["id"] == "rule":
+            items.pop()
+        return items
+
+    def menu_data(self) -> dict[str, Any]:
+        state = self.menu_state or {}
+        return {
+            "state": state.get("view", "LIST"),
+            "title": state.get("title", ""),
+            "items": state.get("items", []),
+            "question": state.get("question", ""),
+            "confirm_text": state.get("confirm_text", ""),
+        }
+
+    @action
+    def menu(self, event: Event, id: str, pinned: bool = False) -> None:
+        """A secondary click, the Menu key or Shift+F10 on a button: open its menu (a second one
+        closes it). ``id`` is the button's: a window's, or a pinned application's."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or not isinstance(id, str):
+            return
+        if self.ctx.is_popup_open(POPUP):
+            self.ctx.close_popup(POPUP)
+            self.menu_state = None
+            return
+        if pinned and id not in self.pinned_ids(use):
+            return
+        if not pinned and self.window(id) is None:
+            return
+        items = self.menu_items(use, id, bool(pinned))
+        if not items:
+            return
+        app = self.app_of(id)
+        title = self.name(app) if app else "Window"
+        self.menu_state = {
+            "use": use.key,
+            "entry": id,
+            "pinned": bool(pinned),
+            "title": title,
+            "items": items,
+            "view": "LIST",
+        }
+        self.ctx.popup(POPUP, data=self.menu_data(), use=use, anchor=event.rect)
+
+    def menu_show(self) -> None:
+        if self.menu_state is not None and self.ctx.is_popup_open(POPUP):
+            self.ctx.update_popup(POPUP, self.menu_data())
+
+    def menu_close(self) -> None:
+        self.menu_state = None
+        self.ctx.close_popup(POPUP)
+
+    @action
+    def menu_choose(self, event: Event, id: str) -> None:
+        """A row of the open menu. Only an id of the menu as it was built is acted on; a window
+        that is gone since is skipped."""
+        state = self.menu_state
+        if state is None or not isinstance(id, str):
+            return
+        if id not in {i["id"] for i in state["items"]}:
+            return
+        use = self.ctx.uses.get(state["use"])
+        if use is None:
+            return self.menu_close()
+        entry, pinned = state["entry"], state["pinned"]
+        members = [] if pinned else self.groups.get(use.key, {}).get(entry, [entry])
+        live = [m for m in members if self.window(m) is not None]
+        if id.startswith("window:"):
+            if id[len("window:") :] in live:
+                self.ctx.windows.activate(id[len("window:") :])
+            return self.menu_close()
+        if id == "start":
+            self.menu_close()
+            return self.launch(replace(event, use=use.key), entry)
+        if id in ("pin", "unpin"):
+            self.menu_close()
+            return (self.pin if id == "pin" else self.unpin)(event, entry)
+        if id == "close":
+            if len(live) > 1:
+                state["view"] = "CONFIRM"
+                state["question"] = f"Close {len(live)} windows of {state['title']}?"
+                state["confirm_text"] = f"Close {len(live)} windows"
+                self.menu_show()
+                self.ctx.announce(state["question"], politeness="polite")
+                return
+            self.menu_close()
+            for m in live:
+                self.ctx.windows.close_window(m)
+
+    @action
+    def menu_confirm(self, event: Event) -> None:
+        """Yes: close every window of the entry that is still open."""
+        state = self.menu_state
+        if state is None or state.get("view") != "CONFIRM":
+            return
+        use = self.ctx.uses.get(state["use"])
+        members = [] if use is None else self.groups.get(use.key, {}).get(state["entry"], [])
+        self.menu_close()
+        for m in members:
+            if self.window(m) is not None:
+                self.ctx.windows.close_window(m)
+
+    @action
+    def menu_cancel(self, event: Event) -> None:
+        """No: back to the list."""
+        state = self.menu_state
+        if state is not None and state.get("view") == "CONFIRM":
+            state["view"] = "LIST"
+            self.menu_show()
 
     @action
     def close(self, event: Event, id: str) -> None:

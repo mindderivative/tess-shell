@@ -110,6 +110,7 @@ STANDARD = (
     "Notification_Mirror",
     "Notification_Mirror_List",
     "Power_Menu_List",
+    "Tasks_Menu",
     "Notes",
     "Notes_Editor",
 )

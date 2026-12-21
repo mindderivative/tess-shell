@@ -1,0 +1,49 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Tasks_Menu
+---
+
+# The content of the Popup Tasks_Menu_Popup (Tasks Parity > Context menu): the entries of the menu
+# of a Tasks button, or the question before all the windows of an application are closed. It
+# reads `caller.data` (state, title, items, question, confirm_text); the Tasks module keeps the
+# state and does the work (`Call` actions on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: <| caller.data.title |>
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Children {
+            If <| caller.data.state == "LIST" |> {
+                Menu {
+                    Label: <| caller.data.title |>
+                    Children {
+                        For a In <| caller.data.items |> Key <| a.id |> {
+                            MenuItem {
+                                Text: <| a.name |>
+                                Icon: <| a.icon |>
+                                Label: <| a.name |>
+                                Separator: <| a.separator |>
+                                On_Click { Action: Call, Target: "Tasks.menu_choose", id: <| a.id |> }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.state == "CONFIRM" |> {
+                Text { Name: Question, Text: <| caller.data.question |>, Wrap: NONE }
+                FlexBox {
+                    Flex: HORIZONTAL
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        Button { Name: Cancel, Text: "Cancel", On_Click { Action: Call, Target: "Tasks.menu_cancel" } }
+                        Button { Name: Confirm, Text: <| caller.data.confirm_text |>, On_Click { Action: Call, Target: "Tasks.menu_confirm" } }
+                    }
+                }
+            }
+        }
+    }
+}
