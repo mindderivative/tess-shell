@@ -53,7 +53,8 @@ Module {
         selected_id { Type: string, Description: "The id of the selected application." }
         message { Type: string, Description: "What the list says when there is nothing to show." }
         ready { Type: boolean, Description: "The application index is built." }
-        mode { Type: string, Description: "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, or WEB." }
+        prompt { Type: string, Description: "The hint of the empty field: the placeholder param, or the prompt of a dmenu." }
+        mode { Type: string, Description: "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, DMENU while a caller's list is shown, or WEB." }
         results {
             Type: list
             Description: "The matching applications."
@@ -62,7 +63,7 @@ Module {
                 name { Type: string, Description: "The name." }
                 comment { Type: string, Description: "The generic name or comment." }
                 icon { Type: string, Description: "The icon, as the Icon block takes it." }
-                kind { Type: string, Description: "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, CALC for the calculator's row or WEB for a web search." }
+                kind { Type: string, Description: "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row or WEB for a web search." }
             }
         }
     }
@@ -78,7 +79,7 @@ Module {
             TextInput {
                 Name: query
                 Text: <| query |>
-                Placeholder: <| params.placeholder |>
+                Placeholder: <| prompt |>
                 Active_Descendant: results
                 Width: 456
                 On_Changed { Action: search, text: <| event.new |> }

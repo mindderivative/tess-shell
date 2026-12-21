@@ -150,7 +150,9 @@ def test_a_shipped_module_is_never_given_a_process(tmp_path: Path) -> None:
 
 def commands_for(rig: ProcRig) -> ShellCommands:
     manager: Any = SimpleNamespace(
-        mode=SimpleNamespace(actions=lambda: {}), surface_infos=lambda: []
+        mode=SimpleNamespace(actions=lambda: {}),
+        surface_infos=lambda: [],
+        watch_hidden=lambda callback: SimpleNamespace(cancel=lambda: None),
     )
     return ShellCommands(manager, rig.host, None, lambda: None, lambda: [])  # type: ignore[arg-type]
 

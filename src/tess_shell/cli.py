@@ -30,6 +30,10 @@ _CONTROL: dict[str, tuple[str, list[tuple[str, str | None]]]] = {
         "list what `call` and `show`, `hide` and `toggle` accept in the running shell",
         [],
     ),
+    "dmenu": (
+        "read lines on standard input, show them in the launcher and print the chosen line",
+        [],
+    ),
     "show": ("show a Panel or a Frame by its Name", [("name", None)]),
     "hide": ("hide a Panel or a Frame by its Name", [("name", None)]),
     "toggle": ("toggle a Panel or a Frame by its Name", [("name", None)]),
@@ -159,6 +163,12 @@ def _build_parser() -> argparse.ArgumentParser:
                 p.add_argument(arg)
             else:
                 p.add_argument(arg, nargs=nargs)
+        if name == "dmenu":
+            p.add_argument("--prompt", default="", help="the hint of the empty field")
+            for option in p._actions:
+                if option.dest == "timeout":  # waits for a person: none unless it is given
+                    option.default = 0.0
+                    option.help = "give up after SECONDS (default 0: wait as long as it takes)"
     kwin = add("kwin", "KWin helpers: the script and the window rule (no shell needs to run)")
     groups = kwin.add_subparsers(dest="group", metavar="GROUP", required=True)
     for group, (group_help, actions) in _KWIN.items():

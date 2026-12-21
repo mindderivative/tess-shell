@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.97",
+  "schema_version": "1.98",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30702,9 +30702,13 @@
           "type": "boolean",
           "doc": "The application index is built."
         },
+        "prompt": {
+          "type": "string",
+          "doc": "The hint of the empty field: the placeholder param, or the prompt of a dmenu."
+        },
         "mode": {
           "type": "string",
-          "doc": "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, or WEB."
+          "doc": "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, DMENU while a caller's list is shown, or WEB."
         },
         "results": {
           "type": "list",
@@ -30728,7 +30732,7 @@
             },
             "kind": {
               "type": "string",
-              "doc": "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, CALC for the calculator's row or WEB for a web search."
+              "doc": "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row or WEB for a web search."
             }
           }
         }

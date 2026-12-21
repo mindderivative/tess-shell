@@ -20,6 +20,7 @@ import shlex
 import shutil
 import subprocess
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, TypeIs
 
@@ -40,6 +41,46 @@ def is_action(item: AppInfo | ActionInfo) -> TypeIs[ActionInfo]:
     """A desktop action (it has an ``action`` id); an application does not. (Module code does not
     import the service's classes at run time.)"""
     return hasattr(item, "action")
+
+
+class LineItem:
+    """One row of a dmenu list: a line the caller gave, shown as text only."""
+
+    __slots__ = ("id", "name")
+
+    def __init__(self, index: int, text: str) -> None:
+        self.id, self.name = f"line:{index}", text
+
+
+class Dmenu:
+    """One dmenu session (IPC and CLI > Dmenu): the caller's lines, held in memory for this one use
+    and never logged, written or kept; ``done(line)`` is called once, with the chosen line or with
+    ``None`` when the user canceled."""
+
+    __slots__ = ("done", "folded", "lines", "prompt")
+
+    def __init__(self, lines: list[str], prompt: str, done: Callable[[str | None], None]) -> None:
+        self.lines, self.prompt, self.done = lines, prompt, done
+        self.folded = [line.casefold() for line in lines]
+
+    def search(self, query: str, limit: int) -> list[LineItem]:
+        """The lines every word of ``query`` is in, the start of the line first, then the start of a
+        word, then anywhere; equal ranks keep the caller's order."""
+        words = query.casefold().split()
+        ranked: list[tuple[int, int]] = []
+        for index, text in enumerate(self.folded):
+            worst = 0
+            for word in words:
+                at = text.find(word)
+                if at < 0:
+                    worst = -1
+                    break
+                rank = 1 if at == 0 else 2 if not text[at - 1].isalnum() else 3
+                worst = max(worst, rank)
+            if worst >= 0:
+                ranked.append((worst, index))
+        ranked.sort()
+        return [LineItem(i, self.lines[i]) for _, i in ranked[: max(limit, 0)]]
 
 
 class EmojiItem:
@@ -120,6 +161,7 @@ class State:
         "sent",
         "web",
         "cmd",
+        "dmenu",
         "emoji",
         "ran_at",
         "opening",
@@ -127,11 +169,12 @@ class State:
 
     def __init__(self) -> None:
         self.query = ""
-        # an application, a desktop action of one, or an emoji
-        self.results: list[AppInfo | ActionInfo | EmojiItem] = []
+        # an application, a desktop action of one, an emoji, or a line of a dmenu
+        self.results: list[AppInfo | ActionInfo | EmojiItem | LineItem] = []
         self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
         self.web: tuple[str, str, str, str] | None = None  # (row name, host, keyword, text)
         self.cmd: tuple[str, list[str] | None] | None = None  # (row name, words or None: not found)
+        self.dmenu: Dmenu | None = None  # a caller's list is shown (``tesserae-shell dmenu``)
         self.emoji = False  # the query is ``:words`` with Emoji on
         self.ran_at = 0.0  # when a command was last started (monotonic)
         self.opening = False  # an address is on its way to the opener: Enter again waits
@@ -272,6 +315,12 @@ class Applications(Module):
     def compute(self, use: UseRecord, state: State, keep: str | None = None) -> None:
         """Make the results of the use's query; ``keep`` is the id that stays selected if it is
         still there (the list changed under the user), else the first row is."""
+        if state.dmenu is not None:  # the caller's lines replace every provider
+            state.calc = state.web = state.cmd = None
+            state.emoji = False
+            state.results = list(state.dmenu.search(state.query, self.rows(use)))
+            state.selected = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
+            return
         state.calc = self.calculation(use, state.query)
         state.cmd = None if state.calc is not None else self.command_of(use, state.query)
         state.web = (
@@ -488,12 +537,17 @@ class Applications(Module):
             "has_results": bool(rows),
             "row_count": len(rows),  # the layout multiplies it by ``density.row_height``
             "message": message,
+            "prompt": state.dmenu.prompt
+            if state.dmenu is not None
+            else str(use.params.get("placeholder") or ""),
             "mode": "CALC"
             if state.calc is not None
             else "COMMAND"
             if state.cmd is not None
             else "WEB"
             if state.web
+            else "DMENU"
+            if state.dmenu is not None
             else "EMOJI"
             if state.emoji
             else "SEARCH",
@@ -504,7 +558,17 @@ class Applications(Module):
         if said:
             self.ctx.announce(said, use=use)
 
-    def row_of(self, item: AppInfo | ActionInfo | EmojiItem, size: int) -> dict[str, Any]:
+    def row_of(
+        self, item: AppInfo | ActionInfo | EmojiItem | LineItem, size: int
+    ) -> dict[str, Any]:
+        if isinstance(item, LineItem):
+            return {
+                "id": item.id,
+                "name": item.name,
+                "comment": "",
+                "icon": "mdi:circle-small",
+                "kind": "LINE",
+            }
         if isinstance(item, EmojiItem):
             return {
                 "id": item.id,
@@ -590,6 +654,8 @@ class Applications(Module):
         # what a trigger row holds (a command, a web search, a sum) is never logged
         trigger = "a command" if state.cmd else "a web search" if state.web else "a calculation"
         shown = repr(text) if not (state.cmd or state.web or state.calc) else trigger
+        if state.dmenu is not None:
+            shown = "a dmenu query"  # the caller's lines and what is typed are never logged
         self.ctx.log.debug(f"search {shown}: {len(state.results)} results")
 
     def move(self, use: UseRecord, state: State, step: int, wrap: bool) -> None:
@@ -601,7 +667,8 @@ class Applications(Module):
         target = state.selected + step
         state.selected = target % count if wrap else min(max(target, 0), count - 1)
         self.refresh(use)
-        self.ctx.log.debug(f"selected {state.results[state.selected].name}")
+        if state.dmenu is None:  # a dmenu line is never logged
+            self.ctx.log.debug(f"selected {state.results[state.selected].name}")
 
     @action
     def key(self, event: Event) -> None:
@@ -628,6 +695,8 @@ class Applications(Module):
             self.move(use, state, page, False)
         elif event.key == "page_up":
             self.move(use, state, -page, False)
+        elif event.key == "escape" and state.dmenu is not None:
+            self.dmenu_cancel(use, state)  # Escape leaves a dmenu at once
         elif event.key == "escape":
             if state.query:
                 state.query, state.message = "", ""
@@ -680,13 +749,62 @@ class Applications(Module):
             self.start_item(use, state, item)
 
     def start_item(
-        self, use: UseRecord, state: State, item: AppInfo | ActionInfo | EmojiItem
+        self, use: UseRecord, state: State, item: AppInfo | ActionInfo | EmojiItem | LineItem
     ) -> None:
-        """Enter or a click on a row: an emoji is copied as text, anything else is started."""
-        if isinstance(item, EmojiItem):
+        """Enter or a click on a row: a dmenu line is the answer, anything else is started."""
+        if isinstance(item, LineItem):
+            self.dmenu_choose(use, state, item)
+        elif isinstance(item, EmojiItem):
             self.copy_text(use, item.char, "Could not copy the emoji")
         else:
             self.start_app(use, item)
+
+    # -- dmenu (the shell's ``Dmenu`` command; IPC and CLI > Dmenu) -----------------------------
+
+    def dmenu_open(
+        self, use_key: str, lines: list[str], prompt: str, done: Callable[[str | None], None]
+    ) -> bool:
+        """Show ``lines`` in the use's Panel in place of the applications (a plain method of the
+        shell's own command, not an ``@action``: ``call`` cannot reach it). False when a dmenu is
+        open already or the use is not there. The lines are never logged."""
+        use = self.ctx.uses.get(use_key)
+        state = self.states.get(use_key)
+        if use is None or state is None or state.dmenu is not None:
+            return False
+        state.dmenu = Dmenu(lines, prompt, done)
+        state.query, state.message = "", ""
+        state.heard = None
+        self.compute(use, state)
+        self.refresh(use)
+        return True
+
+    def dmenu_end(self, use_key: str) -> None:
+        """The session is over (the shell hid the Panel or gave up): back to the applications with
+        the field cleared. ``done`` is not called: whoever ends it has answered already."""
+        use = self.ctx.uses.get(use_key)
+        state = self.states.get(use_key)
+        if use is None or state is None or state.dmenu is None:
+            return
+        state.dmenu = None
+        state.query, state.message = "", ""
+        self.compute(use, state)
+        self.refresh(use)
+
+    def dmenu_choose(self, use: UseRecord, state: State, item: LineItem) -> None:
+        session = state.dmenu
+        if session is None:
+            return
+        self.dmenu_end(use.key)
+        session.done(item.name)
+        self.ctx.surface.hide(use)
+
+    def dmenu_cancel(self, use: UseRecord, state: State) -> None:
+        session = state.dmenu
+        if session is None:
+            return
+        self.dmenu_end(use.key)
+        session.done(None)
+        self.ctx.surface.hide(use)
 
     def copy_result(self, use: UseRecord, state: State) -> None:
         """Enter on the calculator's row: the result goes to the clipboard as text (the engine's

@@ -82,6 +82,7 @@ EXIT_NOTES: dict[str, str] = {
         "reason, unless `--force`."
     ),
     "TIMEOUT": "A control command got no answer within `--timeout` seconds.",
+    "BUSY": "`dmenu` only: another dmenu, or the launcher, is already open.",
     "LOST_COMPOSITOR": (
         "The Wayland connection was lost (the compositor went away). The shell stops what it "
         "runs first, then leaves with this code so that `Restart=on-failure` of the systemd unit "

@@ -4,6 +4,7 @@ commands are replaced by a fake that records the thread each ran on."""
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import queue
 import threading
@@ -11,6 +12,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -63,6 +65,8 @@ class FakeCommands:
     threads: dict[str, str] = field(default_factory=dict)
     stopped: int = 0
     refuse: bool = False
+    canceled: int = 0
+    dmenu_future: Any = None
 
     def _note(self, what: str) -> None:
         self.threads[what] = threading.current_thread().name
@@ -77,6 +81,19 @@ class FakeCommands:
             "modules": [{"name": "M", "module": "M", "actions": [{"name": "go", "args": ["n"]}]}],
             "surfaces": [{"name": "Launcher", "kind": "panel"}],
         }
+
+    def dmenu(self, lines: list[str], prompt: str) -> Any:
+        self._note("dmenu")
+        if prompt == "busy":
+            raise CommandError("another dmenu or the launcher is open", "Busy")
+        self.dmenu_future = concurrent.futures.Future()
+        if prompt == "pick":
+            self.dmenu_future.set_result((True, lines[-1]))
+        return SimpleNamespace(future=self.dmenu_future)
+
+    def dmenu_cancel(self) -> None:
+        self._note("dmenu_cancel")
+        self.canceled += 1
 
     def surface(self, action: str, name: str) -> tuple[bool, str]:
         self._note("surface")
@@ -256,6 +273,7 @@ def test_introspection_lists_the_methods_properties_and_signals() -> None:
         "Quit",
         "Status",
         "ListActions",
+        "Dmenu",
         "Show",
         "Hide",
         "Toggle",
@@ -373,6 +391,17 @@ def test_list_actions_runs_on_the_loop_and_is_refused_while_not_running() -> Non
         assert r.commands.threads["list_actions"] == "fake-loop"
     with rig(state="starting") as r:
         assert r.client().error("ListActions").error_name == ERROR + "NotRunning"
+
+
+def test_dmenu_answers_with_the_line_and_maps_busy_and_the_timeout() -> None:
+    with rig() as r:
+        c = r.client()
+        assert c.ok("Dmenu", "assi", [["a", "b"], "pick", 0]) == [True, "b"]
+        assert c.error("Dmenu", "assi", [["a"], "busy", 0]).error_name == ERROR + "Busy"
+        assert c.ok("Dmenu", "assi", [["a"], "wait", 1]) == [False, ""]  # no answer in 1 s
+        assert r.commands.canceled == 1
+    with rig(state="starting") as r:
+        assert r.client().error("Dmenu", "assi", [["a"], "", 0]).error_name == ERROR + "NotRunning"
 
 
 def test_commands_are_refused_while_the_shell_is_not_running() -> None:

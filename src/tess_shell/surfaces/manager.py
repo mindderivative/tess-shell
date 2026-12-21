@@ -597,6 +597,7 @@ class SurfaceManager:
         self.focus_order: list[str] = []
         self.focused: str | None = None
         self._shown_listeners: list[Callable[[tuple[str, ...]], None]] = []
+        self._hidden_listeners: list[Callable[[str], None]] = []
         # shortcut mode: the rules, and what a change does to the windows (surfaces/mode_driver.py)
         self.mode = ModeDriver(self)
         self.mode.set_keyboard(mode_keyboard)
@@ -1411,6 +1412,7 @@ class SurfaceManager:
             s.timer = None
         self._fire(s, "On_Close")  # before: the request is made
         s.hidden = True
+        self._hidden(s)
         s.auto_out = False  # a Bar the user hides is not on its way back by the pointer
         self.autohide.cancel(s)
         self._disarm_click_away(s)
@@ -1799,6 +1801,33 @@ class SurfaceManager:
                 self._shown_listeners.remove(callback)
 
         return _Cancel(cancel)
+
+    def watch_hidden(self, callback: Callable[[str], None]) -> _Cancel:
+        """``callback(name)`` for each Panel that is hidden (by a key, a click away, a command or a
+        timer). For the shell's own commands (a dmenu ends when the Panel goes); not for modules."""
+        self._hidden_listeners.append(callback)
+
+        def cancel() -> None:
+            if callback in self._hidden_listeners:
+                self._hidden_listeners.remove(callback)
+
+        return _Cancel(cancel)
+
+    def _hidden(self, s: Surface) -> None:
+        for callback in list(self._hidden_listeners):
+            try:
+                callback(s.name)
+            except Exception:
+                logger.opt(exception=True).error(f"a Panel {s.name} hidden listener raised")
+
+    def panel_uses(self, name: str) -> list[str]:
+        """The keys of the module uses on the Panel called ``name`` (none when there is no such
+        Panel), and whether it is shown now."""
+        out: list[str] = []
+        for s in self.surfaces:
+            if s.name == name and s.planned is not None and _kind(s.planned.bar) == "Panel":
+                out.extend(u.key for u in s.planned.expanded.uses)
+        return out
 
     def _shown(self, s: Surface) -> None:
         keys = tuple(u.key for u in (s.planned.expanded.uses if s.planned else ()))

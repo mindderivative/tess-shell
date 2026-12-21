@@ -101,6 +101,7 @@ Keep the panel until you have seen the shell start from the unit, and test the u
 | 3 | `NOT_RUNNING` | A control command found no running shell. |
 | 4 | `ALREADY_RUNNING` | A second `run`: another shell holds the instance lock. `migrate` refuses for the same reason, unless `--force`. |
 | 5 | `TIMEOUT` | A control command got no answer within `--timeout` seconds. |
+| 6 | `BUSY` | `dmenu` only: another dmenu, or the launcher, is already open. |
 | 69 | `LOST_COMPOSITOR` | The Wayland connection was lost (the compositor went away). The shell stops what it runs first, then leaves with this code so that `Restart=on-failure` of the systemd unit starts it again. |
 | 70 | `INTERNAL` | An unexpected error inside the shell (it is in the log). |
 | 130 | `FORCED` | A second signal made the shell leave at once. |

@@ -69,7 +69,7 @@ def session_address() -> str:
 class Shell:
     """One connection to the session bus, for the calls of one command."""
 
-    def __init__(self, timeout: float) -> None:
+    def __init__(self, timeout: float | None) -> None:
         from jeepney import DBusAddress
         from jeepney.io.blocking import open_dbus_connection
 
@@ -109,6 +109,8 @@ class Shell:
     def failure(self, name: str, text: str, method: str) -> Failure:
         if name in _NO_OWNER:
             return Failure(ExitCode.NOT_RUNNING, "no shell is running (nobody owns the bus name)")
+        if name.endswith(".Error.Busy"):
+            return Failure(ExitCode.BUSY, text or "busy")
         if name in _UNKNOWN_METHOD:
             return Failure(ExitCode.CONFIG, self.older(method))
         return Failure(ExitCode.CONFIG, text or name)
@@ -276,6 +278,46 @@ def text_actions(listed: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+DMENU_LINES = 2000  # the limits of IPC and CLI > Dmenu (the shell checks them again)
+DMENU_WIDTH = 200
+
+
+def read_dmenu_lines(stream: Any) -> list[str]:
+    """The lines of standard input: at most ``DMENU_LINES``, of at most ``DMENU_WIDTH`` characters,
+    no NUL byte. Raises :class:`Failure` (exit 2) otherwise, before anything is shown."""
+    lines = stream.read().split("\n")  # not splitlines(): a form feed is not a line end here
+    if lines and lines[-1] == "":
+        lines.pop()  # the newline that ends the last line
+    lines = [line.removesuffix("\r") for line in lines]
+    problem = None
+    if not lines:
+        problem = "dmenu: no lines on standard input"
+    elif len(lines) > DMENU_LINES:
+        problem = f"dmenu: more than {DMENU_LINES} lines"
+    elif any(len(line) > DMENU_WIDTH for line in lines):
+        problem = f"dmenu: a line is longer than {DMENU_WIDTH} characters"
+    elif any("\0" in line for line in lines):
+        problem = "dmenu: a NUL byte in a line"
+    if problem is not None:
+        raise Failure(ExitCode.ENVIRONMENT, problem)
+    return lines
+
+
+def _dmenu(shell: Shell, args: Any, options: Options) -> int:
+    """Read the lines, wait for the user's choice and print it (exit 0); a cancel or the timeout
+    prints nothing and exits 1. Another dmenu or the launcher being open is exit 6."""
+    lines = read_dmenu_lines(sys.stdin)
+    seconds = max(int(options.timeout), 0) if options.timeout else 0
+    shell.timeout = None if seconds == 0 else seconds + 5.0  # the shell enforces its own
+    ok, line = shell.call("Dmenu", "assi", [lines, str(args.prompt), seconds])
+    if not ok:
+        if options.json:
+            print(json.dumps({"ok": False, "error": "no line was chosen", "exit": 1}))
+        return int(ExitCode.CONFIG)
+    print(json.dumps({"ok": True, "line": line}) if options.json else line)
+    return int(ExitCode.OK)
+
+
 def run(command: str, args: Any, options: Options) -> int:
     """Run a control command; the exit code."""
     warnings = _unit_warnings() if command == "status" else []
@@ -318,6 +360,8 @@ def _run(
         (text,) = shell.call("ListActions")
         print(text if options.json else text_actions(json.loads(text)))
         return int(ExitCode.OK)
+    if command == "dmenu":
+        return _dmenu(shell, args, options)
     if command == "leave-shortcut-mode":
         (was,) = shell.call("ExitShortcutMode")
         message = "left shortcut mode" if was else "the shell was not in shortcut mode"

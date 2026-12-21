@@ -68,6 +68,10 @@ class Commands(Protocol):
 
     def list_actions(self) -> dict[str, Any]: ...
 
+    def dmenu(self, lines: list[str], prompt: str) -> Any: ...
+
+    def dmenu_cancel(self) -> None: ...
+
     def surface(self, action: str, name: str) -> tuple[bool, str]: ...
 
     def close_popup(self) -> None: ...
@@ -321,6 +325,7 @@ class ControlService:
             "Quit": _method("Quit", [], "", self._quit),
             "Status": _method("Status", [], "s", self._status),
             "ListActions": _method("ListActions", [], "s", self._list_actions),
+            "Dmenu": _method("Dmenu", ["as", "s", "i"], "bs", self._dmenu),
             "Show": _method("Show", ["s"], "bs", lambda n: self._surface("Show", n)),
             "Hide": _method("Hide", ["s"], "bs", lambda n: self._surface("Hide", n)),
             "Toggle": _method("Toggle", ["s"], "bs", lambda n: self._surface("Toggle", n)),
@@ -427,6 +432,20 @@ class ControlService:
     async def _list_actions(self) -> str:
         self._require_running()
         return json.dumps(await self.on_loop(self.commands.list_actions))
+
+    async def _dmenu(self, lines: list[str], prompt: str, timeout: int) -> list[Any]:
+        """The one method that blocks by design: it waits for the user (no timeout when ``timeout``
+        is 0). The loop is not held: only the future is waited on. The lines and the answer are
+        never logged."""
+        self._require_running()
+        ticket = await self.on_loop(lambda: self.commands.dmenu(list(lines), prompt))
+        waiting = asyncio.wrap_future(ticket.future)
+        try:
+            ok, line = await asyncio.wait_for(waiting, timeout if timeout > 0 else None)
+        except TimeoutError:
+            await self.on_loop(self.commands.dmenu_cancel)
+            return [False, ""]
+        return [ok, line]
 
     async def _surface(self, action: str, name: str) -> list[Any]:
         self._require_running()

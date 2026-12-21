@@ -11,6 +11,7 @@ import concurrent.futures
 import difflib
 import sys
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from loguru import logger
@@ -59,6 +60,37 @@ def _as_command_result(future: concurrent.futures.Future[Any]) -> concurrent.fut
     return out
 
 
+LAUNCHER = "Launcher"  # the Panel a dmenu is shown in
+DMENU_MODULE = "Applications"
+DMENU_LINES = 2000  # at most, and at most DMENU_WIDTH characters each (IPC and CLI > Dmenu)
+DMENU_WIDTH = 200
+
+
+@dataclass(frozen=True, slots=True)
+class DmenuTicket:
+    """A dmenu that is open: ``future`` holds ``(True, line)`` when a line was chosen and
+    ``(False, "")`` when the user canceled. The control service waits on it without holding up
+    the loop."""
+
+    future: concurrent.futures.Future[tuple[bool, str]]
+
+
+def check_dmenu_lines(lines: object) -> list[str]:
+    """The lines of a dmenu as a list of strings, or ``CommandError`` (``BadArguments``) for more
+    than the limits, a NUL byte or something that is not text."""
+    if not isinstance(lines, list) or not lines:
+        raise CommandError("a dmenu needs at least one line", "BadArguments")
+    if len(lines) > DMENU_LINES:
+        raise CommandError(f"a dmenu takes at most {DMENU_LINES} lines", "BadArguments")
+    for line in lines:
+        if not isinstance(line, str) or len(line) > DMENU_WIDTH or "\0" in line:
+            raise CommandError(
+                f"a dmenu line is text of at most {DMENU_WIDTH} characters with no NUL byte",
+                "BadArguments",
+            )
+    return list(lines)
+
+
 class ShellCommands:
     """The shell's side of the control interface."""
 
@@ -81,6 +113,8 @@ class ShellCommands:
         self.fixed_actions: dict[str, Callable[[], None]] = manager.mode.actions()
         # what the shell kept of its crashes (``recovery.py``): set by the app; ``None`` in a test
         self.recovery: Callable[[], dict[str, Any]] | None = None
+        self.dmenu_state: tuple[str, concurrent.futures.Future[tuple[bool, str]]] | None = None
+        self._hidden_watch = manager.watch_hidden(self._launcher_hidden)
 
     # -- loop thread ------------------------------------------------------------------------------
 
@@ -160,6 +194,68 @@ class ShellCommands:
             seen.setdefault(info.name, info.kind)
         surfaces = [{"name": n, "kind": k} for n, k in sorted(seen.items())]
         return {"modules": modules, "surfaces": surfaces}
+
+    def dmenu(self, lines: list[str], prompt: str) -> DmenuTicket:
+        """Show ``lines`` in the launcher Panel and answer when the user decides (IPC and CLI >
+        Dmenu). One at a time and not while the launcher is open (``Busy``). The lines are never
+        logged; the answer goes only to the caller."""
+        check_dmenu_lines(lines)
+        loaded = self.host.loaded.get(DMENU_MODULE)
+        keys = self.manager.panel_uses(LAUNCHER)
+        if loaded is None or loaded.state != "running" or not keys:
+            raise CommandError(
+                f"there is no {LAUNCHER} Panel to show a dmenu in (name Toggle_{LAUNCHER} in "
+                "Shortcuts, or write the Panel)",
+                "Failed",
+            )
+        shown = [i for i in self.manager.surface_infos() if i.name == LAUNCHER and i.shown]
+        if self.dmenu_state is not None or shown:
+            raise CommandError("another dmenu or the launcher is open", "Busy")
+        key = next((k for k in keys if k.startswith(f"{DMENU_MODULE}@")), None)
+        future: concurrent.futures.Future[tuple[bool, str]] = concurrent.futures.Future()
+
+        def done(line: str | None) -> None:
+            self._dmenu_over(future, (False, "") if line is None else (True, line))
+
+        module: Any = loaded.instance
+        opened = module.dmenu_open(key, lines, prompt[:200], done) if key else False
+        if not opened:
+            raise CommandError("the launcher cannot show a dmenu now", "Busy")
+        self.dmenu_state = (key or "", future)
+        self.manager.control_surface("Show", LAUNCHER)
+        return DmenuTicket(future)
+
+    def _dmenu_over(
+        self, future: concurrent.futures.Future[tuple[bool, str]], answer: tuple[bool, str]
+    ) -> None:
+        if self.dmenu_state is not None and self.dmenu_state[1] is future:
+            self.dmenu_state = None
+        if not future.done():
+            future.set_result(answer)
+
+    def dmenu_cancel(self) -> None:
+        """The caller gave up (its timeout): the session ends and the Panel hides."""
+        state = self.dmenu_state
+        if state is None:
+            return
+        key, future = state
+        self._dmenu_over(future, (False, ""))
+        loaded = self.host.loaded.get(DMENU_MODULE)
+        if loaded is not None:
+            module: Any = loaded.instance
+            module.dmenu_end(key)
+        self.manager.control_surface("Hide", LAUNCHER)
+
+    def _launcher_hidden(self, name: str) -> None:
+        """The launcher Panel went (Escape, a click away, a key, a timer): a dmenu in it is over."""
+        if name != LAUNCHER or self.dmenu_state is None:
+            return
+        key, future = self.dmenu_state
+        self._dmenu_over(future, (False, ""))
+        loaded = self.host.loaded.get(DMENU_MODULE)
+        if loaded is not None:
+            module: Any = loaded.instance
+            module.dmenu_end(key)
 
     def surface(self, action: str, name: str) -> tuple[bool, str]:
         return self.manager.control_surface(action, name)

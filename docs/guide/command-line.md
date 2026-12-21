@@ -22,7 +22,7 @@ These options are accepted by every command, before or after its name:
 | `--config-dir PATH` | configuration directory |
 | `--json` | machine readable output |
 | `--quiet` | only warnings and errors |
-| `--timeout SECONDS` | how long a control command waits for the shell (default 5) |
+| `--timeout SECONDS` | give up after SECONDS (default 0: wait as long as it takes) |
 
 <!-- END generated: cli-global-options -->
 
@@ -43,6 +43,7 @@ The commands, with the arguments and options each adds:
 | `tesserae-shell quit` | none | stop the running shell |
 | `tesserae-shell status` | none | show the running shell's state (--json: the shell's own JSON) |
 | `tesserae-shell actions` | none | list what `call` and `show`, `hide` and `toggle` accept in the running shell |
+| `tesserae-shell dmenu` | `--prompt PROMPT` | read lines on standard input, show them in the launcher and print the chosen line |
 | `tesserae-shell show` | `name` | show a Panel or a Frame by its Name |
 | `tesserae-shell hide` | `name` | hide a Panel or a Frame by its Name |
 | `tesserae-shell toggle` | `name` | toggle a Panel or a Frame by its Name |
@@ -228,6 +229,20 @@ The maintainer decides what goes into a minor; the policy decides how it is told
 * A `TDL:` version the installed `tesserae-dl` does not read is the library's own version error (`version-pin`), with its hint.
 * A file for an older language version (today `TDL: 0.1`) is refused with `tdl-old-version` and the hint to run `tesserae-shell migrate`. The shell does not read such a file and warn: a file that parses differently from what its author wrote is worse than a clear stop.
 
+## Dmenu: pick a line from a script
+
+`tesserae-shell dmenu [--prompt TEXT] [--timeout SECONDS]` reads lines on standard input, shows them in your `Launcher` Panel in place of the applications and prints the line you choose, like `dmenu` or `rofi -dmenu`:
+
+```sh
+printf '%s\n' Work Home Away | tesserae-shell dmenu --prompt Profile
+```
+
+* Typing narrows the list (every word must be in the line; the start of a line or a word ranks first). Enter or a click on a row chooses it; the line is printed with a newline and the exit code is 0.
+* Escape, closing the Panel (a click away, `hide`) or `--timeout` ends it with exit code 1 and no output. `--timeout` here defaults to 0: wait as long as it takes.
+* At most 2,000 lines of at most 200 characters, with no NUL byte. A bad input is refused with exit code 2 before anything is shown.
+* One at a time: while another dmenu or the launcher is open, the command exits with code 6 (`BUSY`) and changes nothing.
+* It needs a `Launcher` Panel with the `Applications` module (the Default Desktop has one). The lines and your choice are never logged and never appear in `status` or `actions`.
+
 ## Exit codes
 
 <!-- BEGIN generated: exit-codes -->
@@ -239,6 +254,7 @@ The maintainer decides what goes into a minor; the policy decides how it is told
 | 3 | `NOT_RUNNING` | A control command found no running shell. |
 | 4 | `ALREADY_RUNNING` | A second `run`: another shell holds the instance lock. `migrate` refuses for the same reason, unless `--force`. |
 | 5 | `TIMEOUT` | A control command got no answer within `--timeout` seconds. |
+| 6 | `BUSY` | `dmenu` only: another dmenu, or the launcher, is already open. |
 | 69 | `LOST_COMPOSITOR` | The Wayland connection was lost (the compositor went away). The shell stops what it runs first, then leaves with this code so that `Restart=on-failure` of the systemd unit starts it again. |
 | 70 | `INTERNAL` | An unexpected error inside the shell (it is in the log). |
 | 130 | `FORCED` | A second signal made the shell leave at once. |
@@ -276,6 +292,8 @@ positional arguments:
                         own JSON)
     actions             list what `call` and `show`, `hide` and `toggle`
                         accept in the running shell
+    dmenu               read lines on standard input, show them in the
+                        launcher and print the chosen line
     show                show a Panel or a Frame by its Name
     hide                hide a Panel or a Frame by its Name
     toggle              toggle a Panel or a Frame by its Name
@@ -294,8 +312,8 @@ options:
   --config-dir PATH     configuration directory
   --json                machine readable output
   --quiet               only warnings and errors
-  --timeout SECONDS     how long a control command waits for the shell
-                        (default 5)
+  --timeout SECONDS     give up after SECONDS (default 0: wait as long as it
+                        takes)
 ```
 
 <!-- END generated: cli-help -->
@@ -314,8 +332,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell migrate --help
@@ -329,8 +347,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --check            change nothing; exit 1 if any file would change
   --force            migrate even while a shell is running
 ```
@@ -346,8 +364,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --strict           a warning fails the check too (exit code 1)
   --import-modules   also import your modules' Python in throwaway processes
                      (runs its top-level code)
@@ -364,8 +382,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --starter          write the larger teaching starter instead of the Default
                      Desktop
 ```
@@ -381,8 +399,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell doctor --help
@@ -396,8 +414,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell schema --help
@@ -411,8 +429,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --out FILE         write the JSON to FILE, not to standard output
 ```
 
@@ -428,8 +446,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --print            show both files and their paths, write nothing
   --enable           also run systemctl --user enable tesserae-shell.service
   --remove           disable the unit if it is enabled and remove both files
@@ -447,8 +465,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell quit --help
@@ -462,8 +480,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell status --help
@@ -477,8 +495,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell actions --help
@@ -492,8 +510,24 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+```
+
+#### tesserae-shell dmenu --help
+
+```text
+usage: tesserae-shell dmenu [-h] [--config-dir PATH] [--json] [--quiet]
+                            [--timeout SECONDS] [--prompt PROMPT]
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+  --prompt PROMPT    the hint of the empty field
 ```
 
 #### tesserae-shell show --help
@@ -511,8 +545,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell hide --help
@@ -530,8 +564,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell toggle --help
@@ -549,8 +583,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell leave-shortcut-mode --help
@@ -564,8 +598,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell call --help
@@ -585,8 +619,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell log-level --help
@@ -604,8 +638,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell kwin --help
@@ -627,8 +661,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
 ```
 
 #### tesserae-shell kwin script --help
@@ -660,8 +694,8 @@ options:
   --config-dir PATH   configuration directory
   --json              machine readable output
   --quiet             only warnings and errors
-  --timeout SECONDS   how long a control command waits for the shell (default
-                      5)
+  --timeout SECONDS   give up after SECONDS (default 0: wait as long as it
+                      takes)
   --kwinrc PATH       KWin's kwinrc
   --scripts-dir PATH  KWin's scripts folder
   --no-reload         do not ask KWin to reload afterwards
@@ -680,8 +714,8 @@ options:
   --config-dir PATH   configuration directory
   --json              machine readable output
   --quiet             only warnings and errors
-  --timeout SECONDS   how long a control command waits for the shell (default
-                      5)
+  --timeout SECONDS   give up after SECONDS (default 0: wait as long as it
+                      takes)
   --kwinrc PATH       KWin's kwinrc
   --scripts-dir PATH  KWin's scripts folder
   --no-reload         do not ask KWin to reload afterwards
@@ -699,8 +733,8 @@ options:
   --config-dir PATH   configuration directory
   --json              machine readable output
   --quiet             only warnings and errors
-  --timeout SECONDS   how long a control command waits for the shell (default
-                      5)
+  --timeout SECONDS   give up after SECONDS (default 0: wait as long as it
+                      takes)
   --kwinrc PATH       KWin's kwinrc
   --scripts-dir PATH  KWin's scripts folder
 ```
@@ -732,8 +766,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --rules-file PATH  the rule file (kwinrulesrc)
 ```
 
@@ -750,8 +784,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --rules-file PATH  the rule file (kwinrulesrc)
   --no-reload        do not ask KWin to reload afterwards
   --yes              write without asking
@@ -769,8 +803,8 @@ options:
   --config-dir PATH  configuration directory
   --json             machine readable output
   --quiet            only warnings and errors
-  --timeout SECONDS  how long a control command waits for the shell (default
-                     5)
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
   --rules-file PATH  the rule file (kwinrulesrc)
   --no-reload        do not ask KWin to reload afterwards
 ```
