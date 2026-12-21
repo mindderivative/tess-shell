@@ -426,7 +426,12 @@ class Media(Module):
         if path is None:
             if value not in self.art_seen:
                 self.art_seen.add(value)
-                self.ctx.log.debug(f"artwork {value} is not a file:// URL: not fetched")
+                scheme = (
+                    urlparse(value).scheme or "none"
+                )  # the address itself names a track: not logged
+                self.ctx.log.debug(
+                    f"artwork with the scheme {scheme!r} is not a file:// URL: not fetched"
+                )
             return ""
         return path if os.path.isfile(path) else ""
 

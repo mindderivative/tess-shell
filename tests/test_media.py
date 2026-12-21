@@ -434,7 +434,8 @@ def test_a_file_url_shows_the_artwork_and_an_https_url_or_a_missing_file_the_pla
             assert d.settle(w, lambda: len(bitmaps()) == 1)
             assert [x for x in w.warnings()] == []  # no error image, no warning
             said = [x for x in w.lines if "not a file:// URL" in x]
-            assert len(said) == 1 and "https://example.org/cover.png" in said[0]  # one debug line
+            assert len(said) == 1 and "'https'" in said[0]  # one debug line, the scheme only
+            assert "example.org" not in said[0]  # the address of a cover is not logged
             assert instance(w).bus is not None
 
 
