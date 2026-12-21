@@ -118,6 +118,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "write the starter configuration into the configuration folder (only if it is empty)",
     )
     add("version", "print versions")
+    add("doctor", "check what the shell needs from the system and say what each gap switches off")
     schema = add("schema", "print the schema of the shell's files as JSON (with --json)")
     schema.add_argument(
         "--out", type=Path, metavar="FILE", help="write the JSON to FILE, not to standard output"
@@ -274,6 +275,10 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         return _schema(options, getattr(args, "out", None))
     if command == "migrate":
         return _migrate(args, options)
+    if command == "doctor":
+        from tess_shell import doctor
+
+        return doctor.run(options)
     if command == "init":
         from tess_shell import init_command
 

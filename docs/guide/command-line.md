@@ -8,7 +8,7 @@ tesserae-shell [OPTIONS] COMMAND [ARGUMENTS]
 
 The commands fall into three groups:
 
-* **Files and installation**, which need no running shell: `run`, `check`, `version`, `schema`, `migrate`, `install-session`, and the `kwin` commands.
+* **Files and installation**, which need no running shell: `run`, `check`, `version`, `doctor`, `schema`, `migrate`, `install-session`, and the `kwin` commands.
 * **Control commands**, which talk to a running shell over the session bus: `reload`, `quit`, `status`, `actions`, `show`, `hide`, `toggle`, `leave-shortcut-mode`, `call` and `log-level`. They import only the standard library and a small D-Bus client, so they start fast enough to be bound to a key.
 * `run` itself, the shell.
 
@@ -36,6 +36,7 @@ The commands, with the arguments and options each adds:
 | `tesserae-shell check` | `--strict` `--import-modules` | validate settings and shell files |
 | `tesserae-shell init` | none | write the starter configuration into the configuration folder (only if it is empty) |
 | `tesserae-shell version` | none | print versions |
+| `tesserae-shell doctor` | none | check what the shell needs from the system and say what each gap switches off |
 | `tesserae-shell schema` | `--out FILE` | print the schema of the shell's files as JSON (with --json) |
 | `tesserae-shell install-session` | `--print` `--enable` `--remove` `--force` | write the desktop file and the systemd user unit (--enable, --remove, --print) |
 | `tesserae-shell reload` | none | reload the running shell and report the errors |
@@ -115,6 +116,12 @@ Brings your files to the current format after an upgrade. It reads every `.tdl` 
 * It writes only inside the configuration folders (a link that leads out of one is left alone) and never starts a shell.
 
 Exit codes: 0 nothing to do, or done; 1 `--check` found work; 2 a file could not be migrated (the others still are; the report names it) or the configuration folder does not exist; 4 a shell is running.
+
+### `doctor`
+
+`tesserae-shell doctor` checks what the shell needs from the system and says what each missing piece switches off, one line each: `ok`, `missing`, `not applicable` (it does not apply here: the bus is not reachable, or the compositor is not KWin) or `unknown`. It checks a Wayland session, whether KWin is the compositor and the KWin script is installed and enabled, the owner of each service the modules use (NetworkManager, BlueZ, UPower, logind, PowerDevil, the notification server, the screenshot portal), the sound server's socket, the tools `systemd-run`, `xdg-open`, `xdg-terminal-exec` and `spectacle`, the user unit and the desktop file of [`install-session`](#install-session), and the versions of the engine, TDL and TEL against what the shell asks for. It needs no running shell and no configuration, changes nothing, and calls no method of any service: a service is only asked whether its name has an owner, which never starts it. It prints no personal data. `--json` prints a list of `{id, status, detail, disables, required}`.
+
+The exit code is 0 unless a **required** item is missing (a Wayland session, the engine version): then it is 1. A missing service only means its modules hide themselves; the layer-shell check says `unknown` because it cannot be asked without opening a window.
 
 ### `install-session`
 
@@ -257,6 +264,8 @@ positional arguments:
     init                write the starter configuration into the configuration
                         folder (only if it is empty)
     version             print versions
+    doctor              check what the shell needs from the system and say
+                        what each gap switches off
     schema              print the schema of the shell's files as JSON (with
                         --json)
     install-session     write the desktop file and the systemd user unit
@@ -364,6 +373,21 @@ options:
 ```text
 usage: tesserae-shell version [-h] [--config-dir PATH] [--json] [--quiet]
                               [--timeout SECONDS]
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  how long a control command waits for the shell (default
+                     5)
+```
+
+#### tesserae-shell doctor --help
+
+```text
+usage: tesserae-shell doctor [-h] [--config-dir PATH] [--json] [--quiet]
+                             [--timeout SECONDS]
 
 options:
   -h, --help         show this help message and exit

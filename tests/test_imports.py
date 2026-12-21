@@ -295,6 +295,15 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.options",
         "tess_shell.services.kwin_package",
     },
+    # ``doctor`` reads the environment, files, the path and the bus daemon's NameHasOwner
+    "doctor": {
+        "jeepney",
+        "tess_shell.exit_codes",
+        "tess_shell.kwin_commands",
+        "tess_shell.options",
+        "tess_shell.services.kwin_package",
+        "tess_shell.session",
+    },
     # ``init`` writes the starter files into an empty configuration folder
     "init_command": {
         "tess_shell.config.paths",
