@@ -7,7 +7,7 @@ from __future__ import annotations
 import importlib.util
 import threading
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -261,3 +261,88 @@ def test_the_track_has_an_outline_that_shows_in_every_mode() -> None:
     start = text.index("Name: Track_Line")
     block = text[start : text.index("}", start)]
     assert "Border_Color: $color.outline" in block and "Border_Width: 1" in block
+
+
+class _Sent:
+    """A stand-in context: what a meter sends and announces, in order."""
+
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, object]] = []
+        self.said: list[str] = []
+        self.log = SimpleNamespace(debug=lambda *_: None, warning=lambda *_: None)
+
+    def send(self, key: str, value: object, use: object = None) -> None:
+        self.sent.append((key, value))
+
+    def announce(self, text: str, use: object = None) -> None:
+        self.said.append(text)
+
+
+def _meter(display: str | None = None) -> tuple[M.MeterMixin, _Sent, Any, M.Range]:
+    sent = _Sent()
+    meter = M.MeterMixin()
+    meter.ctx = sent  # type: ignore[assignment]
+    params = {} if display is None else {"Display": display}
+    use = SimpleNamespace(key="u1", params=params)
+    return meter, sent, use, M.sanitize(0, 100, 75, 90)
+
+
+def _keys(sent: _Sent) -> list[str]:
+    keys = [key for key, _ in sent.sent]
+    sent.sent.clear()
+    return keys
+
+
+def test_the_first_reading_sends_every_value() -> None:
+    meter, sent, use, rng = _meter()
+    meter._publish(use, 37.2, rng)
+    assert sorted(_keys(sent)) == sorted(M.derive("", 37.2, "%", rng))
+
+
+def test_a_reading_that_shows_the_same_sends_nothing() -> None:
+    meter, sent, use, rng = _meter()
+    meter._publish(use, 37.2, rng)
+    _keys(sent)
+    meter._publish(use, 37.2, rng)
+    assert sent.sent == []
+
+
+def test_a_text_meter_sends_only_what_changed_and_never_the_fill() -> None:
+    meter, sent, use, rng = _meter("TEXT")
+    meter._publish(use, 37.2, rng)
+    assert dict(sent.sent)["fill"] == 0.0  # the face's own default: it is not drawn in TEXT
+    _keys(sent)
+    meter._publish(use, 37.4, rng)  # the same "37 %", a new tooltip, a new fill
+    assert _keys(sent) == ["tooltip"]
+    meter._publish(use, 38.0, rng)
+    assert sorted(_keys(sent)) == ["name", "tooltip", "value_text"]
+
+
+def test_a_bar_meter_sends_the_fill_when_it_moves() -> None:
+    meter, sent, use, rng = _meter("BAR")
+    meter._publish(use, 37.2, rng)
+    _keys(sent)
+    meter._publish(use, 37.4, rng)
+    assert sorted(_keys(sent)) == ["fill", "tooltip"]
+    assert dict(meter._sent["u1"])["fill"] == pytest.approx(0.374)
+
+
+def test_a_new_level_and_a_lost_reading_are_sent_and_announced_once() -> None:
+    meter, sent, use, rng = _meter()
+    meter._publish(use, 50.0, rng)
+    meter._publish(use, 80.0, rng)
+    assert sent.said == ["80 percent, warning"]
+    assert "level" in _keys(sent)
+    meter._publish(use, 80.0, rng)
+    assert sent.sent == [] and len(sent.said) == 1  # nothing changed: nothing said again
+    meter._publish(use, None, rng)
+    assert dict(sent.sent)["value_text"] == M.DASH
+
+
+def test_a_use_that_is_added_again_gets_every_value_again() -> None:
+    meter, sent, use, rng = _meter()
+    meter._publish(use, 37.2, rng)
+    _keys(sent)
+    meter.use_removed(use)  # type: ignore[arg-type]
+    meter._publish(use, 37.2, rng)
+    assert sorted(_keys(sent)) == sorted(M.derive("", 37.2, "%", rng))
