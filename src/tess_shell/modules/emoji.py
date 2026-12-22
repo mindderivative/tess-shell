@@ -2,12 +2,14 @@
 name, and Enter copies the emoji as text.
 
 The table is shipped data (``data/emoji.tsv``: the Unicode CLDR English short names and keywords),
-read once on first use. No network and no other source. Nothing is kept: no recent list."""
+read once on first use. No network and no other source. What was chosen is kept only as the
+recents the launcher's user asked for (``modules.recents``), never here."""
 
 from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -75,12 +77,14 @@ def rank(item: Emoji, word: str) -> int:
     return 5 if any(word in k for k in item.folded_keywords) else 0
 
 
-def search(text: str, limit: int = LIMIT) -> list[Emoji]:
-    """The emoji for the words of ``text`` (every word must match), best first, then by name."""
+def search(text: str, limit: int = LIMIT, prefer: Sequence[str] = ()) -> list[Emoji]:
+    """The emoji for the words of ``text`` (every word must match), best first, then by name. Among
+    equal ranks the characters of ``prefer`` (the recent ones, newest first) come first."""
     words = fold(text).split()
     if not words:
         return []
-    found: list[tuple[int, str, Emoji]] = []
+    found: list[tuple[int, int, str, Emoji]] = []
+    later = {char: at for at, char in enumerate(prefer)}
     for item in table():
         worst = 0
         for word in words:
@@ -89,6 +93,12 @@ def search(text: str, limit: int = LIMIT) -> list[Emoji]:
                 break
             worst = max(worst, got)
         else:
-            found.append((worst, item.name, item))
-    found.sort(key=lambda r: (r[0], r[1]))
-    return [r[2] for r in found[:limit]]
+            found.append((worst, later.get(item.char, len(later)), item.name, item))
+    found.sort(key=lambda r: r[:3])
+    return [r[3] for r in found[:limit]]
+
+
+@cache
+def by_char() -> dict[str, Emoji]:
+    """The table by character (built once)."""
+    return {e.char: e for e in table()}

@@ -23,6 +23,8 @@ Shell {
                     placeholder: "Search, = sum, > command, g text, :emoji"
                     providers: "Applications, Pinned, Actions, Calculator, Command, Web, Emoji"
                     pinned: "org.kde.dolphin, firefox"
+                    recents_count: 5
+                    recents_emoji: true
                     web_engines: "g=https://duckduckgo.com/?q={q}, w=https://en.wikipedia.org/w/index.php?search={q}"
                 } }
             }

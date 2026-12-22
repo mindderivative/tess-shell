@@ -7,7 +7,11 @@ first.
 Keys sent, for each use: ``ready``, ``query``, ``results`` (a record per row: ``id``, ``name``,
 ``comment``, ``icon``), ``selected`` (the selected row's index, 0 when the list changes),
 ``selected_id``, ``has_results``, ``row_count`` and ``message`` (the layout's comment says what
-each is). Each use has its own query and selection: two Panels on two outputs do not share them.
+each is). Recents (Launcher Extras > Recents): the applications the user started and, opt-in, the
+emoji the user chose are kept in ``recents.json`` of the state folder (``modules.recents``): an
+empty query lists the pinned ones, then up to ``recents_count`` recent ones, then the rest by start
+count; a recent row has ``recent`` true and says "Recent" in its detail line. What was started is
+never logged. Each use has its own query and selection: two Panels on two outputs do not share them.
 The icons come from ``ctx.icons.app_icon`` on one worker (never the loop thread) and are made again
 when the desktop's icon theme changes; until one is read a row shows the shipped
 ``application-outline``. No timer.
@@ -22,10 +26,11 @@ import subprocess
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeIs
 
 from tess_shell import Module, action
-from tess_shell.modules import calculator, emoji, web_search
+from tess_shell.modules import calculator, emoji, recents, web_search
 
 if TYPE_CHECKING:
     from tess_shell.module import Event
@@ -87,10 +92,10 @@ class EmojiItem:
     """One row of the Emoji provider (an emoji and its name), in the list with the applications'
     kind of rows."""
 
-    __slots__ = ("char", "id", "name")
+    __slots__ = ("char", "id", "name", "recent")
 
-    def __init__(self, found: emoji.Emoji) -> None:
-        self.char, self.name = found.char, found.name
+    def __init__(self, found: emoji.Emoji, recent: bool = False) -> None:
+        self.char, self.name, self.recent = found.char, found.name, recent
         self.id = "emoji:" + found.char
 
 
@@ -117,6 +122,8 @@ FOUND_SECONDS = 5.0  # how long a path lookup of a command's program is remember
 RERUN_SECONDS = 0.5  # after a command was started, Enter does nothing (a queued key repeat)
 COMMAND_MAX = 500  # characters of a typed command line
 PINNED_MAX = 30
+RECENTS_DEFAULT = 5  # recent rows shown (``recents_count``)
+RECENT_WORD = "Recent"  # the word a recent row says in its detail line
 
 
 def pinned_of(text: object) -> list[str]:
@@ -165,6 +172,7 @@ class State:
         "emoji",
         "ran_at",
         "opening",
+        "recent",
     )
 
     def __init__(self) -> None:
@@ -178,6 +186,7 @@ class State:
         self.emoji = False  # the query is ``:words`` with Emoji on
         self.ran_at = 0.0  # when a command was last started (monotonic)
         self.opening = False  # an address is on its way to the opener: Enter again waits
+        self.recent: set[str] = set()  # the ids of the application rows that are recent ones
         self.selected = 0  # the index of the selected row
         self.message = ""  # "Could not start <name>"
         self.sent: dict[str, Any] = {}  # the last value sent, by key
@@ -200,11 +209,16 @@ class Applications(Module):
         self.warned_opener = False
         self.found: dict[str, tuple[float, bool]] = {}  # program -> (when looked up, found)
         self.engines: dict[str, tuple[str, dict[str, web_search.Engine]]] = {}  # use -> parsed
+        self.recents = recents.Recents()  # the applications and emoji chosen, newest first
+        self.recents_file: Path | None = None  # recents.json of the state folder
+        self.recents_warned = False  # a write that failed is said once
 
     # -- start and stop -------------------------------------------------------------------------
 
     def start(self) -> None:
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="applications-icons")
+        self.recents_file = recents.state_path()
+        self.load_recents()
         self.subs = [
             self.ctx.apps.on_changed(self.list_changed),
             self.ctx.surface.on_shown(self.shown),
@@ -235,6 +249,18 @@ class Applications(Module):
         web_search.parse_engines(use.params.get("web_engines", ""))
         if not isinstance(use.params.get("pinned", ""), str):
             raise ValueError("pinned is desktop entry ids, comma separated")
+        count = use.params.get("recents_count", RECENTS_DEFAULT)
+        if (
+            isinstance(count, bool)
+            or not isinstance(count, int | float)
+            or count != int(count)
+            or not 0 <= count <= recents.MAX_ITEMS
+        ):
+            raise ValueError(
+                f"recents_count is a whole number of rows, 0 to {recents.MAX_ITEMS}, not {count!r}"
+            )
+        if not isinstance(use.params.get("recents_emoji", False), bool):
+            raise ValueError("recents_emoji is true or false")
         digits = use.params.get("calc_digits", 12)
         if isinstance(digits, bool) or not isinstance(digits, int | float) or not 6 <= digits <= 15:
             raise ValueError(f"calc_digits is 6 to 15 significant digits, not {digits!r}")
@@ -321,6 +347,7 @@ class Applications(Module):
             state.results = list(state.dmenu.search(state.query, self.rows(use)))
             state.selected = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
             return
+        state.recent = set()
         state.calc = self.calculation(use, state.query)
         state.cmd = None if state.calc is not None else self.command_of(use, state.query)
         state.web = (
@@ -336,7 +363,9 @@ class Applications(Module):
             state.results = list(symbols)
             state.selected = next((i for i, a in enumerate(symbols) if a.id == keep), 0)
             return
-        state.results = [*self.with_actions(use, state.query, self.apps_for(use, state.query))]
+        state.results = [
+            *self.with_actions(use, state.query, self.apps_for(use, state.query, state))
+        ]
         index = 0
         if keep is not None:
             index = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
@@ -344,15 +373,32 @@ class Applications(Module):
 
     def emoji_rows(self, use: UseRecord, query: str) -> list[EmojiItem] | None:
         """The emoji rows for ``:words`` when ``Emoji`` is on (up to eight, from the shipped table);
-        ``None`` when the query is not one."""
+        ``None`` when the query is not one. A lone ``:`` lists the recent emoji (up to
+        ``recents_count``) when ``recents_emoji`` is on, else nothing; with words a recent emoji
+        comes first among equal matches. A recent emoji row is marked."""
         if not query.startswith(":") or "Emoji" not in providers_of(
             use.params.get("providers", "Applications")
         ):
             return None
+        chosen = self.recents.emoji if self.emoji_recents(use) else []
         words = emoji.query_of(query)
         if words is None:
-            return None
-        return [EmojiItem(found) for found in emoji.search(words)]
+            if query.strip() != ":" or not self.emoji_recents(use):
+                return None
+            known = emoji.by_char()
+            shown = [known[c] for c in chosen if c in known]
+            return [EmojiItem(found, True) for found in shown[: self.recents_count(use)]]
+        return [EmojiItem(f, f.char in chosen) for f in emoji.search(words, prefer=chosen)]
+
+    def recents_count(self, use: UseRecord) -> int:
+        """The ``recents_count`` param: recent rows shown (0 is off: none shown, none kept)."""
+        value = use.params.get("recents_count")
+        return min(max(int(RECENTS_DEFAULT if value is None else value), 0), recents.MAX_ITEMS)
+
+    def emoji_recents(self, use: UseRecord) -> bool:
+        """Are recent emoji kept and shown by this use (the opt-in ``recents_emoji``, a count above
+        0)? The Emoji provider has to be on as well, which the caller has checked."""
+        return self.recents_count(use) > 0 and use.params.get("recents_emoji") is True
 
     def with_actions(
         self, use: UseRecord, query: str, apps: list[AppInfo]
@@ -373,23 +419,60 @@ class Applications(Module):
         merged.extend(a for a in found if a.id not in shown)
         return merged[:limit]
 
-    def apps_for(self, use: UseRecord, query: str) -> list[AppInfo]:
-        """The applications for ``query``. With ``Pinned`` on and an empty query, the pinned ones
-        come first in the user's order (an id that matches no entry is skipped with one debug
-        line), then the rest as the index ranks them."""
+    def apps_for(self, use: UseRecord, query: str, state: State | None = None) -> list[AppInfo]:
+        """The applications for ``query``. On an empty query the pinned ones come first in the
+        user's order (``Pinned`` on; an id that matches no entry is skipped with one debug line),
+        then up to ``recents_count`` recent ones, newest first (one that is pinned shows once, as
+        pinned; one with no entry any more is skipped), then the rest as the index ranks them.
+        ``state.recent`` gets the ids of the recent rows."""
         limit = self.rows(use)
         found = self.ctx.apps.search(query, limit)
-        if query.strip() or "Pinned" not in providers_of(use.params.get("providers", "")):
+        if query.strip():
             return found
+        pinned = self.pinned_apps(use)
+        recent = self.recent_apps(use, {p.id for p in pinned})
+        if not pinned and not recent:
+            return found
+        lead = [*pinned, *recent]
+        taken = {a.id for a in lead}
+        rest = [a for a in self.ctx.apps.search(query, limit + len(lead)) if a.id not in taken]
+        shown = (lead + rest)[:limit]
+        if state is not None:
+            state.recent = {a.id for a in recent} & {a.id for a in shown}
+        return shown
+
+    def pinned_apps(self, use: UseRecord) -> list[AppInfo]:
+        """The pinned applications that exist, in the user's order (``Pinned`` on)."""
         pinned: list[AppInfo] = []
+        if "Pinned" not in providers_of(use.params.get("providers", "")):
+            return pinned
         for entry in pinned_of(use.params.get("pinned", "")):
             app = self.ctx.apps.get(entry)
             if app is None:
                 self.ctx.log.debug(f"pinned: {entry} matches no application")
             elif app.id not in {p.id for p in pinned}:
                 pinned.append(app)
-        rest = [a for a in self.ctx.apps.search(query, limit + len(pinned)) if a not in pinned]
-        return (pinned + rest)[:limit]
+        return pinned
+
+    def recent_apps(self, use: UseRecord, pinned: set[str]) -> list[AppInfo]:
+        """Up to ``recents_count`` recently started applications, newest first, without the pinned
+        ones. An id with no entry is skipped without a word and dropped at the next write. Nothing
+        is judged before the index is built (every id would look gone)."""
+        count = self.recents_count(use)
+        found: list[AppInfo] = []
+        if count <= 0 or not self.ctx.apps.ready:
+            return found
+        for entry in self.recents.apps:
+            if len(found) >= count:
+                break
+            if entry in pinned:
+                continue
+            app = self.ctx.apps.get(entry)
+            if app is None:
+                self.recents.missing.add(entry)
+            else:
+                found.append(app)
+        return found
 
     def command_of(self, use: UseRecord, query: str) -> tuple[str, list[str] | None] | None:
         """The command row for ``> command line`` (``Command`` on): ``(row name, words)``, with
@@ -502,20 +585,21 @@ class Applications(Module):
         keep = state.results[state.selected].id if state.results else None
         self.compute(use, state, keep)
         size = int(use.params.get("icon_size") or 24)
-        rows = [self.row_of(a, size) for a in state.results]
+        show_comment = bool(use.params.get("show_comment", True))
+        rows = [self.row_of(a, size, a.id in state.recent, show_comment) for a in state.results]
         if state.calc is not None:
             shown, expression = state.calc
             rows = [
                 {
                     "id": CALC_ID, "name": shown, "comment": expression,
-                    "icon": "mdi:calculator", "kind": "CALC",
+                    "icon": "mdi:calculator", "kind": "CALC", "recent": False,
                 }
             ]  # fmt: skip
         if state.cmd is not None:
             rows = [
                 {
                     "id": CMD_ID, "name": state.cmd[0], "comment": "Command",
-                    "icon": "mdi:console-line", "kind": "COMMAND",
+                    "icon": "mdi:console-line", "kind": "COMMAND", "recent": False,
                 }
             ]  # fmt: skip
         if state.web is not None:
@@ -523,7 +607,7 @@ class Applications(Module):
             rows = [
                 {
                     "id": WEB_ID, "name": name, "comment": engine,
-                    "icon": "mdi:web", "kind": "WEB",
+                    "icon": "mdi:web", "kind": "WEB", "recent": False,
                 }
             ]  # fmt: skip
         chosen = rows[state.selected]["id"] if rows else ""
@@ -559,7 +643,11 @@ class Applications(Module):
             self.ctx.announce(said, use=use)
 
     def row_of(
-        self, item: AppInfo | ActionInfo | EmojiItem | LineItem, size: int
+        self,
+        item: AppInfo | ActionInfo | EmojiItem | LineItem,
+        size: int,
+        recent: bool = False,
+        show_comment: bool = True,
     ) -> dict[str, Any]:
         if isinstance(item, LineItem):
             return {
@@ -568,14 +656,16 @@ class Applications(Module):
                 "comment": "",
                 "icon": "mdi:circle-small",
                 "kind": "LINE",
+                "recent": False,
             }
         if isinstance(item, EmojiItem):
             return {
                 "id": item.id,
                 "name": f"{item.char}  {item.name}",
-                "comment": "",
+                "comment": RECENT_WORD if item.recent else "",
                 "icon": "mdi:emoticon-outline",
                 "kind": "EMOJI",
+                "recent": item.recent,
             }
         if is_action(item):
             return {
@@ -584,13 +674,18 @@ class Applications(Module):
                 "comment": item.app_name,
                 "icon": self.icon(item.app, size),
                 "kind": "ACTION",
+                "recent": False,
             }
+        detail = item.generic_name or item.comment
+        if recent:  # said in words, not by a color: "Recent", then the usual detail if it shows
+            detail = f"{RECENT_WORD}, {detail}" if detail and show_comment else RECENT_WORD
         return {
             "id": item.id,
             "name": item.name,
-            "comment": item.generic_name or item.comment,
+            "comment": detail,
             "icon": self.icon(item.id, size),
             "kind": "APP",
+            "recent": recent,
         }
 
     def announcement(
@@ -755,7 +850,7 @@ class Applications(Module):
         if isinstance(item, LineItem):
             self.dmenu_choose(use, state, item)
         elif isinstance(item, EmojiItem):
-            self.copy_text(use, item.char, "Could not copy the emoji")
+            self.copy_text(use, item.char, "Could not copy the emoji", remember=item.char)
         else:
             self.start_app(use, item)
 
@@ -814,10 +909,11 @@ class Applications(Module):
         if state.calc[0] != calculator.NOT_A_NUMBER:
             self.copy_text(use, state.calc[0], "Could not copy the result")
 
-    def copy_text(self, use: UseRecord, text: str, failure: str) -> None:
+    def copy_text(self, use: UseRecord, text: str, failure: str, remember: str = "") -> None:
         """``text`` goes to the clipboard as text (the engine's text path; the write can wait up to
         two seconds, so it runs on the worker); on success the field is cleared and the Panel
-        hides, else ``failure`` is the message."""
+        hides, else ``failure`` is the message. ``remember`` is a chosen emoji, kept as a recent
+        one after a successful copy (never the calculator's result)."""
         if self.pool is None:
             return
         try:
@@ -828,7 +924,7 @@ class Applications(Module):
 
         def work() -> None:
             ok = bool(ok_port and port is not None and port.write_text(text))
-            self.ctx.call_soon(lambda: self.copied(use, ok, failure))
+            self.ctx.call_soon(lambda: self.copied(use, ok, failure, remember))
 
         try:
             self.pool.submit(work)
@@ -892,11 +988,19 @@ class Applications(Module):
             state.heard_message = ""
             self.refresh(use)
 
-    def copied(self, use: UseRecord, ok: bool, failure: str = "Could not copy the result") -> None:
+    def copied(
+        self,
+        use: UseRecord,
+        ok: bool,
+        failure: str = "Could not copy the result",
+        remember: str = "",
+    ) -> None:
         state = self.states.get(use.key)
         if state is None:
             return
         if ok:
+            if remember:
+                self.remember_emoji(use, remember)
             state.query, state.message = "", ""
             self.compute(use, state)
             self.refresh(use)
@@ -921,6 +1025,7 @@ class Applications(Module):
         if state is None:
             return
         if result.ok:
+            self.remember_app(use, app.app if is_action(app) else app.id)
             state.query, state.message = "", ""
             self.compute(use, state)
             self.refresh(use)
@@ -931,3 +1036,101 @@ class Applications(Module):
             state.message = f"Could not start {shown}"
             state.heard_message = ""  # a second failure of the same one is said again
             self.refresh(use)
+
+    # -- recents (Launcher Extras > Recents) ----------------------------------------------------
+
+    def load_recents(self) -> None:
+        """Read ``recents.json`` on the worker; what it holds joins the list on the loop thread. A
+        file that cannot be read is one warning (naming the file, never what it held) and reads as
+        empty; the next write replaces it."""
+        path, pool = self.recents_file, self.pool
+        if path is None or pool is None:
+            return
+        generation = self.recents.generation
+
+        def work() -> None:
+            apps, symbols, problem = recents.read(path)
+            self.ctx.call_soon(lambda: self.loaded(generation, apps, symbols, problem))
+
+        try:
+            pool.submit(work)
+        except RuntimeError:  # the module stopped
+            return
+
+    def loaded(self, generation: int, apps: list[str], symbols: list[str], problem: str) -> None:
+        if problem:
+            self.ctx.log.warning(f"the recents file is ignored: {problem}")
+        if generation != self.recents.generation:
+            return  # cleared since it was asked for: what it held is not brought back
+        self.recents.merge(apps, symbols)
+        self.list_changed()
+
+    def remember_app(self, use: UseRecord, entry_id: str) -> None:
+        """An application the user started from the Launcher (after a successful start only)."""
+        if self.recents_count(use) > 0:
+            self.recents.push_app(entry_id)
+            self.save_recents()
+
+    def remember_emoji(self, use: UseRecord, char: str) -> None:
+        """An emoji the user chose (after a successful copy), when ``recents_emoji`` is on."""
+        if self.emoji_recents(use):
+            self.recents.push_emoji(char)
+            self.save_recents()
+
+    def save_recents(self) -> None:
+        """Write the lists on the worker (a temporary file and a rename, mode 0600). A write that
+        fails is one warning that names the file's kind, and the lists stay in memory. The worker
+        runs one job at a time, so writes and a clear keep their order."""
+        path, pool = self.recents_file, self.pool
+        if path is None or pool is None:
+            return
+        apps, symbols = self.recents.snapshot()
+
+        def work() -> None:
+            try:
+                recents.write(path, apps, symbols)
+            except OSError:
+                self.warn_recents("recents file not written")
+
+        try:
+            pool.submit(work)
+        except RuntimeError:  # the module stopped
+            return
+
+    def warn_recents(self, text: str) -> None:
+        if not self.recents_warned:
+            self.recents_warned = True
+            self.ctx.log.warning(text)
+
+    def forget(self, event: Event, history: bool) -> None:
+        """Empty the recents at once (memory and file); with ``history`` the start counts too."""
+        self.recents.clear()
+        path, pool = self.recents_file, self.pool
+        if path is not None and pool is not None:
+
+            def work() -> None:
+                try:
+                    recents.erase(path)
+                except OSError:
+                    self.warn_recents("recents file not removed")
+
+            try:
+                pool.submit(work)
+            except RuntimeError:  # the module stopped
+                pass
+        if history:
+            self.ctx.apps.clear_counts()
+        self.list_changed()
+        use = self.ctx.uses.get(event.use) if event.use else None
+        self.ctx.announce("Recents and history cleared" if history else "Recents cleared", use=use)
+
+    @action
+    def clear_recents(self, event: Event) -> None:
+        """Forget the recent applications and emoji now: the lists and the file's content."""
+        self.forget(event, history=False)
+
+    @action
+    def clear_history(self, event: Event) -> None:
+        """``clear_recents`` and also the start counts the ranking uses, so the order of an empty
+        query goes back to the names."""
+        self.forget(event, history=True)

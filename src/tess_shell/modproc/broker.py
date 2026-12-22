@@ -183,6 +183,11 @@ def apps_search_actions(c: ProcessHandle, query: str, limit: int) -> list[dict[s
     return [asdict(a) for a in _apps(c).search_actions(query, limit)]
 
 
+@serve("apps.clear_counts", "loop")
+def apps_clear_counts(c: ProcessHandle) -> None:
+    _apps(c).clear_counts()
+
+
 @serve("apps.get", "pool")
 def apps_get(c: ProcessHandle, entry_id: str) -> dict[str, Any] | None:
     found = _apps(c).get(entry_id)

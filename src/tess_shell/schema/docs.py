@@ -1715,6 +1715,10 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Applications", "web_engines"): "Web search engines for the Web provider, comma separated "
     "keyword=https URL with {q}; empty is no engine, so no row.",
     ("Applications", "calc_digits"): "The significant digits of a calculator result, 6 to 15.",
+    ("Applications", "recents_count"): "How many recently started applications an empty query "
+    "lists after the pinned ones, 0 to 20; 0 turns recents off (nothing is shown or kept).",
+    ("Applications", "recents_emoji"): "Remembers the emoji you choose and lists them for a lone "
+    "colon (the Emoji provider must be on). Off by default.",
     ("Tasks", "show_title"): "Shows each window's title beside its icon.",
     ("Tasks", "max_width"): "The widest a button gets, in pixels.",
     ("Tasks", "icon_size"): "The size of each icon in pixels; 0 is the density level's.",
