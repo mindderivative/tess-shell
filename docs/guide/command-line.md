@@ -50,6 +50,12 @@ The commands, with the arguments and options each adds:
 | `tesserae-shell leave-shortcut-mode` | none | leave shortcut mode (the way out whatever window has the keyboard) |
 | `tesserae-shell call` | `module` `action` `[args ...]` | call a module's @action (each ARG a JSON value, or text) |
 | `tesserae-shell log-level` | `level` | change the log level until the next reload of settings.tdl |
+| `tesserae-shell profile` | a group | named sets of settings, shells, stylesheets and themes |
+| `tesserae-shell profile list` | none | the profiles and what each holds |
+| `tesserae-shell profile save` | `name` `--force` | keep the current files as the profile NAME |
+| `tesserae-shell profile apply` | `name` `--only GROUPS` | check, then switch the live files to the profile NAME |
+| `tesserae-shell profile export` | `name` `file` | write the profile NAME to FILE (.tar.gz) |
+| `tesserae-shell profile import` | `file` `--force` `--name NAME` | check FILE (.tar.gz) and keep it as a profile; never applies it |
 | `tesserae-shell kwin` | a group | KWin helpers: the script and the window rule (no shell needs to run) |
 | `tesserae-shell kwin script` | a group | the shell's KWin script, installed for KWin to run from login (mode P) |
 | `tesserae-shell kwin script install` | `--kwinrc PATH` `--scripts-dir PATH` `--no-reload` | copy the script to KWin's scripts folder and enable it in kwinrc |
@@ -229,6 +235,22 @@ The maintainer decides what goes into a minor; the policy decides how it is told
 * A `TDL:` version the installed `tesserae-dl` does not read is the library's own version error (`version-pin`), with its hint.
 * A file for an older language version (today `TDL: 0.1`) is refused with `tdl-old-version` and the hint to run `tesserae-shell migrate`. The shell does not read such a file and warn: a file that parses differently from what its author wrote is worse than a clear stop.
 
+## Profiles: switch between sets of files
+
+A profile is a folder `profiles/NAME/` in the config folder with the four kinds of file that make a look and a layout: `settings.tdl`, `Shells/`, `Stylesheets/` and `Themes/` (names: 1 to 40 letters, digits, `_` or `-`). The shell never reads `profiles/` as part of the config, so a profile cannot load by accident.
+
+| Command | What it does |
+|---|---|
+| `profile list` | the profiles and the file groups each holds |
+| `profile save NAME [--force]` | keeps the current files as the profile NAME |
+| `profile apply NAME [--only GROUPS]` | switches the live files to the profile; `GROUPS` is a comma list of `settings`, `shells`, `stylesheets`, `themes` |
+| `profile export NAME FILE` | writes the profile to `FILE`, a `.tar.gz` (fixed times and owners, so the same profile gives the same bytes); it does not overwrite |
+| `profile import FILE [--name N] [--force]` | checks the archive and keeps it as a profile; it never applies it |
+
+`apply` builds the result on a temporary copy and runs the same check as `check` first: if it has errors they are printed, exit code 1, and **nothing changes**. Then the old files of the changed groups are kept in `profiles/.previous` (one backup, replaced by each apply), each file is replaced by a rename, and a running shell is asked to reload (no shell running is fine). A group the profile does not have is said and left as it is.
+
+`import` is for archives you did not make. It reads the archive in memory and writes nothing unless every check passes: at most 200 files and 2 MB unpacked; only regular files and folders; one top folder; only `settings.tdl` and `.tdl` files in `Shells`, `Stylesheets` and `Themes` (so no `Modules/`, no `.py`, no `Icons/`); no absolute path, `..`, backslash or duplicate name; valid UTF-8 and valid TDL; and, in the parsed file (not by text, so a comment that says "Run" is fine), no `Action: Run`, no `Run_Button`, no `Command` key, no Terminal `Shell` key and no `providers` list that names `Command`. The result must also pass the `apply` check. A profile that uses a module reading a network (`Weather`, `Monitor`) is kept and the command lists them, so you can look before you apply. `export` reminds you to look for personal values (a location, a URL) before you share a file.
+
 ## Dmenu: pick a line from a script
 
 `tesserae-shell dmenu [--prompt TEXT] [--timeout SECONDS]` reads lines on standard input, shows them in your `Launcher` Panel in place of the applications and prints the line you choose, like `dmenu` or `rofi -dmenu`:
@@ -304,6 +326,7 @@ positional arguments:
                         text)
     log-level           change the log level until the next reload of
                         settings.tdl
+    profile             named sets of settings, shells, stylesheets and themes
     kwin                KWin helpers: the script and the window rule (no shell
                         needs to run)
 
@@ -640,6 +663,129 @@ options:
   --quiet            only warnings and errors
   --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
                      takes)
+```
+
+#### tesserae-shell profile --help
+
+```text
+usage: tesserae-shell profile [-h] [--config-dir PATH] [--json] [--quiet]
+                              [--timeout SECONDS]
+                              ACTION ...
+
+positional arguments:
+  ACTION
+    list             the profiles and what each holds
+    save             keep the current files as the profile NAME
+    apply            check, then switch the live files to the profile NAME
+    export           write the profile NAME to FILE (.tar.gz)
+    import           check FILE (.tar.gz) and keep it as a profile; never
+                     applies it
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+```
+
+#### tesserae-shell profile list --help
+
+```text
+usage: tesserae-shell profile list [-h] [--config-dir PATH] [--json] [--quiet]
+                                   [--timeout SECONDS]
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+```
+
+#### tesserae-shell profile save --help
+
+```text
+usage: tesserae-shell profile save [-h] [--config-dir PATH] [--json] [--quiet]
+                                   [--timeout SECONDS] [--force]
+                                   name
+
+positional arguments:
+  name
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+  --force            replace a profile of that name
+```
+
+#### tesserae-shell profile apply --help
+
+```text
+usage: tesserae-shell profile apply [-h] [--config-dir PATH] [--json]
+                                    [--quiet] [--timeout SECONDS]
+                                    [--only GROUPS]
+                                    name
+
+positional arguments:
+  name
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+  --only GROUPS      settings, shells, stylesheets, themes (a comma list)
+```
+
+#### tesserae-shell profile export --help
+
+```text
+usage: tesserae-shell profile export [-h] [--config-dir PATH] [--json]
+                                     [--quiet] [--timeout SECONDS]
+                                     name file
+
+positional arguments:
+  name
+  file
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+```
+
+#### tesserae-shell profile import --help
+
+```text
+usage: tesserae-shell profile import [-h] [--config-dir PATH] [--json]
+                                     [--quiet] [--timeout SECONDS] [--force]
+                                     [--name NAME]
+                                     file
+
+positional arguments:
+  file
+
+options:
+  -h, --help         show this help message and exit
+  --config-dir PATH  configuration directory
+  --json             machine readable output
+  --quiet            only warnings and errors
+  --timeout SECONDS  give up after SECONDS (default 0: wait as long as it
+                     takes)
+  --force            replace a profile of that name
+  --name NAME        the profile's name (default: the archive's folder)
 ```
 
 #### tesserae-shell kwin --help

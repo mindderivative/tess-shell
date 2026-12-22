@@ -315,6 +315,16 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.exit_codes",
         "tess_shell.options",
     },
+    # ``profile``: files of the config copied, checked with the loader's own scan, then a reload
+    "profiles": {
+        "tess_dl",
+        "tess_shell.client",
+        "tess_shell.config.paths",
+        "tess_shell.config.settings",
+        "tess_shell.exit_codes",
+        "tess_shell.options",
+        "tess_shell.scanner",
+    },
     "commands": ANY,  # the shell's side of the control interface: it holds the model
     "scanner": ANY,
     "preview": ANY,  # the preview model: the whole pipeline, as plain data, for a drawing tool

@@ -169,6 +169,31 @@ def _build_parser() -> argparse.ArgumentParser:
                 if option.dest == "timeout":  # waits for a person: none unless it is given
                     option.default = 0.0
                     option.help = "give up after SECONDS (default 0: wait as long as it takes)"
+    profile = add("profile", "named sets of settings, shells, stylesheets and themes")
+    verbs = profile.add_subparsers(dest="action", metavar="ACTION", required=True)
+    for action_name, action_help, positionals in (
+        ("list", "the profiles and what each holds", ()),
+        ("save", "keep the current files as the profile NAME", ("name",)),
+        ("apply", "check, then switch the live files to the profile NAME", ("name",)),
+        ("export", "write the profile NAME to FILE (.tar.gz)", ("name", "file")),
+        ("import", "check FILE (.tar.gz) and keep it as a profile; never applies it", ("file",)),
+    ):
+        p = verbs.add_parser(action_name, help=action_help, parents=[parent])
+        for option in p._actions:
+            if option.dest in {"config_dir", "json", "quiet", "timeout"}:
+                option.default = argparse.SUPPRESS
+        for arg in positionals:
+            p.add_argument(arg)
+        if action_name in {"save", "import"}:
+            p.add_argument("--force", action="store_true", help="replace a profile of that name")
+        if action_name == "import":
+            p.add_argument("--name", help="the profile's name (default: the archive's folder)")
+        if action_name == "apply":
+            p.add_argument(
+                "--only",
+                metavar="GROUPS",
+                help="settings, shells, stylesheets, themes (a comma list)",
+            )
     kwin = add("kwin", "KWin helpers: the script and the window rule (no shell needs to run)")
     groups = kwin.add_subparsers(dest="group", metavar="GROUP", required=True)
     for group, (group_help, actions) in _KWIN.items():
@@ -294,6 +319,10 @@ def main(argv: Sequence[str] | None = None, *, runner: Runner | None = None) -> 
         from tess_shell import doctor
 
         return doctor.run(options)
+    if command == "profile":
+        from tess_shell import profiles
+
+        return profiles.run(args, options)
     if command == "init":
         from tess_shell import init_command
 
