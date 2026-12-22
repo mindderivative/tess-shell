@@ -4475,9 +4475,9 @@ The open windows as a row of buttons, from the shell's KWin script; a click acti
 | `Show_Count` | boolean | `true` | Show the number of windows on a grouped button. |
 | `Pinned` | string | `""` | Desktop entry ids of applications kept in the row as launchers while they have no window, comma separated; a press starts the application. |
 | `announce` | boolean | `false` | Says aloud, politely, a window of the row that opens, closes or wants attention, once for a change (off by default). |
-| `scroll` | string | `"CYCLE"` |  |
-| `scroll_wrap` | boolean | `true` |  |
-| `scroll_reverse` | boolean | `false` |  |
+| `scroll` | string | `"CYCLE"` | CYCLE: the wheel over a button of two or more windows activates the next or the previous window of that button, in the order the row lists them, at most one step in 150 ms; NONE: the wheel does nothing in the module. |
+| `scroll_wrap` | boolean | `true` | The wheel and Up and Down on a grouped button go round (past the last window comes the first); false stops at the ends. |
+| `scroll_reverse` | boolean | `false` | Flips the wheel's direction (for natural scrolling that the desktop does not already flip). |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 

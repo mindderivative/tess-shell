@@ -1735,6 +1735,16 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     "they have no window, comma separated; a press starts the application.",
     ("Tasks", "announce"): "Says aloud, politely, a window of the row that opens, closes or wants "
     "attention, once for a change (off by default).",
+    ("Tasks", "scroll"): "CYCLE: the wheel over a button of two or more windows activates the next "
+    "or the previous window of that button, in the order the row lists them, at most one step in "
+    "150 ms; NONE: the wheel does nothing in the module.",
+    (
+        "Tasks",
+        "scroll_wrap",
+    ): "The wheel and Up and Down on a grouped button go round (past the last "
+    "window comes the first); false stops at the ends.",
+    ("Tasks", "scroll_reverse"): "Flips the wheel's direction (for natural scrolling that the "
+    "desktop does not already flip).",
     ("Toggle", "Checked"): "Whether the switch is on; set from outside.",
     ("Toggle", "Label"): "The name assistive technology reads aloud for the switch.",
     ("Tray", "icon_size"): "The size of each icon in pixels; 0 is the density level's.",
