@@ -159,3 +159,79 @@ jobs:
           tests/test_budget_dbus.py::test_a_key_press_reaches_the_loop_within_three_frames
           tests/test_budget_idle.py::test_budgets_idle_the_shells_own_threads_stay_asleep
           tests/test_budget_idle.py::test_budgets_idle_the_shells_own_threads_stay_asleep_60_s
+  dev-engine:
+    # The tests that need the development channel of the engine (tesserae-engine 0.6.18: Reorderable) and skip on the
+    # stable one. They run here against the dev build from the local Forgejo index, with the read-only Actions secret
+    # PYPI_READ_TOKEN (read:package). Never gating, like the job above: continue-on-error. Without the secret (a fork, a run
+    # without secrets) the job says so in a notice and ends green. The token is only ever in the environment of the one
+    # step that needs it and in a 0600 netrc file in a temporary folder that the step removes; nothing prints it.
+    name: Dev-engine tests (not gating)
+    runs-on: ubuntu-latest
+    container:
+      image: localhost/tess-ci:24.04
+      options: --memory=4g
+    timeout-minutes: 20
+    continue-on-error: true
+    env:
+      DEV_ENGINE: "tesserae-engine>=0.6.18.dev10"
+      DEV_INDEX: "http://192.168.4.202:3000/api/packages/tesserae/pypi/simple/"
+    steps:
+      - name: Is the read token there
+        id: token
+        shell: bash
+        env:
+          PYPI_READ_TOKEN: ${{ secrets.PYPI_READ_TOKEN }}
+        run: |
+          if [ -n "$PYPI_READ_TOKEN" ]; then
+            echo "have=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::PYPI_READ_TOKEN is not set (a fork or a run without secrets): the dev-engine tests are skipped."
+          fi
+      - uses: actions/checkout@v7
+        if: steps.token.outputs.have == 'yes'
+        with:
+          persist-credentials: false
+      - name: Hand the workspace to the unprivileged user
+        if: steps.token.outputs.have == 'yes'
+        shell: bash
+        run: chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
+      - name: Install the project
+        if: steps.token.outputs.have == 'yes'
+        run: uv sync --locked --python 3.14
+      - name: tre's virtual-pointer helper (public GitHub repo, pinned)
+        if: steps.token.outputs.have == 'yes'
+        run: |
+          git clone -q --no-checkout --filter=blob:none https://github.com/mindderivative/tess-re.git tre
+          git -C tre sparse-checkout set tests/wlr_pointer.py tests/data
+          git -C tre checkout -q 5803c9ee3c8def548094a3f6f8a8925312854e04  # v0.6.13
+          uv venv --python 3.14 tre/.venv
+          uv pip install --python tre/.venv/bin/python pywayland
+      - name: The dev engine, then the tests that need it
+        if: steps.token.outputs.have == 'yes'
+        env:
+          PYPI_READ_TOKEN: ${{ secrets.PYPI_READ_TOKEN }}
+          TRE_DIR: ${{ github.workspace }}/tre
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          # uv reads the login from the netrc file named by NETRC; the token is never on a command line.
+          umask 077
+          printf 'machine 192.168.4.202 login phil password %s\n' "$PYPI_READ_TOKEN" > "$tmp/netrc"
+          chmod 600 "$tmp/netrc"
+          NETRC="$tmp/netrc" uv pip install --quiet --python .venv/bin/python \
+            --allow-insecure-host 192.168.4.202 --index "tesserae=$DEV_INDEX" \
+            --index-strategy unsafe-best-match --prerelease allow "$DEV_ENGINE"
+          rm -f "$tmp/netrc"
+          unset PYPI_READ_TOKEN
+          uv pip show --python .venv/bin/python tesserae-engine | grep -E '^(Name|Version):'
+          # The files that carry the dev-only tests (those on a branch that has not landed yet are left out).
+          files=()
+          for f in tests/test_reorder.py tests/test_tasks_reorder.py; do [ -f "$f" ] && files+=("$f"); done
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::notice::No dev-engine test file in this tree: nothing to run."
+            exit 0
+          fi
+          uv run --no-sync pytest -q -rfEs "${files[@]}" | tee "$tmp/out.txt"
+          # All skipped would mean the engine did not have the feature: that is a failure of this job, not a pass.
+          grep -qE '[0-9]+ passed' "$tmp/out.txt"
