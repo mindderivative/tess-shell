@@ -10,7 +10,7 @@ thread and never block.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import Future
 
 from loguru import logger
@@ -97,6 +97,9 @@ class WindowService:
     def act(self, kind: str, window_id: str) -> Future[bool]:
         return self._kwin.act(kind, window_id)
 
+    def act_many(self, kind: str, window_ids: Sequence[str]) -> Future[bool]:
+        return self._kwin.act_many(kind, window_ids)
+
 
 class _Subscription:
     def __init__(self, service: WindowService, entry: tuple[str, Callable[[], None]]) -> None:
@@ -139,6 +142,9 @@ class _ModuleWindows:
 
     def close_window(self, window_id: str) -> Future[bool]:
         return self._service.act("close", window_id)
+
+    def close_windows(self, window_ids: Sequence[str]) -> Future[bool]:
+        return self._service.act_many("close-many", window_ids)
 
     def close(self) -> None:
         for sub in self._subs:

@@ -39,6 +39,7 @@ def test_a_module_gets_the_window_helper_and_nothing_of_the_services_internals(
             "activate",
             "minimize",
             "close_window",
+            "close_windows",
             "close",
         }
 
@@ -157,3 +158,23 @@ def test_the_service_hands_over_nothing_when_nobody_listens(tmp_path: Path) -> N
         t.d.pump.drain()
         assert t.windows.list() == () and t.windows.ready is False
         assert isinstance(t.windows, WindowService)
+
+
+def test_close_windows_is_one_script_for_the_list_and_refuses_what_is_not_a_uuid(
+    tmp_path: Path,
+) -> None:
+    with tasks_desk(tmp_path) as t:
+        helper = t.windows.for_module("Tasks")
+        t.start_kwin()
+        assert helper.close_windows([uuid(1), uuid(2), uuid(1)]).result(5) is True
+        (shot,) = t.fake.one_shots()
+        assert "-close-many-" in shot.name
+        assert f'["{uuid(1)}", "{uuid(2)}"]' in shot.text  # a repeat is dropped
+        assert "__WINDOW_IDS__" not in shot.text and "closeWindow" in shot.text
+        assert helper.close_windows([uuid(1), "not a uuid"]).result(5) is False
+        assert helper.close_windows([]).result(5) is False
+        assert (
+            helper.close_windows([uuid(1)] * 2 + [uuid(n) for n in range(2, 9)] * 20).result(5)
+            is False
+        )
+        assert len(t.fake.one_shots()) == 1

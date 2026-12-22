@@ -40,7 +40,7 @@ import json
 import os
 import stat
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
@@ -51,9 +51,11 @@ from tess_shell.services.api import ServiceError, ServiceUnavailable, WindowInfo
 from tess_shell.services.bus import Bus, ServiceThread
 from tess_shell.services.kwin_package import (
     ACTIONS,
+    MANY_ACTIONS,
     PACKAGE_ID,
     POINTER_ACTION,
     action_script,
+    action_script_many,
     installed_main,
     main_script,
     parse_version,
@@ -538,6 +540,11 @@ class KWinService:
         or ``close``) on the window ``window_id``. The future is whether KWin loaded it."""
         return self._service.submit(self.run_action(kind, window_id))
 
+    def act_many(self, kind: str, window_ids: Sequence[str]) -> Future[bool]:
+        """Any thread, never blocks: run the one-shot script ``kind`` (``close-many``) on the
+        windows ``window_ids`` in ONE script. The future is whether KWin loaded it."""
+        return self._service.submit(self.run_action(kind, "", list(window_ids)))
+
     def act_at_pointer(self) -> Future[bool]:
         """Any thread, never blocks: make the application window under the pointer the active one
         (a click-away that a shell surface took: the window the user meant gets the keyboard)."""
@@ -553,8 +560,10 @@ class KWinService:
             else Path("/tmp") / f"tesserae-shell-{os.getuid()}"
         )
 
-    async def run_action(self, kind: str, window_id: str) -> bool:
-        if kind not in ACTIONS and kind != POINTER_ACTION:
+    async def run_action(
+        self, kind: str, window_id: str, window_ids: Sequence[str] | None = None
+    ) -> bool:
+        if kind not in ACTIONS and kind not in MANY_ACTIONS and kind != POINTER_ACTION:
             raise ValueError(f"no such window action: {kind!r}")
         self._guard()
         if self.state != "loaded":
@@ -563,7 +572,11 @@ class KWinService:
             )
             return False
         try:
-            text = action_script(kind, window_id)
+            text = (
+                action_script_many(kind, window_ids or ())
+                if kind in MANY_ACTIONS
+                else action_script(kind, window_id)
+            )
         except ValueError:
             self._warn_once(
                 "action-bad-id", f"kwin: {kind}: the window id is not a UUID; nothing done"
