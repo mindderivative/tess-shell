@@ -47,6 +47,10 @@ class ProcessPort(Protocol):
     def set_level(self, level: str) -> None:
         """The shell's log level changed: the module processes log at it too."""
 
+    def begin_stop(self) -> None:
+        """The shell is stopping, before any module is told to: a request that needs the loop is
+        refused from now on."""
+
     def wait_all(self) -> None:
         """The shell is stopping: wait for every module process to end (they were all told to
         stop and to leave; a module gets 3 s, the contract's limit, and they wait together), then
