@@ -7,7 +7,6 @@ import os
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from importlib.metadata import version
 from itertools import chain
 from pathlib import Path
 from typing import Any
@@ -21,6 +20,7 @@ from tess_shell.config.confine import Confinement
 from tess_shell.config.discovery import discover, is_shipped, shipped_dir
 from tess_shell.config.permissions import permission_findings
 from tess_shell.config.settings import Settings
+from tess_shell.engine_version import engine_version
 from tess_shell.files.icons import IconSets
 from tess_shell.files.loader import (
     ModuleFile,
@@ -70,7 +70,7 @@ def installed_versions() -> dict[str, str]:
     """The versions a file's ``Shell:``, ``TRE:`` and ``TEL:`` pins are compared with."""
     return {
         "Shell": tess_shell.__version__,
-        "TRE": version("tesserae-engine"),
+        "TRE": engine_version(),
         "TEL": tess_el.__version__,
     }
 

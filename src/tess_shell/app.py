@@ -13,7 +13,6 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Sequence
-from importlib.metadata import version
 from pathlib import Path
 from types import TracebackType
 from typing import Any, NoReturn, cast
@@ -31,6 +30,7 @@ from tess_shell.config.paths import check_runtime_dir, config_dir, ensure_config
 from tess_shell.config.registry import Registry, RegistryError
 from tess_shell.config.settings import LoggingSettings, Settings, load_settings
 from tess_shell.config.uids import assign_uids
+from tess_shell.engine_version import engine_version
 from tess_shell.exit_codes import EnvironmentFailure, ExitCode, ShellError
 from tess_shell.logging import (
     configure_logging,
@@ -41,14 +41,11 @@ from tess_shell.logging import (
     note_module_error,
     shutdown_logging,
 )
-from tess_shell.manifest import manifest_findings
 from tess_shell.model.store import ValueStore
 from tess_shell.model.uses import Use
-from tess_shell.modproc.probe import module_findings
 from tess_shell.modproc.supervisor import ModuleProcesses
 from tess_shell.modules.host import ModuleHost, report
 from tess_shell.modules.ticks import TimeSource
-from tess_shell.monitor_sources import monitor_notes
 from tess_shell.notify import READY, STOPPING, notify
 from tess_shell.options import Options
 from tess_shell.recovery import Recovery, Start
@@ -87,6 +84,11 @@ MIN_PYTHON = (3, 14)
 
 def check(options: Options) -> int:
     """``tesserae-shell check``: settings, then every shell file, and nothing is created."""
+    # only ``check`` runs these: not imported by ``run``
+    from tess_shell.manifest import manifest_findings
+    from tess_shell.modproc.probe import module_findings
+    from tess_shell.monitor_sources import monitor_notes
+
     config = config_dir(options.config_dir)
     if not config.is_dir():
         print(f"tesserae-shell: config directory does not exist: {config}", file=sys.stderr)
@@ -134,10 +136,11 @@ def check(options: Options) -> int:
 def _preflight() -> tuple[Path, bool]:
     if sys.version_info < MIN_PYTHON:
         raise EnvironmentFailure("tesserae-shell needs Python 3.14 or newer")
-    engine = tuple(int(p) for p in version("tesserae-engine").split(".")[:3] if p.isdigit())
+    engine_text = engine_version()
+    engine = tuple(int(p) for p in engine_text.split(".")[:3] if p.isdigit())
     if engine < MIN_ENGINE:
         raise EnvironmentFailure(
-            f"tesserae-engine {version('tesserae-engine')} is too old; 0.6.0 or newer is needed"
+            f"tesserae-engine {engine_text} is too old; 0.6.0 or newer is needed"
         )
     runtime = check_runtime_dir()
     import tess_re
