@@ -279,3 +279,11 @@ def test_scheme_is_default_unless_the_file_says_light_or_dark(tmp_path: Path) ->
     write(tmp_path, "Settings { Appearance { Scheme: BLUE } }")
     (finding,) = load_bad(tmp_path)
     assert finding.rule == "bad-value" and "DEFAULT, LIGHT, DARK" in finding.message
+
+
+def test_primary_from_accent_is_a_boolean_default_false(tmp_path: Path) -> None:
+    assert load_ok(tmp_path).appearance.primary_from_accent is False
+    write(tmp_path, "Settings { Appearance { Primary_From_Accent: true } }")
+    assert load_ok(tmp_path).appearance.primary_from_accent is True
+    write(tmp_path, "Settings { Appearance { Primary_From_Accent: MAYBE } }")
+    assert load_bad(tmp_path)

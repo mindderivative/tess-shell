@@ -211,6 +211,16 @@ With `Follow_Desktop: true` (the default) the shell reads the desktop's **Settin
 
 A change is followed live: switch Plasma between light and dark and the shell follows. A portal that does not answer within a moment makes the shell start on the defaults (it never delays your bar) and apply the answer when it arrives; one that is missing gives one warning, `portal: ... using the default appearance`, in the log. `Follow_Desktop: false` does not read the portal: you get the theme's base look. Changing `Follow_Desktop` needs a restart.
 
+### Primary color from the desktop accent
+
+`Appearance { Primary_From_Accent: true }` (default `false`) sets `$color.primary` (filled sliders, checked toggles) to the desktop's accent color, and `$color.on_primary` to the better of the theme's `$color.on_primary` and `$color.on_surface` by WCAG contrast against it. It reads nothing but the accent the portal already sends, so it is live: change the accent in Plasma and the shell follows, and the setting itself applies on reload. To have Plasma pick the accent from the wallpaper, turn on System Settings, Colors, "accent color from wallpaper"; the shell reads no wallpaper.
+
+It changes nothing when:
+
+* `Follow_Desktop` is `false` (the portal is not read), or the desktop sends no accent;
+* the desktop asks for high contrast (the theme's `High_Contrast` mode wins);
+* the theme you chose writes its own `Primary` (an explicit value wins; leave `Primary` out of your theme to let the accent in).
+
 ## Density
 
 The sizes of controls come in three levels: `DEFAULT` (a 40 pixel button), `COMPACT` (32, the shell's default) and `DENSE` (28). `Appearance { Density: DENSE }` in `settings.tdl` picks the level for the whole shell, and a Bar or Panel can write its own `Density: DEFAULT` (a touch panel on a desktop bar, say). The sizes are the `density.*` tokens of [Density](#density); the base values of the theme are the `DEFAULT` level, and its `Modes { Compact { Density { ... } } }` and `Dense` blocks replace them, as `Light` replaces colors. The standard Button, Toggle, Checkbox, MenuItem and the Applications list take their heights from them.

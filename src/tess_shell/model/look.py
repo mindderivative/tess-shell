@@ -56,7 +56,11 @@ class Look:
 
     def with_appearance(self, appearance: Appearance) -> Look:
         """The same theme and rules for a new light or dark setting, accent or motion flag."""
-        appearance = dataclasses.replace(appearance, density=self.appearance.density)
+        appearance = dataclasses.replace(
+            appearance,
+            density=self.appearance.density,
+            primary_from_accent=self.appearance.primary_from_accent,
+        )
         if self.appearance.scheme_override is not None:  # ``Appearance.Scheme``: the user's choice
             appearance = dataclasses.replace(
                 appearance,

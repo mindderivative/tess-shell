@@ -170,10 +170,11 @@ For a folder named here the order is: the folders you list, in order, then the o
 | `Follow_Desktop` | true or false | `true` | Follows the desktop's color scheme, accent, contrast and reduced-motion settings. |
 | `Density` | `DEFAULT` `COMPACT` `DENSE` | `COMPACT` | The density level of the shell's own sizes: DEFAULT (40 px controls), COMPACT (32 px, the default) or DENSE (28 px). A surface can set its own with Density. See Spacing and Density. |
 | `Scheme` | `DEFAULT` `LIGHT` `DARK` | `DEFAULT` | The color scheme: DEFAULT follows the desktop (the Settings portal), LIGHT or DARK always uses that one and ignores a change of the desktop's. |
+| `Primary_From_Accent` | true or false | `false` | True sets the primary color (sliders, checked toggles) to the desktop's accent and its on-color to the better-contrasting of the theme's On_Primary and On_Surface. Off by default. No effect with Follow_Desktop false, with no desktop accent, in High_Contrast, or when your theme writes its own Primary. |
 
 <!-- END generated: settings:Appearance -->
 
-See [Styling and themes](styling.md). `Theme` and `Stylesheets` apply on reload; `Follow_Desktop` needs a restart.
+See [Styling and themes](styling.md). `Theme`, `Stylesheets` and `Primary_From_Accent` apply on reload; `Follow_Desktop` needs a restart.
 
 ## Shortcuts
 

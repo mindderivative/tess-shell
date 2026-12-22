@@ -146,6 +146,70 @@ def test_accent_desktop_takes_the_desktops_accent_else_the_primary() -> None:
     assert colour(effective_tokens(t, Appearance()), "color.accent") == "#6750A4"
 
 
+# -- Primary_From_Accent (I5) -----------------------------------------------------------------
+
+ACCENT_THEME = (
+    HEADER
+    + """
+Theme {
+    Color { Surface: "#101010", On_Surface: "#eeeeee", On_Primary: "#111111" }
+}
+"""
+)
+
+
+def pfa(**appearance: object) -> Appearance:
+    return Appearance(primary_from_accent=True, accent=(0, 128, 255), **appearance)  # type: ignore[arg-type]
+
+
+def test_primary_from_accent_is_off_by_default() -> None:
+    fallback = theme(THEME)
+    tokens = effective_tokens(theme(ACCENT_THEME), Appearance(accent=(0, 128, 255)), fallback)
+    assert colour(tokens, "color.primary") == "#6750A4"
+
+
+def test_primary_from_accent_sets_the_primary_and_the_better_on_color() -> None:
+    fallback = theme(THEME)
+    t = theme(ACCENT_THEME)  # writes no Primary of its own
+    tokens = effective_tokens(t, pfa(), fallback)
+    assert colour(tokens, "color.primary") == "#0080ff"
+    assert colour(tokens, "color.on_primary") == "#111111"  # dark text beats light on this blue
+    dark = effective_tokens(t, Appearance(primary_from_accent=True, accent=(10, 20, 60)), fallback)
+    assert colour(dark, "color.on_primary") == "#eeeeee"  # on_surface is the light one here
+
+
+def test_primary_from_accent_without_a_desktop_accent_changes_nothing() -> None:
+    fallback = theme(THEME)
+    tokens = effective_tokens(theme(ACCENT_THEME), Appearance(primary_from_accent=True), fallback)
+    assert colour(tokens, "color.primary") == "#6750A4"
+
+
+def test_high_contrast_and_an_explicit_primary_win_over_the_accent() -> None:
+    fallback = theme(THEME)
+    assert (
+        colour(
+            effective_tokens(theme(ACCENT_THEME), pfa(high_contrast=True), fallback),
+            "color.primary",
+        )
+        == "#6750A4"
+    )
+    explicit = theme(ACCENT_THEME.replace("Color { ", 'Color { Primary: "#123456", '))
+    assert colour(effective_tokens(explicit, pfa(), fallback), "color.primary") == "#123456"
+
+
+def test_the_default_theme_itself_takes_the_accent() -> None:
+    t = theme(THEME)  # it writes a Primary, but it is the fallback: the shipped look, not a choice
+    assert colour(effective_tokens(t, pfa(), t), "color.primary") == "#0080ff"
+    assert colour(effective_tokens(t, pfa()), "color.accent") == "#0080ff"
+
+
+def test_with_appearance_keeps_the_setting_when_the_portal_speaks() -> None:
+    fallback = theme(THEME)
+    first = make_look(theme(ACCENT_THEME), [], Appearance(primary_from_accent=True), fallback)
+    second = first.with_appearance(Appearance(accent=(0, 128, 255)))
+    assert colour(second.tokens, "color.primary") == "#0080ff"
+
+
 # -- resolving a token reference ---------------------------------------------------------------
 
 

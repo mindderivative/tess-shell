@@ -986,6 +986,10 @@ SETTINGS_DOCS: dict[tuple[str, str], str] = {
     "and reduced-motion settings.",
     ("Appearance", "Scheme"): "The color scheme: DEFAULT follows the desktop (the Settings "
     "portal), LIGHT or DARK always uses that one and ignores a change of the desktop's.",
+    ("Appearance", "Primary_From_Accent"): "True sets the primary color (sliders, checked "
+    "toggles) to the desktop's accent and its on-color to the better-contrasting of the theme's "
+    "On_Primary and On_Surface. Off by default. No effect with Follow_Desktop false, with no "
+    "desktop accent, in High_Contrast, or when your theme writes its own Primary.",
     ("Appearance", "Density"): "The density level of the shell's own sizes: DEFAULT (40 px "
     "controls), COMPACT (32 px, the default) or DENSE (28 px). A surface can set its own with "
     "Density. See Spacing and Density.",

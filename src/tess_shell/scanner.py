@@ -429,6 +429,9 @@ def build_look(result: Scan, settings: Settings, appearance: Appearance) -> Look
     sheets = [result.stylesheets[name] for name in settings.appearance.stylesheets]
     # the density is the shell's own setting; the desktop's appearance never carries it
     appearance = dataclasses.replace(appearance, density=settings.appearance.density.lower())  # type: ignore[arg-type]
+    appearance = dataclasses.replace(
+        appearance, primary_from_accent=settings.appearance.primary_from_accent
+    )
     forced = settings.appearance.scheme.lower()
     if forced in ("light", "dark"):  # the user's own choice: the desktop's does not change it
         appearance = dataclasses.replace(appearance, scheme=forced, scheme_override=forced)  # type: ignore[arg-type]

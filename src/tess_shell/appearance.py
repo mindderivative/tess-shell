@@ -26,6 +26,8 @@ class Appearance:
     # ``Appearance.Scheme`` of settings.tdl when it is LIGHT or DARK: the user's own choice, which
     # the desktop's color scheme does not change (``scheme`` above is then this)
     scheme_override: Scheme | None = None
+    # ``Appearance.Primary_From_Accent`` (I5): the shell's own setting, kept when the portal speaks
+    primary_from_accent: bool = False
 
     @property
     def reduced_motion(self) -> bool:

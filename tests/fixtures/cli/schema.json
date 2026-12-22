@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.100",
+  "schema_version": "1.101",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -28936,6 +28936,18 @@
         "enum": null,
         "default": "DEFAULT",
         "doc": "The color scheme: DEFAULT follows the desktop (the Settings portal), LIGHT or DARK always uses that one and ignores a change of the desktop's.",
+        "slot": false,
+        "required": false,
+        "built": true,
+        "group": "Appearance",
+        "tokens": []
+      },
+      "Primary_From_Accent": {
+        "kind": "bool",
+        "choices": null,
+        "enum": null,
+        "default": "false",
+        "doc": "True sets the primary color (sliders, checked toggles) to the desktop's accent and its on-color to the better-contrasting of the theme's On_Primary and On_Surface. Off by default. No effect with Follow_Desktop false, with no desktop accent, in High_Contrast, or when your theme writes its own Primary.",
         "slot": false,
         "required": false,
         "built": true,

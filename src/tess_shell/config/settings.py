@@ -50,7 +50,14 @@ PANEL_HIDE = ("CLOSE", "KEEP")
 FRAME_JOIN = ("SMIL", "CONCAVE", "SHADER", "STRUCTURE", "PARAM")
 FRAME_BLEND = ("SRGB", "LINEAR")
 MODE_KEYBOARD = ("EXCLUSIVE", "ON_DEMAND")
-APPEARANCE_KEYS = ("Theme", "Stylesheets", "Follow_Desktop", "Density", "Scheme")
+APPEARANCE_KEYS = (
+    "Theme",
+    "Stylesheets",
+    "Follow_Desktop",
+    "Density",
+    "Scheme",
+    "Primary_From_Accent",
+)
 DENSITY = ("DEFAULT", "COMPACT", "DENSE")
 SCHEME = (
     "DEFAULT",
@@ -103,6 +110,7 @@ class AppearanceSettings:
     follow_desktop: bool = True  # read the Settings portal (Portals > Configuration)
     scheme: str = "DEFAULT"  # LIGHT or DARK forces the color scheme; DEFAULT follows the desktop
     density: str = "COMPACT"  # the density level of the shell (Spacing and Density, ADR-0002)
+    primary_from_accent: bool = False  # ``$color.primary`` from the desktop accent (I5)
 
 
 @dataclass(frozen=True, slots=True)
@@ -339,6 +347,8 @@ def _appearance(reader: _Reader, block: Block) -> AppearanceSettings:
                 values["density"] = reader.enum(prop, DENSITY)
             case "Scheme":
                 values["scheme"] = reader.enum(prop, SCHEME)
+            case "Primary_From_Accent":
+                values["primary_from_accent"] = reader.boolean(prop)
     return replace(AppearanceSettings(), **{k: v for k, v in values.items() if v is not None})
 
 

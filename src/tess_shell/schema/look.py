@@ -174,9 +174,18 @@ def effective_tokens(
     """The theme's tokens for the desktop's current look. A token the theme lacks comes from
     ``fallback`` (the ``Default`` theme), token by token, in the fallback's own current look
     (D42)."""
-    tokens = _effective(theme, appearance)
+    own = _effective(theme, appearance)
+    tokens = own
     if fallback is not None and fallback is not theme:
-        tokens = {**_effective(fallback, appearance), **tokens}
+        tokens = {**_effective(fallback, appearance), **own}
+    if (
+        appearance.primary_from_accent
+        and appearance.accent is not None
+        and not appearance.high_contrast
+        # the theme the user chose writes its own primary: that explicit value wins
+        and (fallback is None or fallback is theme or "color.primary" not in own)
+    ):
+        _primary_from_accent(tokens, appearance.accent)
     # the desktop's UI font, offered to every theme (a theme that sets the token itself keeps it);
     # with no desktop font the family text uses when none is set, so a layout that uses it always
     # resolves (a name tre does not know, such as the generic ``sans-serif``, measures as no text)
@@ -188,6 +197,49 @@ def effective_tokens(
         ),
     )
     return tokens
+
+
+def _rgb(token: Token | None) -> tuple[int, int, int] | None:
+    """An ``#rrggbb`` token as 0 to 255 channels; ``None`` for anything else."""
+    if token is None:
+        return None
+    text = getattr(token.value, "value", None) or getattr(token.value, "text", None)
+    if not isinstance(text, str):
+        return None
+    match = re.fullmatch(r"#([0-9a-fA-F]{6})(?:[0-9a-fA-F]{2})?", text)
+    if match is None:
+        return None
+    n = int(match.group(1), 16)
+    return n >> 16, (n >> 8) & 255, n & 255
+
+
+def _luminance(rgb: tuple[int, int, int]) -> float:
+    """WCAG relative luminance."""
+    lin = [(c / 255 / 12.92) if c <= 10 else (((c / 255) + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def _contrast(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _primary_from_accent(tokens: dict[str, Token], accent: tuple[int, int, int]) -> None:
+    """``Appearance.Primary_From_Accent``: ``color.primary`` is the desktop's accent and
+    ``color.on_primary`` the better, by WCAG contrast, of the theme's two on-colors
+    (``on_primary`` and ``on_surface``: one light and one dark in every mode)."""
+    r, g, b = accent
+    origin = m.Origin("<desktop accent>", 1, 1)
+    tokens["color.primary"] = Token(tess_dl.String(f"#{r:02x}{g:02x}{b:02x}", ""), origin)
+    best: Token | None = None
+    best_ratio = -1.0
+    for path in ("color.on_primary", "color.on_surface"):
+        token = tokens.get(path)
+        rgb = _rgb(token)
+        if token is not None and rgb is not None and _contrast(accent, rgb) > best_ratio:
+            best, best_ratio = token, _contrast(accent, rgb)
+    if best is not None:
+        tokens["color.on_primary"] = best
 
 
 def _effective(theme: ThemeDef, appearance: Appearance) -> dict[str, Token]:

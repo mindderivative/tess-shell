@@ -66,7 +66,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.100"
+SCHEMA_VERSION = "1.101"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -1195,6 +1195,9 @@ def _settings() -> dict[str, dict[str, Json]]:
             "Follow_Desktop": boolean("Appearance", "Follow_Desktop", appearance.follow_desktop),
             "Density": word("Appearance", "Density", cfg.DENSITY, appearance.density),
             "Scheme": word("Appearance", "Scheme", cfg.SCHEME, appearance.scheme),
+            "Primary_From_Accent": boolean(
+                "Appearance", "Primary_From_Accent", appearance.primary_from_accent
+            ),
         },
         "KWin": {
             "Script": word("KWin", "Script", cfg.KWIN_SCRIPT, kwin.script),
