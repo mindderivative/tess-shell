@@ -26,6 +26,7 @@ PAGES = g.pages()
 PAGE_NAMES = (
     "index.md",
     "install.md",
+    "install-local.md",
     "configuration-folder.md",
     "first-bar.md",
     "surfaces.md",
