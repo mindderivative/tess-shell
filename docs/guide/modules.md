@@ -104,7 +104,7 @@ Each section below says what the module shows, lists its parameters (generated f
 The common keys of every module use are:
 
 <!-- BEGIN generated: module-common-keys -->
-`Density`, `Key`, `Visible`, `Enabled`, `Width`, `Height`, `Min_Width`, `Min_Height`, `Max_Width`, `Max_Height`, `Aspect_Ratio`, `Margin`, `Flex_Grow`, `Flex_Shrink`, `Align_Self`, `Z_Index`, `Label`, `Tooltip_When_Disabled`, `Tooltip_When_Cut`, `A11y_Hidden`, `Opacity`, `Position`, `Left`, `Top`, `Right`, `Bottom`, `Translate_X`, `Translate_Y`, `Scale`, `Rotation`, `Clip_Children`, `Role`, `Description`, `Live`, `Focusable`, `Tab_Index`, `Class`
+`Density`, `Key`, `Visible`, `Enabled`, `Width`, `Height`, `Min_Width`, `Min_Height`, `Max_Width`, `Max_Height`, `Aspect_Ratio`, `Margin`, `Flex_Grow`, `Flex_Shrink`, `Align_Self`, `Z_Index`, `Label`, `Tooltip_When_Disabled`, `Tooltip_When_Cut`, `A11y_Hidden`, `Opacity`, `Position`, `Left`, `Top`, `Right`, `Bottom`, `Translate_X`, `Translate_Y`, `Scale`, `Rotation`, `Clip_Children`, `Role`, `Description`, `Live`, `Focusable`, `Tab_Index`, `Reorder_Row`, `Reorder_Exempt`, `Reorder_Handle`, `Class`
 
 <!-- END generated: module-common-keys -->
 
@@ -132,7 +132,7 @@ The time, with a tooltip that shows the date and, with Calendar: true, a month c
 | `Week_Start` | string | `"AUTO"` | The first day of the calendar's week: AUTO (by the locale), MONDAY, SUNDAY or SATURDAY. |
 | `Show_Week_Numbers` | boolean | `false` | A column with the number of each week in the calendar. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Day_Picked`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`, `On_Day_Picked`.
 
 Actions a `Call` may run:
 
@@ -278,7 +278,7 @@ An icon from an icon set or a file, sized by one number.
 | `Icon` | icon | `""` | An icon name such as mdi:account, or a file path relative to the file. |
 | `Size` | number | `0` | The width and the height, in pixels. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Icon -->
 
@@ -348,7 +348,7 @@ A picture from a file, with a placeholder while it loads.
 | `Fit` | string | `"CONTAIN"` | How the picture fits its box: CONTAIN, COVER, FILL or NONE. |
 | `Placeholder` | icon | `""` | A color or an icon shown while the picture loads or fails. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Image -->
 
@@ -421,7 +421,7 @@ A pill with a count, or a dot, in the error color.
 | `Max` | number | `99` | The largest number shown; above it the badge reads that number and a plus. |
 | `Dot` | boolean | `false` | Shows a dot with no number. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Badge -->
 
@@ -507,7 +507,7 @@ A pressable control with an optional icon and text.
 | `Expandable` | boolean | `false` | True when the button controls an Expander: it then carries the accessibility state expanded, with the value of Expanded. |
 | `Expanded` | boolean | `false` | Whether the Expander the button controls is open; read only when Expandable is true. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Button -->
 
@@ -577,7 +577,7 @@ A box that is checked or not, with an optional text beside it.
 | `Text` | string | `""` | A label beside the box; a click on it flips the checkbox too. |
 | `Label` | string | `""` | The name assistive technology reads aloud; the text when it is empty. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Checkbox -->
 
@@ -645,7 +645,7 @@ A switch that is on or off.
 | `Checked` | boolean | `false` | Whether the switch is on; set from outside. |
 | `Label` | string | `""` | The name assistive technology reads aloud for the switch. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Toggle -->
 
@@ -718,7 +718,7 @@ A control that sets a value between a minimum and a maximum by dragging.
 | `Label` | string | `""` | The name assistive technology reads aloud for the slider. |
 | `Value_Text` | string | `""` | The value in words for assistive technology ('45 percent'); without one it reads the number. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Slider -->
 
@@ -794,7 +794,7 @@ A bar that shows a value between a minimum and a maximum.
 | `Min` | number | `0` | The value at which the bar is empty. |
 | `Max` | number | `100` | The value at which the bar is full. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:ProgressBar -->
 
@@ -865,7 +865,7 @@ A list of entries of which one, or a set, can be chosen.
 | `Empty` | string | `""` | The text the list shows when it has no entries and Count is 0. |
 | `Count` | number | `-1` | How many entries the caller puts in the list; -1, the default, is unknown, so no empty text shows. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Reorder`.
 
 <!-- END generated: module:List -->
 
@@ -937,7 +937,7 @@ The content of a Popup: a column of menu items.
 |---|---|---|---|
 | `Label` | string | `""` | The name assistive technology reads aloud for the menu. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Menu -->
 
@@ -958,7 +958,7 @@ A row of a menu: text, an icon, a key hint, a rule or a submenu.
 | `Label` | string | `""` | The name assistive technology reads aloud; the text when it is empty. |
 | `Id` | string | `""` | A text the row carries for the code that built the menu; shown nowhere. A submenu reads it as caller.use.params.Id. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:MenuItem -->
 
@@ -1069,7 +1069,7 @@ A single-line text field.
 | `Helper` | string | `""` | A line of help under the field; the error replaces it. |
 | `Error` | string | `""` | A refusal message under the field, with an alert icon, in the error color. It marks the field invalid and is its accessible description. Empty: none. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Changed`, `On_Submit`, `On_Text_Commit`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`, `On_Changed`, `On_Submit`, `On_Text_Commit`.
 
 <!-- END generated: module:TextInput -->
 
@@ -1355,7 +1355,7 @@ A block that shows or hides its content with an animation.
 | `Duration` | number | `-1` | The animation time in milliseconds; -1 takes the theme's. |
 | `Content_Fade` | boolean | `true` | Whether the content's opacity follows the animation. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Expander -->
 
@@ -1429,7 +1429,7 @@ The battery's charge as an icon and a number, with a tooltip; hides without one.
 |---|---|---|---|
 | `show_percent` | boolean | `true` | Shows the charge as a number next to the icon. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Battery -->
 
@@ -1500,7 +1500,7 @@ The virtual desktops as buttons: the current one is marked, a click switches.
 |---|---|---|---|
 | `label` | string | `"name"` | name shows each desktop's name (its number when it has none); number shows 1, 2, 3. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -1575,7 +1575,7 @@ One button of the Workspaces row: a desktop's number or name.
 | `label` | string | `""` | The name assistive technology reads aloud and the tooltip text. |
 | `current` | boolean | `false` | The desktop is the current one: the block takes the :selected look. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Workspace_Item -->
 
@@ -1605,7 +1605,7 @@ One field of a JSON source: a label and a value read from a URL or a file by a J
 | `Interval` | number | `10` | Seconds between two requests of the source (at least 1). |
 | `Stale_After_Ms` | number | `30000` | Milliseconds after which the last read value is stale; 0 is never. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Monitor -->
 
@@ -1688,7 +1688,7 @@ How the machine is connected, as NetworkManager reports it.
 | `show_name` | boolean | `false` | Shows the connection's name (or the Wi-Fi network's) next to the icon. |
 | `show_vpn` | boolean | `true` | Shows a second icon while a VPN is up. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Network -->
 
@@ -1760,7 +1760,7 @@ What a media player plays, with previous, play or pause and next buttons.
 | `max_width` | number | `240` | The title's width in pixels. |
 | `announce` | boolean | `false` | Says aloud, politely, a new track after one that was shown (off by default). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -1841,7 +1841,7 @@ The default sound output: an icon for its kind and level, mute on a click, the v
 | `step` | number | `5` | The percent one wheel step changes the volume by. |
 | `announce` | boolean | `false` | Says aloud, politely, mute and unmute and a new volume once it has settled (off by default). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -1920,7 +1920,7 @@ The content of the Audio module's outputs Popup: one row per output.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -2007,7 +2007,7 @@ The volume on-screen display: the output, a bar and the percent (or Muted) for a
 | `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the volume or mute (more than 0, at most 60000). |
 | `show_name` | boolean | `true` | Shows the output's name above the bar. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Volume_OSD -->
 
@@ -2100,7 +2100,7 @@ The screen brightness on-screen display: an icon, a bar and the percent for a mo
 |---|---|---|---|
 | `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the brightness (more than 0, at most 60000). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Brightness_OSD -->
 
@@ -2189,7 +2189,7 @@ The microphone on-screen display: a microphone icon and Microphone muted or Micr
 |---|---|---|---|
 | `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the microphone's mute (more than 0, at most 60000). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Mic_OSD -->
 
@@ -2279,7 +2279,7 @@ The keyboard layout on-screen display: the short and the long name of the layout
 | `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the layout (more than 0, at most 60000). |
 | `show_variant` | boolean | `false` | Writes the layout's variant after its short name (US-intl). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Layout_OSD -->
 
@@ -2372,7 +2372,7 @@ The Caps Lock and Num Lock on-screen display: Caps Lock on or off, Num Lock on o
 | `interval` | number | `300` | Milliseconds between two reads of the keyboards' LED files while the module is used (100 to 2000); the smallest of the uses counts. |
 | `keys` | string | `"Caps, Num"` | The keys that show a card, comma separated: Caps, Num. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Lock_Keys_OSD -->
 
@@ -2469,7 +2469,7 @@ The processor load as a meter: a label, a level cue and the busy share of all co
 | `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
 | `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:CPU -->
 
@@ -2488,7 +2488,7 @@ The memory in use as a meter (what the kernel says is not available), sampled on
 | `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
 | `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Memory -->
 
@@ -2508,7 +2508,7 @@ The used share of the file system of a folder as a meter, sampled on a thread of
 | `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
 | `Mount` | string | `"/"` | The folder whose file system is measured (default /). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Disk -->
 
@@ -2597,7 +2597,7 @@ The network speed as a meter: bytes a second received and sent, in the unit that
 | `Critical_At` | number | `0` | The level CRITICAL starts at this speed (bytes a second); 0 and 0 mean no level. |
 | `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Network_Speed -->
 
@@ -2621,7 +2621,7 @@ One temperature as a meter: a sensor of the hardware monitor (hwmon, found by it
 | `Max` | number | `110` | The high end of the bar (default 110 Celsius, 230 Fahrenheit). |
 | `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Temperature -->
 
@@ -2642,7 +2642,7 @@ How busy the graphics card is as a meter (AMD: gpu_busy_percent), sampled on a t
 | `Critical_At` | number | `90` | The level CRITICAL starts at this value (in percent) and goes up. |
 | `Interval` | number | `2` | Seconds between two readings (at least 0.5, default 2). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:GPU -->
 
@@ -2665,7 +2665,7 @@ The look of the resource meters; it takes the values they send and is not used o
 | `Spoken` | string | `""` | The accessible name of the meter. |
 | `Hover` | string | `""` | The tooltip text, also the accessible description. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Meter_Face -->
 
@@ -2805,7 +2805,7 @@ The month of the Clock's calendar: the content of the Popup the Clock opens.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Calendar -->
 
@@ -2822,7 +2822,7 @@ The system tray: one icon per StatusNotifier application, with its tooltip, clic
 | `show_passive` | boolean | `false` | Shows the items whose status is Passive. |
 | `spacing` | number | `6` | The space between two items in pixels. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -2905,7 +2905,7 @@ One icon of the Tray, with a tooltip.
 | `description` | string | `""` | The description assistive technology reads after the name. |
 | `attention` | boolean | `false` | The item needs attention: the block takes the :selected look. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Tray_Item -->
 
@@ -2920,7 +2920,7 @@ The content of the Popups that draw a tray item's menu, one level of it.
 |---|---|---|---|
 | `Level` | number | `1` | 1 is the menu itself; 2 and 3 are the submenus of the row that opened the Popup. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -2947,7 +2947,7 @@ A quick note: a Bar button that opens a Popup with one editor, saved by itself t
 | `Autosave_Ms` | number | `1000` | Milliseconds of quiet after the last change before the file is written. |
 | `Max_Length` | number | `0` | The most characters the editor takes; 0 is no limit. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3027,7 +3027,7 @@ The content of the Notes Popup: an editor over a status line.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Notes_Editor -->
 
@@ -3049,7 +3049,7 @@ A button with the unread count that opens a list of the desktop's notifications,
 | `Ignore_Apps` | string | `""` | App names as the sender writes them, comma separated, matched exactly; their notifications are not listed or counted. |
 | `Icon` | icon | `"mdi:bell-outline"` | The icon of the button. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3071,7 +3071,7 @@ The content of the Notification_Mirror Popup: the entries and their dismiss butt
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Notification_Mirror_List -->
 
@@ -3140,7 +3140,7 @@ A button that opens a popup of the busiest processes by CPU or memory, read from
 | `Icon` | icon | `"mdi:chart-box-outline"` | The glyph of the button. |
 | `Confirm_Timeout` | number | `10` | Seconds before the question goes back to the list; 0 is never. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3205,7 +3205,7 @@ The content of the Processes Popup: the rows, or the question before one is ende
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Processes_List -->
 
@@ -3228,7 +3228,7 @@ The battery of wireless devices UPower knows (mouse, keyboard, headset, gamepad)
 | `Show_Percent` | boolean | `true` | The number next to the icon. |
 | `Announce` | boolean | `false` | Say a device becoming low aloud, politely. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3291,7 +3291,7 @@ The content of the Peripherals Popup: one row for each device.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Peripherals_List -->
 
@@ -3313,7 +3313,7 @@ A button that opens a menu of session and power actions (lock, log out, suspend,
 | `Confirm_Timeout` | number | `10` | Seconds before a question goes back to the list, 0 to 120; 0 is never. |
 | `Icon` | icon | `"mdi:power"` | The icon of the button. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3335,7 +3335,7 @@ The content of the Power_Menu Popup: the actions, or the question of one.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Power_Menu_List -->
 
@@ -3399,7 +3399,7 @@ A button for Bluetooth (BlueZ): its glyph shows off, blocked, on or connected (w
 | `Icon` | icon | `"mdi:bluetooth"` | The glyph of the On state; the other states keep their own. |
 | `Settings_App` | string | `"kcm_bluetooth"` | The desktop entry the settings button starts; empty is no button. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3467,7 +3467,7 @@ The content of the Bluetooth Popup: the switch, the paired devices and the setti
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Bluetooth_List -->
 
@@ -3495,7 +3495,7 @@ A button that opens a mixer: a volume row for each application playing sound (mu
 | `Step` | number | `5` | Percent per key or wheel step on a slider, 1 to 25. |
 | `Announce` | boolean | `false` | Say a stream starting or stopping aloud, politely, at most once a second. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3567,7 +3567,7 @@ The content of the Audio_Mixer Popup: the output, the streams and the inputs.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Audio_Mixer_Panel -->
 
@@ -3591,7 +3591,7 @@ A button for the screen brightness (PowerDevil): a sun icon in three steps, a wh
 | `Icon` | icon | `""` | A glyph instead of the three suns; empty keeps them. |
 | `Announce` | boolean | `false` | Say the level aloud, politely, at most once a second. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3657,7 +3657,7 @@ The content of the Brightness Popup: the slider and the percent.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Brightness_Panel -->
 
@@ -3679,7 +3679,7 @@ A button that shows the active keyboard layout as a short code and switches to t
 | `Hide_When_Single` | boolean | `true` | Hide the module when there is only one layout. |
 | `Announce` | boolean | `false` | Say a layout change aloud, politely; a failure is always said. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3746,7 +3746,7 @@ The content of the Keyboard_Layout Popup: the layouts to choose from.
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Keyboard_Layout_List -->
 
@@ -3768,7 +3768,7 @@ A button that keeps the screen from blanking or locking and the machine from sle
 | `Show_Remaining` | boolean | `true` | Show the time left next to the glyph while timed. |
 | `Announce` | boolean | `false` | Say a change aloud, politely; a failure is always said. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3838,7 +3838,7 @@ A button for Wi-Fi (NetworkManager): the switch, the networks in range and a joi
 | `Show_Unknown` | boolean | `true` | List networks that are not saved (shown, not joinable); false hides them. |
 | `Settings_App` | string | `"kcm_networkmanagement"` | The desktop entry the settings button starts; empty is no button. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -3906,7 +3906,7 @@ The content of the Wifi_List Popup: the switch, the networks and the settings bu
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Wifi_List_Panel -->
 
@@ -3931,7 +3931,7 @@ The recent plain text you copied, in a popup to copy back, pin, delete or clear.
 | `Ignore_Apps` | string | `""` | Reserved: the clipboard names no source application. |
 | `Icon` | icon | `"mdi:clipboard-text-clock"` | The glyph of the button. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4001,7 +4001,7 @@ The content of the Clipboard_History Popup: the Record switch, Clear and the ent
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Clipboard_History_List -->
 
@@ -4020,7 +4020,7 @@ One button for the state of the system (network, sound, battery) that opens a pa
 | `Sliders` | string | `"Volume, Brightness"` | The sliders of the panel, in order, comma separated: Volume, Brightness. |
 | `Icon` | icon | `""` | An icon for the button; empty shows the status cluster. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4092,7 +4092,7 @@ The content of the Quick_Settings Popup: the switches, the profile choice and th
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Quick_Settings_List -->
 
@@ -4114,7 +4114,7 @@ A button that runs a command written in the file (one string, run with no shell)
 | `Confirm` | boolean | `false` | Asks first: the press shows Confirm_Text with Run and Cancel. |
 | `Confirm_Text` | string | `"Run this command?"` | The question that Confirm asks. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4207,7 +4207,7 @@ A button that takes a screenshot through the desktop's screenshot portal, with a
 | `Folder` | path | `""` | The folder for the files; empty is Screenshots in the Pictures folder. |
 | `Icon` | icon | `"mdi:monitor-screenshot"` | The icon of the button. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4285,7 +4285,7 @@ The weather of one place from Open-Meteo: a condition glyph and the temperature,
 | `Show_Text` | boolean | `true` | Show the temperature next to the glyph. |
 | `Icon` | icon | `"mdi:weather-cloudy-clock"` | The glyph while loading and with no location. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4350,7 +4350,7 @@ The content of the Weather Popup: the current values, the next hours and days, a
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Weather_List -->
 
@@ -4366,7 +4366,7 @@ A stopwatch: the elapsed time as text; a press starts, pauses and resumes it.
 | `Label` | string | `""` | A name for the tooltip and the screen reader. |
 | `Auto_Start` | boolean | `false` | Starts counting when the shell starts. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4391,7 +4391,7 @@ A countdown timer: the time left as text; a press starts, pauses and resumes it;
 | `Notify` | boolean | `true` | Sends a desktop notification when the Timer reaches zero. |
 | `Auto_Start` | boolean | `false` | Starts counting down when the shell starts. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Finished`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`, `On_Finished`.
 
 Actions a `Call` may run:
 
@@ -4473,8 +4473,9 @@ The open windows as a row of buttons, from the shell's KWin script; a click acti
 | `Show_Count` | boolean | `true` | Show the number of windows on a grouped button. |
 | `Pinned` | string | `""` | Desktop entry ids of applications kept in the row as launchers while they have no window, comma separated; a press starts the application. |
 | `announce` | boolean | `false` | Says aloud, politely, a window of the row that opens, closes or wants attention, once for a change (off by default). |
+| `allow_reorder` | boolean | `true` | Lets the user move the pinned launchers: a drag and Alt with an arrow (on an engine that has Reorderable, tesserae-engine 0.6.18) and the menu entries Move left and Move right (every engine). The order is saved in tasks.json. False turns all of it off. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 
@@ -4492,6 +4493,7 @@ Actions a `Call` may run:
 | `Tasks.move(id, index)` | Move a pinned launcher to a place (0 is the first) among the pinned ones. |
 | `Tasks.pin(id)` | Pin an application (its desktop entry id, or the id of one of its windows): it stays in the row as a launcher while it has no window. Saved in `tasks.json`, which then wins over the `Pinned` param until `reset`. |
 | `Tasks.pinned_key(id)` | A key on a pinned launcher: Alt+Left and Alt+Right move it one place. |
+| `Tasks.reorder(from_index, to_index)` | The user dragged a pinned launcher to another place (or moved it with Alt and an arrow on an engine that does it itself, `On_Reorder`): `from_index` and `to_index` count the launchers the row shows (0 is the first). The engine moves nothing: the pins are put in the new order here and the row follows. The launchers keep the places they had among the pins (a pinned application that has a window is not in the row, and stays where it was), the order is saved in `tasks.json`, and the move is said, politely: the application's name and its place among the launchers. A stale index or an id that is not a pin changes nothing. |
 | `Tasks.reset()` | Forget the user's changes: the `Pinned` param's list is used again. |
 | `Tasks.unpin(id)` | Unpin an application. |
 
@@ -4569,8 +4571,9 @@ One button of the Tasks row: an application's icon and a window's title.
 | `minimized` | boolean | `false` | The window is minimized: the button is drawn dimmed. |
 | `attention` | boolean | `false` | The window wants attention: a small mark in the warning color. |
 | `count` | number | `1` | How many windows the button stands for; two or more show a number. |
+| `movable` | boolean | `false` | A pinned launcher the user may drag to another place: the block is a row of the Tasks row's Reorderable list (Reorder_Row). |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Task_Item -->
 
@@ -4584,7 +4587,7 @@ The content of the Tasks Popup: the menu of a button, or the question before all
 
 This module has no params of its own.
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 <!-- END generated: module:Tasks_Menu -->
 
@@ -4608,7 +4611,7 @@ The launcher: a text field over a list of the installed applications that narrow
 | `recents_count` | number | `5` | How many recently started applications an empty query lists after the pinned ones, 0 to 20; 0 turns recents off (nothing is shown or kept). |
 | `recents_emoji` | boolean | `false` | Remembers the emoji you choose and lists them for a lone colon (the Emoji provider must be on). Off by default. |
 
-Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
 
 Actions a `Call` may run:
 

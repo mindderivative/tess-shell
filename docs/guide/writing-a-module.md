@@ -314,6 +314,184 @@ Module {
 
 <!-- END generated: example-set:12-modules/tally -->
 
+## Letting the user reorder a list
+
+A list in a layout can be put in another order by the user: a drag with the pointer, or Alt with an arrow key on the focused row. Mark the list with `Reorderable: true` and each child that may move with `Reorder_Row: true` (or leave every child movable, the default `Reorder_Items: ALL`). The list is a `Box`, a `FlexBox` or a `ScrollBox`; `Reorder_Axis`, `Reorder_Line_Color`, `Reorder_Line_Thickness`, `Reorder_Ghost` and `Reorder_Ghost_Opacity` change how it looks, and `Reorder_Exempt` and `Reorder_Handle` on a row say which press starts a drag.
+
+The engine moves nothing. The list raises `On_Reorder`, and the module changes its own list and sends it again; the shell then moves the block to match. The handler's event has `from_index` and `to_index` (the row's place among the rows before and after, 0 is the first), `count` (the rows) and `reason` (`"pointer"` or `"keyboard"`), so a layout writes `On_Reorder { Action: move, from_index: <| event.from_index |>, to_index: <| event.to_index |> }`. A drag that is canceled (Escape, a drop outside, a list that changed under it) raises nothing. The engine says nothing itself when a row moves: say it from the module with `ctx.announce`, as "name, position 2 of 5", the way the example does. A `Reorder_Announce` text makes the engine speak too (`{position}` and `{count}` stand for the numbers).
+
+Reorder needs tesserae-engine 0.6.18, which is on the development channel only. On any other engine the keys are accepted and have no effect (one line in the log at start says so, and `tesserae-shell check` warns about a shell file that uses them), so a module has to keep a way to reorder that does not depend on it: the keys of a row (`On_Key_Down`) and, for a pointer, a menu entry. When the engine has the feature, Alt and an arrow on a row of a reorderable list raise `On_Reorder` and not `On_Key_Down`, so a module that does both moves a row once.
+
+<!-- BEGIN generated: example-set:12-modules/shortlist -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The module Shortlist is in Modules/Shortlist/. Drag a name to another place, or press Alt and
+# Left or Right on it: the module keeps the order.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 16
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Shortlist { items: "Mail, Browser, Files, Music" }
+                            Spacer { }
+                            Clock { }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+File `Modules/Shortlist/Shortlist_Module.py`:
+
+```python
+"""Shortlist: a row of names the user can reorder."""
+
+from __future__ import annotations
+
+from tess_shell import Event, Module, action
+from tess_shell.modules.context import UseRecord
+
+
+class Shortlist(Module):
+    def start(self) -> None:
+        # one instance serves every use, so the order is kept by use key
+        self.order: dict[str, list[str]] = {}
+        for use in self.ctx.uses.values():
+            self.show(use)
+
+    def use_added(self, use: UseRecord) -> None:
+        self.show(use)
+
+    def use_removed(self, use: UseRecord) -> None:
+        self.order.pop(use.key, None)
+
+    def show(self, use: UseRecord) -> None:
+        names = self.order.get(use.key)
+        if names is None:
+            text = str(use.params.get("items", ""))
+            names = self.order[use.key] = [n.strip() for n in text.split(",") if n.strip()]
+        self.ctx.send("entries", [{"name": n} for n in names], use=use)
+
+    def put(self, use: UseRecord, name: str, to_index: int) -> None:
+        """Move ``name`` to a place (0 is the first), say where it went and show the row."""
+        names = self.order[use.key]
+        if name not in names or not 0 <= to_index < len(names) or names.index(name) == to_index:
+            return
+        names.remove(name)
+        names.insert(to_index, name)
+        self.show(use)
+        self.ctx.announce(f"{name}, position {to_index + 1} of {len(names)}", use=use)
+
+    @action
+    def move(self, event: Event, from_index: int, to_index: int) -> None:
+        """The user dragged a name, or pressed Alt and an arrow on it (the engine did that):
+        ``from_index`` and ``to_index`` count the names (0 is the first)."""
+        use = self.ctx.uses.get(event.use)
+        names = self.order.get(event.use, [])
+        if use is not None and 0 <= from_index < len(names):
+            self.put(use, names[from_index], to_index)
+
+    @action
+    def key(self, event: Event, name: str) -> None:
+        """Alt and Left or Right on a name, on an engine that has no Reorderable (on one that has,
+        the engine moves the name and calls ``move``, and this is not called for that key)."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or not event.alt or event.ctrl or event.shift or event.meta:
+            return
+        step = {"arrow_left": -1, "arrow_right": 1}.get(event.key or "")
+        names = self.order.get(event.use, [])
+        if step is not None and name in names:
+            self.put(use, name, names.index(name) + step)
+```
+
+File `Modules/Shortlist/Shortlist_Module.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Shortlist
+---
+# A row of names the user can put in another order. Reorderable lets the engine drag a name (with a
+# ghost and a drop line) and move it with Alt and an arrow; it needs tesserae-engine 0.6.18 and, on
+# any other engine, is accepted and does nothing. The engine moves nothing: On_Reorder names the
+# places, and the Python sends the list again in the new order. On_Key_Down is the same move for an
+# engine without Reorderable: the shell never gives a row both, so a key moves a name once.
+Module {
+    Params {
+        # the names, comma separated
+        items { Type: string, Default: "One, Two, Three" }
+    }
+    Values {
+        entries {
+            Type: list
+            Description: "The names, in order."
+            Fields {
+                name { Type: string, Description: "The name." }
+            }
+        }
+    }
+    FlexBox {
+        Name: Root
+        Role: GROUP
+        Label: "Shortlist"
+        Flex: HORIZONTAL
+        Spacing: 8
+        Reorderable: true
+        On_Reorder { Action: move, from_index: <| event.from_index |>, to_index: <| event.to_index |> }
+        Children {
+            For e In <| entries |> Key <| e.name |> {
+                FlexBox {
+                    Reorder_Row: true
+                    Role: BUTTON
+                    Label: <| e.name |>
+                    Padding: [10, 4, 10, 4]
+                    On_Key_Down { Action: key, name: <| e.name |> }
+                    Children {
+                        Text { Text: <| e.name |> }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:12-modules/shortlist -->
+
 An action may also be run from outside, by the command line: `tesserae-shell call Tally bump 3` passes `3` as the first parameter after the event (`amount`), and prints what the action returns (`None` prints nothing special). A control call has no use: `event.use` is the empty string, which is why `reset` above treats "no use of mine" as "all of them". See [The command line](command-line.md).
 
 ## Testing it

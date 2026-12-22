@@ -1,0 +1,47 @@
+---
+TDL: 0.2
+Name: Shortlist
+---
+# A row of names the user can put in another order. Reorderable lets the engine drag a name (with a
+# ghost and a drop line) and move it with Alt and an arrow; it needs tesserae-engine 0.6.18 and, on
+# any other engine, is accepted and does nothing. The engine moves nothing: On_Reorder names the
+# places, and the Python sends the list again in the new order. On_Key_Down is the same move for an
+# engine without Reorderable: the shell never gives a row both, so a key moves a name once.
+Module {
+    Params {
+        # the names, comma separated
+        items { Type: string, Default: "One, Two, Three" }
+    }
+    Values {
+        entries {
+            Type: list
+            Description: "The names, in order."
+            Fields {
+                name { Type: string, Description: "The name." }
+            }
+        }
+    }
+    FlexBox {
+        Name: Root
+        Role: GROUP
+        Label: "Shortlist"
+        Flex: HORIZONTAL
+        Spacing: 8
+        Reorderable: true
+        On_Reorder { Action: move, from_index: <| event.from_index |>, to_index: <| event.to_index |> }
+        Children {
+            For e In <| entries |> Key <| e.name |> {
+                FlexBox {
+                    Reorder_Row: true
+                    Role: BUTTON
+                    Label: <| e.name |>
+                    Padding: [10, 4, 10, 4]
+                    On_Key_Down { Action: key, name: <| e.name |> }
+                    Children {
+                        Text { Text: <| e.name |> }
+                    }
+                }
+            }
+        }
+    }
+}

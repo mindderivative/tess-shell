@@ -27,12 +27,15 @@ Module {
         attention { Type: boolean, Default: false }
         # how many windows the button stands for; a number from two up shows as a badge
         count { Type: number, Default: 1 }
+        # a pinned launcher the user may drag to another place: a row of a Reorderable list
+        movable { Type: boolean, Default: false }
     }
 
     FlexBox {
         Name: Root
         Class: task_item
         Role: BUTTON
+        Reorder_Row: <| params.movable |>
         Label: <| params.label |>
         Selected: <| params.active |>
         Opacity: <| 0.5 if params.minimized else 1 |>

@@ -170,6 +170,30 @@ KEY_DOCS: dict[str, str] = {
     "List's Name on the TextInput call; the shell turns it into the id.",
     "Slides": "Makes the block a slider along its axis: HORIZONTAL or VERTICAL; NONE is a plain "
     "block.",
+    "Reorderable": "Lets the user reorder the block's children (the rows) by dragging one with "
+    "the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and "
+    "the module that holds the list moves the entry (the engine never changes the tree). Needs "
+    "tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted "
+    "and has no effect, and the keyboard and menu paths of the module remain.",
+    "Reorder_Axis": "How the rows lie: AUTO takes the flex direction of the rows' parent "
+    "(sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping "
+    "row finds the gap in the nearest line.",
+    "Reorder_Items": "Which children are rows: ALL, or MARKED for only those with Reorder_Row "
+    "(the indexes of On_Reorder count the rows).",
+    "Reorder_Line_Color": "The color of the line that shows where a dropped row goes (the "
+    "scheme's primary color when absent).",
+    "Reorder_Line_Thickness": "The thickness of the drop line, in pixels (2).",
+    "Reorder_Ghost": "Whether a copy of the dragged row follows the pointer (true).",
+    "Reorder_Ghost_Opacity": "The opacity of that copy, 0.0 to 1.0 (0.92).",
+    "Reorder_Announce": "What the engine says, politely, when a row moves, with {position} "
+    "(from 1) and {count}. Empty when absent: the module announces the move itself, with the "
+    "row's name.",
+    "Reorder_Row": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: "
+    "MARKED).",
+    "Reorder_Exempt": "A press on this row starts no drag (it has its own use of the press); "
+    "Alt and an arrow still move it.",
+    "Reorder_Handle": "Once any part of a row has it, only a press on such a part starts the "
+    "row's drag.",
     "Reveals": "Makes the block an expander: OPEN or CLOSED is the state the module wants; the "
     "block raises On_Changed (event.value true or false) when its size has finished easing there. "
     "NONE is a plain block.",
@@ -677,6 +701,17 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "Active_Descendant",
         "Slides",
         "Reveals",
+        "Reorderable",
+        "Reorder_Axis",
+        "Reorder_Items",
+        "Reorder_Line_Color",
+        "Reorder_Line_Thickness",
+        "Reorder_Ghost",
+        "Reorder_Ghost_Opacity",
+        "Reorder_Announce",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Menu_Item",
         "Opens",
         "Keyboard",
@@ -740,6 +775,7 @@ UNITS: dict[str, str] = {
     "Translate_Y": "px",
     "Rotation": "deg",
     "Scroll_Offset": "px",
+    "Reorder_Line_Thickness": "px",
     "Hide_After": "ms",
     "Auto_Hide_Delay": "ms",
     "Enter_Delay": "ms",
@@ -806,6 +842,10 @@ EVENT_DOCS: dict[str, str] = {
     'event.button is "middle". It does not run On_Click.',
     "On_Scroll": "One step of the mouse wheel over the block (the nearest block with the handler "
     "takes it); event.delta is +1 for a step down and -1 for a step up.",
+    "On_Reorder": "The user moved a row of a Reorderable list: event.from_index and "
+    "event.to_index (0 is the first row), event.count (the rows) and event.reason (pointer or "
+    "keyboard). Nothing has moved: the module changes its own list, and the block is moved to "
+    "match. A drag that is canceled raises nothing.",
     "On_Anim_Start": "A Panel's animation started.",
     "On_Anim_End": "A Panel's animation ended.",
     "On_Changed": "A control's value changed by the user: a toggle flipped (a click, or Space), "
@@ -1730,6 +1770,12 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Tasks", "Group"): "NONE shows one button for each window; APP one button for all the windows "
     "of an application, with a count and a press that shows them one after the other.",
     ("Tasks", "Show_Count"): "Show the number of windows on a grouped button.",
+    ("Task_Item", "movable"): "A pinned launcher the user may drag to another place: the block "
+    "is a row of the Tasks row's Reorderable list (Reorder_Row).",
+    ("Tasks", "allow_reorder"): "Lets the user move the pinned launchers: a drag and Alt with an "
+    "arrow (on an engine that has Reorderable, tesserae-engine 0.6.18) and the menu entries "
+    "Move left and Move right (every engine). The order is saved in tasks.json. False turns "
+    "all of it off.",
     ("Task_Item", "count"): "How many windows the button stands for; two or more show a number.",
     ("Tasks", "Pinned"): "Desktop entry ids of applications kept in the row as launchers while "
     "they have no window, comma separated; a press starts the application.",

@@ -148,6 +148,10 @@ class Event:
     alt: bool = False
     meta: bool = False
     repeat: bool = False
+    from_index: int | None = None
+    to_index: int | None = None
+    count: int | None = None
+    reason: str | None = None
 
     def stop(self) -> None: ...
 ```
@@ -165,6 +169,7 @@ The object is frozen. A field that does not apply to the event is `None` (`False
 | `delta` | `On_Scroll`: one wheel step, +1 scrolling down and -1 up. |
 | `rect` | A pointer event (`On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`): the block's `(x, y, width, height)` in the output's coordinates, what `ctx.popup(..., anchor=event.rect)` takes. `None` for a block inside a Popup, where the shell does not know the Popup's place. |
 | `key`, `ctrl`, `shift`, `alt`, `meta`, `repeat` | `On_Key_Down` of a text field: the key as the engine names it (`"arrow_down"`, `"escape"`, or the character), and the modifiers held. |
+| `from_index`, `to_index`, `count`, `reason` | `On_Reorder` of a list with `Reorderable: true`: the row's place among the list's rows before and after the move (0 is the first), how many rows the list has, and what moved it (`"pointer"` or `"keyboard"`). The engine moves nothing: the module changes its own list and sends it again. See [Letting the user reorder a list](../guide/writing-a-module.md#letting-the-user-reorder-a-list). |
 | `stop()` | Keeps the event from going further up the tree (a Panel's Escape that hides it, the keys of shortcut mode), only while the handler runs. For a text field's `On_Key_Down` the module hears the key before the field acts, and the field acts whatever the module does: a stop cannot veto an edit. It has no effect at all in a module of your own ([Two kinds of module](#two-kinds-of-module)). |
 
 Which events exist, which blocks raise them and which of them are not raised yet (`On_Focus`, `On_Unfocus`, `On_Change`) is in the table in [Surfaces](../guide/surfaces.md#showing-hiding-and-toggling) and in each module's section of [Modules](../guide/modules.md). The built-in actions of a handler (`Show`, `Hide`, `Toggle`, `Close`, `Call`) are in the same place.

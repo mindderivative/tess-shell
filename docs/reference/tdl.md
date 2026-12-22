@@ -570,6 +570,9 @@ Box {
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -586,6 +589,14 @@ Box {
 | `Reveals` | `NONE` `OPEN` `CLOSED` | `NONE` |  | Makes the block an expander: OPEN or CLOSED is the state the module wants; the block raises On_Changed (event.value true or false) when its size has finished easing there. NONE is a plain block. |
 | `Menu_Item` | true or false | `false` |  | Makes the block take the pointer as a menu item. |
 | `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
+| `Reorderable` | true or false | `false` |  | Lets the user reorder the block's children (the rows) by dragging one with the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and the module that holds the list moves the entry (the engine never changes the tree). Needs tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted and has no effect, and the keyboard and menu paths of the module remain. |
+| `Reorder_Axis` | `AUTO` `VERTICAL` `HORIZONTAL` | `AUTO` |  | How the rows lie: AUTO takes the flex direction of the rows' parent (sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping row finds the gap in the nearest line. |
+| `Reorder_Items` | `ALL` `MARKED` | `ALL` |  | Which children are rows: ALL, or MARKED for only those with Reorder_Row (the indexes of On_Reorder count the rows). |
+| `Reorder_Line_Color` | color | none |  | The color of the line that shows where a dropped row goes (the scheme's primary color when absent). |
+| `Reorder_Line_Thickness` | number | `2` |  | The thickness of the drop line, in pixels (2). |
+| `Reorder_Ghost` | true or false | `true` |  | Whether a copy of the dragged row follows the pointer (true). |
+| `Reorder_Ghost_Opacity` | number | `0.92` |  | The opacity of that copy, 0.0 to 1.0 (0.92). |
+| `Reorder_Announce` | text | none |  | What the engine says, politely, when a row moves, with {position} (from 1) and {count}. Empty when absent: the module announces the move itself, with the row's name. |
 | `Padding` | sides | `0` |  | Space between the content and the four sides: one number or four (left, top, right, bottom). |
 
 A `Style { }` block of a Box takes:
@@ -614,7 +625,7 @@ A `Style { }` block of a Box takes:
 | `Pressed_Layer_Ms` | number | none | The fade time of the pressed layer ($state.pressed_ms, 105). Needs tre 0.6.12. |
 | `Focus_Layer_Ms` | number | none | The fade time of the focus layer ($state.focus_ms, 150). Needs tre 0.6.12. |
 
-Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`.
+Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`, `On_Reorder`.
 
 Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `Terminal`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
 
@@ -673,6 +684,9 @@ FlexBox {
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -689,6 +703,14 @@ FlexBox {
 | `Reveals` | `NONE` `OPEN` `CLOSED` | `NONE` |  | Makes the block an expander: OPEN or CLOSED is the state the module wants; the block raises On_Changed (event.value true or false) when its size has finished easing there. NONE is a plain block. |
 | `Menu_Item` | true or false | `false` |  | Makes the block take the pointer as a menu item. |
 | `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
+| `Reorderable` | true or false | `false` |  | Lets the user reorder the block's children (the rows) by dragging one with the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and the module that holds the list moves the entry (the engine never changes the tree). Needs tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted and has no effect, and the keyboard and menu paths of the module remain. |
+| `Reorder_Axis` | `AUTO` `VERTICAL` `HORIZONTAL` | `AUTO` |  | How the rows lie: AUTO takes the flex direction of the rows' parent (sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping row finds the gap in the nearest line. |
+| `Reorder_Items` | `ALL` `MARKED` | `ALL` |  | Which children are rows: ALL, or MARKED for only those with Reorder_Row (the indexes of On_Reorder count the rows). |
+| `Reorder_Line_Color` | color | none |  | The color of the line that shows where a dropped row goes (the scheme's primary color when absent). |
+| `Reorder_Line_Thickness` | number | `2` |  | The thickness of the drop line, in pixels (2). |
+| `Reorder_Ghost` | true or false | `true` |  | Whether a copy of the dragged row follows the pointer (true). |
+| `Reorder_Ghost_Opacity` | number | `0.92` |  | The opacity of that copy, 0.0 to 1.0 (0.92). |
+| `Reorder_Announce` | text | none |  | What the engine says, politely, when a row moves, with {position} (from 1) and {count}. Empty when absent: the module announces the move itself, with the row's name. |
 | `Flex` | `HORIZONTAL` `VERTICAL` | `HORIZONTAL` |  | How the children are stacked: HORIZONTAL (a row) or VERTICAL (a column). |
 | `Wrap` | true or false | `false` |  | Wraps the children onto further lines. |
 | `Align_Items` | `START` `CENTER` `END` `STRETCH` | none |  | Where the children sit across the stacking direction. |
@@ -723,7 +745,7 @@ A `Style { }` block of a FlexBox takes:
 | `Focus_Layer_Ms` | number | none | The fade time of the focus layer ($state.focus_ms, 150). Needs tre 0.6.12. |
 | `Spacing` | number | `0` | The space between the children, in pixels. |
 
-Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`.
+Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Key_Down`, `On_Reorder`.
 
 Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `Terminal`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
 
@@ -776,6 +798,9 @@ Text { Text: "Battery", Font_Size: 14 }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -866,6 +891,9 @@ Rectangle { Width: 40, Height: 4, Fill: $color.primary, Corner_Radius: 2 }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -962,6 +990,9 @@ A clipped viewport that scrolls its one content child.
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -978,6 +1009,14 @@ A clipped viewport that scrolls its one content child.
 | `Reveals` | `NONE` `OPEN` `CLOSED` | `NONE` |  | Makes the block an expander: OPEN or CLOSED is the state the module wants; the block raises On_Changed (event.value true or false) when its size has finished easing there. NONE is a plain block. |
 | `Menu_Item` | true or false | `false` |  | Makes the block take the pointer as a menu item. |
 | `Opens` | text | none |  | The Name of the Popup this menu item opens as its submenu; empty opens nothing. |
+| `Reorderable` | true or false | `false` |  | Lets the user reorder the block's children (the rows) by dragging one with the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and the module that holds the list moves the entry (the engine never changes the tree). Needs tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted and has no effect, and the keyboard and menu paths of the module remain. |
+| `Reorder_Axis` | `AUTO` `VERTICAL` `HORIZONTAL` | `AUTO` |  | How the rows lie: AUTO takes the flex direction of the rows' parent (sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping row finds the gap in the nearest line. |
+| `Reorder_Items` | `ALL` `MARKED` | `ALL` |  | Which children are rows: ALL, or MARKED for only those with Reorder_Row (the indexes of On_Reorder count the rows). |
+| `Reorder_Line_Color` | color | none |  | The color of the line that shows where a dropped row goes (the scheme's primary color when absent). |
+| `Reorder_Line_Thickness` | number | `2` |  | The thickness of the drop line, in pixels (2). |
+| `Reorder_Ghost` | true or false | `true` |  | Whether a copy of the dragged row follows the pointer (true). |
+| `Reorder_Ghost_Opacity` | number | `0.92` |  | The opacity of that copy, 0.0 to 1.0 (0.92). |
+| `Reorder_Announce` | text | none |  | What the engine says, politely, when a row moves, with {position} (from 1) and {count}. Empty when absent: the module announces the move itself, with the row's name. |
 | `Orientation` | `VERTICAL` `HORIZONTAL` | `VERTICAL` |  | The scrolling direction: VERTICAL or HORIZONTAL. |
 | `Scroll_Offset` | number | `0` |  | How far the content is scrolled, in pixels. |
 
@@ -1012,7 +1051,7 @@ A `Style { }` block of a ScrollBox takes:
 | `Scroll_Page_Fraction` | number | `1` | The share of the viewport a Page key or a lane click moves (0.9). |
 | `Scrollbar_Show` | `OVERFLOW` `ALWAYS` `AUTO_HIDE` `NEVER` | `OVERFLOW` | When the scrollbar shows: OVERFLOW (when the content overflows, the default), ALWAYS, AUTO_HIDE or NEVER. |
 
-Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`.
+Events it raises: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Changed`, `On_Released`, `On_Reorder`.
 
 Inside it: `Box`, `FlexBox`, `Text`, `Rectangle`, `ScrollBox`, `Spacer`, `Terminal`, `SVG`, `Bitmap`, `Circle`, `Ring`, `Path`, `Marquee`, `TextField`.
 
@@ -1066,6 +1105,9 @@ Spacer { }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1132,6 +1174,9 @@ Terminal { Cols: 100, Rows: 24 }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `true` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1205,6 +1250,9 @@ SVG { Icon: "mdi:account", Width: 16, Height: 16 }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1283,6 +1331,9 @@ A raster image from a file.
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1361,6 +1412,9 @@ Circle { Diameter: 12, Fill: $color.error }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1448,6 +1502,9 @@ Ring { Diameter: 12, Border_Width: 2, Border_Color: $color.primary }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1531,6 +1588,9 @@ A vector path in SVG path syntax.
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1624,6 +1684,9 @@ Marquee { Text: "A long title", Width: 120, Speed: 30 }
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `false` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1711,6 +1774,9 @@ An editable text field, single line or multi-line.
 | `Live` | `POLITE` `ASSERTIVE` | none |  | Announces changes of the block: POLITE waits for a pause, ASSERTIVE interrupts. |
 | `Focusable` | true or false | `true` |  | Whether the block takes keyboard focus. A block that takes input is focusable unless it says false: a Button, a Toggle, a Checkbox, a Slider, a List, a Menu and a TextField (a List and a Menu are one stop each); a disabled block takes none, nor does one that is not visible or sits in a closed Expander. Keyboard focus shows as a ring made of a shadow, so only a block that takes Shadows (a Box, FlexBox, Rectangle, ScrollBox or TextField) shows one: put Focusable on one of those, not on a Text, an SVG or a shape. |
 | `Tab_Index` | whole number | none |  | Only 0 is accepted, and it changes nothing: the order Tab (and Shift+Tab) follows is the order of the file. A number above 0 is an error; tesserae-shell migrate rewrites a file that has one (a surface's goes into Focus_Order on the Shell). |
+| `Reorder_Row` | true or false | `false` |  | Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED). |
+| `Reorder_Exempt` | true or false | `false` |  | A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it. |
+| `Reorder_Handle` | true or false | `false` |  | Once any part of a row has it, only a press on such a part starts the row's drag. |
 | `Value` | text or number | none |  | The accessible value of a control, a number or a string; set by a module, not written in a shell file. |
 | `Value_Min` | number | none |  | The least value of a control, for assistive technology; set by a module. |
 | `Value_Max` | number | none |  | The greatest value of a control, for assistive technology; set by a module. |
@@ -1824,6 +1890,7 @@ The words a key takes from a fixed list.
 | `On_Submit` | TextField | Enter in a single-line TextField. |
 | `On_Text_Commit` | TextField | Committed text in a TextField, such as an input-method composition. |
 | `On_Key_Down` | Box, FlexBox, TextField | A key went down in a TextField (event.key, event.ctrl, event.shift, event.alt, event.meta, event.repeat), before the field acts on it; the field acts whatever the handler does, and event.stop() keeps the surface above from hearing the key (a Panel's Escape). A Box or FlexBox that has the keyboard raises it too, for the keys of a control (Delete on a task, Menu on a tray item); event.rect is the block's rectangle. |
+| `On_Reorder` | Box, FlexBox, ScrollBox | The user moved a row of a Reorderable list: event.from_index and event.to_index (0 is the first row), event.count (the rows) and event.reason (pointer or keyboard). Nothing has moved: the module changes its own list, and the block is moved to match. A drag that is canceled raises nothing. |
 
 <!-- END generated: ref:events -->
 

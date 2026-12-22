@@ -29,7 +29,7 @@ from typing import Any
 import tess_dl
 
 from tess_shell import __version__
-from tess_shell.binder import marquee, motion
+from tess_shell.binder import marquee, motion, reorder
 from tess_shell.binder import model as m
 from tess_shell.binder.defaults import tre_defaults
 from tess_shell.config import settings as cfg
@@ -66,7 +66,7 @@ from tess_shell.schema.shell import (
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.103"
+SCHEMA_VERSION = "1.104"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -561,7 +561,7 @@ def _sheet_defaults() -> dict[tuple[str, str], str]:
 
 
 # key constants of the shell's code that no table row states (the binder's own default)
-_KEY_CONSTANTS: dict[str, object] = {"Duration": motion.DEFAULT_DURATION}
+_KEY_CONSTANTS: dict[str, object] = {"Duration": motion.DEFAULT_DURATION, **reorder.KEY_DEFAULTS}
 
 
 def _default(spec: str, key: str) -> str | None:
@@ -1792,6 +1792,16 @@ def _scopes() -> dict[str, Json]:
         "event.ctrl": {"type": "boolean", "doc": "A key event: Ctrl is held."},
         "event.alt": {"type": "boolean", "doc": "A key event: Alt is held."},
         "event.meta": {"type": "boolean", "doc": "A key event: Meta is held."},
+        "event.from_index": {
+            "type": "number",
+            "doc": "A reorder: the row's place (0 is the first) among the list's rows before.",
+        },
+        "event.to_index": {
+            "type": "number",
+            "doc": "A reorder: the place among the list's rows the row goes to.",
+        },
+        "event.count": {"type": "number", "doc": "A reorder: how many rows the list has."},
+        "event.reason": {"type": "string", "doc": "A reorder: pointer or keyboard."},
         "event.data": {
             "type": "map",
             "doc": "An event a module raised itself (On_<Name>): the data it gave to ctx.emit.",

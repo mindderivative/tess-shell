@@ -165,6 +165,7 @@ class Tasks(Module):
         self.generation = 0  # counts icon-theme changes: a result of an older one is dropped
         self.sent: dict[tuple[str, str], Any] = {}  # (use key, key) -> the last value sent
         self.shown: dict[str, list[str]] = {}  # use key -> the ids of its row, in order
+        self.launchers: dict[str, list[str]] = {}  # use key -> the pinned launchers shown, in order
         self.names: dict[str, str] = {}  # application -> its desktop entry's Name
         self.naming: set[str] = set()  # names the worker is reading
         self.all_ids: set[str] = set()  # every window of the last list, whatever its row
@@ -479,6 +480,7 @@ class Tasks(Module):
             rows = self.rows(use, windows)
             self.shown[use.key] = [row["id"] for row in rows]
             pinned = self.pinned_rows(use, rows, int(use.params.get("icon_size") or 18))
+            self.launchers[use.key] = [row["id"] for row in pinned]
             values: dict[str, Any] = {
                 "ready": ready,
                 "windows": rows,
@@ -600,6 +602,44 @@ class Tasks(Module):
             f"{self.name(app)}, position {target + 1} of {len(pins)}", politeness="polite"
         )
 
+    def drag_allowed(self, use: UseRecord | None) -> bool:
+        """Whether the use lets the user reorder its pinned launchers (``allow_reorder``)."""
+        return use is not None and bool(use.params.get("allow_reorder", True))
+
+    @action
+    def reorder(self, event: Event, from_index: int, to_index: int) -> None:
+        """The user dragged a pinned launcher to another place (or moved it with Alt and an arrow
+        on an engine that does it itself, ``On_Reorder``): ``from_index`` and ``to_index`` count the
+        launchers the row shows (0 is the first). The engine moves nothing: the pins are put in the
+        new order here and the row follows. The launchers keep the places they had among the pins
+        (a pinned application that has a window is not in the row, and stays where it was), the
+        order is saved in ``tasks.json``, and the move is said, politely: the application's name
+        and its place among the launchers. A stale index or an id that is not a pin changes
+        nothing."""
+        use = self.ctx.uses.get(event.use)
+        if not self.drag_allowed(use):
+            return
+        row = list(self.launchers.get(event.use, []))
+        for number in (from_index, to_index):
+            if isinstance(number, bool) or not isinstance(number, int):
+                return
+        if not (0 <= from_index < len(row) and 0 <= to_index < len(row)) or from_index == to_index:
+            self.ctx.log.debug("Tasks: a reorder that does not fit the row is ignored")
+            return
+        pins = self.current_pins()
+        places = [i for i, pin in enumerate(pins) if pin in row]
+        if len(places) != len(row) or [pins[i] for i in places] != row:
+            self.ctx.log.debug("Tasks: a reorder of a row that is not the pinned list is ignored")
+            return
+        moved = row.pop(from_index)
+        row.insert(to_index, moved)
+        for place, pin in zip(places, row, strict=True):
+            pins[place] = pin
+        self.set_pins(pins)
+        self.ctx.announce(
+            f"{self.name(moved)}, position {to_index + 1} of {len(row)}", politeness="polite"
+        )
+
     @action
     def reset(self, event: Event) -> None:
         """Forget the user's changes: the `Pinned` param's list is used again."""
@@ -617,6 +657,9 @@ class Tasks(Module):
         if not event.alt or event.ctrl or event.meta or event.shift:
             return
         if event.key not in ("arrow_left", "arrow_right"):
+            return
+        use = self.ctx.uses.get(event.use)
+        if not self.drag_allowed(use):
             return
         pins = self.current_pins()
         app = self.app_of(id)
@@ -681,6 +724,15 @@ class Tasks(Module):
             items.append({"id": "start", "name": f"Start {self.name(app)}", "icon": "mdi:play"})
         if app:
             pins = self.pinned_ids(use)
+            if pinned and app in pins and self.drag_allowed(use):
+                # the pointer path to a new place on every engine (a menu is operable by pointer,
+                # keyboard and screen reader alike)
+                if pins.index(app) > 0:
+                    items.append({"id": "move_left", "name": "Move left", "icon": "mdi:arrow-left"})
+                if pins.index(app) < len(pins) - 1:
+                    items.append(
+                        {"id": "move_right", "name": "Move right", "icon": "mdi:arrow-right"}
+                    )
             if app in pins:
                 items.append({"id": "unpin", "name": "Unpin", "icon": "mdi:pin-off"})
             elif len(pins) < PINNED_MAX:
@@ -768,6 +820,13 @@ class Tasks(Module):
         if id == "start":
             self.menu_close()
             return self.launch(replace(event, use=use.key), entry)
+        if id in ("move_left", "move_right"):
+            self.menu_close()
+            pins = self.current_pins()
+            app = self.app_of(entry)
+            if app in pins and self.drag_allowed(use):
+                self.move(event, app, pins.index(app) + (-1 if id == "move_left" else 1))
+            return
         if id in ("pin", "unpin"):
             self.menu_close()
             return (self.pin if id == "pin" else self.unpin)(event, entry)

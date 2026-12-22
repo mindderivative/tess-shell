@@ -32,6 +32,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.binder.marquee",
         "tess_shell.binder.model",
         "tess_shell.binder.motion",
+        "tess_shell.binder.reorder",
         "tess_shell.config.paths",
         "tess_shell.config.settings",
         "tess_shell.schema",
@@ -80,6 +81,13 @@ RULES: dict[str, set[str] | None] = {
     # the resource meters' base and readers: pure, they need only the public ``Module``
     "modules.meter": {"tess_shell.Module", "tess_shell.modules.context"},
     "monitor_sources": {"tess_shell.binder.model", "tess_shell.schema.findings"},
+    # ``check`` says where a file writes a reorder key the engine cannot use
+    "reorder_notes": {
+        "tess_shell.binder.model",
+        "tess_shell.binder.reorder",
+        "tess_shell.binder.tables",
+        "tess_shell.schema.findings",
+    },
     "modules.sampling": set(),
     "modules.calendar_grid": set(),
     # the Stopwatch and the Timer: the clock and the counting (standard library only)
