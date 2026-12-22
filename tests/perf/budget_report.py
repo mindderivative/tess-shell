@@ -154,7 +154,7 @@ BUDGETS: tuple[Budget, ...] = (
     Budget(
         "B20",
         "Logging",
-        "A record about 27 us on the calling thread with enqueue=True; below the level 0.13 us; "
+        "A record about 27 us on the calling thread with a queued sink; below the level 0.13 us; "
         "one writer thread that sleeps until a record arrives",
         "Logging > Performance Budget",
     ),

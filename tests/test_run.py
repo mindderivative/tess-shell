@@ -70,9 +70,9 @@ class Shell:
 
     def wait_log(self, text: str, timeout: float = 8) -> None:
         """Wait until ``text`` is in the LOG FILE. The console and the file are written by two
-        queued sinks (``enqueue=True``), so a line the console has shown may not be in the file
-        yet: a test that reads the file while the shell runs waits with this, and one that reads it
-        after the shell has ended does not need to."""
+        queued sinks (``QueuedStream``, one writer thread each), so a line the console has shown may
+        not be in the file yet: a test that reads the file while the shell runs waits with this,
+        and one that reads it after the shell has ended does not need to."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             files = sorted((self.config / "logs").glob("log_*.log"))

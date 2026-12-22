@@ -18,7 +18,7 @@ from typing import NoReturn
 # A second signal forces an exit only when the user insists: one that follows the first within this
 # many seconds is the same stop delivered twice (a terminal's Ctrl+C reaches the shell and the
 # ``timeout`` that wraps it, which sends its own SIGTERM: the stop was cut short, the log lines were
-# lost and the logging queues leaked their semaphores, seen as a resource_tracker warning).
+# lost).
 INSISTENCE = 0.5
 
 
