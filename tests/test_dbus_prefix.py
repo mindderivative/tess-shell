@@ -277,3 +277,49 @@ def test_a_name_that_left_after_the_list_was_made_stays_gone() -> None:
     conn = _stub_conn(bus, [name], {name: ":1.9"}, lambda: signal(bus)(watched, name, None))
     asyncio.run(bus._list_prefix(conn, watched))  # type: ignore[arg-type]
     assert watched.names == {} and told == [(name, ":1.9", None)], (watched.names, told)
+
+
+# -- a signal that arrives while the owner of one name is being read -----------------------------
+
+
+@pytest.mark.parametrize("stale", ["no owner", ":1.3"])
+def test_an_owner_read_in_flight_does_not_undo_a_newer_owner_change(stale: str) -> None:
+    """Found as a flake of the Wi-Fi tests: ``GetNameOwner`` was answered "no owner" (the service
+    was not up yet), its ``NameOwnerChanged`` was handled before the coroutine that awaits the
+    reply resumed, and the reply then set the owner back to none: every signal of that service was
+    judged by a stale owner and dropped, for good. A signal is newer than the read in flight."""
+    import asyncio
+
+    from dbus_fast import MessageType
+
+    from tess_shell.services.bus import Bus, _Name
+
+    bus = Bus("session", "unix:path=/nonexistent")
+    watched = _Name()
+    name = "org.test.Late"
+    bus._names[name] = watched
+
+    class Conn:
+        async def call(self, message: object) -> _Reply:
+            during = lambda: bus._set_owner(name, watched, ":1.9")  # noqa: E731 (the signal)
+            reply = (
+                _Reply([], MessageType.ERROR) if stale == "no owner" else _Reply([stale])
+            )  # the answer was read before the change
+            during()
+            return reply
+
+    told: list[tuple[str | None, str | None]] = []
+    watched.callbacks.append(lambda old, new: told.append((old, new)))
+    asyncio.run(bus._read_owner_into(Conn(), name, watched))  # type: ignore[arg-type]
+    assert watched.owner == ":1.9", watched.owner
+    assert told == [(None, ":1.9")], told  # announced once by the signal; the read did not undo it
+
+    # with no signal in between, the read is kept
+    quiet = _Name()
+
+    class Plain:
+        async def call(self, message: object) -> _Reply:
+            return _Reply([":1.4"])
+
+    asyncio.run(bus._read_owner_into(Plain(), name, quiet))  # type: ignore[arg-type]
+    assert quiet.owner == ":1.4"

@@ -363,14 +363,21 @@ class Bye(Module):
         with open(os.path.join(os.path.dirname(__file__), "bye.txt"), "w") as f:
             f.write(text)
 """
-    started(rig, "Bye", code=code)
+    loaded = started(rig, "Bye", code=code)
     rig.wait_value("Bye@u1", "up")
+    close = loaded.ctx.close
+
+    def close_late() -> None:
+        # the shell is slow to go on after it told the module to stop (a loaded machine): the
+        # request of the module's stop() reaches it in that gap, and must be refused all the same
+        time.sleep(0.4)
+        close()
+
+    loaded.ctx.close = close_late  # type: ignore[method-assign]
     began = time.monotonic()
-    rig.host.stop_all()
+    rig.host.stop_all()  # waits for the process to end: its stop() has written the file by then
     took = time.monotonic() - began
     bye = tmp_path / "bye.txt"
-    deadline = time.monotonic() + 5  # the module process writes it as it stops
-    while not bye.exists() and time.monotonic() < deadline:
-        time.sleep(0.02)
+    assert bye.exists(), "the process was killed in the middle of stop()"
     assert "the shell is stopping" in bye.read_text()
     assert took < 1.5, took
