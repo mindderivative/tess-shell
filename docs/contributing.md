@@ -73,6 +73,16 @@ uv run --no-sync mkdocs serve        # to read it while you write
 
 The shell never works around the engine. When it needs something tre (`tesserae-engine`), the expression language or the TDL reader does not offer, that is a numbered request to that project (`TRE-REQ-###`, `TEL-REQ-###`, `TDL-REQ-###`), written up with a reproduction and carried to the project by the maintainer. Do not file issues upstream for it yourself. Examples of requests, with their reproductions, are in `tests/kwin/`.
 
+## Publishing a dev build
+
+A dev build (`X.Y.Z.devN`) puts the current `main` on the local Forgejo registry so it can be installed before a release (see [Install from the local Forgejo](guide/install-local.md)). It is never a tag, never PyPI. The version is the next patch of the current minor line (0.3.5 is published as `0.3.6.dev1`, then `.dev2`, ...); a published version cannot be overwritten, so take a new `N` each time.
+
+1. In Forgejo: **Actions**, **Dev publish**, **Run workflow**, a branch (normally `main`) and the version. Or: `fj actions dispatch dev-publish.yml main -r phil/tess-shell -I version=0.3.6.devN`.
+2. The workflow (`.forgejo/workflows/dev-publish.yml`, `workflow_dispatch` only: it never runs on a push) refuses anything but a branch and a `devN` of the current minor, builds the wheel, installs it into a throwaway environment to check the version, and uploads it. The version is changed in its own checkout only; nothing is committed.
+3. Check it in a clean environment with the command of the install page, and put the new version in the "Last checked" line of that page.
+
+The packages it needs (`tesserae-engine`, `tesserae-el`, `tesserae-dl`, `tesserae-utils`) are published by their own projects the same way.
+
 ## Releases
 
 Releases are the maintainer's. A release is a version bump in `src/tess_shell/__init__.py` and a `## X.Y.Z` section in `CHANGELOG.md`, merged to `main`, then a tag `vX.Y.Z`. The tag starts `release.yml`, which:
