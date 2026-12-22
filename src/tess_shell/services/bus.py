@@ -128,10 +128,11 @@ class _Sub:
 class _Name:
     """A watched well-known name: its owner now, and who wants to hear when it changes."""
 
-    __slots__ = ("callbacks", "owner", "ready", "refs", "unsubscribe")
+    __slots__ = ("callbacks", "changes", "owner", "ready", "refs", "unsubscribe")
 
     def __init__(self) -> None:
         self.owner: str | None = None
+        self.changes = 0  # owner changes so far: a read of the owner older than one must not win
         self.callbacks: list[OwnerCallback] = []
         self.unsubscribe: Unsubscribe | None = None
         self.refs = 0
@@ -322,8 +323,7 @@ class Bus:
         for rule in list(self._rules):
             await self._send_match(conn, "AddMatch", rule)
         for name, watched in list(self._names.items()):
-            owner = await self._read_owner(conn, name)
-            self._set_owner(name, watched, owner)
+            await self._read_owner_into(conn, name, watched)
         for prefix in list(self._prefixes.values()):
             await self._list_prefix(conn, prefix)
         if not first:
@@ -465,6 +465,18 @@ class Bus:
         if reply is not None and reply.message_type == MessageType.METHOD_RETURN:
             return str(reply.body[0])
         return None
+
+    async def _read_owner_into(
+        self, conn: MessageBus, name: str, watched: _Name, *, quiet: bool = False
+    ) -> None:
+        """Read the owner of ``name`` and keep it, unless it changed while the call was in flight:
+        a ``NameOwnerChanged`` signal can be handled before the coroutine that awaits the reply
+        resumes, and the reply (an owner read before that change) would wipe it out. Every signal
+        of the name's service is then judged by a stale owner and dropped, for good."""
+        seen = watched.changes
+        owner = await self._read_owner(conn, name)
+        if watched.changes == seen:
+            self._set_owner(name, watched, owner, quiet=quiet)
 
     # -- match rules and signal subscriptions ---------------------------------------------------
 
@@ -635,10 +647,11 @@ class Bus:
             try:
                 watched.unsubscribe = await self.subscribe(key, changed)
                 try:
-                    owner = await self._read_owner(await self.connection(), name)
+                    conn = await self.connection()
+                    # the caller reads ``owner``: no callback for this first value
+                    await self._read_owner_into(conn, name, watched, quiet=True)
                 except ServiceUnavailable, TimeoutError, OSError:
-                    owner = None
-                self._set_owner(name, watched, owner, quiet=True)  # the caller reads ``owner``
+                    self._set_owner(name, watched, None, quiet=True)
             except BaseException:
                 if self._names.get(name) is watched:
                     del self._names[name]
@@ -818,6 +831,7 @@ class Bus:
         if owner == old:
             return
         watched.owner = owner
+        watched.changes += 1
         if quiet:
             return
         for callback in tuple(watched.callbacks):

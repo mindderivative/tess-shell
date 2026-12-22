@@ -814,10 +814,18 @@ class ModuleProcesses:
     def layout_file(self, name: str) -> str:
         return self._layouts.get(name, "")
 
+    def begin_stop(self) -> None:
+        """The shell is stopping, before any module is told to: from now on a request that needs
+        the loop is refused at once. The loop does not run again, so one that arrived between
+        ``stop()`` being sent and ``wait_all`` would be queued for it, unanswered until its
+        timeout (longer than the stop time: the process would be killed in the middle of its
+        ``stop()``)."""
+        self.closing = True
+
     def wait_all(self) -> None:
         """The shell is stopping: wait for every module process to end (they were told), then kill
         the rest."""
-        self.closing = True
+        self.begin_stop()
         self._stop_watch.set()
         if self._gate is not None and self._gate.timer is not None:
             self._gate.timer.cancel()  # a shell that stops before it is ready never says READY
