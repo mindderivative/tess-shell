@@ -378,14 +378,20 @@ def test_slow_module_comes_through_with_its_code_and_the_modules_name(
 
 
 def test_many_threads_comes_through_once_with_its_code(
-    rig: ProcRig, findings: list[Finding], monkeypatch: pytest.MonkeyPatch
+    rig: ProcRig,
+    findings: list[Finding],
+    lines: list[tuple[str, str, str]],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # the check runs at the end of the first callback after a minute: scaled to 0.6 s here
     monkeypatch.setenv("TESS_SHELL_TEST_WATCHDOG_SCALE", "0.01")
-    run(rig, "Th", THREADS)
+    loaded = run(rig, "Th", THREADS)
     time.sleep(0.8)
     rig.host.dispatch(Handler("tick", use="Th@u1"), "On_Click", None)
-    rig.pump(lambda: any(f.rule == "many-threads" for f in findings))
+    try:
+        rig.pump(lambda: any(f.rule == "many-threads" for f in findings), timeout=8)
+    except AssertionError:
+        raise AssertionError(f"DIAG {loaded.state} {findings} {lines[-40:]}") from None
     (found,) = [f for f in findings if f.rule == "many-threads"]
     assert (
         found.message.startswith("Th: ")
