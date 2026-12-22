@@ -39,13 +39,16 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Keyboard_Layout](#keyboard_layout) | A button that shows the active keyboard layout as a short code and switches to the next one, or opens a list to choose one (KWin's keyboard layouts) |
 | [Keyboard_Layout_List](#keyboard_layout_list) | The content of the Keyboard_Layout Popup: |
 | [Label](#label) | A line of text in the theme's body type |
+| [Layout_OSD](#layout_osd) | The keyboard layout on-screen display: |
 | [List](#list) | A list of entries of which one, or a set, can be chosen |
+| [Lock_Keys_OSD](#lock_keys_osd) | The Caps Lock and Num Lock on-screen display: |
 | [Marquee_Text](#marquee_text) | A line of text that scrolls when it is wider than its box |
 | [Media](#media) | What a media player plays, with previous, play or pause and next buttons |
 | [Memory](#memory) | The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; |
 | [Menu](#menu) | The content of a Popup: |
 | [MenuItem](#menuitem) | A row of a menu: |
 | [Meter_Face](#meter_face) | The look of the resource meters; |
+| [Mic_OSD](#mic_osd) | The microphone on-screen display: |
 | [Monitor](#monitor) | One field of a JSON source: |
 | [Network](#network) | How the machine is connected, as NetworkManager reports it |
 | [Network_Speed](#network_speed) | The network speed as a meter: |
@@ -2172,6 +2175,278 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/brightness-osd -->
+
+## Mic_OSD
+
+The microphone on-screen display: when the **default microphone is muted or unmuted**, a small card appears for a moment with a microphone icon (crossed when muted) and the words "Microphone muted" or "Microphone on", and goes away by itself. It follows the sound server itself, so the [Audio](#audio) module need not be used anywhere. It shows **nothing at start**, for the first reading, when the sound server comes back, when a microphone appears or goes away, or for a change of the output; only a change of the microphone's mute shows it. The sound server's state names no input, so a switch of the default input to one that is muted or not the other way shows the card too.
+
+It goes in a **Panel** you write, exactly as [Volume_OSD](#volume_osd) does: `Visible: false`, `Input_Region: []`, `Keyboard: NONE`, `Layer: OVERLAY`. `duration` replaces the Panel's own `Hide_After`, and a change in that time starts the time again. The module says nothing aloud; to assistive technology the card is a group named "Microphone muted" or "Microphone on". The mute is in the words and in the icon's shape, never in the icon alone.
+
+<!-- BEGIN generated: module:Mic_OSD -->
+The microphone on-screen display: a microphone icon and Microphone muted or Microphone on for a moment when the default input's mute changes; it goes in a click-through Panel.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the microphone's mute (more than 0, at most 60000). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Mic_OSD -->
+
+<!-- BEGIN generated: example-set:05-modules/mic-osd -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Muting the microphone (a key, the sound settings, a headset button) shows the on-screen display
+# for a moment, whatever did it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Mic_OSD goes in a Panel that starts hidden (Visible: false), takes no pointer
+# (Input_Region: []) and no keyboard (Keyboard: NONE) and sits on the overlay layer. The module
+# shows the Panel when the default microphone is muted or unmuted (the sound server) and the Panel hides
+# itself after `duration` milliseconds.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Workspaces { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Mic_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 260
+                Height: 64
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    Mic_OSD { duration: 1500 }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/mic-osd -->
+
+## Layout_OSD
+
+The keyboard layout on-screen display: when the **active keyboard layout changes**, a small card appears for a moment with the short name large ("US") and the long name under it ("English (US)"), and goes away by itself. It follows KDE's keyboard layouts (`org.kde.keyboard`), the same source as the [Keyboard_Layout](#keyboard_layout) button, so a switch by a shortcut, by the button or in the system settings all show it. It shows **nothing at start**, for the first reading, when the service comes back, when the list of layouts changes (the layout that is active then is the starting point), or while there is **a single layout**; with no keyboard service on the bus it never shows. `show_variant: true` writes the variant after the short name ("US-intl").
+
+It goes in a **Panel** you write, exactly as [Volume_OSD](#volume_osd) does: `Visible: false`, `Input_Region: []`, `Keyboard: NONE`, `Layer: OVERLAY`. `duration` replaces the Panel's own `Hide_After`, and a change in that time starts the time again. The module says nothing aloud; to assistive technology the card is a group named for example "Keyboard layout, English (US)".
+
+<!-- BEGIN generated: module:Layout_OSD -->
+The keyboard layout on-screen display: the short and the long name of the layout for a moment when the active layout changes; it goes in a click-through Panel.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the layout (more than 0, at most 60000). |
+| `show_variant` | boolean | `false` | Writes the layout's variant after its short name (US-intl). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Layout_OSD -->
+
+<!-- BEGIN generated: example-set:05-modules/layout-osd -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Switching the keyboard layout shows the on-screen display for a moment, whatever switched it.
+# With a single layout configured it never shows.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Layout_OSD goes in a Panel that starts hidden (Visible: false), takes no pointer
+# (Input_Region: []) and no keyboard (Keyboard: NONE) and sits on the overlay layer. The module
+# shows the Panel when the active keyboard layout changes (KDE's keyboard layouts) and the Panel hides
+# itself after `duration` milliseconds.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Workspaces { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Layout_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 220
+                Height: 84
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    Layout_OSD { duration: 1500, show_variant: false }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/layout-osd -->
+
+## Lock_Keys_OSD
+
+The Caps Lock and Num Lock on-screen display: when **Caps Lock or Num Lock changes**, a small card appears for a moment with "Caps Lock on", "Num Lock off" and so on, one line for each key that changed in the same moment, and goes away by itself. The desktop gives a program no event for these keys unless it has the keyboard, so the module **reads the keyboards' lock LEDs** (`/sys/class/leds/input*::capslock` and `::numlock`, which any user may read) **every `interval` milliseconds, only while it is used**: two small file reads and a directory listing for each read, on a thread of its own. A key is on when any keyboard's LED is on, so a second keyboard cannot hide the first. Using the module is the opt-in; leave it out to keep Plasma's own lock key card alone.
+
+It shows **nothing** for the first reading, when a keyboard is plugged in or removed, or where no LED can be read (no LED files, a virtual machine, a sandbox without `/sys`, a compositor that does not drive the LEDs): then it writes one line to the log, with no path in it, and does nothing. A key pressed twice inside one `interval` shows nothing, because the LED has the same value at both reads; keep `interval` small (the lowest is 100) if that matters. `keys` is `"Caps"`, `"Num"` or `"Caps, Num"` (the default).
+
+It goes in a **Panel** you write, exactly as [Volume_OSD](#volume_osd) does: `Visible: false`, `Input_Region: []`, `Keyboard: NONE`, `Layer: OVERLAY`. `duration` replaces the Panel's own `Hide_After`, and a change in that time starts the time again. The module says nothing aloud; to assistive technology the card is a group named for example "Caps Lock on". The state is in the words and in the icon's shape.
+
+<!-- BEGIN generated: module:Lock_Keys_OSD -->
+The Caps Lock and Num Lock on-screen display: Caps Lock on or off, Num Lock on or off for a moment when a lock key changes (read from the keyboards' LED files by polling); it goes in a click-through Panel.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `duration` | number | `1500` | Milliseconds the Panel stays after the last change of a lock key (more than 0, at most 60000). |
+| `interval` | number | `300` | Milliseconds between two reads of the keyboards' LED files while the module is used (100 to 2000); the smallest of the uses counts. |
+| `keys` | string | `"Caps, Num"` | The keys that show a card, comma separated: Caps, Num. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Lock_Keys_OSD -->
+
+<!-- BEGIN generated: example-set:05-modules/lock-keys-osd -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Pressing Caps Lock or Num Lock shows the on-screen display for a moment. The module reads the
+# keyboards' LEDs while it is used; where they cannot be read it never shows.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Lock_Keys_OSD goes in a Panel that starts hidden (Visible: false), takes no pointer
+# (Input_Region: []) and no keyboard (Keyboard: NONE) and sits on the overlay layer. The module
+# shows the Panel when Caps Lock or Num Lock changes (the keyboards' LED files, read every `interval` ms) and the Panel hides
+# itself after `duration` milliseconds.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Workspaces { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Lock_Keys_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 220
+                Height: 84
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    Lock_Keys_OSD { duration: 1500, interval: 300, keys: "Caps, Num" }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/lock-keys-osd -->
 
 ## CPU
 

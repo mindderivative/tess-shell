@@ -1,0 +1,80 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Layout_OSD
+---
+
+# The keyboard layout on-screen display (SH-12): what a Panel shows for a moment when the active
+# keyboard layout changes: the short name large ("US") and the long name under it ("English (US)").
+# The module follows KDE's keyboard layouts (org.kde.keyboard, as the Keyboard_Layout module does).
+# It shows nothing at start, for the first reading, when the service comes back, when the list of
+# layouts changes, or while there is a single layout. On a change it shows the Panel that holds it
+# (ctx.surface.show) and the Panel hides itself `duration` milliseconds after the last change; a
+# change in that time starts the time again. With no keyboard service on the bus it never shows.
+# It says nothing aloud and the Panel never takes the keyboard.
+#
+# Put it in a Panel that starts hidden, is click-through and has no keyboard, on the overlay layer:
+#
+#   Panel { Name: Layout_Panel, Layer: OVERLAY, Keyboard: NONE, Input_Region: [], Visible: false,
+#           Anchor: [BOTTOM], Inset: [0, 0, 0, 80], Width: 220, Height: 84,
+#           Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% },
+#           Children { Layout_OSD { } } }
+#
+# The Python sends `layout` (the short name, with `-variant` when `show_variant`), `name` (the long
+# name), `readout` (the long name again) and `label` (the accessible name, "Keyboard layout,
+# English (US)").
+#
+# Accessibility: a GROUP named "Keyboard layout, <long name>"; the two texts are hidden from
+# assistive technology (the group's name says them).
+Module {
+    Style: Layout_OSD_Style.tdl
+
+    Params {
+        # milliseconds the Panel stays after the last change
+        duration { Type: number, Default: 1500 }
+        # the variant after the short name ("US-intl")
+        show_variant { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name." }
+        layout { Type: string, Description: "The short name of the layout, as the card shows it." }
+        name { Type: string, Description: "The long name of the layout." }
+        readout { Type: string, Description: "The text under the short name (the long name)." }
+    }
+
+    FlexBox {
+        Name: Root
+        Width: 100%
+        Height: 100%
+        Role: GROUP
+        Label: <| label |>
+        Flex: VERTICAL
+        Align_Items: CENTER
+        Justify_Content: CENTER
+        Spacing: <| space.step_2 |>
+        Padding: <| [space.step_4, space.step_3, space.step_4, space.step_3] |>
+        Children {
+            Text {
+                Name: Code
+                Class: osd_code
+                Text: <| layout |>
+                Wrap: NONE
+                Width: 100%
+                Height: AUTO
+                Text_Align: CENTER
+                A11y_Hidden: true
+            }
+            Text {
+                Name: Value
+                Class: osd_name
+                Text: <| readout |>
+                Wrap: NONE
+                Width: 100%
+                Height: AUTO
+                Text_Align: CENTER
+                A11y_Hidden: true
+            }
+        }
+    }
+}

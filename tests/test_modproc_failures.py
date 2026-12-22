@@ -380,12 +380,22 @@ def test_slow_module_comes_through_with_its_code_and_the_modules_name(
 def test_many_threads_comes_through_once_with_its_code(
     rig: ProcRig, findings: list[Finding], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # the check runs at the end of the first callback after a minute: scaled to 0.6 s here
+    # the check runs at the end of the first callback after a minute: scaled to 0.6 s here. The
+    # window starts at the end of the module's last callback (its start, which a busy machine
+    # runs late: in CI the one tick after a fixed sleep came 0.14 s too early and no callback
+    # followed), so a tick every 0.1 s until the finding arrives
     monkeypatch.setenv("TESS_SHELL_TEST_WATCHDOG_SCALE", "0.01")
     run(rig, "Th", THREADS)
-    time.sleep(0.8)
-    rig.host.dispatch(Handler("tick", use="Th@u1"), "On_Click", None)
-    rig.pump(lambda: any(f.rule == "many-threads" for f in findings))
+    last_tick = 0.0
+
+    def ticked_and_found() -> bool:
+        nonlocal last_tick
+        if time.monotonic() - last_tick >= 0.1:
+            last_tick = time.monotonic()
+            rig.host.dispatch(Handler("tick", use="Th@u1"), "On_Click", None)
+        return any(f.rule == "many-threads" for f in findings)
+
+    rig.pump(ticked_and_found)
     (found,) = [f for f in findings if f.rule == "many-threads"]
     assert (
         found.message.startswith("Th: ")
