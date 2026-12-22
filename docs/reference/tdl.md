@@ -443,6 +443,35 @@ The root block of a module file: params and one layout.
 
 Inside it: any block (see the table of blocks on page 3).
 
+### Manifest
+
+What the module says it needs and does, for the reader and for `check`: declared names, not enforced (the shell does not limit a module to them; a module is your own trusted code).
+
+| Key | Value | Default | Required | What it does |
+|---|---|---|---|---|
+
+Inside it: `Needs`, `Capabilities`.
+
+### Needs
+
+What the module needs from the system: Commands (programs, looked up on the path), Services (D-Bus names, `session:` or `system:` prefix, default session) and Compositor. `check` warns for each that is missing.
+
+| Key | Value | Default | Required | What it does |
+|---|---|---|---|---|
+| `Commands` | list of text | none |  | Programs the module starts; each is looked up on the path. |
+| `Services` | list of text | none |  | D-Bus names the module talks to, `session:` or `system:` in front (default session). `check` asks the bus daemon who owns the name; it never calls the service. |
+| `Compositor` | `ANY` `KWIN` | `ANY` |  | The compositor it works on: ANY or KWIN. |
+
+### Capabilities
+
+What the module says it does: Network, Process and the Files outside its own folder it reads or writes. `status` lists the names. A label, not a guarantee.
+
+| Key | Value | Default | Required | What it does |
+|---|---|---|---|---|
+| `Network` | true or false | `false` |  | The module opens network connections (default false). |
+| `Process` | true or false | `false` |  | The module starts processes (default false). |
+| `Files` | list of text | none |  | Paths outside the module's own folder it reads or writes; no secret values. |
+
 ### Params
 
 The params a module accepts.

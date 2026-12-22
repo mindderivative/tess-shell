@@ -23,6 +23,9 @@ Name: Applications
 # Accessibility: the text field's name is its placeholder, the list is named "Results" and each row
 # (role LISTITEM, state `selected`) is named by the application's name and its comment.
 Module {
+    Manifest {
+        Capabilities { Process: true }
+    }
     Style: Applications_Style.tdl
 
     Params {

@@ -19,6 +19,9 @@ Name: Run_Button
 # (The UX spec draws this as a small Popup under the button; here it is in place, and the keys are
 # the same.)
 Module {
+    Manifest {
+        Capabilities { Process: true }
+    }
     Style: Run_Button_Style.tdl
 
     Params {

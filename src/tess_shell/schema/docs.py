@@ -328,6 +328,14 @@ KEY_DOCS: dict[str, str] = {
 
 # the lines that say it better for one spec: (spec, key) -> line
 SPEC_DOCS: dict[tuple[str, str], str] = {
+    ("Needs", "Commands"): "Programs the module starts; each is looked up on the path.",
+    ("Needs", "Services"): "D-Bus names the module talks to, `session:` or `system:` in front "
+    "(default session). `check` asks the bus daemon who owns the name; it never calls the service.",
+    ("Needs", "Compositor"): "The compositor it works on: ANY or KWIN.",
+    ("Capabilities", "Network"): "The module opens network connections (default false).",
+    ("Capabilities", "Process"): "The module starts processes (default false).",
+    ("Capabilities", "Files"): "Paths outside the module's own folder it reads or writes; no "
+    "secret values.",
     ("Bar", "Width"): "The Bar's width: pixels, a percentage, AUTO or EXPAND (edge to edge along "
     "the Edge).",
     ("Bar", "Height"): "The Bar's height: pixels, a percentage, AUTO or EXPAND (edge to edge "
@@ -696,6 +704,14 @@ GROUPS: dict[str, tuple[str, ...]] = {
 
 # a key whose group differs on one spec: (spec, key) -> group
 SPEC_GROUPS: dict[tuple[str, str], str] = {
+    **{
+        (spec, key): "Behavior"
+        for spec, keys in {
+            "Needs": ("Commands", "Services", "Compositor"),
+            "Capabilities": ("Network", "Process", "Files"),
+        }.items()
+        for key in keys
+    },
     ("Animation", "Duration"): "Motion",
     ("Border", "Width"): "Border",
     ("Border", "Color"): "Border",
@@ -1058,6 +1074,14 @@ SPEC_NOTES: dict[str, str] = {
     "follow.",
     "Module": "The root block of a module file: params and one layout.",
     "Params": "The params a module accepts.",
+    "Manifest": "What the module says it needs and does, for the reader and for `check`: "
+    "declared names, not enforced (the shell does not limit a module to them; a module is your "
+    "own trusted code).",
+    "Needs": "What the module needs from the system: Commands (programs, looked up on the path), "
+    "Services (D-Bus names, `session:` or `system:` prefix, default session) and Compositor. "
+    "`check` warns for each that is missing.",
+    "Capabilities": "What the module says it does: Network, Process and the Files outside its own "
+    "folder it reads or writes. `status` lists the names. A label, not a guarantee.",
     "Values": "The values the module sends (ctx.send), which the slots of its layout read by "
     "name: one block per value with a Type and a Description; a list or map may describe its keys "
     "in Fields.",

@@ -11,6 +11,9 @@ Name: Peripherals
 # shown but never logged. The laptop's own battery and line power are never listed (that is the
 # Battery module). No timer: a change comes from UPower's signals. Actions: `open`, `close`.
 Module {
+    Manifest {
+        Needs { Services: ["system:org.freedesktop.UPower"] }
+    }
     Params {
         # show a device only while its charge is at or below Threshold (or UPower warns)
         Only_Low { Type: boolean, Default: false }

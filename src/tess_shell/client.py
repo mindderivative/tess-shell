@@ -245,6 +245,12 @@ def text_status(status: dict[str, Any]) -> str:
             f"  {s['name']}  {s['kind']}  {'shown' if s['shown'] else 'hidden'}  {s['output']}"
         )
     lines.append("modules: " + (", ".join(status.get("modules", [])) or "none"))
+    declared = status.get("capabilities", {})
+    if declared:
+        lines.append(
+            "declared capabilities: "
+            + ", ".join(f"{n} ({' '.join(c)})" for n, c in declared.items())
+        )
     processes = status.get("module_processes", [])
     if processes:
         lines.append(

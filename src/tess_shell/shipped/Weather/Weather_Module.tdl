@@ -15,6 +15,9 @@ Name: Weather
 # Actions: `open`, `close`, `refresh`, `open_attribution`. The Popup is the shell's own,
 # Weather_Popup.
 Module {
+    Manifest {
+        Capabilities { Network: true }
+    }
     Params {
         # degrees, -90 to 90 and -180 to 180; the place is never looked up. 0 and 0 (the start
         # value) means no location is set: nothing is asked

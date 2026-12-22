@@ -16,6 +16,9 @@ Name: Wifi_List
 # Actions: `open`, `close`, `set_enabled`, `join`, `disconnect`, `rescan`, `open_settings`. The
 # Popup is the shell's own, Wifi_List_Popup.
 Module {
+    Manifest {
+        Needs { Services: ["system:org.freedesktop.NetworkManager"] }
+    }
     Params {
         # the glyph of the button; empty follows the connection
         Icon { Type: icon, Default: "" }

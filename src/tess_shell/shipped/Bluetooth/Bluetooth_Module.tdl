@@ -14,6 +14,9 @@ Name: Bluetooth
 # Actions: `open`, `close`, `set_power`, `connect`, `disconnect`, `open_settings`. The Popup is the
 # shell's own, Bluetooth_Popup.
 Module {
+    Manifest {
+        Needs { Services: ["system:org.bluez"] }
+    }
     Params {
         # show the battery level of connected devices (false does not read the battery at all)
         Show_Battery { Type: boolean, Default: true }

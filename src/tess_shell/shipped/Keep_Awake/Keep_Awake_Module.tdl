@@ -13,6 +13,9 @@ Name: Keep_Awake
 # Idle there is no timer and no frame; a timed run ticks once a second while it runs.
 # Actions: `toggle`, `on`, `off`.
 Module {
+    Manifest {
+        Needs { Services: ["session:org.freedesktop.ScreenSaver"] }
+    }
     Params {
         # what to keep awake: Screen, Sleep or Both
         Mode { Type: string, Default: "Both" }

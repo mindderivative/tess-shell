@@ -16,18 +16,18 @@ from tess_shell.schema.findings import Finding
 DEFAULT_INTERVAL = 10
 
 
-def _walk(node: Any) -> Iterator[UseNode]:
+def walk_uses(node: Any) -> Iterator[UseNode]:
     if isinstance(node, UseNode):
         yield node
     if dataclasses.is_dataclass(node) and not isinstance(node, type):
         for f in dataclasses.fields(node):
-            yield from _walk(getattr(node, f.name))
+            yield from walk_uses(getattr(node, f.name))
     elif isinstance(node, Mapping):
         for item in node.values():
-            yield from _walk(item)
+            yield from walk_uses(item)
     elif isinstance(node, tuple | list):
         for item in node:
-            yield from _walk(item)
+            yield from walk_uses(item)
 
 
 def _literal(value: Any) -> str | None:
@@ -41,7 +41,7 @@ def monitor_notes(shells: Mapping[Any, Any]) -> list[Finding]:
     found: list[Finding] = []
     seen: set[tuple[str, int, int]] = set()
     for shell in shells.values():
-        for use in _walk(shell):
+        for use in walk_uses(shell):
             if use.module != "Monitor":
                 continue
             source = _literal(use.params.get("Source"))

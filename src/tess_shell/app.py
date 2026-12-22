@@ -41,6 +41,7 @@ from tess_shell.logging import (
     note_module_error,
     shutdown_logging,
 )
+from tess_shell.manifest import manifest_findings
 from tess_shell.model.store import ValueStore
 from tess_shell.model.uses import Use
 from tess_shell.modproc.probe import module_findings
@@ -101,6 +102,7 @@ def check(options: Options) -> int:
             *findings,
             *module_findings(result.modules.values(), import_modules=options.import_modules),
             *monitor_notes(result.shells),
+            *manifest_findings(result.modules, result.shells, config),
         ]
     # ``--strict``: a warning (``insecure-permissions``, ``image-not-found``, ...) fails it too
     failed = any(

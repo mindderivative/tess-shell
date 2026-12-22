@@ -20,6 +20,9 @@ Name: Monitor
 # accessible name), `reason` (the description), `tip` (the tooltip text), `has_label` and `has_unit`. The two
 # value boxes exist from the start and one is shown, as the Battery does for its levels.
 Module {
+    Manifest {
+        Capabilities { Network: true }
+    }
     Style: Monitor_Style.tdl
 
     Params {

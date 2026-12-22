@@ -59,13 +59,14 @@ from tess_shell.schema.ranges import percent_range, range_of, scoped
 from tess_shell.schema.shell import (
     BAR_CHOICES,
     BAR_KEYS,
+    COMPOSITORS,
     IMAGE_SUFFIXES,
     PEEK_WORDS,
     read_module_params,
 )
 from tess_shell.schema.values import ELEVATION_LEVELS, ValueProblem, coerce
 
-SCHEMA_VERSION = "1.98"
+SCHEMA_VERSION = "1.99"
 EXAMPLE_CHORD = "Ctrl+Shift+F1"
 
 Json = dict[str, Any]
@@ -362,6 +363,8 @@ def _kind_fields(
             return "name_ref", {"pattern": "^[A-Za-z][A-Za-z0-9_]*$"}
         case "class":
             return "list", {"item_kind": "name", "one_or_list": True}
+        case "text_list":
+            return "list", {"item_kind": "string", "one_or_list": False, "note": "plain text"}
         case "tooltip":
             return "tooltip", {}
         case "monitor_index":
@@ -608,6 +611,9 @@ def _text(value: tess_dl.Value | tess_dl.Block) -> str:
 # ``Stylesheet { Rule { } }``); every other block holds them in ``Children { }``
 DIRECT_FORM = frozenset(
     {
+        "Manifest",
+        "Needs",
+        "Capabilities",
         "Shell",
         "Imported_Shell",
         "Stylesheet",
@@ -1026,6 +1032,7 @@ def _roots() -> dict[str, Json]:
         repeatable=False,
         allowed_children=[
             "Params",
+            "Manifest",
             "Receives",
             "Events",
             "Values",
@@ -1034,6 +1041,27 @@ def _roots() -> dict[str, Json]:
             *blocks.BLOCKS,
         ],
         module_calls=True,
+    )
+    roots["Manifest"] = _spec(
+        "Manifest", repeatable=False, allowed_children=["Needs", "Capabilities"]
+    )
+    roots["Needs"] = _spec(
+        "Needs",
+        repeatable=False,
+        keys={
+            "Commands": _key("Needs", "Commands", "text_list"),
+            "Services": _key("Needs", "Services", "text_list"),
+            "Compositor": _key("Needs", "Compositor", "enum", choices=COMPOSITORS, default="ANY"),
+        },
+    )
+    roots["Capabilities"] = _spec(
+        "Capabilities",
+        repeatable=False,
+        keys={
+            "Network": _key("Capabilities", "Network", "bool", default="false"),
+            "Process": _key("Capabilities", "Process", "bool", default="false"),
+            "Files": _key("Capabilities", "Files", "text_list"),
+        },
     )
     roots["Params"] = _spec("Params", repeatable=False)
     roots["Receives"] = _spec("Receives", repeatable=False)
@@ -1449,6 +1477,7 @@ def _layout_root(document: tess_dl.Document) -> tess_dl.Block | None:
     for entry in document.root.entries:
         if not isinstance(entry, tess_dl.Block) or entry.type in (
             "Params",
+            "Manifest",
             "Style",
             "Receives",
             "Events",

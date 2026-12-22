@@ -16,6 +16,9 @@ Name: Screenshot
 # is also offered on the clipboard as `image/png` (the engine's clipboard; a PNG up to 64 MiB); the
 # message says what worked, and without a clipboard the file is saved and one warning says why.
 Module {
+    Manifest {
+        Needs { Services: ["session:org.freedesktop.portal.Desktop"] }
+    }
     Params {
         # the tooltip's word for what the button captures: FULL, WINDOW or REGION
         Mode { Type: string, Default: "REGION" }

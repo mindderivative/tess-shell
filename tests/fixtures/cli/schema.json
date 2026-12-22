@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.98",
+  "schema_version": "1.99",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -6087,6 +6087,7 @@
       "repeatable": false,
       "allowed_children": [
         "Params",
+        "Manifest",
         "Receives",
         "Events",
         "Values",
@@ -6109,6 +6110,149 @@
       ],
       "children_form": "direct",
       "module_calls": true,
+      "example": null,
+      "not_built": []
+    },
+    "Manifest": {
+      "doc": "What the module says it needs and does, for the reader and for `check`: declared names, not enforced (the shell does not limit a module to them; a module is your own trusted code).",
+      "heads": [
+        "Manifest"
+      ],
+      "keys": {},
+      "style": {},
+      "events": [],
+      "required": [],
+      "repeatable": false,
+      "allowed_children": [
+        "Needs",
+        "Capabilities"
+      ],
+      "children_form": "direct",
+      "module_calls": false,
+      "example": null,
+      "not_built": []
+    },
+    "Needs": {
+      "doc": "What the module needs from the system: Commands (programs, looked up on the path), Services (D-Bus names, `session:` or `system:` prefix, default session) and Compositor. `check` warns for each that is missing.",
+      "heads": [
+        "Needs"
+      ],
+      "keys": {
+        "Commands": {
+          "kind": "list",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "Programs the module starts; each is looked up on the path.",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "item_kind": "string",
+          "one_or_list": false,
+          "note": "plain text",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Services": {
+          "kind": "list",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "D-Bus names the module talks to, `session:` or `system:` in front (default session). `check` asks the bus daemon who owns the name; it never calls the service.",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "item_kind": "string",
+          "one_or_list": false,
+          "note": "plain text",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Compositor": {
+          "kind": "enum",
+          "choices": [
+            "ANY",
+            "KWIN"
+          ],
+          "enum": null,
+          "default": "ANY",
+          "doc": "The compositor it works on: ANY or KWIN.",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        }
+      },
+      "style": {},
+      "events": [],
+      "required": [],
+      "repeatable": false,
+      "allowed_children": [],
+      "children_form": "direct",
+      "module_calls": false,
+      "example": null,
+      "not_built": []
+    },
+    "Capabilities": {
+      "doc": "What the module says it does: Network, Process and the Files outside its own folder it reads or writes. `status` lists the names. A label, not a guarantee.",
+      "heads": [
+        "Capabilities"
+      ],
+      "keys": {
+        "Network": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "The module opens network connections (default false).",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Process": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "The module starts processes (default false).",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Files": {
+          "kind": "list",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "Paths outside the module's own folder it reads or writes; no secret values.",
+          "slot": false,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "item_kind": "string",
+          "one_or_list": false,
+          "note": "plain text",
+          "tokens": [],
+          "preferred_tokens": []
+        }
+      },
+      "style": {},
+      "events": [],
+      "required": [],
+      "repeatable": false,
+      "allowed_children": [],
+      "children_form": "direct",
+      "module_calls": false,
       "example": null,
       "not_built": []
     },

@@ -31,6 +31,7 @@ from tess_shell.schema.model import (
     FrameBorder,
     FrameDef,
     IconSource,
+    Manifest,
     ModuleDef,
     MonitorDef,
     PanelDef,
@@ -3290,6 +3291,7 @@ def read_module(
     receives: dict[str, tuple[str, m.Origin]] = {}
     events: dict[str, str] = {}
     values: dict[str, ValueDecl] = {}
+    manifest: Manifest | None = None
     for entry in root.entries:
         if isinstance(entry, Block):
             if entry.type == "Values":
@@ -3298,6 +3300,10 @@ def read_module(
                 events = _event_decls(ctx, entry)
             elif entry.type == "Params":
                 params = _param_decls(ctx, entry)
+            elif entry.type == "Manifest":
+                if manifest is not None:
+                    ctx.add(entry.origin, "manifest-duplicate", "a module has one Manifest", "")
+                manifest = _manifest(ctx, entry)
             elif entry.type == "Receives":
                 receives = _receives(ctx, entry)
             elif entry.type == "Children":
@@ -3340,7 +3346,10 @@ def read_module(
                 ctx.not_built(entry.key_origin, "Import")
             else:
                 ctx.unknown(
-                    entry.key_origin, entry.key, ["Params", "Children", "Style"], "key in Module"
+                    entry.key_origin,
+                    entry.key,
+                    ["Params", "Manifest", "Children", "Style"],
+                    "key in Module",
                 )
         elif isinstance(entry, tess_dl.If | tess_dl.For):
             ctx.not_built(entry.origin, "If and For")
@@ -3375,6 +3384,7 @@ def read_module(
         receives,
         events,
         values,
+        manifest,
     )
     return definition, ctx.findings
 
@@ -3433,6 +3443,84 @@ def _value_decl(ctx: _Ctx, block: Block, allow_fields: bool) -> ValueDecl | None
         )
         return None
     return ValueDecl(kind, text, fields)
+
+
+MANIFEST_NEEDS = ("Commands", "Services", "Compositor")
+MANIFEST_CAPABILITIES = ("Network", "Process", "Files")
+COMPOSITORS = ("ANY", "KWIN")
+
+
+def _text_list(ctx: _Ctx, entry: Property, what: str) -> tuple[str, ...]:
+    """A list of plain text for a Manifest key (a bad item is a finding and is left out)."""
+    value = entry.value
+    items = value.items if isinstance(value, tess_dl.List) else None
+    if items is None:
+        ctx.add(
+            entry.value_origin, "bad-value", f"{what} is a list of text", f'write {what}: ["x"]'
+        )
+        return ()
+    out: list[str] = []
+    for item in items:
+        text = item.value if isinstance(item, tess_dl.String) else None
+        if not text or "\n" in text or len(text) > 200:
+            ctx.add(
+                entry.value_origin, "bad-value", f"{what} holds text of 1 to 200 characters", ""
+            )
+            continue
+        out.append(text)
+    return tuple(out)
+
+
+def _manifest(ctx: _Ctx, block: Block) -> Manifest:
+    """``Manifest { Needs { Commands, Services, Compositor }, Capabilities { Network, Process,
+    Files } }`` (Module Manifest): declared names, never enforced. An unknown key is an error."""
+    commands: tuple[str, ...] = ()
+    services: tuple[str, ...] = ()
+    compositor = "ANY"
+    flags = {"Network": False, "Process": False}
+    files: tuple[str, ...] = ()
+    for part in block.entries:
+        if not isinstance(part, Block) or part.type not in ("Needs", "Capabilities"):
+            ctx.unknown(
+                getattr(part, "key_origin", None) or getattr(part, "origin", block.origin),
+                str(getattr(part, "key", None) or getattr(part, "type", "?")),
+                ["Needs", "Capabilities"],
+                "block in Manifest",
+            )
+            continue
+        allowed = list(MANIFEST_NEEDS if part.type == "Needs" else MANIFEST_CAPABILITIES)
+        for entry in part.entries:
+            if not isinstance(entry, Property) or entry.key not in allowed:
+                ctx.unknown(
+                    getattr(entry, "key_origin", None) or getattr(entry, "origin", part.origin),
+                    str(getattr(entry, "key", None) or getattr(entry, "type", "?")),
+                    allowed,
+                    f"key in {part.type}",
+                )
+            elif entry.key == "Commands":
+                commands = _text_list(ctx, entry, "Commands")
+            elif entry.key == "Services":
+                services = _text_list(ctx, entry, "Services")
+            elif entry.key == "Files":
+                files = _text_list(ctx, entry, "Files")
+            elif entry.key == "Compositor":
+                text = getattr(entry.value, "text", None)
+                if text in COMPOSITORS:
+                    compositor = text
+                else:
+                    ctx.add(
+                        entry.value_origin,
+                        "bad-value",
+                        f"Compositor is one of {', '.join(COMPOSITORS)}",
+                        "",
+                    )
+            else:  # Network, Process
+                text = getattr(entry.value, "text", None)
+                if text in ("true", "false"):
+                    flags[entry.key] = text == "true"
+                else:
+                    ctx.add(entry.value_origin, "bad-value", f"{entry.key} is true or false", "")
+    return Manifest(commands, services, compositor, flags["Network"], flags["Process"], files)
 
 
 def _event_decls(ctx: _Ctx, block: Block) -> dict[str, str]:

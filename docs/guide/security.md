@@ -98,8 +98,9 @@ A module is a folder in `Modules/` with a layout file, `<Name>_Module.tdl`, and 
 3. **Find what it does when it starts.** Read the `start()` method and anything at the top level of the file: the top level runs when the module's process imports the file, as soon as the shell starts, before any click. `tesserae-shell check` does not run it; `check --import-modules` does, so use that option only on a module you have read.
 4. **Read the actions.** An `@action` is what `tesserae-shell call` and a block's action can run. See what each does with its arguments.
 5. **Look for the file system and the network.** Search for `open(`, `Path(`, `write_text`, `unlink`, `rmtree`, `connect(` and for any URL. The shell gives a module no place of its own for data: whatever it keeps, it keeps where it chooses.
-6. **Check the folder for anything else.** Extra `.py` files, binaries, hidden files. A module needs one `.py` file and its layout.
-7. **Run it where a mistake is cheap first.** `tesserae-shell check --config-dir ~/try-shell` and `tesserae-shell run --config-dir ~/try-shell` use a folder of their own; your real folder, and your files, are not touched. Keep it `chmod go-w` so the shell does not warn.
+6. **Read its `Manifest`, if it has one, and do not trust it.** `Needs` and `Capabilities` in the layout file say what the author says the module needs and does (`status` lists the names while it runs). Nothing enforces them: a module that declares `Network: false` can still open a socket. Compare the label with what you found in steps 2 to 5. If you keep a `modules.lock`, `check` tells you when a file is no longer the one you locked ([Writing a module](writing-a-module.md#moduleslock)).
+7. **Check the folder for anything else.** Extra `.py` files, binaries, hidden files. A module needs one `.py` file and its layout.
+8. **Run it where a mistake is cheap first.** `tesserae-shell check --config-dir ~/try-shell` and `tesserae-shell run --config-dir ~/try-shell` use a folder of their own; your real folder, and your files, are not touched. Keep it `chmod go-w` so the shell does not warn.
 
 If you cannot read it, do not run it. [Modules](modules.md) and the [module contract](../api/module-api.md) say what a module is meant to do, so that anything more stands out.
 

@@ -10,6 +10,9 @@ Name: Power_Menu
 # the menu itself, with Cancel as the first button. Linux with systemd only.
 # The Popup is the shell's own, Power_Menu_Popup.
 Module {
+    Manifest {
+        Needs { Services: ["system:org.freedesktop.login1"] }
+    }
     Params {
         # the actions and their order, comma separated: Lock, Log_Out, Suspend, Hibernate, Restart,
         # Shut_Down, and Reboot_To_Firmware (not in the default: add it by name; it always asks

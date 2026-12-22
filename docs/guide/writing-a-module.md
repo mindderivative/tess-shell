@@ -65,6 +65,45 @@ Send every value the layout reads as early as you can, in `start()` as `Tally` d
 
 A param is written in the call like a block key (`Clock { Week_Start: MONDAY }`). **The convention is a capital first letter with underscores, like the block keys: `Interval`, `Warn_At`, `Show_Week_Numbers`.** The older shipped modules (the Clock's `format`, `locale`, `hour_cycle`, `timezone` and `tooltip_format`, the Battery's `show_percent`, the Audio's, Network's, Tasks' and Applications' keys) were written in lower case before the convention, and keep those names: renaming them would break files that exist. A new param of a module that has such names follows the convention (`Clock { Calendar: true }` beside `format`). A param cannot be called `Name`, `Style`, `Tooltip` or `Class`: on a call those are the block's own keys (the resource meters call their `Style` key `Display`).
 
+## The Manifest
+
+A module may say what it needs and what it does, for the reader and for `check`:
+
+```
+Module {
+    Manifest {
+        Needs { Commands: ["spectacle"], Services: ["system:org.freedesktop.UPower"], Compositor: KWIN }
+        Capabilities { Network: false, Process: true, Files: ["~/.cache/mymodule"] }
+    }
+    ...
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `Needs.Commands` | programs the module starts; each is looked up on the path |
+| `Needs.Services` | D-Bus names, with `session:` or `system:` in front (default session), or an absolute socket path |
+| `Needs.Compositor` | `ANY` (default) or `KWIN` |
+| `Capabilities.Network` | the module opens network connections (default `false`) |
+| `Capabilities.Process` | the module starts processes (default `false`) |
+| `Capabilities.Files` | paths outside the module's own folder it reads or writes (no secrets) |
+
+Every key is optional, and an unknown key is an error like in any other block. `tesserae-shell check` warns, naming the module and the item, for each need that is missing **in a module your shell files use** (a service is only asked who owns its name; it is never called or started). `status` lists the capabilities a running module declares (`Network`, `Process`, `Files`: names only, never a value).
+
+**A manifest is a label, not a limit.** The shell does not stop a module from doing more than it declares: your Python runs with what your user can do ([Security](security.md)). Read it like the label on a box.
+
+### modules.lock
+
+If a file `modules.lock` is in your config folder, `check` compares it with the module files. It is JSON, written by hand or by a tool for modules you took from a git source (the shell has no install command and never fetches anything or runs git):
+
+```json
+{"version": 1,
+ "modules": [{"name": "Gpu_Temp", "url": "https://example.org/me/gpu-temp", "commit": "<40 hex>",
+              "files": {"Gpu_Temp_Module.py": "<sha256>", "Gpu_Temp_Module.tdl": "<sha256>"}}]}
+```
+
+File names are relative to the module's folder. `check` warns for each listed file that differs or is missing, and, when the module has a folder named like itself, for a file in it that is not listed. A malformed lock file is one warning and the checks are skipped; no lock file is no warning. The lock only says the files are as they were when it was written, not that the source was trustworthy. Warnings never stop the shell.
+
 ## The Python
 
 ```python

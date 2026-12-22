@@ -325,6 +325,12 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.options",
         "tess_shell.scanner",
     },
+    # ``check``: what a module's Manifest needs and what modules.lock says (warnings only)
+    "manifest": {
+        "tess_shell.doctor",
+        "tess_shell.monitor_sources",
+        "tess_shell.schema.findings",
+    },
     "commands": ANY,  # the shell's side of the control interface: it holds the model
     "scanner": ANY,
     "preview": ANY,  # the preview model: the whole pipeline, as plain data, for a drawing tool

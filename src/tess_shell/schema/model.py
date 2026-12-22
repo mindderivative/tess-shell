@@ -254,6 +254,27 @@ VALUE_TYPES = ("string", "number", "boolean", "list", "map")
 
 
 @dataclass(frozen=True, slots=True)
+class Manifest:
+    """``Manifest { Needs { }, Capabilities { } }`` (Module Manifest): what a module says it needs
+    and does. Declared, never enforced."""
+
+    commands: tuple[str, ...] = ()  # programs it starts: looked up on the path
+    services: tuple[str, ...] = ()  # D-Bus names, ``session:`` (default) or ``system:`` prefixed
+    compositor: str = "ANY"  # ANY or KWIN
+    network: bool = False
+    process: bool = False
+    files: tuple[str, ...] = ()  # paths outside its own folder it reads or writes
+
+    def capabilities(self) -> list[str]:
+        """The declared capabilities by name, as ``status`` lists them."""
+        return [
+            *(["Network"] if self.network else []),
+            *(["Process"] if self.process else []),
+            *(["Files"] if self.files else []),
+        ]
+
+
+@dataclass(frozen=True, slots=True)
 class ModuleDef:
     """A parsed ``<Name>_Module.tdl``: its call name, params and layout."""
 
@@ -272,6 +293,7 @@ class ModuleDef:
     events: Mapping[str, str] = field(default_factory=dict)
     # ``Values { }``: the values the module sends, which its slots read by name
     values: Mapping[str, ValueDecl] = field(default_factory=dict)
+    manifest: Manifest | None = None  # ``Manifest { }``; None: nothing declared
 
 
 @dataclass(frozen=True, slots=True)

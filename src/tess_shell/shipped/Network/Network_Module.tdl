@@ -22,6 +22,9 @@ Name: Network
 # document of each icon (the Battery's lesson, M5b). The Root keeps its size from the box that
 # shows, so the tooltip's hover area never depends on an icon.
 Module {
+    Manifest {
+        Needs { Services: ["system:org.freedesktop.NetworkManager"] }
+    }
     Style: Network_Style.tdl
 
     Params {

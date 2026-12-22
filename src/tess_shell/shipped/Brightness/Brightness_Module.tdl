@@ -13,6 +13,9 @@ Name: Brightness
 # Idle there is no timer and no polling. Actions: `open`, `close`, `set_percent`, `step`, `scroll`.
 # The Popup is the shell's own, Brightness_Popup.
 Module {
+    Manifest {
+        Needs { Services: ["session:org.kde.Solid.PowerManagement"] }
+    }
     Params {
         # the number next to the icon
         Show_Percent { Type: boolean, Default: false }

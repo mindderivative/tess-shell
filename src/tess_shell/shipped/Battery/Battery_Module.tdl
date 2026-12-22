@@ -25,6 +25,9 @@ Name: Battery
 # 2026-11-13; a headless tree and a private sway drew it. The Root keeps its size from the box that
 # is shown, so the tooltip's hover area never depends on the icon.)
 Module {
+    Manifest {
+        Needs { Services: ["system:org.freedesktop.UPower"] }
+    }
     Style: Battery_Style.tdl
 
     Params {

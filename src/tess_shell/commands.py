@@ -169,10 +169,22 @@ class ShellCommands:
                 for i in infos
             ],
             "modules": sorted(self.host.loaded),
+            **self._capabilities(),
             **processes,
             "errors": self._errors(),
             **recovery,
         }
+
+    def _capabilities(self) -> dict[str, Any]:
+        """``capabilities``: the names a module declares in its ``Manifest`` (Network, Process,
+        Files), only for those that declare any. Names only: never a value of a param."""
+        declared = {
+            name: caps
+            for name, loaded in sorted(self.host.loaded.items())
+            if (manifest := loaded.definition.manifest) is not None
+            and (caps := manifest.capabilities())
+        }
+        return {"capabilities": declared} if declared else {}
 
     def list_actions(self) -> dict[str, Any]:
         """What ``call`` and ``show``, ``hide`` and ``toggle`` accept (IPC and CLI > Listing
