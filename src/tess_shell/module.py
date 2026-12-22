@@ -54,6 +54,13 @@ class Event:
     alt: bool = False
     meta: bool = False
     repeat: bool = False
+    # ``On_Reorder``: the row's place among the list's rows when the move began and the place it
+    # goes to (0 is the first), how many rows the list has, and what moved it (``"pointer"`` or
+    # ``"keyboard"``). The engine moves nothing: the module changes its own list
+    from_index: int | None = None
+    to_index: int | None = None
+    count: int | None = None
+    reason: str | None = None
     # the tre event, for ``stop``
     _raw: Any = field(default=None, repr=False, compare=False)
 

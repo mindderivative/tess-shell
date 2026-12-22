@@ -72,6 +72,23 @@ A11Y_STATE: dict[str, str] = {
     "Menu_Item": "bool",
     "Opens": "text",
 }
+# ``Reorderable`` (Reorderable Adoption): the keys of a row (any block: it marks the child a list
+# lets the user move) and of the list (Box, FlexBox and ScrollBox)
+REORDER_ROW: dict[str, str] = {
+    "Reorder_Row": "bool",
+    "Reorder_Exempt": "bool",
+    "Reorder_Handle": "bool",
+}
+REORDER_LIST: dict[str, str] = {
+    "Reorderable": "bool",
+    "Reorder_Axis": "enum",
+    "Reorder_Items": "enum",
+    "Reorder_Line_Color": "color",
+    "Reorder_Line_Thickness": "positive",
+    "Reorder_Ghost": "bool",
+    "Reorder_Ghost_Opacity": "unit",
+    "Reorder_Announce": "text",
+}
 # key -> kind
 COMMON: dict[str, str] = {
     # the density level of this block and the blocks under it (Spacing and Density); absent: the
@@ -118,6 +135,7 @@ COMMON: dict[str, str] = {
     # an interactive block) and its place in the Tab order
     "Focusable": "bool",
     "Tab_Index": "tab_index",
+    **REORDER_ROW,
     # the state a module sets on the block that has it (Block Reference > Accessibility: "set by
     # the block that has them, not written by the author"): a shell file may not write these
     **A11Y_STATE,
@@ -242,6 +260,8 @@ CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
     ("*", "Density"): DENSITY_LEVELS,
     ("*", "Slides"): ("NONE", "HORIZONTAL", "VERTICAL"),
     ("*", "Reveals"): ("NONE", "OPEN", "CLOSED"),
+    ("*", "Reorder_Axis"): ("AUTO", "VERTICAL", "HORIZONTAL"),
+    ("*", "Reorder_Items"): ("ALL", "MARKED"),
     ("ScrollBox", "Orientation"): ("VERTICAL", "HORIZONTAL"),
     ("Marquee", "Direction"): ("LEFT", "RIGHT"),
     ("Marquee", "Loop"): ("RESTART", "BOUNCE"),
@@ -249,9 +269,9 @@ CHOICES: dict[tuple[str, str], tuple[str, ...]] = {
 
 # block -> (property keys, style keys); a style key is also accepted written on the block
 BLOCKS: dict[str, tuple[dict[str, str], dict[str, str]]] = {
-    "Box": ({**COMMON, "Padding": "sides"}, BOX_STYLE),
+    "Box": ({**COMMON, **REORDER_LIST, "Padding": "sides"}, BOX_STYLE),
     "FlexBox": (
-        {**COMMON, **FLEX, "Padding": "sides"},
+        {**COMMON, **REORDER_LIST, **FLEX, "Padding": "sides"},
         {**BOX_STYLE, "Spacing": "number"},
     ),
     "Text": (
@@ -272,7 +292,7 @@ BLOCKS: dict[str, tuple[dict[str, str], dict[str, str]]] = {
     # ScrollBox): it scrolls its one child; ``Scroll_Snap`` and ``On_Scroll`` are not built. It
     # takes shadows so a List (a ScrollBox) can show the focus ring.
     "ScrollBox": (
-        {**COMMON, "Orientation": "enum", "Scroll_Offset": "number"},
+        {**COMMON, **REORDER_LIST, "Orientation": "enum", "Scroll_Offset": "number"},
         {
             **MOTION_STYLE,
             "Opacity": "number",
@@ -603,6 +623,7 @@ EVENT_KEYS = (
     "On_Submit",
     "On_Text_Commit",
     "On_Key_Down",
+    "On_Reorder",
 )
 # A tre text node takes no listener of its own (a click on it reaches the nearest box above it,
 # measured on tre 0.6.1), so a Text raises nothing: put the handler on the box around it.
@@ -635,6 +656,10 @@ for _kind in CONTROL_KINDS:
 # with the key and its modifiers, for the keys a module gives a control (Delete, Menu)
 for _kind in ("Box", "FlexBox"):
     BLOCK_EVENTS[_kind] = (*BLOCK_EVENTS[_kind], "On_Key_Down")
+# a list that ``Reorderable`` lets the user reorder raises ``On_Reorder`` (``from_index``,
+# ``to_index``, ``count``, ``reason``): the module that holds the list moves the entry
+for _kind in ("Box", "FlexBox", "ScrollBox"):
+    BLOCK_EVENTS[_kind] = (*BLOCK_EVENTS[_kind], "On_Reorder")
 # the text events are raised by the text input inside the composition; ``On_Click`` by its box
 BLOCK_EVENTS[FIELD] = (*POINTER_EVENTS, *FIELD_EVENTS)
 BLOCK_EVENTS["Panel"] = (

@@ -28,7 +28,10 @@ Name: Tasks
 # on a button opens its menu (the Popup `Tasks_Menu_Popup`, content `Tasks_Menu`): the windows of a
 # grouped button (Activate), Start for a pinned launcher, Pin or Unpin, and Close (all windows of
 # an application ask first, naming the application and counting the windows this use shows, never a
-# title; one KWin script closes them, never forced). Task_Item is the button; the module's own `monitor` and `desktop` choose the windows.
+# title; one KWin script closes them, never forced). A pinned launcher moves: Alt with Left or Right,
+# the menu entries "Move left" and "Move right", and, with `allow_reorder` on an engine that has
+# Reorderable, a drag (the `reorder` action; the order is saved in `tasks.json`, the move is said
+# politely as "Firefox, position 2 of 5"). Task_Item is the button; the module's own `monitor` and `desktop` choose the windows.
 Module {
     Params {
         # the window's title beside the icon
@@ -54,6 +57,10 @@ Module {
         # say aloud, politely, a window that opens, closes or wants attention (off by default:
         # the specification names no announcement)
         announce { Type: boolean, Default: false }
+        # let the user reorder the pinned launchers: a drag, and Alt with an arrow, on an engine
+        # that has Reorderable (tesserae-engine 0.6.18, development channel); the keyboard and the
+        # menu ("Move left", "Move right") do it on every engine. False turns all of it off
+        allow_reorder { Type: boolean, Default: true }
         # CYCLE: the wheel over a button of two or more windows (`Group: APP`) activates the next or
         # the previous one, in the order the row lists them, at most one step in 150 ms; with
         # `Group: NONE` it goes round all the windows of the row; NONE: the wheel does nothing here
@@ -107,6 +114,10 @@ Module {
         Flex: HORIZONTAL
         Align_Items: CENTER
         Spacing: <| space.step_2 |>
+        # the pinned launchers (and only they: they are the rows) can be dragged to another place
+        Reorderable: <| params.allow_reorder |>
+        Reorder_Items: MARKED
+        On_Reorder { Action: reorder, from_index: <| event.from_index |>, to_index: <| event.to_index |> }
         On_Scroll { Action: row_scroll, delta: <| event.delta |> }
         Children {
             For p In <| pinned |> Key <| p.id |> {
@@ -118,6 +129,7 @@ Module {
                     show_title: <| params.show_title |>
                     max_width: <| params.max_width |>
                     icon_size: <| params.icon_size |>
+                    movable: <| params.allow_reorder |>
                     On_Click { Action: launch, id: <| p.id |> }
                     On_Secondary_Click { Action: menu, id: <| p.id |>, pinned: true }
                     On_Key_Down { Action: pinned_key, id: <| p.id |> }

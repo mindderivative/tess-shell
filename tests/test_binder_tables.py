@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from tess_re import Window
 
+from tess_shell.binder import reorder
 from tess_shell.binder.build import build
 from tess_shell.binder.convert import CONVERTERS
 from tess_shell.binder.model import (
@@ -136,6 +137,8 @@ def test_every_key_row_builds_a_node(block: str, scope: str, key: str, value: Va
         for name, expected in converted.items():
             if name in ("shell", "scrollback_lines"):  # set when a terminal is made, not readable
                 continue
+            if name in reorder.KEY_PROPS and not reorder.supported():
+                continue  # an engine without Reorderable: the binder leaves the property out
             if name == "line_height":  # pixels in the file, a multiple of the font size in tre
                 expected = expected / 16  # no font size: tre's own
             got = root.get(name)

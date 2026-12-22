@@ -59,6 +59,7 @@ Explained in [Writing a module](guide/writing-a-module.md).
 | Set | What it shows | Other files |
 |---|---|---|
 | `12-modules/tally` | A counter module: a click adds a step, a secondary click resets; the Python sends the count and the layout shows it | `Modules/Tally/Tally_Module.tdl`, `Tally_Module.py` |
+| `12-modules/shortlist` | A row of names the user can put in another order: a drag or Alt and an arrow on an engine with Reorderable, Alt and an arrow on any other | `Modules/Shortlist/Shortlist_Module.tdl`, `Shortlist_Module.py` |
 
 ## Surfaces
 

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Any
 
 from loguru import logger
 
-from tess_shell.binder import controls
+from tess_shell.binder import controls, reorder
 from tess_shell.binder.convert import CONVERTERS
 from tess_shell.binder.focus import default_focusable
 from tess_shell.binder.marquee import MarqueeRunner
@@ -985,6 +985,8 @@ class View:
             handler = wire.handlers.get("On_Key_Down")
             if handler is None or self.sink is None:
                 return
+            if reorder.takes_key(tre, event):
+                return  # the engine's own: it raises ``reorder`` for this key, once
             self.sink(handler, "On_Key_Down", Raised(event, self.window, layout_rect(tre)))
 
         wire.key_hook = hook
@@ -1140,6 +1142,7 @@ class View:
                 self._ensure_pointer(e, "On_Secondary_Click", "secondary_click")
                 self._ensure_pointer(e, "On_Scroll", "wheel")
                 self._ensure_middle(e)
+                self._ensure_reorder(e)
                 mine = (seen[0] or e.wire.checked, seen[1] or e.wire.selected)
             if e.tre is not None and e.typed.kind != FIELD_INPUT and e.props.get("focusable"):
                 # tre's ``disabled`` blocks no focus: a disabled block, and every block under one,
@@ -1229,6 +1232,36 @@ class View:
         wire.add_hook("down", down)
         wire.add_hook("up", up)
 
+    def _ensure_reorder(self, entry: Entry) -> None:
+        """``On_Reorder``: the one ``reorder`` listener of a list (a block with ``Reorderable``)
+        that has the handler, on an engine that has the feature. The engine moves nothing: it says
+        which row goes where, and the module that holds the list sends it again in the new order,
+        which the binder follows. The handler's event has ``from_index`` and ``to_index`` (the
+        row's place among the list's rows before and after, 0 is the first), ``count`` and
+        ``reason`` (``"pointer"`` or ``"keyboard"``). A drag that is canceled raises nothing, and
+        neither does a disabled list; the event does not bubble, so a list hears only its own."""
+        wire = entry.wire
+        key = reorder.EVENT
+        if entry.tre is None or wire is None or key in wire.wired or key not in wire.handlers:
+            return
+        if not reorder.supported():
+            return
+        wire.wired.add(key)
+
+        def listener(event: Any, wire: Wire = wire) -> None:
+            handler = wire.handlers.get(key)
+            if wire.blocked or handler is None or self.sink is None:  # a reload dropped it
+                return
+            raw = SimpleNamespace(
+                from_index=getattr(event, "from_index", None),
+                to_index=getattr(event, "to_index", None),
+                count=getattr(event, "count", None),
+                reason=getattr(event, "reason", None),
+            )
+            self.sink(handler, key, raw)
+
+        entry.tre.on("reorder", listener)
+
     def _ensure_pointer(self, entry: Entry, key: str, tre_event: str) -> None:
         """The one ``secondary_click`` or ``wheel`` listener of a node that has ``key``
         (``On_Secondary_Click``, ``On_Scroll``) or is disabled. Like the click it stops the event
@@ -1296,6 +1329,7 @@ class View:
             if converted is None:
                 continue
             converted = self._line_height_after(node_id, converted)
+            reorder.prepare(converted)
             if not key_row.tre:  # a key that gives tre nothing: a control reads it
                 self.dynamic.setdefault(node_id, {})[key] = value
                 touched.add(node_id)
@@ -1571,6 +1605,7 @@ def _plan(
         props.setdefault(name, default)
     props.update(row.fixed)
     props.update(extra)
+    reorder.prepare(props)
     if "line_height" in props:  # written in pixels, tre takes a multiple of the font size
         props["line_height"] = line_ratio(props["line_height"], props.get("font_size"))
     if node.kind == "Spacer":  # no pointer events unless it has a click to run

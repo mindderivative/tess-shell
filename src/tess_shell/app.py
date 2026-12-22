@@ -24,6 +24,7 @@ import tess_shell
 from tess_shell.appearance import Appearance
 from tess_shell.binder.images import IMAGES
 from tess_shell.binder.model import Handler
+from tess_shell.binder.reorder import supported as reorder_supported
 from tess_shell.commands import ShellCommands
 from tess_shell.config.discovery import is_shipped
 from tess_shell.config.lock import InstanceLock
@@ -54,6 +55,7 @@ from tess_shell.options import Options
 from tess_shell.recovery import Recovery, Start
 from tess_shell.recovery_state import clock_text, iso
 from tess_shell.reloader import Reloader
+from tess_shell.reorder_notes import reorder_notes
 from tess_shell.scanner import MAX_FINDINGS, build_look, print_findings, scan
 from tess_shell.schema.findings import Finding
 from tess_shell.services.api import ServiceUnavailable
@@ -102,6 +104,7 @@ def check(options: Options) -> int:
             *findings,
             *module_findings(result.modules.values(), import_modules=options.import_modules),
             *monitor_notes(result.shells),
+            *reorder_notes(result.shells),
             *manifest_findings(result.modules, result.shells, config),
         ]
     # ``--strict``: a warning (``insecure-permissions``, ``image-not-found``, ...) fails it too
@@ -474,6 +477,11 @@ def _run(options: Options, lock: InstanceLock, early: EarlyStop) -> ExitCode:
     # 9. the engine and its loop
     import tess_re
 
+    # read once here and told once (no name of a window or a module): without the engine's
+    # Reorderable the drag and Alt-arrow reorder is off and the keyboard and menu paths remain
+    logger.info(
+        f"reorder: engine support {'available' if reorder_supported() else 'not available'}"
+    )
     app = tess_re.App()
     handle = app.thread_handle()
     stopper = LoopStopper(handle.stop)

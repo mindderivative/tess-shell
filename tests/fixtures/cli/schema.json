@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.105",
+  "schema_version": "1.106",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -7244,6 +7244,45 @@
           ],
           "preferred_tokens": []
         },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Value": {
           "kind": "text_or_number",
           "choices": null,
@@ -7515,6 +7554,151 @@
           "required": false,
           "built": true,
           "module_only": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorderable": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Lets the user reorder the block's children (the rows) by dragging one with the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and the module that holds the list moves the entry (the engine never changes the tree). Needs tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted and has no effect, and the keyboard and menu paths of the module remain.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Axis": {
+          "kind": "enum",
+          "choices": [
+            "AUTO",
+            "VERTICAL",
+            "HORIZONTAL"
+          ],
+          "enum": null,
+          "default": "AUTO",
+          "doc": "How the rows lie: AUTO takes the flex direction of the rows' parent (sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping row finds the gap in the nearest line.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Items": {
+          "kind": "enum",
+          "choices": [
+            "ALL",
+            "MARKED"
+          ],
+          "enum": null,
+          "default": "ALL",
+          "doc": "Which children are rows: ALL, or MARKED for only those with Reorder_Row (the indexes of On_Reorder count the rows).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Line_Color": {
+          "kind": "color",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "The color of the line that shows where a dropped row goes (the scheme's primary color when absent).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "alpha": true,
+          "forms": [
+            "\"#RRGGBB\"",
+            "\"#RRGGBBAA\"",
+            "\"#RGB\"",
+            "\"#RGBA\"",
+            "rgba(r g b a)"
+          ],
+          "tokens": [
+            "color"
+          ],
+          "preferred_tokens": [
+            "color"
+          ]
+        },
+        "Reorder_Line_Thickness": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": "2",
+          "doc": "The thickness of the drop line, in pixels (2).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "min": 0,
+          "max": null,
+          "min_exclusive": true,
+          "step": null,
+          "unit": "px",
+          "tokens": [
+            "type",
+            "shape",
+            "space",
+            "density",
+            "state",
+            "scrollbar",
+            "elevation",
+            "motion"
+          ],
+          "preferred_tokens": []
+        },
+        "Reorder_Ghost": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "true",
+          "doc": "Whether a copy of the dragged row follows the pointer (true).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Ghost_Opacity": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": "0.92",
+          "doc": "The opacity of that copy, 0.0 to 1.0 (0.92).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "min": 0,
+          "max": 1,
+          "step": null,
+          "unit": null,
+          "tokens": [
+            "shape",
+            "state",
+            "scrollbar"
+          ],
+          "preferred_tokens": []
+        },
+        "Reorder_Announce": {
+          "kind": "string",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "What the engine says, politely, when a row moves, with {position} (from 1) and {count}. Empty when absent: the module announces the move itself, with the row's name.",
+          "slot": true,
+          "required": false,
+          "built": true,
           "group": "Behavior",
           "tokens": [],
           "preferred_tokens": []
@@ -8114,7 +8298,8 @@
         "On_Scroll",
         "On_Changed",
         "On_Released",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "required": [],
       "repeatable": true,
@@ -9008,6 +9193,45 @@
           ],
           "preferred_tokens": []
         },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Value": {
           "kind": "text_or_number",
           "choices": null,
@@ -9279,6 +9503,151 @@
           "required": false,
           "built": true,
           "module_only": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorderable": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Lets the user reorder the block's children (the rows) by dragging one with the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and the module that holds the list moves the entry (the engine never changes the tree). Needs tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted and has no effect, and the keyboard and menu paths of the module remain.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Axis": {
+          "kind": "enum",
+          "choices": [
+            "AUTO",
+            "VERTICAL",
+            "HORIZONTAL"
+          ],
+          "enum": null,
+          "default": "AUTO",
+          "doc": "How the rows lie: AUTO takes the flex direction of the rows' parent (sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping row finds the gap in the nearest line.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Items": {
+          "kind": "enum",
+          "choices": [
+            "ALL",
+            "MARKED"
+          ],
+          "enum": null,
+          "default": "ALL",
+          "doc": "Which children are rows: ALL, or MARKED for only those with Reorder_Row (the indexes of On_Reorder count the rows).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Line_Color": {
+          "kind": "color",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "The color of the line that shows where a dropped row goes (the scheme's primary color when absent).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "alpha": true,
+          "forms": [
+            "\"#RRGGBB\"",
+            "\"#RRGGBBAA\"",
+            "\"#RGB\"",
+            "\"#RGBA\"",
+            "rgba(r g b a)"
+          ],
+          "tokens": [
+            "color"
+          ],
+          "preferred_tokens": [
+            "color"
+          ]
+        },
+        "Reorder_Line_Thickness": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": "2",
+          "doc": "The thickness of the drop line, in pixels (2).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "min": 0,
+          "max": null,
+          "min_exclusive": true,
+          "step": null,
+          "unit": "px",
+          "tokens": [
+            "type",
+            "shape",
+            "space",
+            "density",
+            "state",
+            "scrollbar",
+            "elevation",
+            "motion"
+          ],
+          "preferred_tokens": []
+        },
+        "Reorder_Ghost": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "true",
+          "doc": "Whether a copy of the dragged row follows the pointer (true).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Ghost_Opacity": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": "0.92",
+          "doc": "The opacity of that copy, 0.0 to 1.0 (0.92).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "min": 0,
+          "max": 1,
+          "step": null,
+          "unit": null,
+          "tokens": [
+            "shape",
+            "state",
+            "scrollbar"
+          ],
+          "preferred_tokens": []
+        },
+        "Reorder_Announce": {
+          "kind": "string",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "What the engine says, politely, when a row moves, with {position} (from 1) and {count}. Empty when absent: the module announces the move itself, with the row's name.",
+          "slot": true,
+          "required": false,
+          "built": true,
           "group": "Behavior",
           "tokens": [],
           "preferred_tokens": []
@@ -10001,7 +10370,8 @@
         "On_Scroll",
         "On_Changed",
         "On_Released",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "required": [],
       "repeatable": true,
@@ -10880,6 +11250,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -12466,6 +12875,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -14284,6 +14732,45 @@
           ],
           "preferred_tokens": []
         },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Value": {
           "kind": "text_or_number",
           "choices": null,
@@ -14555,6 +15042,151 @@
           "required": false,
           "built": true,
           "module_only": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorderable": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Lets the user reorder the block's children (the rows) by dragging one with the pointer, or with Alt and an arrow on the focused row; the block raises On_Reorder, and the module that holds the list moves the entry (the engine never changes the tree). Needs tesserae-engine 0.6.18, development channel only: on any other engine the key is accepted and has no effect, and the keyboard and menu paths of the module remain.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Axis": {
+          "kind": "enum",
+          "choices": [
+            "AUTO",
+            "VERTICAL",
+            "HORIZONTAL"
+          ],
+          "enum": null,
+          "default": "AUTO",
+          "doc": "How the rows lie: AUTO takes the flex direction of the rows' parent (sideways for a ScrollBox that scrolls sideways), VERTICAL or HORIZONTAL says it. A wrapping row finds the gap in the nearest line.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Items": {
+          "kind": "enum",
+          "choices": [
+            "ALL",
+            "MARKED"
+          ],
+          "enum": null,
+          "default": "ALL",
+          "doc": "Which children are rows: ALL, or MARKED for only those with Reorder_Row (the indexes of On_Reorder count the rows).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Line_Color": {
+          "kind": "color",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "The color of the line that shows where a dropped row goes (the scheme's primary color when absent).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "alpha": true,
+          "forms": [
+            "\"#RRGGBB\"",
+            "\"#RRGGBBAA\"",
+            "\"#RGB\"",
+            "\"#RGBA\"",
+            "rgba(r g b a)"
+          ],
+          "tokens": [
+            "color"
+          ],
+          "preferred_tokens": [
+            "color"
+          ]
+        },
+        "Reorder_Line_Thickness": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": "2",
+          "doc": "The thickness of the drop line, in pixels (2).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "min": 0,
+          "max": null,
+          "min_exclusive": true,
+          "step": null,
+          "unit": "px",
+          "tokens": [
+            "type",
+            "shape",
+            "space",
+            "density",
+            "state",
+            "scrollbar",
+            "elevation",
+            "motion"
+          ],
+          "preferred_tokens": []
+        },
+        "Reorder_Ghost": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "true",
+          "doc": "Whether a copy of the dragged row follows the pointer (true).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Ghost_Opacity": {
+          "kind": "number",
+          "choices": null,
+          "enum": null,
+          "default": "0.92",
+          "doc": "The opacity of that copy, 0.0 to 1.0 (0.92).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "min": 0,
+          "max": 1,
+          "step": null,
+          "unit": null,
+          "tokens": [
+            "shape",
+            "state",
+            "scrollbar"
+          ],
+          "preferred_tokens": []
+        },
+        "Reorder_Announce": {
+          "kind": "string",
+          "choices": null,
+          "enum": null,
+          "default": null,
+          "doc": "What the engine says, politely, when a row moves, with {position} (from 1) and {count}. Empty when absent: the module announces the move itself, with the row's name.",
+          "slot": true,
+          "required": false,
+          "built": true,
           "group": "Behavior",
           "tokens": [],
           "preferred_tokens": []
@@ -15249,7 +15881,8 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Changed",
-        "On_Released"
+        "On_Released",
+        "On_Reorder"
       ],
       "required": [],
       "repeatable": true,
@@ -16141,6 +16774,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -17230,6 +17902,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -18522,6 +19233,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -19860,6 +20610,45 @@
           ],
           "preferred_tokens": []
         },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Value": {
           "kind": "text_or_number",
           "choices": null,
@@ -21094,6 +21883,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -22570,6 +23398,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -24054,6 +24921,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -25653,6 +26559,45 @@
           ],
           "preferred_tokens": []
         },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
         "Value": {
           "kind": "text_or_number",
           "choices": null,
@@ -27191,6 +28136,45 @@
           "tokens": [
             "shape"
           ],
+          "preferred_tokens": []
+        },
+        "Reorder_Row": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Marks the block as a row of a Reorderable list (needed with Reorder_Items: MARKED).",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Exempt": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "A press on this row starts no drag (it has its own use of the press); Alt and an arrow still move it.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
+          "preferred_tokens": []
+        },
+        "Reorder_Handle": {
+          "kind": "bool",
+          "choices": null,
+          "enum": null,
+          "default": "false",
+          "doc": "Once any part of a row has it, only a press on such a part starts the row's drag.",
+          "slot": true,
+          "required": false,
+          "built": true,
+          "group": "Behavior",
+          "tokens": [],
           "preferred_tokens": []
         },
         "Value": {
@@ -29269,6 +30253,16 @@
         "FlexBox",
         "TextField"
       ]
+    },
+    "On_Reorder": {
+      "doc": "The user moved a row of a Reorderable list: event.from_index and event.to_index (0 is the first row), event.count (the rows) and event.reason (pointer or keyboard). Nothing has moved: the module changes its own list, and the block is moved to match. A drag that is canceled raises nothing.",
+      "module_only": false,
+      "needs": [],
+      "raised_by": [
+        "Box",
+        "FlexBox",
+        "ScrollBox"
+      ]
     }
   },
   "actions": [
@@ -30663,6 +31657,22 @@
       "type": "boolean",
       "doc": "A key event: Meta is held."
     },
+    "event.from_index": {
+      "type": "number",
+      "doc": "A reorder: the row's place (0 is the first) among the list's rows before."
+    },
+    "event.to_index": {
+      "type": "number",
+      "doc": "A reorder: the place among the list's rows the row goes to."
+    },
+    "event.count": {
+      "type": "number",
+      "doc": "A reorder: how many rows the list has."
+    },
+    "event.reason": {
+      "type": "string",
+      "doc": "A reorder: pointer or keyboard."
+    },
     "event.data": {
       "type": "map",
       "doc": "An event a module raised itself (On_<Name>): the data it gave to ctx.emit."
@@ -30849,7 +31859,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "query": {
@@ -30953,6 +31964,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -31053,7 +32067,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "ready": {
@@ -31135,6 +32150,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -31269,7 +32287,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "ready": {
@@ -31339,6 +32358,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -31489,7 +32511,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -31530,6 +32553,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -31543,7 +32569,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -31584,6 +32611,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -31646,7 +32676,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -31687,6 +32718,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -31708,7 +32742,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -31790,6 +32825,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -31832,7 +32870,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "present": {
@@ -31902,6 +32941,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -31990,7 +33032,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -32031,6 +33074,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32109,7 +33155,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "ready": {
@@ -32187,6 +33234,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -32262,7 +33312,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -32324,6 +33375,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32337,7 +33391,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -32378,6 +33433,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32434,7 +33492,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -32474,6 +33533,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32539,7 +33601,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -32612,6 +33675,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32625,7 +33691,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -32666,6 +33733,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32702,7 +33772,8 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Changed",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -32742,6 +33813,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -32799,7 +33873,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -32861,6 +33936,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -32949,7 +34027,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -32990,6 +34069,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -33067,6 +34149,7 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Key_Down",
+        "On_Reorder",
         "On_Day_Picked"
       ],
       "values": {
@@ -33122,6 +34205,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -33238,7 +34324,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -33311,6 +34398,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -33358,7 +34448,8 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Changed",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -33399,6 +34490,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -33474,7 +34568,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -33547,6 +34642,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -33579,7 +34677,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -33620,6 +34719,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -33657,7 +34759,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -33698,6 +34801,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -33758,7 +34864,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "present": {
@@ -33836,6 +34943,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -33911,7 +35021,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "present": {
@@ -33993,6 +35104,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -34059,7 +35173,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -34100,6 +35215,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34156,6 +35274,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34188,7 +35309,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -34246,6 +35368,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34299,7 +35424,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Changed"
+        "On_Changed",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -34339,6 +35465,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34382,7 +35511,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -34452,6 +35582,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34556,6 +35689,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34616,7 +35752,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -34718,6 +35855,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -34835,7 +35975,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -34908,6 +36049,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -34929,7 +36073,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -34969,6 +36114,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35032,7 +36180,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -35072,6 +36221,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35161,7 +36313,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -35202,6 +36355,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35227,7 +36383,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -35285,6 +36442,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35397,7 +36557,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -35490,6 +36651,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35518,7 +36682,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -35588,6 +36753,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35674,7 +36842,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -35747,6 +36916,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35804,7 +36976,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -35845,6 +37018,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -35876,7 +37052,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -35917,6 +37094,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -35963,7 +37143,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "count": {
@@ -36083,6 +37264,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -36126,7 +37310,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36167,6 +37352,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -36220,7 +37408,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -36324,6 +37513,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -36350,7 +37542,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36391,6 +37584,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -36437,7 +37633,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36478,6 +37675,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -36521,7 +37721,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36562,6 +37763,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -36619,7 +37823,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36660,6 +37865,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -36709,7 +37917,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36750,6 +37959,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -36797,7 +38009,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -36838,6 +38051,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -36873,7 +38089,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "cluster": {
@@ -36933,6 +38150,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -37058,7 +38278,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -37099,6 +38320,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -37141,7 +38365,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "state": {
@@ -37206,6 +38431,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -37287,7 +38515,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -37365,6 +38594,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -37477,7 +38709,8 @@
         "On_Scroll",
         "On_Changed",
         "On_Released",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -37517,6 +38750,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -37545,7 +38781,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "text": {
@@ -37606,6 +38843,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -37707,6 +38947,13 @@
           "max": null,
           "step": null,
           "unit": null
+        },
+        "movable": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "A pinned launcher the user may drag to another place: the block is a row of the Tasks row's Reorderable list (Reorder_Row).",
+          "required": false
         }
       },
       "root_block": "FlexBox",
@@ -37715,7 +38962,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -37756,6 +39004,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -37841,6 +39092,13 @@
           "doc": "Says aloud, politely, a window of the row that opens, closes or wants attention, once for a change (off by default).",
           "required": false
         },
+        "allow_reorder": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Lets the user move the pinned launchers: a drag and Alt with an arrow (on an engine that has Reorderable, tesserae-engine 0.6.18) and the menu entries Move left and Move right (every engine). The order is saved in tasks.json. False turns all of it off.",
+          "required": false
+        },
         "scroll": {
           "type": "string",
           "kind": "string",
@@ -37869,7 +39127,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -37999,6 +39258,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -38137,6 +39399,21 @@
           "kwargs": false
         },
         {
+          "name": "reorder",
+          "doc": "The user dragged a pinned launcher to another place (or moved it with Alt and an arrow on an engine that does it itself, ``On_Reorder``): ``from_index`` and ``to_index`` count the launchers the row shows (0 is the first). The engine moves nothing: the pins are put in the new order here and the row follows. The launchers keep the places they had among the pins (a pinned application that has a window is not in the row, and stays where it was), the order is saved in ``tasks.json``, and the move is said, politely: the application's name and its place among the launchers. A stale index or an id that is not a pin changes nothing.",
+          "args": [
+            {
+              "name": "from_index",
+              "required": true
+            },
+            {
+              "name": "to_index",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
           "name": "reset",
           "doc": "Forget the user's changes: the `Pinned` param's list is used again.",
           "args": [],
@@ -38190,7 +39467,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -38231,6 +39509,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -38339,7 +39620,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -38412,6 +39694,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -38493,6 +39778,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -38623,6 +39911,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -38723,6 +40014,7 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Key_Down",
+        "On_Reorder",
         "On_Changed",
         "On_Submit",
         "On_Text_Commit"
@@ -38763,6 +40055,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -38810,6 +40105,7 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Key_Down",
+        "On_Reorder",
         "On_Finished"
       ],
       "values": {
@@ -38884,6 +40180,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -38937,7 +40236,8 @@
         "On_Middle_Click",
         "On_Scroll",
         "On_Changed",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -38977,6 +40277,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -39020,7 +40323,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -39112,6 +40416,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -39239,7 +40546,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -39280,6 +40588,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -39305,7 +40616,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -39346,6 +40658,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -39402,7 +40717,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "label": {
@@ -39476,6 +40792,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -39558,7 +40877,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "state": {
@@ -39636,6 +40956,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -39674,7 +40997,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -39715,6 +41039,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -39761,7 +41088,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "present": {
@@ -39835,6 +41163,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
@@ -39901,7 +41232,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -39942,6 +41274,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -39977,7 +41312,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {},
       "declared_events": [],
@@ -40018,6 +41354,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": []
@@ -40039,7 +41378,8 @@
         "On_Secondary_Click",
         "On_Middle_Click",
         "On_Scroll",
-        "On_Key_Down"
+        "On_Key_Down",
+        "On_Reorder"
       ],
       "values": {
         "available": {
@@ -40119,6 +41459,9 @@
         "Live",
         "Focusable",
         "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
         "Class"
       ],
       "actions": [
