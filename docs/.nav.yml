@@ -1,6 +1,7 @@
 nav:
   - Overview: index.md
   - Installation: guide/install.md
+  - Install from the Local Forgejo: guide/install-local.md
   - Getting Started: guide/first-bar.md
   - Tutorial: guide/tutorial.md
   - Build Your Own Shell: guide/build-your-own.md
