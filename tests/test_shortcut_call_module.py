@@ -6,7 +6,6 @@ bus with a FAKE ``org.kde.kglobalaccel``; nothing touches the real session."""
 from __future__ import annotations
 
 import json
-import time
 from pathlib import Path
 
 import pytest
@@ -66,8 +65,14 @@ def modules(d: Desk) -> list[str]:
     return list(json.loads(d.run("status", "--json").stdout)["modules"])
 
 
+# The tests that reload by the command turn the file watcher off: a write to settings.tdl would be
+# a second reload, applied before or after the command's (which replaces every module, as a
+# reload the user asks for does), so the module started once or twice more depending on the order.
+NO_WATCH = "    Hot_Reload: false"
+
+
 def shortcuts(*entries: str) -> str:
-    return "    Shortcuts {\n" + "\n".join(f"        {e}" for e in entries) + "\n    }"
+    return NO_WATCH + "\n    Shortcuts {\n" + "\n".join(f"        {e}" for e in entries) + "\n    }"
 
 
 def test_a_call_shortcut_loads_a_module_no_bar_uses_and_the_press_calls_the_action(
@@ -92,16 +97,14 @@ def test_removing_the_entry_at_reload_stops_the_module_and_adding_it_starts_it_a
     setup(d, shortcuts(ENTRY))
     d.start()
     d.seen("probe started")
-    d.settings("")
+    d.settings(NO_WATCH)
     assert d.run("reload").returncode == 0
     d.seen("module Probe: no longer used, stopped")
     assert d.fake.names() == []
     d.settings(shortcuts(ENTRY))
     assert d.run("reload").returncode == 0
-    started = wait_for(lambda: d.log().count("probe started") >= 2, 30)
-    assert started, f"the module was not started again; the log:\n{d.log()}"
-    time.sleep(0.5)  # a second start of it too would show now
-    assert d.log().count("probe started") == 2, d.log()
+    assert wait_for(lambda: d.log().count("probe started") >= 2, 30), d.log()
+    assert d.log().count("probe started") == 2, d.log()  # started again once, not replaced
     assert wait_for(lambda: d.fake.names() == ["Probe_Mark"])
     assert d.finish() == 0
 
@@ -114,7 +117,7 @@ def test_a_surface_that_uses_the_module_shares_the_one_instance(live_desk: Make)
     setup(d, shortcuts(ENTRY), bar_uses_probe=True)  # a Bar now uses Probe as well
     assert d.run("reload").returncode == 0
     assert modules(d) == ["Probe"]  # one module, whatever names it
-    d.settings("")  # the shortcut goes: the Bar still uses it, so it keeps running
+    d.settings(NO_WATCH)  # the shortcut goes: the Bar still uses it, so it keeps running
     assert d.run("reload").returncode == 0
     assert "no longer used" not in d.log() and modules(d) == ["Probe"]
     assert d.finish() == 0
