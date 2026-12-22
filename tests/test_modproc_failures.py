@@ -363,6 +363,14 @@ class Th(Module):
         from tess_shell.modules.supervise import thread_counts
         info = [__file__, threading.active_count(), thread_counts({"Th": (Path(__file__), False)})]
         info.append(sorted({f.f_code.co_filename[-30:] for f in sys._current_frames().values()}))
+        f = sys._getframe()
+        while f is not None and not hasattr(f.f_locals.get("self"), "record"):
+            f = f.f_back
+        if f is not None:
+            c = f.f_locals["self"]
+            from tess_shell.modules import running
+            info += [c.record._next_check, time.monotonic(), running.WINDOW,
+                     c._many_threads_warned, c.py, os.environ.get("TESS_SHELL_TEST_WATCHDOG_SCALE")]
         self.ctx.send("diag", repr(info))
 """
 )
