@@ -1070,6 +1070,8 @@ class ModuleHost:
 
     def stop_all(self) -> None:
         self._stopping = True  # a module that fails while stopping is not started again
+        if self.processes is not None:
+            self.processes.begin_stop()  # before any stop() is sent: no request waits for the loop
         self.restarts.clear()
         for name in list(self._pending):
             self._drop_pending(name)
