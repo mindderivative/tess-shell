@@ -174,6 +174,7 @@ class MeterMixin:
     def __init__(self) -> None:
         self._threads: dict[str, tuple[threading.Event, threading.Thread]] = {}
         self._levels: dict[str, str | None] = {}
+        self._sent: dict[str, dict[str, Any]] = {}  # per use: what the layout was last given
         self._lock = threading.Lock()
 
     # -- what a subclass says --------------------------------------------------------------------
@@ -225,6 +226,8 @@ class MeterMixin:
 
     def use_added(self, use: UseRecord) -> None:
         rng = self.range_of(use)
+        with self._lock:
+            self._sent.pop(use.key, None)  # a use that is new has none of its values yet
         for problem in rng.problems:
             self.ctx.log.warning(f"{use.key}: {problem}")
         self._publish(use, None, rng)
@@ -242,6 +245,7 @@ class MeterMixin:
         with self._lock:
             found = self._threads.pop(use.key, None)
             self._levels.pop(use.key, None)
+            self._sent.pop(use.key, None)
         if found is not None:
             found[0].set()
 
@@ -267,6 +271,15 @@ class MeterMixin:
             self._publish(use, value, rng)
             stop.wait(seconds)
 
+    @staticmethod
+    def _visible(use: UseRecord, derived: dict[str, Any]) -> dict[str, Any]:
+        """What the layout can show: the fill is drawn by the ``BAR`` display only, so a ``TEXT``
+        meter is given the one value (the face's default) and the float that moves with every
+        reading does not reach it."""
+        if use.params.get("Display") == "BAR":
+            return derived
+        return {**derived, "fill": 0.0}
+
     def _publish(self, use: UseRecord, value: float | None, rng: Range) -> None:
         derived = derive(
             self.sample_label(use),
@@ -280,7 +293,15 @@ class MeterMixin:
             before = self._levels.get(use.key)
             first = use.key not in self._levels
             self._levels[use.key] = derived["level"] if value is not None else before
-        for key, item in derived.items():
+            sent = self._sent.setdefault(use.key, {})
+            changed = {
+                key: item
+                for key, item in self._visible(use, derived).items()
+                if key not in sent or sent[key] != item
+            }
+            sent.update(changed)
+        # a reading that changes nothing the layout shows costs no send, so no repaint
+        for key, item in changed.items():
             self.ctx.send(key, item, use=use)
         if value is None:
             return
