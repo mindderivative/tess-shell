@@ -14,7 +14,7 @@ pytestmark = pytest.mark.skipif(not Path("/proc/self/task").is_dir(), reason="ne
 
 
 def test_the_logging_threads_never_wake_while_idle_and_a_record_is_cheap() -> None:
-    """``configure_logging`` with an enqueue=True file sink: after 300 records have drained, the
+    """``configure_logging`` with a queued file sink: after 300 records have drained, the
     threads it added (the writer and the midnight Timer) show no voluntary context switch over 3
     idle seconds, and there are at most 3 of them; a record on the calling thread costs a median
     under 1 ms (the vault's reference is 27 us and it reads about 22 us here, but a hosted CI

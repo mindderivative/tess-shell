@@ -320,7 +320,7 @@ class LogReading:
 
 
 def log_costs(records: int, idle_s: float) -> LogReading:
-    """The shell's own logging (``configure_logging``: an ``enqueue=True`` file sink in a temp
+    """The shell's own logging (``configure_logging``: a ``QueuedStream`` file sink in a temp
     directory, no console): the cost of one record on the calling thread, of one below the sink's
     level, the threads the setup adds, and the voluntary context switches of those threads while
     idle."""
@@ -340,7 +340,6 @@ def log_costs(records: int, idle_s: float) -> LogReading:
                 started = time.perf_counter_ns()
                 logger.debug("a record below the level")
                 below_us.append((time.perf_counter_ns() - started) / 1000)
-            logger.complete()  # the writer has drained its queue
             time.sleep(0.3)
             start = {tid: voluntary_switches(tid) for tid in added}
             time.sleep(idle_s)
@@ -354,7 +353,7 @@ def measure_b20(quick: bool) -> list[Reading]:
     records, idle = (500, 2.0) if quick else (5000, 5.0)
     got = log_costs(records, idle)
     return [
-        Reading("B20", "one record on the calling thread (enqueue=True file sink)",
+        Reading("B20", "one record on the calling thread (queued file sink)",
                 got.record_us, "us", note="the vault's reference is about 27 us"),
         Reading("B20", "one record below the sink's level", got.below_us, "us",
                 note="the vault's reference is 0.13 us"),

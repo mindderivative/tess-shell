@@ -7,6 +7,7 @@ no behavior yet, and the standard ``logging`` and ``warnings`` modules are not r
 from __future__ import annotations
 
 import os
+import queue
 import re
 import sys
 import threading
@@ -16,7 +17,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import IO, TYPE_CHECKING
 
 from loguru import logger
 
@@ -47,6 +48,45 @@ class LogState:
 _state: LogState | None = None
 
 
+class QueuedStream:
+    """A file-like Loguru sink that writes on its own thread: ``write`` only puts the line on a
+    FIFO queue (so a record on the calling thread, the loop's included, never waits for a slow
+    file or a stalled stderr pipe, and lines keep their order), the thread sleeps until a line
+    arrives, and ``stop`` (Loguru calls it when the sink is removed) writes what is queued, then
+    closes the file. It replaces Loguru's ``enqueue=True``, which imports ``multiprocessing`` and
+    starts a ``resource_tracker`` child process in the shell."""
+
+    def __init__(self, stream: IO[str], *, close: bool) -> None:
+        self._stream = stream
+        self._close = close
+        self._queue: queue.SimpleQueue[str | None] = queue.SimpleQueue()
+        self._failed = False
+        self._thread = threading.Thread(target=self._run, name="tess-log-writer", daemon=True)
+        self._thread.start()
+
+    def write(self, message: str) -> None:
+        self._queue.put(str(message))
+
+    def flush(self) -> None:
+        """Nothing to do: the writer thread flushes after each line."""
+
+    def stop(self) -> None:
+        self._queue.put(None)
+        self._thread.join()
+        if self._close:
+            self._stream.close()
+
+    def _run(self) -> None:
+        while (line := self._queue.get()) is not None:
+            try:
+                self._stream.write(line)
+                self._stream.flush()
+            except (OSError, ValueError) as exc:  # a full disk or a closed stderr: say it once
+                if not self._failed:
+                    self._failed = True
+                    print(f"tess-shell: cannot write the log: {exc}", file=sys.__stderr__)
+
+
 def seconds_until_midnight(now: datetime) -> float:
     """Seconds from ``now`` (local, naive) to the next local midnight."""
     nxt = (now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -61,16 +101,20 @@ def _add_file_sink(state: LogState, path: Path) -> int:
     # Pre-create 0o600 so Loguru's append open keeps the mode.
     os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600))
     json_ = state.settings.format == "JSON"
-    return logger.add(
-        path,
-        level=state.level or state.settings.level,
-        format=_LINE,
-        serialize=json_,
-        enqueue=True,
-        diagnose=state.settings.diagnose,
-        backtrace=False,
-        colorize=False,
-    )
+    stream = QueuedStream(open(path, "a", encoding="utf-8", buffering=1), close=True)  # noqa: SIM115
+    try:
+        return logger.add(
+            stream,
+            level=state.level or state.settings.level,
+            format=_LINE,
+            serialize=json_,
+            diagnose=state.settings.diagnose,
+            backtrace=False,
+            colorize=False,
+        )
+    except BaseException:
+        stream.stop()
+        raise
 
 
 def apply_retention(directory: Path, days: int, now: datetime) -> list[Path]:
@@ -125,10 +169,9 @@ def swap_file_sink(now: datetime | None = None) -> None:
 def _add_console_sink(state: LogState) -> None:
     journal = "JOURNAL_STREAM" in os.environ
     state.console_sink = logger.add(
-        sys.stderr,
+        QueuedStream(sys.stderr, close=False),
         level="WARNING" if state.quiet else (state.level or state.settings.level),
         format=_LINE_JOURNAL if journal else _LINE,
-        enqueue=True,
         colorize=sys.stderr.isatty(),
         diagnose=state.settings.diagnose,
         backtrace=False,
