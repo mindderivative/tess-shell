@@ -825,7 +825,7 @@ class AppService:
         if scope:
             try:
                 self._runner.spawn(spec)
-                logger.info(f"applications: started an application in {spec.scope}")
+                logger.info("applications: started an application in a scope")
                 return
             except SpawnRefused:
                 raise

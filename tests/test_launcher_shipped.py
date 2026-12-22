@@ -139,6 +139,8 @@ def test_the_applications_module_its_params_and_the_event_are_in_the_schema_expo
         "pinned": ("string", '""'),
         "web_engines": ("string", '""'),
         "calc_digits": ("number", "12"),
+        "recents_count": ("number", "5"),
+        "recents_emoji": ("boolean", "false"),
     }
     event = data["events"]["On_Key_Down"]
     assert "event.stop()" in event["doc"] and "TextField" in event["raised_by"]
