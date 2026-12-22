@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.104",
+  "schema_version": "1.105",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -37845,7 +37845,7 @@
           "type": "string",
           "kind": "string",
           "default": "\"CYCLE\"",
-          "doc": "CYCLE: the wheel over a button of two or more windows activates the next or the previous window of that button, in the order the row lists them, at most one step in 150 ms; NONE: the wheel does nothing in the module.",
+          "doc": "CYCLE: the wheel over a button of two or more windows (Group: APP) activates the next or the previous window of that button, in the order the row lists them, at most one step in 150 ms; with Group: NONE it goes round all the windows of the row; NONE: the wheel does nothing in the module.",
           "required": false
         },
         "scroll_wrap": {
@@ -38140,6 +38140,17 @@
           "name": "reset",
           "doc": "Forget the user's changes: the `Pinned` param's list is used again.",
           "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "row_scroll",
+          "doc": "The wheel over the row, or over a button with ``Group: NONE`` (the module's wheel before entries existed): activate the next (``delta`` > 0, a step down) or the previous window of the row, wrapping round, with no fold. ``scroll: NONE`` turns it off. With ``Group: APP`` it does nothing between the buttons.",
+          "args": [
+            {
+              "name": "delta",
+              "required": false
+            }
+          ],
           "kwargs": false
         },
         {

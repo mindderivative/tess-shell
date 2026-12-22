@@ -60,7 +60,8 @@ class Rig:
     def refresh(self) -> None:
         self.m.all_ids = {w.id for w in self.windows}
         self.m.note_active(tuple(self.windows))
-        self.m.rows(self.use, tuple(self.windows))
+        rows = self.m.rows(self.use, tuple(self.windows))
+        self.m.shown[self.use.key] = [r["id"] for r in rows]
 
     def wheel(self, delta: float, at: float, entry: str = "w1") -> None:
         self.m.scroll(Event("scroll", "Tasks@u1", time=at, delta=delta), entry, delta)
@@ -206,3 +207,37 @@ def test_scroll_must_be_cycle_or_none() -> None:
         rig.m.validate_use(
             SimpleNamespace(params={"monitor": "THIS", "desktop": "CURRENT", "scroll": "SPIN"})  # type: ignore[arg-type]
         )
+
+
+def test_with_group_none_the_wheel_goes_round_the_row_with_no_fold_and_wraps() -> None:
+    items = [win("w1", "a"), win("w2", "b", active=True), win("w3", "c")]
+    rig = Rig(items, Group="NONE")
+    rig.wheel(1, 10.0, entry="w2")
+    rig.wheel(-1, 10.01, entry="w2")  # inside 150 ms: not folded, as before
+    assert rig.activated == ["w3", "w1"]
+    items[1].active, items[2].active = False, True
+    rig.refresh()
+    rig.wheel(1, 11.0, entry="w3")
+    assert rig.activated[-1] == "w1"  # wraps
+    items[2].active = False
+    rig.refresh()
+    rig.wheel(1, 12.0, entry="w1")  # none active: a step down goes to the first
+    rig.wheel(-1, 12.0, entry="w1")  # and a step up to the last
+    assert rig.activated[-2:] == ["w1", "w3"]
+
+
+def test_the_row_wheel_obeys_scroll_none_and_does_nothing_in_a_grouped_row() -> None:
+    items = [win("w1", "a"), win("w2", "b", active=True)]
+    off = Rig(items, Group="NONE", scroll="NONE")
+    off.wheel(1, 10.0, entry="w1")
+    assert off.activated == []
+    grouped = Rig(items, Group="APP")
+    grouped.m.row_scroll(Event("scroll", "Tasks@u1", time=10.0, delta=1), 1)
+    grouped.wheel(1, 11.0, entry="w1")  # a one-window entry
+    assert grouped.activated == []
+    for delta in (0, True, float("nan"), None):
+        off.m.row_scroll(Event("scroll", "Tasks@u1"), delta)  # type: ignore[arg-type]
+    plain = Rig(items, Group="NONE")
+    for delta in (0, True, float("nan"), "1", None):
+        plain.m.row_scroll(Event("scroll", "Tasks@u1"), delta)  # type: ignore[arg-type]
+    assert plain.activated == []

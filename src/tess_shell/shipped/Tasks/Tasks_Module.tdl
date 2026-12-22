@@ -9,7 +9,9 @@ Name: Tasks
 # it (un-minimizing it), a click on the active window minimizes it, a middle click closes it, and
 # the wheel over a button of two or more windows (`Group: APP`) activates the next or the previous
 # window of that button (`scroll`, `scroll_wrap`, `scroll_reverse`; Up and Down on a focused button
-# do the same); over a button of one window, or over the row between the buttons, it does nothing.
+# do the same); with `Group: NONE` (the default) the wheel over the row goes round all the windows
+# instead (`row_scroll`); over a button of one window of a grouped row, or between its buttons, it
+# does nothing.
 # The list comes from the shell's
 # KWin script (`ctx.windows`): KWin has no call that lists windows. The Python sends `ready` (the
 # first list has arrived), `windows` (a record per shown window, for each use: `id`, `title`, `app`,
@@ -52,9 +54,9 @@ Module {
         # say aloud, politely, a window that opens, closes or wants attention (off by default:
         # the specification names no announcement)
         announce { Type: boolean, Default: false }
-        # CYCLE: the wheel over a button of two or more windows activates the next or the previous
-        # one, in the order the row lists them, at most one step in 150 ms; NONE: the wheel does
-        # nothing here
+        # CYCLE: the wheel over a button of two or more windows (`Group: APP`) activates the next or
+        # the previous one, in the order the row lists them, at most one step in 150 ms; with
+        # `Group: NONE` it goes round all the windows of the row; NONE: the wheel does nothing here
         scroll { Type: string, Default: "CYCLE" }
         # the wheel and Up/Down go round: past the last window comes the first; false stops at the
         # ends
@@ -105,6 +107,7 @@ Module {
         Flex: HORIZONTAL
         Align_Items: CENTER
         Spacing: <| space.step_2 |>
+        On_Scroll { Action: row_scroll, delta: <| event.delta |> }
         Children {
             For p In <| pinned |> Key <| p.id |> {
                 Task_Item {
