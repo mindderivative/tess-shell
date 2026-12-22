@@ -1288,6 +1288,10 @@ MODULE_NOTES: dict[str, str] = {
     "Peripherals": "The battery of wireless devices UPower knows (mouse, keyboard, headset, "
     "gamepad): the lowest one on the Bar, every one in a list when pressed.",
     "Peripherals_List": "The content of the Peripherals Popup: one row for each device.",
+    "Processes": "A button that opens a popup of the busiest processes by CPU or memory, read "
+    "from /proc, with an End button that asks first and then sends one SIGTERM to that PID.",
+    "Processes_List": "The content of the Processes Popup: the rows, or the question before one "
+    "is ended.",
     "Brightness": "A button for the screen brightness (PowerDevil): a sun icon in three steps, a "
     "wheel to step it and a popup with a slider. Never sets a level below Minimum.",
     "Brightness_Panel": "The content of the Brightness Popup: the slider and the percent.",
@@ -1482,6 +1486,13 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     "wired property).",
     ("Peripherals", "Show_Percent"): "The number next to the icon.",
     ("Peripherals", "Announce"): "Say a device becoming low aloud, politely.",
+    ("Processes", "Count"): "How many processes are listed, 1 to 20.",
+    ("Processes", "Sort"): "CPU or Memory: what the list is ordered by.",
+    ("Processes", "Scope"): "User lists your own processes; All lists every user's (End is "
+    "offered on yours only).",
+    ("Processes", "Icon"): "The glyph of the button.",
+    ("Processes", "Confirm_Timeout"): "Seconds before the question goes back to the list; 0 is "
+    "never.",
     ("Keyboard_Layout", "Case"): "Upper, Lower or Keep: the case of the short code.",
     ("Keyboard_Layout", "Show_Variant"): "Add the variant to the code.",
     ("Keyboard_Layout", "Menu"): "A press opens a list of the layouts instead of switching to "

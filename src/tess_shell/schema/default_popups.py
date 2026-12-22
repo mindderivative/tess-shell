@@ -103,6 +103,13 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
             f"{_LOOK}, Children {{ Peripherals_List {{ }} }} }}",
         ),
     ),
+    "Processes": (
+        (
+            "Processes_Popup",
+            "Popup { Name: Processes_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            f"{_LOOK}, Children {{ Processes_List {{ }} }} }}",
+        ),
+    ),
     "Keyboard_Layout": (
         (
             "Keyboard_Layout_Popup",
@@ -234,6 +241,8 @@ DOCS: dict[str, str] = {
     "Wifi_List_Popup": "The Wi-Fi switch and the networks the Wifi_List button opens.",
     "Clipboard_History_Popup": "The recent copied text the Clipboard_History button opens.",
     "Keyboard_Layout_Popup": "The list of keyboard layouts the Keyboard_Layout button opens.",
+    "Processes_Popup": "The busiest processes, and the question before one is ended, the "
+    "Processes button opens.",
     "Peripherals_Popup": "The battery of each wireless device the Peripherals button opens.",
     "Brightness_Popup": "The brightness slider the Brightness button opens.",
     "Audio_Mixer_Popup": "The volume of each playing application the Audio_Mixer button opens.",

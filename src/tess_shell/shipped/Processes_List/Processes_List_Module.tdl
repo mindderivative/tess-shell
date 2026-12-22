@@ -1,0 +1,69 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Processes_List
+---
+
+# The content of the Popup Processes_Popup (Processes): one row for each busy process with its name,
+# CPU and memory as numbers (never color alone) and an End button, or the question of the one to
+# end, with Cancel before the button that does it. It reads `caller.data` (state, rows, pending,
+# pending_name, message); the Processes module keeps the state and does the work (`Call` actions
+# on it).
+Module {
+    FlexBox {
+        Name: Root
+        Role: DIALOG
+        Label: "Processes"
+        Flex: VERTICAL
+        Padding: <| space.step_3 |>
+        Spacing: <| space.step_2 |>
+        Width: 420
+        Children {
+            If <| caller.data.state == "LIST" |> {
+                FlexBox {
+                    Name: Rows
+                    Flex: VERTICAL
+                    Role: LIST
+                    Label: "Busiest processes"
+                    Children {
+                        For r In <| caller.data.rows |> Key <| r.pid |> {
+                            FlexBox {
+                                Role: LISTITEM
+                                Label: <| r.label |>
+                                Flex: HORIZONTAL
+                                Align_Items: CENTER
+                                Spacing: <| space.step_3 |>
+                                Children {
+                                    Text { Text: <| r.name |>, Wrap: NONE, Flex_Grow: 1, A11y_Hidden: true }
+                                    Text { Text: <| "CPU " + r.cpu_text |>, Wrap: NONE, A11y_Hidden: true }
+                                    Text { Text: <| r.memory_text |>, Wrap: NONE, A11y_Hidden: true }
+                                    If <| r.can_end |> {
+                                        Button {
+                                            Icon: "mdi:close"
+                                            Label: <| r.end_label |>
+                                            On_Click { Action: Call, Target: "Processes.end", pid: <| r.pid |> }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| caller.data.state == "CONFIRM" |> {
+                Text { Name: Question, Text: <| "End " + caller.data.pending_name + " (PID " + str(caller.data.pending) + ")?" |>, Wrap: NONE }
+                FlexBox {
+                    Flex: HORIZONTAL
+                    Spacing: <| space.step_2 |>
+                    Children {
+                        Button { Name: Cancel, Text: "Cancel", On_Click { Action: Call, Target: "Processes.cancel" } }
+                        Button { Name: Confirm, Text: "End", On_Click { Action: Call, Target: "Processes.confirm" } }
+                    }
+                }
+            }
+            If <| caller.data.message != "" |> {
+                Text { Name: Message, Text: <| caller.data.message |>, Wrap: NONE }
+            }
+        }
+    }
+}

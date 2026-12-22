@@ -105,6 +105,8 @@ RULES: dict[str, set[str] | None] = {
     # the Keyboard Layout: the list and the label (standard library only)
     "modules.keyboard_layout": set(),
     "modules.peripherals": set(),
+    # the Processes: /proc, the shares and the pidfd signal (the meters' size text, nothing else)
+    "modules.processes": {"tess_shell.modules.sampling"},
     # the Wi-Fi List: the networks, rows and the join (standard library only)
     "modules.wifi": set(),
     # the Keep Awake: the cookies and the timer (standard library only)
@@ -140,6 +142,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.brightness",
         "tess_shell.modules.keyboard_layout",
         "tess_shell.modules.peripherals",
+        "tess_shell.modules.processes",
         "tess_shell.modules.wifi",
         "tess_shell.modules.keep_awake",
         "tess_shell.modules.clipboard_history",

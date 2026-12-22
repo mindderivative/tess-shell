@@ -119,6 +119,7 @@ Explained in [Modules](guide/modules.md), one set for each module the shell ship
 | `05-modules/clipboard-history` | [Clipboard_History](guide/modules.md#clipboard_history): the recent copied text, text only; absent without clipboard access | |
 | `05-modules/keep-awake` | [Keep_Awake](guide/modules.md#keep_awake): keep the screen and the machine awake, optionally for a time | |
 | `05-modules/peripherals` | [Peripherals](guide/modules.md#peripherals): the battery of wireless devices, shown only while low |
+| `05-modules/processes` | [Processes](guide/modules.md#processes): the busiest processes by memory or CPU, and ending one of yours after a question | |
 | `05-modules/keyboard-layout` | [Keyboard_Layout](guide/modules.md#keyboard_layout): the active layout as a code, a switch and a list; hidden with one layout | |
 | `05-modules/brightness` | [Brightness](guide/modules.md#brightness): the screen brightness with a wheel step and a slider popup; absent without PowerDevil | |
 | `05-modules/audio-mixer` | [Audio_Mixer](guide/modules.md#audio_mixer): a volume row for each playing application, the inputs and the output; absent without a sound server | |

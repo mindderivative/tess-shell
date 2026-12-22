@@ -57,6 +57,8 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Peripherals_List](#peripherals_list) | The content of the Peripherals Popup: |
 | [Power_Menu](#power_menu) | A button that opens a menu of session and power actions (lock, log out, suspend, hibernate, restart, shut down) that the machine can do, asking first for the ones that end the session or the machine |
 | [Power_Menu_List](#power_menu_list) | The content of the Power_Menu Popup: |
+| [Processes](#processes) | A button that opens a popup of the busiest processes by CPU or memory, read from /proc, with an End button that asks first and then sends one SIGTERM to that PID |
+| [Processes_List](#processes_list) | The content of the Processes Popup: |
 | [ProgressBar](#progressbar) | A bar that shows a value between a minimum and a maximum |
 | [Quick_Settings](#quick_settings) | One button for the state of the system (network, sound, battery) that opens a panel of switches (Wi-Fi, Bluetooth, Airplane mode, Night Light), a power profile choice and volume and brightness sliders |
 | [Quick_Settings_List](#quick_settings_list) | The content of the Quick_Settings Popup: |
@@ -2841,6 +2843,96 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/notification-mirror -->
+
+## Processes
+
+A button that opens the Popup `Processes_Popup`, which the shell provides, with the busiest processes: the name, the CPU share and the memory (the resident size, in kB, MB or GB) of each. `Count` rows (8 by default, 1 to 20) are ordered by `Sort`: `CPU` (the default) or `Memory`. `Scope: User` (the default) lists your own processes only; `Scope: All` lists every user's, and the End button is offered on your own rows only.
+
+The list is read from `/proc` (`stat`, `statm` and the owner of each folder; no command line, environment or open file is read, and no command is run), once a second **only while the popup is open**. With the popup closed nothing runs and nothing is read. The CPU share is the change between two reads as a share of one core (a process on several cores shows over 100); the first paint has no earlier read, shows a dash for the CPU and is ordered by memory.
+
+**Ending a process.** The End button of a row asks first, in the popup: "End *name* (PID *n*)?", with Cancel before the button that does it. Yes sends one `SIGTERM` to that PID and nothing else: the pidfd of the PID is opened, then the process is read again, and the signal goes out only if its name and start time are still the ones listed and it is yours. The answer is told on screen and aloud ("Asked to end; it may take a moment", "It already ended", "That is a different process now"). A process that ignores `SIGTERM` stays; the module never sends `SIGKILL`, never repeats the signal, and never ends by a name, a pattern or a group. It also refuses PID 1, the shell's own process and its parent, and your user service manager. Ending needs Linux 5.3 or later (`pidfd_open`); without it the list works and End is hidden. The question goes back to the list after `Confirm_Timeout` seconds (10 by default; 0 is never), and closing the popup cancels it.
+
+**Privacy.** A process name can name a document or a project. It is shown in the popup and in the question and is never written to the log, a file, `status` or `actions`; a log line holds a PID only, and only for a refused end. The module declares `Capabilities { Files: ["/proc"] }`; it starts no process.
+
+<!-- BEGIN generated: module:Processes -->
+A button that opens a popup of the busiest processes by CPU or memory, read from /proc, with an End button that asks first and then sends one SIGTERM to that PID.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `Count` | number | `8` | How many processes are listed, 1 to 20. |
+| `Sort` | string | `"CPU"` | CPU or Memory: what the list is ordered by. |
+| `Scope` | string | `"User"` | User lists your own processes; All lists every user's (End is offered on yours only). |
+| `Icon` | icon | `"mdi:chart-box-outline"` | The glyph of the button. |
+| `Confirm_Timeout` | number | `10` | Seconds before the question goes back to the list; 0 is never. |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+Actions a `Call` may run:
+
+| Action | What it does |
+|---|---|
+| `Processes.cancel()` | No: back to the list. |
+| `Processes.close()` | Close the list. |
+| `Processes.confirm()` | Yes, ask that process to end (one SIGTERM, if it is still the one listed). |
+| `Processes.end(pid)` | Ask whether to end the process with this PID (a row of the list). |
+| `Processes.open()` | Open the list of processes (or close it when it is open). |
+
+<!-- END generated: module:Processes -->
+
+<!-- BEGIN generated: example-set:05-modules/processes -->
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The busiest processes by memory, in a popup the button opens, with an End button on each of your
+# own rows that asks first. Count is the number of rows; Sort is CPU or Memory.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 40
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Spacing: 12
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Processes { Sort: Memory, Count: 10 }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/processes -->
+
+## Processes_List
+
+The content of the Popup `Processes_Popup`, which the shell provides: the rows, or the question before one is ended. It is a layout only; the `Processes` module that opened it keeps the state. You do not write it.
+
+<!-- BEGIN generated: module:Processes_List -->
+The content of the Processes Popup: the rows, or the question before one is ended.
+
+This module has no params of its own.
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
+
+<!-- END generated: module:Processes_List -->
 
 ## Peripherals
 

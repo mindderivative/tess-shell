@@ -1,0 +1,44 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Processes
+---
+
+# A button that opens a popup of the busiest processes by CPU or memory, read from /proc (no command
+# is run). Each row has an End button that asks first, in the popup, naming the process, with
+# Cancel focused; on Yes it sends one SIGTERM to that PID, and only if the PID is still the same
+# process (same name and start time) and yours. It never uses a name or a pattern, never sends
+# SIGKILL and never touches another user's process. Nothing is read while the popup is closed.
+# A process name is shown on screen but never logged. The Popup is the shell's own,
+# Processes_Popup. Actions: `open`, `close`, `end(pid)`, `confirm`, `cancel`.
+Module {
+    Manifest {
+        Capabilities { Files: ["/proc"] }
+    }
+    Params {
+        # rows, 1 to 20
+        Count { Type: number, Default: 8 }
+        # CPU or Memory
+        Sort { Type: string, Default: "CPU" }
+        # User lists only your own processes; All lists every user's (End is offered on yours only)
+        Scope { Type: string, Default: "User" }
+        # the icon of the button
+        Icon { Type: icon, Default: "mdi:chart-box-outline" }
+        # seconds before a question goes back to the list; 0 is never
+        Confirm_Timeout { Type: number, Default: 10 }
+    }
+
+    FlexBox {
+        Name: Root
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Children {
+            Button {
+                Name: Open
+                Icon: <| params.Icon |>
+                Label: "Processes"
+                On_Click: open
+            }
+        }
+    }
+}

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.99",
+  "schema_version": "1.100",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -36234,6 +36234,194 @@
       ],
       "actions": []
     },
+    "Processes": {
+      "doc": "A button that opens a popup of the busiest processes by CPU or memory, read from /proc, with an End button that asks first and then sends one SIGTERM to that PID.",
+      "params": {
+        "Count": {
+          "type": "number",
+          "kind": "number",
+          "default": "8",
+          "doc": "How many processes are listed, 1 to 20.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "Sort": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"CPU\"",
+          "doc": "CPU or Memory: what the list is ordered by.",
+          "required": false
+        },
+        "Scope": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"User\"",
+          "doc": "User lists your own processes; All lists every user's (End is offered on yours only).",
+          "required": false
+        },
+        "Icon": {
+          "type": "icon",
+          "kind": "icon",
+          "default": "\"mdi:chart-box-outline\"",
+          "doc": "The glyph of the button.",
+          "required": false
+        },
+        "Confirm_Timeout": {
+          "type": "number",
+          "kind": "number",
+          "default": "10",
+          "doc": "Seconds before the question goes back to the list; 0 is never.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": [
+        {
+          "name": "cancel",
+          "doc": "No: back to the list.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "close",
+          "doc": "Close the list.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "confirm",
+          "doc": "Yes, ask that process to end (one SIGTERM, if it is still the one listed).",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "end",
+          "doc": "Ask whether to end the process with this PID (a row of the list).",
+          "args": [
+            {
+              "name": "pid",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "open",
+          "doc": "Open the list of processes (or close it when it is open).",
+          "args": [],
+          "kwargs": false
+        }
+      ]
+    },
+    "Processes_List": {
+      "doc": "The content of the Processes Popup: the rows, or the question before one is ended.",
+      "params": {},
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "ProgressBar": {
       "doc": "A bar that shows a value between a minimum and a maximum.",
       "params": {
@@ -39730,6 +39918,18 @@
           "unit": "%"
         },
         "doc": "The battery of each wireless device the Peripherals button opens."
+      },
+      "Processes_Popup": {
+        "shown_by": "Processes",
+        "content": "Processes_List",
+        "attach": "BOTTOM",
+        "alignment": "START",
+        "gap": 4.0,
+        "max_height": {
+          "value": 60.0,
+          "unit": "%"
+        },
+        "doc": "The busiest processes, and the question before one is ended, the Processes button opens."
       },
       "Keyboard_Layout_Popup": {
         "shown_by": "Keyboard_Layout",
