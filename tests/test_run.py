@@ -54,7 +54,14 @@ class Shell:
         pytest.fail(f"never saw {text!r}; stderr so far:\n{''.join(self.seen)}")
 
     def finish(self, timeout: float = 10) -> int:
-        code = self.process.wait(timeout=timeout)
+        try:
+            code = self.process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            # a shell that does not stop: say where it stood (its stderr, with the stop sequence's
+            # debug lines) instead of a bare timeout
+            while not self.lines.empty():
+                self.seen.append(self.lines.get())
+            pytest.fail(f"the shell did not stop in {timeout:g} s; stderr:\n{self.stderr}")
         time.sleep(0.2)
         while not self.lines.empty():
             self.seen.append(self.lines.get())

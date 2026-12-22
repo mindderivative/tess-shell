@@ -6,6 +6,7 @@ bus with a FAKE ``org.kde.kglobalaccel``; nothing touches the real session."""
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -97,7 +98,10 @@ def test_removing_the_entry_at_reload_stops_the_module_and_adding_it_starts_it_a
     assert d.fake.names() == []
     d.settings(shortcuts(ENTRY))
     assert d.run("reload").returncode == 0
-    assert wait_for(lambda: d.log().count("probe started") == 2, 30)
+    started = wait_for(lambda: d.log().count("probe started") >= 2, 30)
+    assert started, f"the module was not started again; the log:\n{d.log()}"
+    time.sleep(0.5)  # a second start of it too would show now
+    assert d.log().count("probe started") == 2, d.log()
     assert wait_for(lambda: d.fake.names() == ["Probe_Mark"])
     assert d.finish() == 0
 
