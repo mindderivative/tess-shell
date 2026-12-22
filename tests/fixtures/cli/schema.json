@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.101",
+  "schema_version": "1.102",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -34126,6 +34126,96 @@
       ],
       "actions": []
     },
+    "Layout_OSD": {
+      "doc": "The keyboard layout on-screen display: the short and the long name of the layout for a moment when the active layout changes; it goes in a click-through Panel.",
+      "params": {
+        "duration": {
+          "type": "number",
+          "kind": "number",
+          "default": "1500",
+          "doc": "Milliseconds the Panel stays after the last change of the layout (more than 0, at most 60000).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "show_variant": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Writes the layout's variant after its short name (US-intl).",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "layout": {
+          "type": "string",
+          "doc": "The short name of the layout, as the card shows it."
+        },
+        "name": {
+          "type": "string",
+          "doc": "The long name of the layout."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "The text under the short name (the long name)."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
     "List": {
       "doc": "A list of entries of which one, or a set, can be chosen.",
       "params": {
@@ -34196,6 +34286,119 @@
         "Flex_Shrink",
         "Align_Self",
         "Z_Index",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Lock_Keys_OSD": {
+      "doc": "The Caps Lock and Num Lock on-screen display: Caps Lock on or off, Num Lock on or off for a moment when a lock key changes (read from the keyboards' LED files by polling); it goes in a click-through Panel.",
+      "params": {
+        "duration": {
+          "type": "number",
+          "kind": "number",
+          "default": "1500",
+          "doc": "Milliseconds the Panel stays after the last change of a lock key (more than 0, at most 60000).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "interval": {
+          "type": "number",
+          "kind": "number",
+          "default": "300",
+          "doc": "Milliseconds between two reads of the keyboards' LED files while the module is used (100 to 2000); the smallest of the uses counts.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "keys": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"Caps, Num\"",
+          "doc": "The keys that show a card, comma separated: Caps, Num.",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon: a closed lock when a changed key is on."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "The lines of the keys that changed, joined."
+        },
+        "caps": {
+          "type": "boolean",
+          "doc": "Caps Lock is on."
+        },
+        "num": {
+          "type": "boolean",
+          "doc": "Num Lock is on."
+        },
+        "caps_line": {
+          "type": "string",
+          "doc": "Caps Lock on or off; empty if it did not change."
+        },
+        "num_line": {
+          "type": "string",
+          "doc": "Num Lock on or off; empty if it did not change."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
         "Tooltip_When_Disabled",
         "Tooltip_When_Cut",
         "A11y_Hidden",
@@ -34927,6 +35130,89 @@
         "On_Key_Down"
       ],
       "values": {},
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Class"
+      ],
+      "actions": []
+    },
+    "Mic_OSD": {
+      "doc": "The microphone on-screen display: a microphone icon and Microphone muted or Microphone on for a moment when the default input's mute changes; it goes in a click-through Panel.",
+      "params": {
+        "duration": {
+          "type": "number",
+          "kind": "number",
+          "default": "1500",
+          "doc": "Milliseconds the Panel stays after the last change of the microphone's mute (more than 0, at most 60000).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down"
+      ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon: a microphone, crossed when muted."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "Microphone muted, or Microphone on."
+        },
+        "muted": {
+          "type": "boolean",
+          "doc": "The default input is muted."
+        }
+      },
       "declared_events": [],
       "common_keys": [
         "Density",

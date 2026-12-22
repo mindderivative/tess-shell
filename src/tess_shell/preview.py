@@ -946,6 +946,9 @@ SAMPLE_ICONS = {
     "Applications": "mdi:apps",
     "Volume_OSD": "mdi:volume-high",
     "Brightness_OSD": "mdi:brightness-6",
+    "Mic_OSD": "mdi:microphone",
+    "Layout_OSD": "mdi:keyboard",
+    "Lock_Keys_OSD": "mdi:apple-keyboard-caps",
     "Button": "mdi:gesture-tap-button",
 }
 GENERIC_ICON = "mdi:shape-outline"

@@ -1,0 +1,74 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Mic_OSD
+---
+
+# The microphone on-screen display (SH-12): what a Panel shows for a moment when the default
+# input's mute changes: a microphone icon (crossed when muted) and the words "Microphone muted" or
+# "Microphone on". The module follows the sound server itself (ctx.audio, as Volume_OSD does; no
+# Audio use is needed). It shows nothing at start, for the first reading, when the server comes back,
+# when a microphone appears or goes away, or for a change of the output. On a mute change it shows
+# the Panel that holds it (ctx.surface.show) and the Panel hides itself `duration` milliseconds after
+# the last change; a change in that time starts the time again. It says nothing aloud and the Panel
+# never takes the keyboard.
+#
+# Put it in a Panel that starts hidden, is click-through and has no keyboard, on the overlay layer:
+#
+#   Panel { Name: Mic_Panel, Layer: OVERLAY, Keyboard: NONE, Input_Region: [], Visible: false,
+#           Anchor: [BOTTOM], Inset: [0, 0, 0, 80], Width: 260, Height: 64,
+#           Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% },
+#           Children { Mic_OSD { } } }
+#
+# The Python sends `muted`, `readout` ("Microphone muted" or "Microphone on"), `icon` and `label`
+# (the accessible name, the same words as the readout). The state is in the words and in the
+# icon's shape: never in the icon alone.
+#
+# Accessibility: a GROUP named "Microphone muted" or "Microphone on"; the icon and the text are
+# hidden from assistive technology (the group's name says them).
+Module {
+    Style: Mic_OSD_Style.tdl
+
+    Params {
+        # milliseconds the Panel stays after the last change
+        duration { Type: number, Default: 1500 }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name." }
+        icon { Type: string, Description: "The icon: a microphone, crossed when muted." }
+        readout { Type: string, Description: "Microphone muted, or Microphone on." }
+        muted { Type: boolean, Description: "The default input is muted." }
+    }
+
+    FlexBox {
+        Name: Root
+        Width: 100%
+        Height: 100%
+        Role: GROUP
+        Label: <| label |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_4 |>
+        Padding: <| [space.step_5, space.step_3, space.step_5, space.step_3] |>
+        Children {
+            SVG {
+                Name: Glyph
+                Icon: <| icon |>
+                Width: 24
+                Height: 24
+                A11y_Hidden: true
+            }
+            Text {
+                Name: Value
+                Class: osd_value
+                Text: <| readout |>
+                Wrap: NONE
+                Width: 0
+                Flex_Grow: 1
+                Height: AUTO
+                A11y_Hidden: true
+            }
+        }
+    }
+}

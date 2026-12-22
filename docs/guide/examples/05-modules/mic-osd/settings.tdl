@@ -1,0 +1,9 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Muting the microphone (a key, the sound settings, a headset button) shows the on-screen display
+# for a moment, whatever did it.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}

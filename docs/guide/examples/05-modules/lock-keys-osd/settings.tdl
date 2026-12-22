@@ -1,0 +1,9 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Pressing Caps Lock or Num Lock shows the on-screen display for a moment. The module reads the
+# keyboards' LEDs while it is used; where they cannot be read it never shows.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
