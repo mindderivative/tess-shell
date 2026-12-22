@@ -10,6 +10,9 @@ The code this guide describes is a little **ahead of the 0.3.5 release** on PyPI
 
 <!-- END generated: release-state -->
 
+!!! note "On the owner's workstation"
+    The latest dev builds and the tagged releases with their files are also on the local Forgejo: [Install from the local Forgejo](install-local.md) (local network only).
+
 ## What you need
 
 * **Linux.** The shell runs on Linux only, by design; there is no macOS or Windows version and none is planned. It uses Linux's inotify for hot reload, D-Bus, systemd user units for starting with the session (optional) and the Wayland layer-shell protocol.
