@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.104",
+  "schema_version": "1.105",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -39098,6 +39098,27 @@
           "default": "true",
           "doc": "Lets the user move the pinned launchers: a drag and Alt with an arrow (on an engine that has Reorderable, tesserae-engine 0.6.18) and the menu entries Move left and Move right (every engine). The order is saved in tasks.json. False turns all of it off.",
           "required": false
+        },
+        "scroll": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"CYCLE\"",
+          "doc": "CYCLE: the wheel over a button of two or more windows activates the next or the previous window of that button, in the order the row lists them, at most one step in 150 ms; NONE: the wheel does nothing in the module.",
+          "required": false
+        },
+        "scroll_wrap": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "The wheel and Up and Down on a grouped button go round (past the last window comes the first); false stops at the ends.",
+          "required": false
+        },
+        "scroll_reverse": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Flips the wheel's direction (for natural scrolling that the desktop does not already flip).",
+          "required": false
         }
       },
       "root_block": "FlexBox",
@@ -39267,10 +39288,14 @@
         },
         {
           "name": "cycle",
-          "doc": "The wheel over a row: activate the next (``delta`` > 0, a step down) or the previous window of that row, wrapping round.",
+          "doc": "Activate another window of an entry, in the order the list shows them: ``step`` places on from the active one (1 the next, -1 the previous), round the entry when ``scroll_wrap`` (the default) and else stopping at its ends. An entry none of whose windows is active goes to its most recently active window first, whatever the step. A minimized window is restored (as a press does). One window or none: nothing.",
           "args": [
             {
-              "name": "delta",
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "step",
               "required": false
             }
           ],
@@ -39278,7 +39303,7 @@
         },
         {
           "name": "key",
-          "doc": "A key on a focused task: Delete closes its window (the middle click's keyboard twin); Menu, or Shift+F10, opens its menu.",
+          "doc": "A key on a focused task: Delete closes its window (the middle click's keyboard twin); Menu, or Shift+F10, opens its menu; Up and Down move through the windows of a grouped button (the wheel's twin).",
           "args": [
             {
               "name": "id",
@@ -39315,7 +39340,7 @@
         },
         {
           "name": "menu_cancel",
-          "doc": "No: back to the list.",
+          "doc": "No: the menu closes and nothing is sent to KWin (focus returns to the button).",
           "args": [],
           "kwargs": false
         },
@@ -39332,7 +39357,7 @@
         },
         {
           "name": "menu_confirm",
-          "doc": "Yes: close every window of the entry that is still open.",
+          "doc": "Yes: ask the windows that were counted in the question, and are still open, to close, in one KWin script (never forced; a window that asks to save stays).",
           "args": [],
           "kwargs": false
         },
@@ -39392,6 +39417,21 @@
           "name": "reset",
           "doc": "Forget the user's changes: the `Pinned` param's list is used again.",
           "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "scroll",
+          "doc": "The wheel over an entry (``scroll: CYCLE``): with two or more windows, one step to the next window (a step down) or the previous. Steps come at most once per ``SCROLL_FOLD`` seconds: the events of a faster burst are folded into the first; a wheel that sends fractions adds them up to one notch. Over an entry of one window it does nothing.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            },
+            {
+              "name": "delta",
+              "required": false
+            }
+          ],
           "kwargs": false
         },
         {

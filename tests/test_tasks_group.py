@@ -130,7 +130,7 @@ def test_a_single_window_still_minimizes_when_active_and_a_group_is_never_closed
     event = Event("click", "Tasks@u1")
     instance.activate(event, "a")
     assert windows.minimized == ["a"]
-    instance.close(event, "b")  # a group of two: closing all needs a question (not built)
+    instance.close(event, "b")  # a group of two: closing all needs the menu's question
     assert windows.closed == []
     instance.close(event, "a")
     assert windows.closed == ["a"]

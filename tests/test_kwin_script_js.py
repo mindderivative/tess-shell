@@ -15,7 +15,13 @@ from typing import Any
 import pytest
 
 from tess_shell.services.control import INTERFACE, NAME, PATH
-from tess_shell.services.kwin_package import ACTIONS, POINTER_ACTION, action_script, main_script
+from tess_shell.services.kwin_package import (
+    ACTIONS,
+    POINTER_ACTION,
+    action_script,
+    action_script_many,
+    main_script,
+)
 
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -353,6 +359,49 @@ def test_close_closes_only_that_window_and_only_when_it_can_be() -> None:
     got = act("close", A)
     assert got["a"]["closed"] is True and got["b"]["closed"] is False
     assert act("close", A, a_opts="{ closeable: false }")["a"]["closed"] is False
+
+
+def act_many(ids: list[str], a_opts: str = "{}", b_opts: str = "{}") -> Any:
+    import os
+
+    code = ACTION_HARNESS % {"a": A, "b": B, "a_opts": a_opts, "b_opts": b_opts}
+    done = subprocess.run(
+        [NODE or "node", "-e", code],
+        env={**os.environ, "TEXT": action_script_many("close-many", ids)},
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert done.returncode == 0, done.stderr
+    return json.loads(done.stdout)
+
+
+def test_close_many_closes_the_listed_windows_once_each_and_no_other() -> None:
+    both = act_many([A, B])
+    assert both["a"]["closed"] is True and both["b"]["closed"] is True
+    only = act_many([B])
+    assert only["a"]["closed"] is False and only["b"]["closed"] is True
+    gone = act_many(["00000003-0000-4000-8000-000000000003"])
+    assert gone["a"]["closed"] is False and gone["b"]["closed"] is False
+
+
+def test_close_many_never_forces_a_window_that_cannot_be_closed() -> None:
+    got = act_many([A, B], a_opts="{ closeable: false }")
+    assert got["a"]["closed"] is False and got["b"]["closed"] is True
+
+
+def test_close_many_holds_the_ids_and_nothing_else_and_refuses_bad_lists() -> None:
+    text = action_script_many("close-many", [A.upper(), B])
+    assert f'["{A}", "{B}"]' in text and "__WINDOW_IDS__" not in text
+    assert ".caption" not in text  # the script reads no title, only the id
+    for bad in ([], ["not-a-uuid"], [A, 'x"]; evil(); ["']):
+        with pytest.raises(ValueError):
+            action_script_many("close-many", bad)
+    with pytest.raises(ValueError):
+        action_script_many("close", [A])
+    many = [f"{n:08x}-0000-4000-8000-{n:012x}" for n in range(65)]
+    with pytest.raises(ValueError):
+        action_script_many("close-many", many)
 
 
 def test_a_window_that_is_gone_makes_the_script_do_nothing() -> None:

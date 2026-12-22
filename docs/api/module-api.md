@@ -422,9 +422,10 @@ ctx.windows.on_changed(callback: Callable[[], None]) -> Subscription
 ctx.windows.activate(window_id: str) -> Future[bool]
 ctx.windows.minimize(window_id: str) -> Future[bool]
 ctx.windows.close_window(window_id: str) -> Future[bool]
+ctx.windows.close_windows(window_ids: Sequence[str]) -> Future[bool]
 ```
 
-The open windows, from the shell's KWin script. Loop thread. The first `on_changed` turns the list on; with no subscriber the script sends no title, class or id. `available` is false on another compositor or with the script off. A `WindowInfo` has `id`, `title`, `app`, `active`, `minimized`, `desktops`, `output`, `attention`. The three actions start a one-shot KWin script; the future says whether KWin loaded it, and the list changes when KWin has acted. The KWin script has not been checked on a real KWin by hand yet ([Modules](../guide/modules.md#tasks)).
+The open windows, from the shell's KWin script. Loop thread. The first `on_changed` turns the list on; with no subscriber the script sends no title, class or id. `available` is false on another compositor or with the script off. A `WindowInfo` has `id`, `title`, `app`, `active`, `minimized`, `desktops`, `output`, `attention`. The actions start a one-shot KWin script (`close_windows` asks up to 64 windows to close in ONE script, never forced: a window that asks to save or refuses stays open, and nothing is tried again); the future says whether KWin loaded it, and the list changes when KWin has acted. The KWin script has not been checked on a real KWin by hand yet ([Modules](../guide/modules.md#tasks)).
 
 #### `ctx.apps`
 

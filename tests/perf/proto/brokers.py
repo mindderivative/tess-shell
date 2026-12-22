@@ -206,6 +206,11 @@ def windows_close_window(c: Child, window_id: str) -> Any:
     return c.ctx.windows.close_window(window_id)
 
 
+@serve("windows.close_windows", "loop")
+def windows_close_windows(c: Child, window_ids: list[str]) -> Any:
+    return c.ctx.windows.close_windows(window_ids)
+
+
 # -- the sound server and the tray host (B2) ---------------------------------------------------
 
 

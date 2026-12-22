@@ -48,6 +48,10 @@ GROUPS = ("NONE", "APP")
 
 
 PINNED_MAX = 30  # the longest pinned list
+SCROLLS = ("CYCLE", "NONE")
+SCROLL_FOLD = 0.15  # seconds: a wheel burst inside it is one step
+CLOSE_SETTLE = 3.0  # seconds KWin and the applications get before the result of a close is said
+CLOSE_CHUNK = 64  # the most windows one close script names
 POPUP = "Tasks_Menu_Popup"
 MENU_WINDOWS = 12  # the windows a menu lists
 
@@ -176,6 +180,13 @@ class Tasks(Module):
         self.apps_sub: Subscription | None = None  # the application index, once something is pinned
         self.menu_state: dict[str, Any] | None = None  # the open menu (use, entry, items, view)
         self.starting: dict[str, float] = {}  # pinned id -> when its start may be asked again
+        self.recent: dict[str, int] = {}  # window id -> when it was last active (a counter)
+        self.recent_clock = 0
+        self.last_active = ""  # the window that was active in the last list
+        self.wheel_sum = 0.0  # the wheel's deltas that did not make a step yet
+        self.last_step = float("-inf")  # when the wheel last made a step (``Event.time``)
+        self.closing: dict[str, Any] | None = None  # a group close whose result is not said yet
+        self.closing_sub: Any = None
 
     # -- start and stop -------------------------------------------------------------------------
 
@@ -196,6 +207,10 @@ class Tasks(Module):
             sub.cancel()
         self.subs = []
         self.unsubscribe()
+        self.closing = None
+        if self.closing_sub is not None:
+            self.closing_sub.cancel()
+            self.closing_sub = None
         if self.pool is not None:
             self.pool.shutdown(wait=False, cancel_futures=True)
             self.pool = None
@@ -207,6 +222,8 @@ class Tasks(Module):
             raise ValueError(f"desktop must be one of {', '.join(DESKTOPS)}")
         if use.params.get("Group", "NONE") not in GROUPS:
             raise ValueError(f"Group must be one of {', '.join(GROUPS)}")
+        if use.params.get("scroll", "CYCLE") not in SCROLLS:
+            raise ValueError(f"scroll must be one of {', '.join(SCROLLS)}")
 
     def use_added(self, use: UseRecord) -> None:
         self.subscribe()
@@ -497,6 +514,18 @@ class Tasks(Module):
             if said:
                 self.ctx.announce(said, use=use)
         self.all_ids = {window.id for window in windows}
+        self.note_active(windows)
+
+    def note_active(self, windows: tuple[WindowInfo, ...]) -> None:
+        """Remember which window was active last (a counter, no title): the wheel's first step into
+        an entry goes to its most recently active window."""
+        for window in windows:
+            if window.active and window.id != self.last_active:
+                self.last_active = window.id
+                self.recent_clock += 1
+                self.recent[window.id] = self.recent_clock
+        if len(self.recent) > len(windows):
+            self.recent = {k: v for k, v in self.recent.items() if k in self.all_ids}
 
     def announcement(
         self,
@@ -696,11 +725,16 @@ class Tasks(Module):
     @action
     def key(self, event: Event, id: str) -> None:
         """A key on a focused task: Delete closes its window (the middle click's keyboard twin);
-        Menu, or Shift+F10, opens its menu."""
+        Menu, or Shift+F10, opens its menu; Up and Down move through the windows of a grouped button
+        (the wheel's twin)."""
         if event.key == "context_menu" or (event.key == "f10" and event.shift):
             self.menu(event, id)
         elif event.key == "delete" and not (event.shift or event.ctrl or event.alt or event.meta):
             self.close(event, id)
+        elif event.key in ("arrow_up", "arrow_down") and not (
+            event.shift or event.ctrl or event.alt or event.meta
+        ):
+            self.cycle(event, id, 1 if event.key == "arrow_down" else -1)
 
     # -- the menu of a button (Tasks Parity > Context menu) -------------------------------------
 
@@ -741,7 +775,7 @@ class Tasks(Module):
             many = len(windows) > 1
             items.append(
                 {
-                    "id": "close",
+                    "id": "close_all" if many else "close",
                     "name": f"Close all {len(windows)} windows" if many else "Close",
                     "icon": "mdi:close",
                 }
@@ -830,9 +864,12 @@ class Tasks(Module):
         if id in ("pin", "unpin"):
             self.menu_close()
             return (self.pin if id == "pin" else self.unpin)(event, entry)
-        if id == "close":
+        if id in ("close", "close_all"):
             if len(live) > 1:
+                # the question names the application and counts what this use shows, never a title;
+                # only these ids are closed on a yes (a window that opened since is not)
                 state["view"] = "CONFIRM"
+                state["counted"] = list(live)
                 state["question"] = f"Close {len(live)} windows of {state['title']}?"
                 state["confirm_text"] = f"Close {len(live)} windows"
                 self.menu_show()
@@ -844,24 +881,57 @@ class Tasks(Module):
 
     @action
     def menu_confirm(self, event: Event) -> None:
-        """Yes: close every window of the entry that is still open."""
+        """Yes: ask the windows that were counted in the question, and are still open, to close,
+        in one KWin script (never forced; a window that asks to save stays)."""
         state = self.menu_state
         if state is None or state.get("view") != "CONFIRM":
             return
-        use = self.ctx.uses.get(state["use"])
-        members = [] if use is None else self.groups.get(use.key, {}).get(state["entry"], [])
+        counted: list[str] = state.get("counted", [])
+        open_now = {w.id for w in self.ctx.windows.list()}
+        ids = [m for m in counted if m in open_now]
+        use_key = state["use"]
         self.menu_close()
-        for m in members:
-            if self.window(m) is not None:
-                self.ctx.windows.close_window(m)
+        if ids:
+            self.close_group(use_key, ids)
+
+    def close_group(self, use_key: str, ids: list[str]) -> None:
+        """One script asks ``ids`` to close (a group over ``CLOSE_CHUNK`` is sent in more than one),
+        and a second after ``CLOSE_SETTLE`` seconds says how many are still open. No retry."""
+        for start in range(0, len(ids), CLOSE_CHUNK):
+            self.ctx.windows.close_windows(ids[start : start + CLOSE_CHUNK])
+        self.closing = {"use": use_key, "ids": list(ids), "at": time.monotonic()}
+        if self.closing_sub is None:
+            self.closing_sub = self.ctx.on_tick("second", self.closing_tick)
+
+    def closing_tick(self) -> None:
+        state = self.closing
+        if state is None:
+            return self.closing_end()
+        open_now = {w.id for w in self.ctx.windows.list()}
+        left = sum(1 for m in state["ids"] if m in open_now)
+        if left and time.monotonic() - state["at"] < CLOSE_SETTLE:
+            return
+        self.closing_end()
+        count = len(state["ids"])
+        if left:
+            verb = "is" if left == 1 else "are"
+            text = f"{count} windows asked to close; {left} {verb} still open"
+        else:
+            text = f"{count} windows closed"
+        self.ctx.announce(text, politeness="polite", use=state["use"])
+
+    def closing_end(self) -> None:
+        self.closing = None
+        if self.closing_sub is not None:
+            self.closing_sub.cancel()
+            self.closing_sub = None
 
     @action
     def menu_cancel(self, event: Event) -> None:
-        """No: back to the list."""
+        """No: the menu closes and nothing is sent to KWin (focus returns to the button)."""
         state = self.menu_state
         if state is not None and state.get("view") == "CONFIRM":
-            state["view"] = "LIST"
-            self.menu_show()
+            self.menu_close()
 
     @action
     def close(self, event: Event, id: str) -> None:
@@ -871,17 +941,64 @@ class Tasks(Module):
         if self.window(id) is not None:
             self.ctx.windows.close_window(id)
 
+    def entry_windows(self, use_key: str, id: str) -> list[WindowInfo]:
+        """The windows an entry stands for, in the order the list shows them."""
+        members = self.groups.get(use_key, {}).get(id, [id])
+        return [w for m in members if (w := self.window(m)) is not None]
+
     @action
-    def cycle(self, event: Event, delta: float = 0) -> None:
-        """The wheel over a row: activate the next (``delta`` > 0, a step down) or the previous
-        window of that row, wrapping round."""
-        row = self.shown.get(event.use, [])
-        if not row or not delta:
+    def scroll(self, event: Event, id: str, delta: float = 0) -> None:
+        """The wheel over an entry (``scroll: CYCLE``): with two or more windows, one step to the
+        next window (a step down) or the previous. Steps come at most once per ``SCROLL_FOLD``
+        seconds: the events of a faster burst are folded into the first; a wheel that sends
+        fractions adds them up to one notch. Over an entry of one window it does nothing."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or use.params.get("scroll", "CYCLE") != "CYCLE":
             return
-        active = next(
-            (i for i, window_id in enumerate(row) if (w := self.window(window_id)) and w.active),
-            None,
-        )
-        step = 1 if delta > 0 else -1
-        target = (0 if step > 0 else len(row) - 1) if active is None else (active + step) % len(row)
-        self.ctx.windows.activate(row[target])
+        if not isinstance(id, str) or isinstance(delta, bool) or not isinstance(delta, int | float):
+            return
+        if not delta or delta != delta or len(self.entry_windows(event.use, id)) < 2:
+            return
+        if event.time - self.last_step < SCROLL_FOLD:
+            return
+        if self.wheel_sum * delta < 0:
+            self.wheel_sum = 0.0  # the wheel turned back
+        self.wheel_sum += delta
+        if abs(self.wheel_sum) < 1:
+            return
+        step = 1 if self.wheel_sum > 0 else -1
+        self.wheel_sum = 0.0
+        self.last_step = event.time
+        self.cycle(event, id, -step if use.params.get("scroll_reverse") else step)
+
+    @action
+    def cycle(self, event: Event, id: str, step: int = 1) -> None:
+        """Activate another window of an entry, in the order the list shows them: ``step`` places on
+        from the active one (1 the next, -1 the previous), round the entry when ``scroll_wrap``
+        (the default) and else stopping at its ends. An entry none of whose windows is active goes
+        to its most recently active window first, whatever the step. A minimized window is
+        restored (as a press does). One window or none: nothing."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or not isinstance(id, str):
+            return
+        if isinstance(step, bool) or not isinstance(step, int | float) or not step or step != step:
+            return
+        windows = self.entry_windows(event.use, id)
+        count = len(windows)
+        if count < 2:
+            return
+        active = next((i for i, w in enumerate(windows) if w.active), None)
+        if active is None:
+            target = max(range(count), key=lambda i: self.recent.get(windows[i].id, 0))
+        else:
+            target = active + int(step)
+            if use.params.get("scroll_wrap", True):
+                target %= count
+            elif not 0 <= target < count:
+                return
+        self.ctx.windows.activate(windows[target].id)
+        if use.params.get("announce"):  # the application's name, never a window's title
+            name = self.name(windows[target].app)
+            self.ctx.announce(
+                f"{name}, window {target + 1} of {count}", politeness="polite", use=use
+            )

@@ -18,6 +18,7 @@ file under the real home. Tests name a temporary target; a bare default is refus
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -31,7 +32,10 @@ RULE_ID = "tesserae-shell-surfaces"
 RULE_DESCRIPTION = "Tesserae Shell: surfaces above Plasma panels"
 ACTIONS = ("activate", "minimize", "close")
 POINTER_ACTION = "activate-pointer"  # no window id: the window under the pointer
+MANY_ACTIONS = ("close-many",)  # one script for a list of windows (their ids, never a title)
+MANY_MAX = 64  # the most windows one such script names
 PLACEHOLDER = "__WINDOW_ID__"
+PLACEHOLDER_MANY = "__WINDOW_IDS__"
 _UUID = re.compile(r"^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$")
 _VERSION = re.compile(r"^KWin version:\s*(\S+)", re.MULTILINE)
 
@@ -142,6 +146,20 @@ def action_script(kind: str, window_id: str) -> str:
     template = (kwin_folder() / "actions" / f"{kind}.js").read_text(encoding="utf-8")
     assert PLACEHOLDER in template
     return template.replace(PLACEHOLDER, window_id.lower())
+
+
+def action_script_many(kind: str, window_ids: Sequence[str]) -> str:
+    """The text of the one-shot script ``kind`` for the windows ``window_ids`` (``close-many``):
+    the ids become a list of lower-case UUIDs in the template; anything else is refused."""
+    if kind not in MANY_ACTIONS:
+        raise ValueError(f"no such window action: {kind!r}")
+    ids = list(window_ids)
+    if not ids or len(ids) > MANY_MAX or not all(valid_window_id(i) for i in ids):
+        raise ValueError("the window ids are not a short list of UUIDs")
+    template = (kwin_folder() / "actions" / f"{kind}.js").read_text(encoding="utf-8")
+    assert PLACEHOLDER_MANY in template
+    unique = list(dict.fromkeys(i.lower() for i in ids))
+    return template.replace(PLACEHOLDER_MANY, json.dumps(unique))
 
 
 # -- the persistent install (mode P) ------------------------------------------------------------
