@@ -1,0 +1,83 @@
+# Publishes a DEV version of this (pure Python) package to the Forgejo PyPI registry (LAN, org tesserae), built on the
+# server from any branch. Never a release: the version must be <major>.<minor>.<patch>.dev<N> on the CURRENT minor line
+# (major.minor from src/tess_shell/__init__.py), nothing is tagged, GitHub and PyPI are not involved. A .devN sorts below its release.
+# A published version can never be overwritten: use a new N each time.
+# Start it: Actions > Dev publish > Run workflow (ref = a branch), or
+#   fj -H http://192.168.4.202:3000 actions dispatch dev-publish.yml <branch> -r phil/tess-shell -I version=0.3.6.dev1
+# The job prints the install command. tess-shell keeps its version in src/tess_shell/__init__.py (hatchling
+# reads it): the job changes that one line in its own checkout and commits nothing.
+name: Dev publish
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Dev version X.Y.Z.devN on the current minor line (e.g. 0.2.2.dev1)"
+        required: true
+concurrency:
+  group: dev-publish-${{ inputs.version }}
+  cancel-in-progress: false
+env:
+  HOME: /home/ubuntu
+defaults:
+  run:
+    shell: runuser -u ubuntu -- env HOME=/home/ubuntu bash -e {0}
+jobs:
+  publish:
+    name: "Build and publish a dev version"
+    runs-on: ubuntu-latest
+    container:
+      image: localhost/tess-ci:24.04
+      options: --memory=4g
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Hand the workspace to the unprivileged user
+        shell: bash
+        run: chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
+      - name: "Check the ref and the version (only X.Y.Z.devN on the current minor line), set it in src/tess_shell/__init__.py (not committed)"
+        env:
+          WANTED: ${{ inputs.version }}
+          REF: ${{ github.ref }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          wanted, ref = os.environ["WANTED"], os.environ["REF"]
+          if not ref.startswith("refs/heads/"):
+              sys.exit(f"refused: ref {ref!r} is not a branch (dev versions are built from branches, never from tags)")
+          path = "src/tess_shell/__init__.py"
+          text = open(path).read()
+          found = re.search(r'^__version__ = "([^"]+)"', text, flags=re.M)
+          if not found:
+              sys.exit("refused: no __version__ line in src/tess_shell/__init__.py")
+          current = found.group(1)
+          line = ".".join(current.split(".")[:2])
+          if not re.fullmatch(re.escape(line) + r"\.\d+\.dev\d+", wanted):
+              sys.exit(f"refused: version {wanted!r} must be {line}.<patch>.dev<N> (the source is on {current}); only dev versions on the current minor line")
+          open(path, "w").write(text.replace(found.group(0), f'__version__ = "{wanted}"', 1))
+          print(f"building tesserae-shell {wanted} (the source was {current})")
+          PY
+          grep -n '^__version__' src/tess_shell/__init__.py
+      - name: Build the sdist and wheel and check the wheel
+        env:
+          WANTED: ${{ inputs.version }}
+        run: |
+          uv build
+          ls -la dist
+          uv venv --python 3.14 .check
+          uv pip install --python .check/bin/python --no-deps dist/*.whl
+          .check/bin/python - <<'PY'
+          import importlib.metadata as m, os
+          got = m.version("tesserae-shell")
+          assert got == os.environ["WANTED"], (got, os.environ["WANTED"])
+          print("wheel installs, version", got)
+          PY
+      - name: Publish to the Forgejo PyPI registry
+        env:
+          UV_PUBLISH_USERNAME: ${{ secrets.PYPI_PUBLISH_USER }}
+          UV_PUBLISH_PASSWORD: ${{ secrets.PYPI_PUBLISH_TOKEN }}
+        run: |
+          uv publish --publish-url http://192.168.4.202:3000/api/packages/tesserae/pypi dist/*
+          echo "published ${{ inputs.version }}"
+          echo "install: uv pip install --allow-insecure-host 192.168.4.202 --extra-index-url http://192.168.4.202:3000/api/packages/tesserae/pypi/simple --prerelease allow tesserae-shell==${{ inputs.version }}"
