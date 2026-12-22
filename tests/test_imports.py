@@ -141,6 +141,8 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.audio_mixer",
         "tess_shell.modules.brightness",
         "tess_shell.modules.keyboard_layout",
+        "tess_shell.modules.osd",
+        "tess_shell.modules.lock_keys",
         "tess_shell.modules.peripherals",
         "tess_shell.modules.processes",
         "tess_shell.modules.wifi",
