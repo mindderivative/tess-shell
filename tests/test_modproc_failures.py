@@ -358,7 +358,12 @@ class Th(Module):
 
     @action
     def tick(self, event):
-        pass
+        import sys
+        from pathlib import Path
+        from tess_shell.modules.supervise import thread_counts
+        info = [__file__, threading.active_count(), thread_counts({"Th": (Path(__file__), False)})]
+        info.append(sorted({f.f_code.co_filename[-30:] for f in sys._current_frames().values()}))
+        self.ctx.send("diag", repr(info))
 """
 )
 
@@ -391,7 +396,9 @@ def test_many_threads_comes_through_once_with_its_code(
     try:
         rig.pump(lambda: any(f.rule == "many-threads" for f in findings), timeout=8)
     except AssertionError:
-        raise AssertionError(f"DIAG {loaded.state} {findings} {lines[-40:]}") from None
+        raise AssertionError(
+            f"DIAG {loaded.state} {rig.value('Th@u1', 'diag')} {findings}"
+        ) from None
     (found,) = [f for f in findings if f.rule == "many-threads"]
     assert (
         found.message.startswith("Th: ")
