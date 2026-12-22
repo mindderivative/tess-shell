@@ -1,0 +1,104 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Lock_Keys_OSD
+---
+
+# The Caps Lock and Num Lock on-screen display (SH-12): what a Panel shows for a moment when one of
+# the lock keys changes: "Caps Lock on", "Num Lock off", one line for each key that changed in the
+# same poll. There is no event for it, so while this module is used it reads the keyboards' LED files
+# (/sys/class/leds/input*::capslock and ::numlock) every `interval` milliseconds on a thread of its
+# own; a key is on when any keyboard's LED is on. It shows nothing for the first reading, when a
+# keyboard is added or removed, or when no LED can be read (no LED files, a virtual machine, a
+# sandbox without /sys): then it logs one line and never shows. A key pressed twice inside one
+# `interval` shows nothing, since the value did not change between two polls. The Panel hides itself
+# `duration` milliseconds after the last change; a change in that time starts the time again. It says
+# nothing aloud and the Panel never takes the keyboard.
+#
+# Put it in a Panel that starts hidden, is click-through and has no keyboard, on the overlay layer:
+#
+#   Panel { Name: Lock_Keys_Panel, Layer: OVERLAY, Keyboard: NONE, Input_Region: [], Visible: false,
+#           Anchor: [BOTTOM], Inset: [0, 0, 0, 80], Width: 220, Height: 84,
+#           Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% },
+#           Children { Lock_Keys_OSD { } } }
+#
+# The Python sends `caps` and `num` (the state), `caps_line` and `num_line` ("Caps Lock on", or ""
+# for a key that did not change), `readout` (the lines joined), `icon` and `label` (the accessible
+# name, the same words as the readout). The state is in the words and in the icon's shape.
+#
+# Accessibility: a GROUP named for example "Caps Lock on"; the icon and the lines are hidden from
+# assistive technology (the group's name says them).
+Module {
+    Style: Lock_Keys_OSD_Style.tdl
+
+    Params {
+        # milliseconds the Panel stays after the last change
+        duration { Type: number, Default: 1500 }
+        # how often the LEDs are read, 100 to 2000 milliseconds, while this module is used
+        interval { Type: number, Default: 300 }
+        # the keys that show a card, comma separated: Caps, Num
+        keys { Type: string, Default: "Caps, Num" }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name." }
+        icon { Type: string, Description: "The icon: a closed lock when a changed key is on." }
+        readout { Type: string, Description: "The lines of the keys that changed, joined." }
+        caps { Type: boolean, Description: "Caps Lock is on." }
+        num { Type: boolean, Description: "Num Lock is on." }
+        caps_line { Type: string, Description: "Caps Lock on or off; empty if it did not change." }
+        num_line { Type: string, Description: "Num Lock on or off; empty if it did not change." }
+    }
+
+    FlexBox {
+        Name: Root
+        Width: 100%
+        Height: 100%
+        Role: GROUP
+        Label: <| label |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_4 |>
+        Padding: <| [space.step_5, space.step_3, space.step_5, space.step_3] |>
+        Children {
+            SVG {
+                Name: Glyph
+                Icon: <| icon |>
+                Width: 24
+                Height: 24
+                A11y_Hidden: true
+            }
+            FlexBox {
+                Name: Lines
+                Flex: VERTICAL
+                Flex_Grow: 1
+                Justify_Content: CENTER
+                Spacing: 4
+                Children {
+                    If <| caps_line != "" |> {
+                        Text {
+                            Name: Caps
+                            Class: osd_value
+                            Text: <| caps_line |>
+                            Wrap: NONE
+                            Width: 100%
+                            Height: AUTO
+                            A11y_Hidden: true
+                        }
+                    }
+                    If <| num_line != "" |> {
+                        Text {
+                            Name: Num
+                            Class: osd_value
+                            Text: <| num_line |>
+                            Wrap: NONE
+                            Width: 100%
+                            Height: AUTO
+                            A11y_Hidden: true
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

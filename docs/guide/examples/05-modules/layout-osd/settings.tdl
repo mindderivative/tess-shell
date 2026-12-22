@@ -1,0 +1,9 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Switching the keyboard layout shows the on-screen display for a moment, whatever switched it.
+# With a single layout configured it never shows.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
