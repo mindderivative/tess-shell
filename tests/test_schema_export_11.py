@@ -550,6 +550,7 @@ def test_the_events_a_call_may_handle_are_what_the_loader_allows() -> None:
         "On_Middle_Click",
         "On_Scroll",
         "On_Key_Down",  # a block with the keyboard raises it (UX B2)
+        "On_Reorder",  # a FlexBox may be a Reorderable list
     ]
     assert (
         "On_Changed" in mods["Toggle"]["events"] and "On_Released" not in mods["Toggle"]["events"]
@@ -600,6 +601,6 @@ def test_the_cli_schema_is_regenerated_to_a_file(tmp_path: Path) -> None:
     import json
 
     data = json.loads(target.read_text(encoding="utf-8"))
-    assert data["schema_version"] == "1.105" and "modules" in data
+    assert data["schema_version"] == "1.106" and "modules" in data
     assert list(data)[-2:] == ["shortcuts", "preview"]
     _ = (CONTEXTS, run)  # the probes of the first suite are shared

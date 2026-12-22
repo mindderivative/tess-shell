@@ -95,6 +95,10 @@ def event_record(key: str, raw: object) -> dict[str, Any]:
         ("ctrl", "ctrl"),
         ("alt", "alt"),
         ("meta", "meta"),
+        ("from_index", "from_index"),  # an On_Reorder: where the row was, where it goes, how
+        ("to_index", "to_index"),  # many rows the list has and what moved it (pointer, keyboard)
+        ("count", "count"),
+        ("reason", "reason"),
     ):
         value = getattr(raw, attr, None)
         if isinstance(value, bool | int | float | str):

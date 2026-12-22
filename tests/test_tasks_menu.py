@@ -217,12 +217,12 @@ def test_a_pinned_launcher_menu_starts_or_unpins_and_only_for_a_pinned_id(
     rig.m.menu(rig.event(), "kate", pinned=True)  # not on the list
     assert not rig.calls
     rig.m.menu(rig.event(), "firefox", pinned=True)
-    assert rig.items() == ["start", "unpin"]
+    assert rig.items() == ["start", "move_right", "unpin"]
     rig.m.menu_choose(rig.event(), "start")
     assert rig.launched == ["firefox"]
     rig.calls.clear()
     rig.m.menu(rig.event(), "ghost", pinned=True)  # not installed: no Start row
-    assert rig.items() == ["unpin"]
+    assert rig.items() == ["move_left", "unpin"]
     rig.m.menu_choose(rig.event(), "unpin")
     assert rig.m.pinned_ids(rig.use) == ["firefox"]
 

@@ -135,6 +135,23 @@ _COMMON: dict[str, KeyRow] = {
     "Key": _k((), "text"),
     "Menu_Item": _k((), "bool"),
     "Opens": _k((), "text"),
+    # a row of a list that ``Reorderable`` lets the user reorder (``binder.reorder``): any block
+    "Reorder_Row": _k("reorder_row", "bool"),
+    "Reorder_Exempt": _k("reorder_exempt", "bool"),
+    "Reorder_Handle": _k("reorder_handle", "bool"),
+}
+
+# the list side of ``Reorderable`` (Box, FlexBox and ScrollBox), on an engine that has it
+# (tesserae-engine 0.6.18); on any other the keys are accepted and left out (``binder.reorder``)
+_REORDER: dict[str, KeyRow] = {
+    "Reorderable": _k("reorderable", "bool"),
+    "Reorder_Axis": _k("reorder_axis", "enum", "AUTO", "VERTICAL", "HORIZONTAL"),
+    "Reorder_Items": _k("reorder_items", "enum", "ALL", "MARKED"),
+    "Reorder_Line_Color": _k("reorder_line_color", "color"),
+    "Reorder_Line_Thickness": _k("reorder_line_thickness", "positive"),
+    "Reorder_Ghost": _k("reorder_ghost", "bool"),
+    "Reorder_Ghost_Opacity": _k("reorder_ghost_opacity", "unit"),
+    "Reorder_Announce": _k("reorder_announce", "text"),
 }
 
 # the motion keys have no tre property: the binder animates a change of a listed key
@@ -236,7 +253,7 @@ _ROWS: dict[str, BlockRow] = {
     # A Box is a one-cell grid: every child sits in cell (1, 1) (Block Reference, R1).
     "Box": BlockRow(
         "box",
-        keys={**_COMMON, **_PADDING},
+        keys={**_COMMON, **_REORDER, **_PADDING},
         style=_BOX_STYLE,
         fixed={"display": "grid", "grid_template_columns": "1fr", "grid_template_rows": "1fr"},
         child_props={"grid_column": 1, "grid_row": 1},
@@ -244,7 +261,7 @@ _ROWS: dict[str, BlockRow] = {
     ),
     "FlexBox": BlockRow(
         "box",
-        keys={**_COMMON, **_FLEX, **_PADDING},
+        keys={**_COMMON, **_REORDER, **_FLEX, **_PADDING},
         style={**_BOX_STYLE, "Spacing": _FLEX["Spacing"]},
         fixed={"display": "flex"},
         children_ok=True,
@@ -254,6 +271,7 @@ _ROWS: dict[str, BlockRow] = {
         "scroll_view",
         keys={
             **_COMMON,
+            **_REORDER,
             "Orientation": _k("orientation", "enum", "VERTICAL", "HORIZONTAL"),
             "Scroll_Offset": _k("scroll_offset", "number"),
         },

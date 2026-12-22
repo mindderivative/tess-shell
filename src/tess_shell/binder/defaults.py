@@ -30,6 +30,7 @@ from tess_shell.binder.model import (
     Text,
     Value,
 )
+from tess_shell.binder.reorder import KEY_PROPS
 from tess_shell.binder.tables import BLOCKS, KeyRow
 
 # the keys a block needs to be built at all (the table's ``required``): no default, and a value so
@@ -151,6 +152,8 @@ def tre_defaults() -> dict[tuple[str, str], str]:
                     if not key_row.tre or key in needed or (block, key) in out:
                         continue
                     if key_row.tre[0] in CREATION_ONLY:  # a terminal's shell is not readable
+                        continue
+                    if key_row.tre[0] in KEY_PROPS:  # the engine may not have it: ``KEY_DEFAULTS``
                         continue
                     text = _text(key_row.convert, key_row, [root.get(n) for n in key_row.tre])
                     if text is not None:

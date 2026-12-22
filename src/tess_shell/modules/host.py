@@ -496,6 +496,10 @@ class ModuleHost:
             alt=bool(getattr(raw, "alt", False)),
             meta=bool(getattr(raw, "meta", False)),
             repeat=bool(getattr(raw, "repeat", False)),
+            from_index=getattr(raw, "from_index", None),
+            to_index=getattr(raw, "to_index", None),
+            count=getattr(raw, "count", None),
+            reason=getattr(raw, "reason", None),
             _raw=raw,
         )
         started = time.monotonic()

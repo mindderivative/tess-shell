@@ -58,7 +58,7 @@ def tasks(
         apps=Apps(),
         uses={"Tasks@u1": use},
         windows=SimpleNamespace(list=lambda: tuple(windows), ready=True, available=True),
-        log=SimpleNamespace(warning=logged.append),
+        log=SimpleNamespace(warning=logged.append, debug=lambda text: None),
         announce=lambda text, politeness="polite", use=None: said.append((text, politeness)),
     )
     instance.name = lambda app: app.title()  # type: ignore[method-assign]
@@ -242,3 +242,105 @@ def test_the_data_folder_of_ours_is_closed_to_700_and_reset_removes_the_aside_fi
     (folder / "tasks.json.bad").write_text("old")
     instance.reset(EVENT)
     assert not (folder / "tasks.json").exists() and not (folder / "tasks.json.bad").exists()
+
+
+# -- Reorderable (Reorderable Adoption): a drop, the same move by the keys and the menu --------
+
+
+def launchers(instance: Any, *ids: str) -> None:
+    """The pinned launchers the row shows (``refresh`` is stubbed here)."""
+    instance.launchers["Tasks@u1"] = list(ids)
+
+
+def test_a_drop_puts_the_launchers_in_the_new_order_and_says_where_it_went(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    instance, said, _ = tasks(monkeypatch, tmp_path, "a, b, c")
+    launchers(instance, "a", "b", "c")
+    instance.reorder(EVENT, 0, 2)
+    assert file_pins(tmp_path) == ["b", "c", "a"]
+    assert said == [("A, position 3 of 3", "polite")]
+    launchers(instance, "b", "c", "a")  # the row after the refresh the module sent
+    instance.reorder(EVENT, 2, 1)
+    assert file_pins(tmp_path) == ["b", "a", "c"]
+    assert said[-1] == ("A, position 2 of 3", "polite")
+
+
+def test_a_drop_and_the_keys_and_the_menu_save_the_same_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dropped, _, _ = tasks(monkeypatch, tmp_path / "drop", "a, b, c")
+    launchers(dropped, "a", "b", "c")
+    dropped.reorder(EVENT, 1, 0)
+    keyed, _, _ = tasks(monkeypatch, tmp_path / "keys", "a, b, c")
+    keyed.pinned_key(
+        Event("key", "Tasks@u1", key="arrow_left", alt=True, ctrl=False, shift=False, meta=False),
+        "b",
+    )
+    moved, _, _ = tasks(monkeypatch, tmp_path / "menu", "a, b, c")
+    moved.move(EVENT, "b", 0)
+    assert dropped.state_pins == keyed.state_pins == moved.state_pins == ["b", "a", "c"]
+
+
+def test_a_drop_keeps_a_pinned_application_that_has_a_window_where_it_was(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    instance, _, _ = tasks(monkeypatch, tmp_path, "a, w, b, c")
+    launchers(instance, "a", "b", "c")  # "w" has a window: it is not in the row
+    instance.reorder(EVENT, 2, 0)
+    assert instance.state_pins == ["c", "w", "a", "b"]
+
+
+@pytest.mark.parametrize(
+    ("source", "target"),
+    [(0, 0), (-1, 1), (1, 3), (3, 0), (True, 2), ("0", 1), (None, 1), (1.0, 2)],
+)
+def test_a_stale_or_odd_index_changes_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, source: Any, target: Any
+) -> None:
+    instance, said, _ = tasks(monkeypatch, tmp_path, "a, b, c")
+    launchers(instance, "a", "b", "c")
+    instance.reorder(EVENT, source, target)
+    assert instance.state_pins is None and said == []
+    assert not (tmp_path / "tesserae-shell" / "tasks.json").exists()
+
+
+def test_a_row_that_is_not_the_pinned_list_changes_nothing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    instance, said, _ = tasks(monkeypatch, tmp_path, "a, b, c")
+    launchers(instance, "b", "a")  # the pins changed since the row was shown
+    instance.reorder(EVENT, 0, 1)
+    assert instance.state_pins is None and said == []
+
+
+def test_allow_reorder_false_turns_off_the_drop_the_keys_and_the_menu_entries(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    instance, _, _ = tasks(monkeypatch, tmp_path, "a, b, c")
+    instance.ctx.uses["Tasks@u1"].params["allow_reorder"] = False
+    launchers(instance, "a", "b", "c")
+    instance.reorder(EVENT, 0, 1)
+    instance.pinned_key(
+        Event("key", "Tasks@u1", key="arrow_right", alt=True, ctrl=False, shift=False, meta=False),
+        "a",
+    )
+    assert instance.state_pins is None
+    use = instance.ctx.uses["Tasks@u1"]
+    assert not {"move_left", "move_right"} & {i["id"] for i in instance.menu_items(use, "b", True)}
+
+
+def test_the_menu_of_a_pinned_launcher_has_move_left_and_right_where_it_can_move(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    instance, _, _ = tasks(monkeypatch, tmp_path, "a, b, c")
+    use = instance.ctx.uses["Tasks@u1"]
+
+    def ids(entry: str) -> list[str]:
+        return [i["id"] for i in instance.menu_items(use, entry, True) if i["id"][:5] == "move_"]
+
+    assert ids("a") == ["move_right"]
+    assert ids("b") == ["move_left", "move_right"]
+    assert ids("c") == ["move_left"]
+    names = {i["id"]: i["name"] for i in instance.menu_items(use, "b", True)}
+    assert (names["move_left"], names["move_right"]) == ("Move left", "Move right")
