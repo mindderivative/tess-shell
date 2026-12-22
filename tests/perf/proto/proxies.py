@@ -258,6 +258,9 @@ class ProxyWindows:
     def close_window(self, window_id: str) -> concurrent.futures.Future[bool]:
         return self._c.call_future("windows.close_window", window_id)
 
+    def close_windows(self, window_ids: Sequence[str]) -> concurrent.futures.Future[bool]:
+        return self._c.call_future("windows.close_windows", list(window_ids))
+
     def close(self) -> None:
         return None
 

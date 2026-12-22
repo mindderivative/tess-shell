@@ -550,6 +550,12 @@ class ModuleWindows(Protocol):
         """Ask the window to close (the application may ask the user first)."""
         ...
 
+    def close_windows(self, window_ids: Sequence[str]) -> concurrent.futures.Future[bool]:
+        """Ask every window of ``window_ids`` (UUIDs, at most 64) to close, in ONE one-shot KWin
+        script. Never forced: a window that asks to save or refuses stays open, and nothing is
+        tried again. The future is whether KWin loaded the script."""
+        ...
+
     def close(self) -> None:
         """Cancel every subscription of the module."""
         ...

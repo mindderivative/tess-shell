@@ -553,9 +553,9 @@ class ModuleContext:
     @property
     def windows(self) -> ModuleWindows:
         """The open windows from the shell's KWin script (Tasks Module): ``on_changed(callback)``,
-        ``list()``, ``activate(id)``, ``minimize(id)``, ``close_window(id)``, ``available`` and
-        ``ready``. The first ``on_changed`` turns the list on; with no subscriber the script sends
-        no title, class or id. Loop thread only."""
+        ``list()``, ``activate(id)``, ``minimize(id)``, ``close_window(id)``,
+        ``close_windows(ids)``, ``available`` and ``ready``. The first ``on_changed`` turns the
+        list on; with no subscriber the script sends no title, class or id. Loop thread only."""
         if self._windows is None:
             port = self._windows_port() if self._windows_port else None
             if port is None:
