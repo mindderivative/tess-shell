@@ -957,6 +957,10 @@ class Tasks(Module):
             return
         if not isinstance(id, str) or isinstance(delta, bool) or not isinstance(delta, int | float):
             return
+        if use.params.get("Group", "NONE") == "NONE":
+            return self.row_scroll(
+                event, delta
+            )  # one button a window: the wheel goes round the row
         if not delta or delta != delta or len(self.entry_windows(event.use, id)) < 2:
             return
         if event.time - self.last_step < SCROLL_FOLD:
@@ -970,6 +974,35 @@ class Tasks(Module):
         self.wheel_sum = 0.0
         self.last_step = event.time
         self.cycle(event, id, -step if use.params.get("scroll_reverse") else step)
+
+    @action
+    def row_scroll(self, event: Event, delta: float = 0) -> None:
+        """The wheel over the row, or over a button with ``Group: NONE`` (the module's wheel before
+        entries existed): activate the next (``delta`` > 0, a step down) or the previous window of
+        the row, wrapping round, with no fold. ``scroll: NONE`` turns it off. With ``Group: APP``
+        it does nothing between the buttons."""
+        use = self.ctx.uses.get(event.use)
+        if use is None or use.params.get("Group", "NONE") != "NONE":
+            return
+        if use.params.get("scroll", "CYCLE") != "CYCLE":
+            return
+        if (
+            isinstance(delta, bool)
+            or not isinstance(delta, int | float)
+            or not delta
+            or delta != delta
+        ):
+            return
+        row = self.shown.get(event.use, [])
+        if not row:
+            return
+        active = next(
+            (i for i, window_id in enumerate(row) if (w := self.window(window_id)) and w.active),
+            None,
+        )
+        step = 1 if delta > 0 else -1
+        target = (0 if step > 0 else len(row) - 1) if active is None else (active + step) % len(row)
+        self.ctx.windows.activate(row[target])
 
     @action
     def cycle(self, event: Event, id: str, step: int = 1) -> None:

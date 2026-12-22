@@ -356,16 +356,30 @@ def test_the_wheel_over_a_group_activates_the_next_or_previous_window_and_wraps(
         assert len(one_shots(t)) == before + 1
 
 
-def test_the_wheel_over_a_single_window_entry_or_with_scroll_none_does_nothing(
-    tmp_path: Path,
-) -> None:
-    with (
-        tasks_desk(tmp_path) as t,
-        tasks_shell(t, "Tasks { }  Tasks { Group: APP, scroll: NONE }") as w,
-    ):
+def test_with_group_none_the_wheel_goes_round_the_row_as_before_and_wraps(tmp_path: Path) -> None:
+    with tasks_desk(tmp_path) as t, tasks_shell(t) as w:
         t.fake.script.windows = [a(1), a(2, active=True), a(3)]
         start(t, w)
-        assert t.settle(w, lambda: len(buttons(w, 0)) == 3 and len(buttons(w, 1)) == 1)
+        assert t.settle(w, lambda: len(buttons(w)) == 3)
+        second = buttons(w)[1]
+        w.window.simulate("wheel", node=second, delta_y=40.0)  # a step down: the next
+        assert wait_for(lambda: one_shots(t) == [("activate", uuid(3))])
+        w.window.simulate("wheel", node=second, delta_y=-40.0)  # no fold: at once, the previous
+        assert wait_for(lambda: one_shots(t)[-1] == ("activate", uuid(1)))
+        t.fake.set_windows([a(1, active=True), a(2), a(3)])
+        assert t.settle(w, lambda: buttons(w)[0].get("selected") is True)
+        w.window.simulate("wheel", node=buttons(w)[0], delta_y=-40.0)
+        assert wait_for(lambda: one_shots(t)[-1] == ("activate", uuid(3)))
+
+
+def test_a_grouped_row_ignores_a_one_window_entry_and_scroll_none_does_nothing(
+    tmp_path: Path,
+) -> None:
+    shell = "Tasks { Group: APP }  Tasks { scroll: NONE }"
+    with tasks_desk(tmp_path) as t, tasks_shell(t, shell) as w:
+        t.fake.script.windows = [a(1, app="one"), a(2, app="two", active=True)]
+        start(t, w)
+        assert t.settle(w, lambda: len(buttons(w, 0)) == 2 and len(buttons(w, 1)) == 2)
         for node in [*buttons(w, 0), *buttons(w, 1)]:
             w.window.simulate("wheel", node=node, delta_y=40.0)
         t.settle(w, lambda: False, 0.3)
