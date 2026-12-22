@@ -8,6 +8,7 @@ over and ``Desk.settle`` drains it. Not collected by pytest."""
 from __future__ import annotations
 
 import hashlib
+import os
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -15,6 +16,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from tess_shell.binder.images import IMAGES
 from tess_shell.schema.default_panels import PANELS
@@ -121,6 +123,11 @@ class Desk:
             if time.monotonic() > deadline:
                 return False
             time.sleep(0.005)
+
+    @property
+    def recents(self) -> Path:
+        """``recents.json`` of the (temporary) state folder."""
+        return self.counts.parent / "tesserae-shell" / "recents.json"
 
     @property
     def panel(self) -> Any:
@@ -261,16 +268,20 @@ def launcher_desk(
         env=dict(ENV if env is None else env),
         home=str(home),
     )
-    with running(
-        "",
-        body=BODY,
-        home="Launcher",
-        icon_port=icons,
-        apps=apps,
-        # a use's key holds a UID, not the path its blocks are named by, as in a running shell
-        uid_of=lambda key: "u" + hashlib.md5(key.encode()).hexdigest()[:12],
-        call_soon=loop.call_soon,
-    ) as w:
+    # the Applications module keeps its recents in the state folder: a temporary one, as the counts
+    with (
+        mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(tmp_path / "state")}),
+        running(
+            "",
+            body=BODY,
+            home="Launcher",
+            icon_port=icons,
+            apps=apps,
+            # a use's key holds a UID, not the path its blocks are named by, as in a running shell
+            uid_of=lambda key: "u" + hashlib.md5(key.encode()).hexdigest()[:12],
+            call_soon=loop.call_soon,
+        ) as w,
+    ):
         desk = Desk(w, apps, runner, loop, folder, counts, home)
         try:
             if ready:

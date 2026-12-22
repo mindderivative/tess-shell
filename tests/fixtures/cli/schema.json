@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.102",
+  "schema_version": "1.103",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -30823,6 +30823,24 @@
           "max": null,
           "step": null,
           "unit": null
+        },
+        "recents_count": {
+          "type": "number",
+          "kind": "number",
+          "default": "5",
+          "doc": "How many recently started applications an empty query lists after the pinned ones, 0 to 20; 0 turns recents off (nothing is shown or kept).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "recents_emoji": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Remembers the emoji you choose and lists them for a lone colon (the Emoji provider must be on). Off by default.",
+          "required": false
         }
       },
       "root_block": "FlexBox",
@@ -30886,6 +30904,10 @@
               "type": "string",
               "doc": "The icon, as the Icon block takes it."
             },
+            "recent": {
+              "type": "boolean",
+              "doc": "The row is a recent application or emoji; its detail line then says Recent."
+            },
             "kind": {
               "type": "string",
               "doc": "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row or WEB for a web search."
@@ -30934,6 +30956,18 @@
         "Class"
       ],
       "actions": [
+        {
+          "name": "clear_history",
+          "doc": "``clear_recents`` and also the start counts the ranking uses, so the order of an empty query goes back to the names.",
+          "args": [],
+          "kwargs": false
+        },
+        {
+          "name": "clear_recents",
+          "doc": "Forget the recent applications and emoji now: the lists and the file's content.",
+          "args": [],
+          "kwargs": false
+        },
         {
           "name": "key",
           "doc": "``On_Key_Down`` of the field (it comes before the field acts, which it does whatever this does): the list's keys are moved from it, and Escape is the module's (clear, then hide). A key this module uses goes no further, so the Panel's own Escape does not also hide a Panel that was only cleared.",

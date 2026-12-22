@@ -35,7 +35,7 @@ def lines() -> Iterator[list[str]]:
     ],
     ids=["scope", "plain", "fallback", "failed"],
 )
-def test_an_application_start_logs_the_id_and_not_the_argument_values(
+def test_an_application_start_logs_neither_the_id_nor_the_argument_values(
     tmp_path: Path, lines: list[str], runner: FakeRunner, worked: bool
 ) -> None:
     with make_apps(tmp_path, runner, **{"Secret App": {"Exec": EXEC}}) as (apps, loop, _r):
@@ -44,7 +44,9 @@ def test_an_application_start_logs_the_id_and_not_the_argument_values(
     if worked:  # the arguments really were passed on: the recorder has them
         assert any(SECRET in part for part in runner.started[-1].argv)
     text = "\n".join(lines)
-    assert "secret-app.desktop" in text  # the id is what the log names
+    # a start that worked is never named (Launcher Extras > Recents: what was launched is not
+    # logged); one that failed names the id, since nothing was launched
+    assert ("secret-app.desktop" in text) is (not worked)
     assert SECRET not in text and "--password" not in text and "--token" not in text
     assert SECRET not in result.error
 

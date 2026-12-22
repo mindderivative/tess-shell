@@ -665,6 +665,8 @@ class AppsPort(Protocol):
 
     def get(self, entry_id: str) -> AppInfo | None: ...
 
+    def clear_counts(self) -> None: ...
+
     def launch(
         self,
         entry_id: str,
@@ -708,6 +710,11 @@ class ModuleApps(Protocol):
 
     def get(self, app: str) -> AppInfo | None:
         """The application with this desktop id (with or without ``.desktop``), or ``None``."""
+        ...
+
+    def clear_counts(self) -> None:
+        """Forget how often each application was started (the start counts the ranking uses; the
+        launcher's ``clear_history``). The listeners of ``on_changed`` are told."""
         ...
 
     def launch(

@@ -138,6 +138,9 @@ class ModuleApps:
     def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
         return self._port.search_actions(query, limit)
 
+    def clear_counts(self) -> None:
+        self._port.clear_counts()
+
     def get(self, app: str) -> AppInfo | None:
         return self._port.get(app)
 
@@ -158,9 +161,9 @@ class ModuleApps:
 
         def got(token: str | None) -> None:
             if token:
-                self._ctx.log.debug(f"activation token: received for {app}")
+                self._ctx.log.debug("activation token: received")
             else:
-                self._ctx.log.debug(f"activation token: none for {app}: launching without one")
+                self._ctx.log.debug("activation token: none: launching without one")
             self._port.launch(app, token, on_done, action)
 
         surfaces.request_token(key, got)

@@ -11,7 +11,7 @@ Name: Applications
 # the module. The keyboard stays in the field (the list is not a Tab stop: Tab would take it to a
 # list where Enter starts nothing); the list's selection moves from the field. When the Panel shows, the field takes the focus and its text is selected. The Python
 # sends, for each use: `ready` (the list of applications is built), `query` (the field's text),
-# `results` (a record per row: `id`, `name`, `comment`, `icon`), `selected` (the selected row's
+# `results` (a record per row: `id`, `name`, `comment`, `icon`, `kind`, `recent`), `selected` (the selected row's
 # index), `selected_id` (its id, which the List marks), `has_results`, `row_count` (the number of
 # rows; the list is `row_count * density.row_height` high), `message` ("No results", "No applications found" or "Could not start <name>";
 # empty otherwise). The module says aloud, politely (ctx.announce), the selected row, "No
@@ -19,6 +19,13 @@ Name: Applications
 # to open it (`Shortcuts { Toggle_Launcher: "Meta+Space" }`). With `providers: "Applications, Calculator"`
 # a query that starts with `=` shows one row with the result (`=2*(3+4)` is 14) and Enter copies it
 # as text; `mode` is then CALC.
+#
+# Recents: the applications started from the launcher (and, with `recents_emoji`, the emoji chosen)
+# are remembered, newest first, in `recents.json` of the shell's state folder (mode 0600, at most 20
+# of each, ids and characters only). On an empty query the order is the pinned ones, then up to
+# `recents_count` recent ones (a row with `recent` true says "Recent" in its detail line), then the
+# rest by how often each was started; `recents_count: 0` turns recents off. The actions
+# `clear_recents` and `clear_history` (which also forgets the start counts) empty them at once.
 #
 # Accessibility: the text field's name is its placeholder, the list is named "Results" and each row
 # (role LISTITEM, state `selected`) is named by the application's name and its comment.
@@ -47,6 +54,11 @@ Module {
         web_engines { Type: string, Default: "" }
         # the significant digits of a calculator result, 6 to 15
         calc_digits { Type: number, Default: 12 }
+        # recent applications shown on an empty query, 0 to 20; 0 turns recents off (nothing is
+        # shown or kept; what is stored stays until `clear_recents`)
+        recents_count { Type: number, Default: 5 }
+        # remember the emoji chosen too and show them for a lone `:` (the Emoji provider must be on)
+        recents_emoji { Type: boolean, Default: false }
     }
     # what this module sends: the names a slot of its layout reads
     Values {
@@ -66,6 +78,7 @@ Module {
                 name { Type: string, Description: "The name." }
                 comment { Type: string, Description: "The generic name or comment." }
                 icon { Type: string, Description: "The icon, as the Icon block takes it." }
+                recent { Type: boolean, Description: "The row is a recent application or emoji; its detail line then says Recent." }
                 kind { Type: string, Description: "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row or WEB for a web search." }
             }
         }
@@ -114,7 +127,7 @@ Module {
                                         Align_Items: CENTER
                                         Spacing: <| density.icon_label_gap |>
                                         On_Click { Action: launch, id: <| app.id |> }
-                                        Label: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>
+                                        Label: <| app.name + ", " + app.comment if (params.show_comment or app.recent) and app.comment != "" else app.name |>
                                         Children {
                                             Icon { Name: Glyph, Icon: <| app.icon |>, Size: <| params.icon_size |> }
                                             FlexBox {
@@ -131,7 +144,7 @@ Module {
                                                             Padding: <| [space.step_3, space.step_2, space.step_3, space.step_2] |>
                                                             Children {
                                                                 Text {
-                                                                    Text: <| app.name + ", " + app.comment if params.show_comment and app.comment != "" else app.name |>
+                                                                    Text: <| app.name + ", " + app.comment if (params.show_comment or app.recent) and app.comment != "" else app.name |>
                                                                     Wrap: WORD
                                                                     Width: AUTO
                                                                     Height: AUTO
@@ -152,7 +165,7 @@ Module {
                                                         Width: <| 400 - params.icon_size |>
                                                         Height: AUTO
                                                     }
-                                                    If <| params.show_comment and app.comment != "" |> {
+                                                    If <| (params.show_comment or app.recent) and app.comment != "" |> {
                                                         Text {
                                                             Name: Detail
                                                             Class: app_comment

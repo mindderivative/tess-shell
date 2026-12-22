@@ -497,6 +497,12 @@ class Counts:
             snapshot = dict(self._counts)
         self._write(snapshot)
 
+    def clear(self) -> None:
+        """Forget every count (the file is written empty)."""
+        with self._lock:
+            self._counts = {}
+        self._write({})
+
     def _write(self, snapshot: Mapping[str, int]) -> None:
         if self._path is None:
             return
@@ -715,6 +721,12 @@ class AppService:
     def count(self, entry_id: str) -> int:
         return self._counts.get(entry_id)
 
+    def clear_counts(self) -> None:
+        """Forget how often each application was started (the launcher's ``clear_history``): the
+        order of an empty query goes back to the names. Any thread; the listeners are told."""
+        self._counts.clear()
+        self._notify()
+
     # -- starting -------------------------------------------------------------------------------
 
     def launch(
@@ -813,7 +825,7 @@ class AppService:
         if scope:
             try:
                 self._runner.spawn(spec)
-                logger.info(f"applications: started {entry.id} in {spec.scope}")
+                logger.info("applications: started an application in a scope")
                 return
             except SpawnRefused:
                 raise
@@ -821,4 +833,4 @@ class AppService:
                 logger.debug(f"applications: systemd-run failed ({exc}): a plain start instead")
                 spec = build_command(entry, self._runner, self._env, self._home, token, False)
         self._runner.spawn(spec)
-        logger.info(f"applications: started {entry.id}")
+        logger.info("applications: started an application")

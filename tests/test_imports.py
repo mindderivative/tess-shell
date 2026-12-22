@@ -138,6 +138,7 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.web_search",
         "tess_shell.modules.emoji",
         "tess_shell.modules.calculator",
+        "tess_shell.modules.recents",
         "tess_shell.modules.audio_mixer",
         "tess_shell.modules.brightness",
         "tess_shell.modules.keyboard_layout",

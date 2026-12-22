@@ -437,6 +437,9 @@ class ProxyAppsPort:
     def search_actions(self, query: str, limit: int = 8) -> list[ActionInfo]:
         return [ActionInfo(**d) for d in self._c.rpc("apps.search_actions", query, limit)]
 
+    def clear_counts(self) -> None:
+        self._c.cmd("apps.clear_counts")
+
     def get(self, entry_id: str) -> AppInfo | None:
         return _app(self._c.rpc("apps.get", entry_id))
 

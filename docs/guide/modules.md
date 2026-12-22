@@ -4605,6 +4605,8 @@ The launcher: a text field over a list of the installed applications that narrow
 | `pinned` | string | `""` | Desktop entry ids shown first on an empty query, in this order (needs the Pinned provider). |
 | `web_engines` | string | `""` | Web search engines for the Web provider, comma separated keyword=https URL with {q}; empty is no engine, so no row. |
 | `calc_digits` | number | `12` | The significant digits of a calculator result, 6 to 15. |
+| `recents_count` | number | `5` | How many recently started applications an empty query lists after the pinned ones, 0 to 20; 0 turns recents off (nothing is shown or kept). |
+| `recents_emoji` | boolean | `false` | Remembers the emoji you choose and lists them for a lone colon (the Emoji provider must be on). Off by default. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`.
 
@@ -4612,6 +4614,8 @@ Actions a `Call` may run:
 
 | Action | What it does |
 |---|---|
+| `Applications.clear_history()` | `clear_recents` and also the start counts the ranking uses, so the order of an empty query goes back to the names. |
+| `Applications.clear_recents()` | Forget the recent applications and emoji now: the lists and the file's content. |
 | `Applications.key()` | `On_Key_Down` of the field (it comes before the field acts, which it does whatever this does): the list's keys are moved from it, and Escape is the module's (clear, then hide). A key this module uses goes no further, so the Panel's own Escape does not also hide a Panel that was only cleared. |
 | `Applications.launch(id)` | A click on a row: start that application. |
 | `Applications.launch_selected()` | Enter in the field: start the selected row. |
