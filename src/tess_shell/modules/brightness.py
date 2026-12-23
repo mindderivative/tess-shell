@@ -12,6 +12,8 @@ import math
 import time
 from typing import TYPE_CHECKING, Any
 
+from tess_shell.modules.calls import caller_use, toggle_off
+
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
 
@@ -240,11 +242,11 @@ class BrightnessMixin:
     # -- the actions' work --
 
     def do_open(self, event: Any) -> None:
-        use = self.ctx.uses.get(event.use)
+        use = caller_use(self.ctx, event)
         if use is None or not self.ready() or not bool(self.params().get("Slider", True)):
             return
         if self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)
+            toggle_off(self.ctx, event, use, POPUP)
             return
         self.ctx.popup(POPUP, data=self.popup_data(), use=use)
 

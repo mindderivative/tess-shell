@@ -27,6 +27,8 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from tess_shell.modules.calls import caller_use, toggle_off
+
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
     from tess_shell.services.api import ClipboardChange
@@ -461,11 +463,11 @@ class ClipMixin:
     # -- the actions' work --
 
     def do_open(self, event: Any) -> None:
-        use = self.ctx.uses.get(event.use)
+        use = caller_use(self.ctx, event)
         if use is None or not self.available:
             return
         if self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)
+            toggle_off(self.ctx, event, use, POPUP)
             return
         self.confirming = False
         self.ctx.popup(POPUP, data=self.popup_data(), use=use)

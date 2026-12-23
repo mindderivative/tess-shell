@@ -34,9 +34,9 @@ Module {
                                 Align_Items: CENTER
                                 Spacing: <| space.step_3 |>
                                 Children {
-                                    Text { Text: <| r.name |>, Wrap: NONE, Flex_Grow: 1, A11y_Hidden: true }
-                                    Text { Text: <| "CPU " + r.cpu_text |>, Wrap: NONE, A11y_Hidden: true }
-                                    Text { Text: <| r.memory_text |>, Wrap: NONE, A11y_Hidden: true }
+                                    Text { Text: <| r.name |>, Wrap: NONE, Overflow: ELLIPSIS, Flex_Grow: 1, Min_Width: 0, A11y_Hidden: true }
+                                    Text { Text: <| "CPU " + r.cpu_text |>, Wrap: NONE, Flex_Shrink: 0, A11y_Hidden: true }
+                                    Text { Text: <| r.memory_text |>, Wrap: NONE, Flex_Shrink: 0, A11y_Hidden: true }
                                     If <| r.can_end |> {
                                         Button {
                                             Icon: "mdi:close"

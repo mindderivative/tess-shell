@@ -71,28 +71,32 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "Quick_Settings": (
         (
             "Quick_Settings_Popup",
-            "Popup { Name: Quick_Settings_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Quick_Settings_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 320, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Quick_Settings_List {{ }} }} }}",
         ),
     ),
     "Bluetooth": (
         (
             "Bluetooth_Popup",
-            "Popup { Name: Bluetooth_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Bluetooth_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 320, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Bluetooth_List {{ }} }} }}",
         ),
     ),
     "Clipboard_History": (
         (
             "Clipboard_History_Popup",
-            "Popup { Name: Clipboard_History_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Clipboard_History_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 360, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Clipboard_History_List {{ }} }} }}",
         ),
     ),
     "Wifi_List": (
         (
             "Wifi_List_Popup",
-            "Popup { Name: Wifi_List_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Wifi_List_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 340, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Wifi_List_Panel {{ }} }} }}",
         ),
     ),
@@ -106,7 +110,8 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "Processes": (
         (
             "Processes_Popup",
-            "Popup { Name: Processes_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Processes_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 420, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Processes_List {{ }} }} }}",
         ),
     ),
@@ -127,14 +132,16 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "Audio_Mixer": (
         (
             "Audio_Mixer_Popup",
-            "Popup { Name: Audio_Mixer_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Audio_Mixer_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 380, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Audio_Mixer_Panel {{ }} }} }}",
         ),
     ),
     "Weather": (
         (
             "Weather_Popup",
-            "Popup { Name: Weather_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Weather_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 320, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Weather_List {{ }} }} }}",
         ),
     ),
