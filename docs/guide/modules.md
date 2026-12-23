@@ -44,6 +44,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Lock_Keys_OSD](#lock_keys_osd) | The Caps Lock and Num Lock on-screen display: |
 | [Marquee_Text](#marquee_text) | A line of text that scrolls when it is wider than its box |
 | [Media](#media) | What a media player plays, with previous, play or pause and next buttons |
+| [Media_OSD](#media_osd) | The media player on-screen display: |
 | [Memory](#memory) | The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; |
 | [Menu](#menu) | The content of a Popup: |
 | [MenuItem](#menuitem) | A row of a menu: |
@@ -2447,6 +2448,102 @@ Shell {
 ```
 
 <!-- END generated: example-set:05-modules/lock-keys-osd -->
+
+## Media_OSD
+
+The media player on-screen display: when the **player starts, pauses, stops or moves to another track**, a small card appears for a moment with an icon, the state word and the title ("Paused, Song"), the artist and the player's name, and goes away by itself. It follows **what the player does, not the key that asked for it**: the shell cannot see a media key (Plasma owns those keys, and taking them would break them), so the card shows whatever the player answers, whether it came from a media key, the player's own button, the [Media](#media) module, a phone or a headset. A key the player ignores shows nothing. Next and previous cannot be told apart (MPRIS says only that the track changed), so a new track shows the new track, not a direction.
+
+It reads the players' events on the session bus (MPRIS `PropertiesChanged` of `PlaybackStatus` and `Metadata`) and **polls nothing**: with no player it never wakes, and while one plays it wakes only for the player's own signals. Signals that arrive within 150 ms are one card (a track change usually sends a status and a metadata change together). It shows the player that the [Media](#media) module would show; a change of that player shows nothing, and neither do the first reading, a player appearing, going away or coming back, a metadata change of the same track (a cover arriving late), position, or a stop that is the player exiting.
+
+A title is what you are watching or hearing, and a card on screen is captured by a screen recording or a shared screen like any window. The card holds the title only on screen for `duration`, and the shell never logs a title or an artist. Set `show_track: false` to show only the state and the player's name while you share the screen. `show_art: true` adds the cover (a `file://` address whose file exists; a web address is never fetched).
+
+It goes in a **Panel** you write, exactly as [Volume_OSD](#volume_osd) does: `Visible: false`, `Input_Region: []`, `Keyboard: NONE`, `Layer: OVERLAY`. `duration` replaces the Panel's own `Hide_After`, and a change in that time starts the time again. The module says nothing aloud; to assistive technology the card is a group named for example "Media, Paused, Song, Artist, Player". The state is in the words and in the icon's shape, never in the icon alone. Plasma may show its own card for the volume keys; both can run at once, and you turn off the one you do not want.
+
+<!-- BEGIN generated: module:Media_OSD -->
+The media player on-screen display: the state (Playing, Paused, Stopped) with the title, the artist and the player's name for a moment when the player the Media module would show starts, pauses, stops or changes track (MPRIS events, no polling); it goes in a click-through Panel.
+
+| Param | Type | Default | What it does |
+|---|---|---|---|
+| `duration` | number | `1500` | Milliseconds the Panel stays after the last change of the player's state or track (more than 0, at most 60000). |
+| `show_track` | boolean | `true` | Shows the title and the artist; off shows only the state and the player's name (the setting for a shared screen). |
+| `show_art` | boolean | `false` | Shows the cover (a file:// address whose file exists; a web address is never fetched). |
+
+Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
+
+<!-- END generated: module:Media_OSD -->
+
+<!-- BEGIN generated: example-set:05-modules/media-osd -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+# Pressing play, pause or a media key, or a new track starting, shows the on-screen display for a
+# moment, whatever did it; a key the player ignores shows nothing.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# Media_OSD goes in a Panel that starts hidden (Visible: false), takes no pointer
+# (Input_Region: []) and no keyboard (Keyboard: NONE) and sits on the overlay layer. The module
+# shows the Panel when the player's state or track changes (MPRIS events: no polling) and the Panel
+# hides itself after `duration` milliseconds. `show_track: false` leaves the title and the artist
+# off the card (a shared screen); `show_art: true` adds the cover.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Bar {
+                Name: Top_Bar
+                Edge: TOP
+                Width: EXPAND
+                Height: 36
+                Style { Background: $color.surface }
+                Children {
+                    FlexBox {
+                        Width: EXPAND
+                        Flex: HORIZONTAL
+                        Align_Items: CENTER
+                        Padding: [12, 0, 12, 0]
+                        Children {
+                            Spacer { }
+                            Workspaces { }
+                        }
+                    }
+                }
+            }
+            Panel {
+                Name: Media_Panel
+                Layer: OVERLAY
+                Keyboard: NONE
+                Input_Region: []
+                Visible: false
+                Anchor: [BOTTOM]
+                Inset: [0, 0, 0, 80]
+                Width: 320
+                Height: 96
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% }
+                Children {
+                    Media_OSD { duration: 1500, show_track: true, show_art: false }
+                }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:05-modules/media-osd -->
 
 ## CPU
 

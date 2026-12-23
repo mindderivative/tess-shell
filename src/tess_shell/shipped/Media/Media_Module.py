@@ -29,23 +29,26 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from typing import TYPE_CHECKING, Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
 
 from tess_shell import Module, action
+from tess_shell.modules.mpris import (
+    INTEGRATION,  # noqa: F401  (the tests read it from here)
+    PATH,
+    PLAYER,
+    PREFIX,
+    ROOT,
+    choose,
+    file_path,
+    is_duplicate,  # noqa: F401
+    status_of,
+)
 
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
     from tess_shell.modules.ticks import Cancellable as TickSubscription
     from tess_shell.services.api import Bus, Proxy, Subscription
 
-PREFIX = "org.mpris.MediaPlayer2."
-PATH = "/org/mpris/MediaPlayer2"
-ROOT = "org.mpris.MediaPlayer2"
-PLAYER = "org.mpris.MediaPlayer2.Player"
-# a player whose name has this suffix is the browser's own integration; when another browser
-# player is there too, the pair is one browser and only the integration is shown
-INTEGRATION = "plasma-browser-integration"
-BROWSERS = ("chromium", "firefox")
 WARN_EVERY = 60.0  # seconds between two warnings about a failed control call of one player
 
 ICONS = frozenset({"play", "pause", "skip-next", "skip-previous", "music"})
@@ -54,23 +57,10 @@ ICONS = frozenset({"play", "pause", "skip-next", "skip-previous", "music"})
 STATUS_WORDS = {"PLAYING": "playing", "PAUSED": "paused", "STOPPED": "stopped"}
 
 
-def status_of(value: object) -> str:
-    words = {"Playing": "PLAYING", "Paused": "PAUSED"}
-    return words.get(value, "STOPPED") if isinstance(value, str) else "STOPPED"
-
-
 def number(value: object) -> float | None:
     if isinstance(value, bool) or not isinstance(value, int | float):
         return None
     return float(value)
-
-
-def file_path(url: str) -> str | None:
-    """The local path of a ``file://`` URL, or ``None`` for any other kind of URL."""
-    parts = urlparse(url)
-    if parts.scheme != "file" or parts.netloc not in ("", "localhost"):
-        return None
-    return unquote(parts.path) or None
 
 
 def tooltip_text(title: str, artist: str, player: str, status: str) -> str:
@@ -141,38 +131,6 @@ class Playing:
     def length(self) -> float:
         micro = number(self.metadata.get("mpris:length"))
         return micro / 1_000_000 if micro is not None and micro > 0 else 0.0
-
-
-def is_duplicate(name: str, names: Sequence[str]) -> bool:
-    """A browser player that the integration player of the same browser stands for."""
-    short = name.removeprefix(PREFIX)
-    if short.startswith(INTEGRATION):
-        return False
-    return any(n.removeprefix(PREFIX).startswith(INTEGRATION) for n in names) and any(
-        b in short for b in BROWSERS
-    )
-
-
-def choose(players: Mapping[str, Playing], last: str | None) -> str | None:
-    """The player to show (Media Module > Choosing the Active Player): the one playing since
-    last; else the one shown before while it is not stopped; else the paused one that changed
-    last; else none. A stopped player with no title is never chosen."""
-    names = list(players)
-    found = [
-        p
-        for p in players.values()
-        if p.seen and not is_duplicate(p.name, names) and (p.status != "STOPPED" or p.title)
-    ]
-    playing = [p for p in found if p.status == "PLAYING"]
-    if playing:
-        return max(playing, key=lambda p: p.since).name
-    before = players.get(last) if last is not None else None
-    if before is not None and before in found and before.status != "STOPPED":
-        return before.name
-    paused = [p for p in found if p.status == "PAUSED"]
-    if paused:
-        return max(paused, key=lambda p: p.changed).name
-    return None
 
 
 class Media(Module):

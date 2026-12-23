@@ -1376,6 +1376,10 @@ MODULE_NOTES: dict[str, str] = {
     "Lock_Keys_OSD": "The Caps Lock and Num Lock on-screen display: Caps Lock on or off, Num "
     "Lock on or off for a moment when a lock key changes (read from the keyboards' LED files by "
     "polling); it goes in a click-through Panel.",
+    "Media_OSD": "The media player on-screen display: the state (Playing, Paused, Stopped) with "
+    "the title, the artist and the player's name for a moment when the player the Media module "
+    "would show starts, pauses, stops or changes track (MPRIS events, no polling); it goes in a "
+    "click-through Panel.",
     "Volume_OSD": "The volume on-screen display: the output, a bar and the percent (or Muted) for "
     "a moment when the default output's volume or mute changes; it goes in a click-through "
     "Panel.",
@@ -1609,6 +1613,14 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Lock_Keys_OSD", "interval"): "Milliseconds between two reads of the keyboards' LED files "
     "while the module is used (100 to 2000); the smallest of the uses counts.",
     ("Lock_Keys_OSD", "keys"): "The keys that show a card, comma separated: Caps, Num.",
+    ("Media_OSD", "duration"): "Milliseconds the Panel stays after the last change of the "
+    "player's state or track (more than 0, at most 60000).",
+    ("Media_OSD", "show_track"): "Shows the title and the artist; off shows only the state and the "
+    "player's name (the setting for a shared screen).",
+    (
+        "Media_OSD",
+        "show_art",
+    ): "Shows the cover (a file:// address whose file exists; a web address is never fetched).",
     ("Volume_OSD", "duration"): "Milliseconds the Panel stays after the last change of the volume "
     "or mute (more than 0, at most 60000).",
     ("Volume_OSD", "show_name"): "Shows the output's name above the bar.",
