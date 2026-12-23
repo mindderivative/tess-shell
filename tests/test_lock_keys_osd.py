@@ -5,9 +5,11 @@ the smallest ``interval``; the Panel's time is the window's own clock."""
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -54,6 +56,9 @@ def leds(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Leds:
     root.mkdir()
     (root / "tpacpi::kbd_backlight").mkdir()  # another LED, never a lock key
     monkeypatch.setattr(L, "LED_ROOT", root)
+    monkeypatch.setattr(
+        L, "RELIST_SECONDS", 0.1
+    )  # a keyboard plugged in shows within a poll or two
     return Leds(root)
 
 
@@ -119,6 +124,76 @@ def test_no_led_files_and_nonsense_in_them_read_as_none(leds: Leds, tmp_path: Pa
     (leds.root / "input5::capslock" / "brightness").write_text("not a number")
     assert L.read_leds() is None
     assert L.read_leds(tmp_path / "does-not-exist") is None
+
+
+def test_a_poll_lists_the_directory_once_not_each_time(
+    leds: Leds, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(L, "RELIST_SECONDS", 3600.0)
+    leds.keyboard("input5")
+    leds.keyboard("input9")
+    listed: list[object] = []
+    real = L.os.listdir
+
+    def counting(path: Any) -> list[str]:
+        if path == leds.root:
+            listed.append(path)
+        return real(path)
+
+    monkeypatch.setattr(L.os, "listdir", counting)
+    reader = L.LedReader()
+    try:
+        first = reader.poll()
+        assert first != L.NO_READING and first & 3 == 0
+        for _ in range(50):
+            assert reader.poll() == first
+        assert len(listed) == 1
+        leds.set("input9", "numlock", 1)  # the open files see a new value at once
+        assert reader.poll() == first | L.BITS["num"]
+        leds.set("input5", "capslock", 1)
+        assert reader.poll() == first | L.BITS["num"] | L.BITS["caps"]
+        assert len(listed) == 1 and reader.nodes == {
+            f"input{n}::{k}" for n in (5, 9) for k in ("capslock", "numlock")
+        }
+    finally:
+        reader.close()
+
+
+def test_the_reader_lists_again_after_the_period_and_a_new_set_is_a_new_generation(
+    leds: Leds, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(L, "RELIST_SECONDS", 0.0)  # every poll lists
+    leds.keyboard("input5")
+    reader = L.LedReader()
+    try:
+        first = reader.poll()
+        leds.keyboard("input8", caps=1)
+        second = reader.poll()
+        assert second >> 2 != first >> 2 and second & 3 == L.BITS["caps"]
+        assert reader.poll() >> 2 == second >> 2  # the same set: the same generation
+        leds.remove("input8")
+        third = reader.poll()
+        assert third >> 2 not in (first >> 2, second >> 2) and third & 3 == 0
+    finally:
+        reader.close()
+
+
+def test_a_file_that_cannot_be_read_lists_again_at_once_and_closes_what_it_held(
+    leds: Leds, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(L, "RELIST_SECONDS", 3600.0)
+    leds.keyboard("input5")
+    open_before = len(os.listdir("/proc/self/fd"))
+    reader = L.LedReader()
+    first = reader.poll()
+    assert len(reader.slots) == 2 and len(os.listdir("/proc/self/fd")) == open_before + 2
+    (leds.root / "input5::numlock" / "brightness").write_text("garbage")
+    second = reader.poll()  # no period has passed: the failed read made it list again
+    assert second != L.NO_READING and second >> 2 != first >> 2
+    assert reader.nodes == {"input5::capslock"}
+    assert len(os.listdir("/proc/self/fd")) == open_before + 1  # the bad one was closed
+    reader.close()
+    assert reader.slots == [] and len(os.listdir("/proc/self/fd")) == open_before
 
 
 # -- the module ---------------------------------------------------------------------------------
@@ -221,6 +296,25 @@ def test_without_led_files_it_logs_one_line_without_a_path_and_never_shows(
         Leds(leds2).keyboard()  # LEDs appear: a first reading, so still nothing
         c.quiet(0.4)
         assert c.shown is False and c.shows == 0
+
+
+def test_a_file_that_goes_bad_is_a_new_baseline_with_one_pathless_line(leds: Leds) -> None:
+    leds.keyboard("input5", caps=1)
+    with osd() as c:
+        c.quiet(0.4)
+        (leds.root / "input5::capslock" / "brightness").write_text("garbage")
+        (leds.root / "input5::numlock" / "brightness").write_text("garbage")
+        c.quiet(0.6)  # many polls
+        assert c.shown is False and c.shows == 0 and c.w.warnings() == []
+        lines = [x for x in c.w.lines if "lock keys" in x]
+        assert len(lines) == 1 and "no keyboard lock LED" in lines[0], lines
+        text = "\n".join(c.w.lines)
+        assert "input5" not in text and "/sys" not in text and "::capslock" not in text
+        leds.keyboard("input5", caps=0)  # readable again: a first reading, so nothing yet
+        c.quiet(0.4)
+        assert c.shown is False and c.shows == 0
+        leds.set("input5", "capslock", 1)
+        assert c.settle(lambda: c.shown and c.values()["caps_line"] == "Caps Lock on")
 
 
 def test_a_change_inside_the_time_restarts_it(leds: Leds) -> None:

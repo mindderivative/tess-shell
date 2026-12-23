@@ -2369,7 +2369,7 @@ The Caps Lock and Num Lock on-screen display: Caps Lock on or off, Num Lock on o
 | Param | Type | Default | What it does |
 |---|---|---|---|
 | `duration` | number | `1500` | Milliseconds the Panel stays after the last change of a lock key (more than 0, at most 60000). |
-| `interval` | number | `300` | Milliseconds between two reads of the keyboards' LED files while the module is used (100 to 2000); the smallest of the uses counts. |
+| `interval` | number | `1000` | Milliseconds between two reads of the keyboards' LED files while the module is used (100 to 2000); the smallest of the uses counts. |
 | `keys` | string | `"Caps, Num"` | The keys that show a card, comma separated: Caps, Num. |
 
 Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `On_Scroll`, `On_Key_Down`, `On_Reorder`.
