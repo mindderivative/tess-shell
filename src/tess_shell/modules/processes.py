@@ -325,6 +325,9 @@ class ProcessesMixin:
 
     def do_open(self, event: Any) -> None:
         use = self.ctx.uses.get(event.use)
+        if use is None and not event.use:
+            # a control call or a shortcut has no calling block: open beside the first use
+            use = next(iter(self.ctx.uses.values()), None)
         if use is None:
             return
         if self.state and self.ctx.is_popup_open(POPUP):
