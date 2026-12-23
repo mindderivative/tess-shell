@@ -540,3 +540,44 @@ def test_the_popup_lists_the_rows_with_an_end_button_and_asks_before_ending(
         assert settle(lambda: P.ASKED in texts()), texts()
         assert [a[0] for a in sent] == [2]
         w.host.stop_all()
+
+
+def test_a_control_call_opens_the_popup_and_every_row_fits_inside_it(tmp_path: Path) -> None:
+    """``tess_shell call Processes open`` has no calling block (``Event.use`` is empty). The body
+    is as wide as the list, and a name of the longest kind is cut: the numbers stay inside."""
+    make(tmp_path, 1, "W" * P.MAX_NAME, pages=10**7)
+    make(tmp_path, 2, "busy", pages=20)
+    shipped = SHIPPED.parent.parent
+    names = ("Processes", "Processes_List")
+    with running(
+        "Processes { Count: 2 }",
+        call_soon=LOOP.call_soon,
+        extra={n: (shipped / n / f"{n}_Module.tdl").read_text() for n in names},
+        extra_py={n: (shipped / n / f"{n}_Module.py").read_text() for n in names},
+    ) as w:
+        w.host.loaded["Processes"].instance.root = tmp_path
+        w.host.call_action("Processes", "open", [])
+        deadline = time.monotonic() + 5
+        while w.manager.popups.current is None and time.monotonic() < deadline:
+            LOOP.drain()
+            w.flush()
+            w.advance(16)
+            time.sleep(0.005)
+        op = w.manager.popups.current
+        assert op is not None, w.log()[-1500:]
+        for _ in range(3):
+            w.advance(16)
+        assert op.size[0] >= 420
+        right = op.body.get("layout_x") + op.body.get("layout_width")
+        cpu_widths = []
+        for node in [e.tre for e in op.view._flat() if e.tre is not None]:
+            is_text = node.get("kind") == "text"
+            if not is_text and not node.get("label"):
+                continue
+            said = str(node.get("text") if is_text else node.get("label"))
+            print(node.get("kind"), said[:20], node.get("layout_x"), node.get("layout_width"))
+            assert node.get("layout_x") + node.get("layout_width") <= right + 0.5, said
+            if said.startswith("CPU "):
+                cpu_widths.append(node.get("layout_width"))
+        assert len(cpu_widths) == 2 and cpu_widths[0] == cpu_widths[1]  # never squeezed
+        w.host.stop_all()

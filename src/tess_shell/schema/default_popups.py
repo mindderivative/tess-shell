@@ -106,7 +106,8 @@ POPUPS: dict[str, tuple[tuple[str, str], ...]] = {
     "Processes": (
         (
             "Processes_Popup",
-            "Popup { Name: Processes_Popup, Attach: BOTTOM, Gap: 4, Max_Height: 60%, "
+            "Popup { Name: Processes_Popup, Attach: BOTTOM, Gap: 4, Max_Width: 420, "
+            "Max_Height: 60%, "
             f"{_LOOK}, Children {{ Processes_List {{ }} }} }}",
         ),
     ),
