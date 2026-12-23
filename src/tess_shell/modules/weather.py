@@ -18,6 +18,7 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
 from tess_shell.modules import netfetch
+from tess_shell.modules.calls import caller_use, toggle_off
 
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
@@ -769,21 +770,21 @@ class WeatherMixin:
         return self.ctx.uses.get(event.use)  # type: ignore[no-any-return]
 
     def do_open(self, event: Any) -> None:
-        use = self.use_of(event)
+        use = caller_use(self.ctx, event)
         rec = self.recs.get(use.key) if use is not None else None
         if use is None or rec is None:
             return
         if self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)  # the same press closes it
+            toggle_off(self.ctx, event, use, POPUP)  # the same press closes it
             return
         now = self.clock()
         bar = self.bar_values(rec, str(use.params.get("Icon") or "mdi:weather-cloudy-clock"), now)
         self.ctx.popup(POPUP, data=self.popup_values(rec, bar, now), use=use)  # sends nothing
 
     def do_close(self, event: Any) -> None:
-        use = self.use_of(event)
+        use = caller_use(self.ctx, event)
         if use is not None and self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)
+            toggle_off(self.ctx, event, use, POPUP)
 
     def do_refresh(self, event: Any) -> None:
         """A press on Refresh or Retry: one request now, or at the end of the 10 seconds after the

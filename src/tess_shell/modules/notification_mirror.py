@@ -14,6 +14,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from tess_shell.modules.calls import caller_use, toggle_off
+
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
     from tess_shell.services.notification_monitor import Notify
@@ -291,11 +293,11 @@ class MirrorMixin:
     # -- the actions' work --
 
     def do_open(self, event: Any) -> None:
-        use = self.ctx.uses.get(event.use)
+        use = caller_use(self.ctx, event)
         if use is None:
             return
         if self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)  # the same press closes it
+            toggle_off(self.ctx, event, use, POPUP)  # the same press closes it
             return
         self.ctx.popup(POPUP, data=self.values(), use=use)
         if self.mirror.mark_read():  # opening the list reads everything

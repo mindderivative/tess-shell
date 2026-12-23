@@ -12,6 +12,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from tess_shell.modules.calls import caller_use, toggle_off
+
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
     from tess_shell.modules.ticks import Cancellable
@@ -220,11 +222,11 @@ class PowerMixin:
     # -- open --------------------------------------------------------------------------------------
 
     def do_open(self, event: Any) -> None:
-        use = self.ctx.uses.get(event.use)
+        use = caller_use(self.ctx, event)
         if use is None:
             return
         if self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)  # the same press closes it
+            toggle_off(self.ctx, event, use, POPUP)  # the same press closes it
             self.stop_countdown()
             return
         actions = check_names(str(use.params.get("Actions", DEFAULT_ACTIONS)), "Actions")

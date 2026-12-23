@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from tess_shell.modules.calls import caller_use
 from tess_shell.modules.sampling import human_bytes
 
 if TYPE_CHECKING:
@@ -324,10 +325,7 @@ class ProcessesMixin:
     # -- open and close ------------------------------------------------------------------------
 
     def do_open(self, event: Any) -> None:
-        use = self.ctx.uses.get(event.use)
-        if use is None and not event.use:
-            # a control call or a shortcut has no calling block: open beside the first use
-            use = next(iter(self.ctx.uses.values()), None)
+        use = caller_use(self.ctx, event)
         if use is None:
             return
         if self.state and self.ctx.is_popup_open(POPUP):

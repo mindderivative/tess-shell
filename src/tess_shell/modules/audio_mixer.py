@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, Any
 
+from tess_shell.modules.calls import caller_use, toggle_off
+
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
     from tess_shell.services.api import MixerState
@@ -255,11 +257,11 @@ class AudioMixerMixin:
     # -- the actions' work --
 
     def do_open(self, event: Any) -> None:
-        use = self.ctx.uses.get(event.use)
+        use = caller_use(self.ctx, event)
         if use is None or not self.ready:
             return
         if self.ctx.is_popup_open(POPUP):
-            self.ctx.popup(POPUP, use=use)
+            toggle_off(self.ctx, event, use, POPUP)
             self.moving = None
             self.sync_subscription()
             return
