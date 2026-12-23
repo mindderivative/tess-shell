@@ -456,6 +456,11 @@ class Paint:
             else:
                 time.sleep(0.05)
 
+    def changes(self) -> int:
+        """How many times the picture has changed since the watch began."""
+        seen = [h for _, h in list(self.samples)]
+        return sum(a != b for a, b in zip(seen, seen[1:], strict=False))
+
     def window(self, t0: float, t1: float) -> dict[str, float]:
         """Frames a second and the longest wait between two changes inside ``[t0, t1]``."""
         inside = [(t, h) for t, h in self.samples if t0 <= t <= t1]
@@ -526,6 +531,9 @@ def measure_containment(
             res: dict[str, Any] = {"ready_ms": ready * 1000, "load": load}
             try:
                 wait_for(lambda: read_log(log), 20, "the Victim's start")
+                # the baseline starts once the node is painting: the Victim's start can be logged
+                # before the first paint, and a loaded runner then saw no change in the window
+                wait_for(lambda: paint.changes() >= 3, 20, "the test node to paint")
                 time.sleep(baseline)
                 now = time.monotonic()
                 res["base"] = paint.window(now - baseline, now)
