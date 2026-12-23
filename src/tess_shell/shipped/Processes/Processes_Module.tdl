@@ -20,6 +20,9 @@ Module {
         Count { Type: number, Default: 8 }
         # CPU or Memory
         Sort { Type: string, Default: "CPU" }
+        # the CPU share column, and the header line with the mark of the order
+        Show_Cpu { Type: boolean, Default: true }
+        Show_Header { Type: boolean, Default: true }
         # User lists only your own processes; All lists every user's (End is offered on yours only)
         Scope { Type: string, Default: "User" }
         # the icon of the button

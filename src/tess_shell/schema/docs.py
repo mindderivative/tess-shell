@@ -1544,6 +1544,9 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Peripherals", "Announce"): "Say a device becoming low aloud, politely.",
     ("Processes", "Count"): "How many processes are listed, 1 to 20.",
     ("Processes", "Sort"): "CPU or Memory: what the list is ordered by.",
+    ("Processes", "Show_Cpu"): "The CPU share column.",
+    ("Processes", "Show_Header"): "The header line, with a mark on the column the list is "
+    "ordered by.",
     ("Processes", "Scope"): "User lists your own processes; All lists every user's (End is "
     "offered on yours only).",
     ("Processes", "Icon"): "The glyph of the button.",

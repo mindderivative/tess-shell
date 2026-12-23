@@ -4,11 +4,13 @@ Shell: 0.1
 Name: Processes_List
 ---
 
-# The content of the Popup Processes_Popup (Processes): one row for each busy process with its name,
-# CPU and memory as numbers (never color alone) and an End button, or the question of the one to
-# end, with Cancel before the button that does it. It reads `caller.data` (state, rows, pending,
-# pending_name, message); the Processes module keeps the state and does the work (`Call` actions
-# on it).
+# The content of the Popup Processes_Popup (Processes): a header (Process, CPU, Memory, with a mark
+# on the column the list is ordered by) and one row for each busy process with its name, CPU and
+# memory as numbers (never color alone) in right-aligned columns of 7 and 8 characters, which never
+# shrink (the name is cut), and an End button; or the question of the one to end, with Cancel before
+# the button that does it. It reads `caller.data` (state, rows, sort, show_cpu, show_header,
+# pending, pending_name, message); the Processes module keeps the state and does the work (`Call`
+# actions on it).
 Module {
     FlexBox {
         Name: Root
@@ -19,12 +21,49 @@ Module {
         Spacing: <| space.step_2 |>
         Width: 420
         Children {
+            If <| caller.data.state == "LIST" and caller.data.show_header |> {
+                FlexBox {
+                    Name: Header
+                    A11y_Hidden: true
+                    Flex: HORIZONTAL
+                    Align_Items: CENTER
+                    Spacing: <| space.step_3 |>
+                    Children {
+                        Text { Text: "Process", Wrap: NONE, Flex_Grow: 1, Min_Width: 0 }
+                        If <| caller.data.show_cpu |> {
+                            FlexBox {
+                                Flex: HORIZONTAL
+                                Align_Items: CENTER
+                                Justify_Content: END
+                                Min_Width: 64
+                                Flex_Shrink: 0
+                                Children {
+                                    Text { Text: "CPU", Wrap: NONE }
+                                    If <| caller.data.sort == "CPU" |> { Icon { Icon: "mdi:menu-down", Size: 14 } }
+                                }
+                            }
+                        }
+                        FlexBox {
+                            Flex: HORIZONTAL
+                            Align_Items: CENTER
+                            Justify_Content: END
+                            Min_Width: 72
+                            Flex_Shrink: 0
+                            Children {
+                                Text { Text: "Memory", Wrap: NONE }
+                                If <| caller.data.sort == "MEMORY" |> { Icon { Icon: "mdi:menu-down", Size: 14 } }
+                            }
+                        }
+                        FlexBox { Width: <| density.control_height |>, Flex_Shrink: 0 }
+                    }
+                }
+            }
             If <| caller.data.state == "LIST" |> {
                 FlexBox {
                     Name: Rows
                     Flex: VERTICAL
                     Role: LIST
-                    Label: "Busiest processes"
+                    Label: <| "Busiest processes, by " + ("CPU" if caller.data.sort == "CPU" else "memory") |>
                     Children {
                         For r In <| caller.data.rows |> Key <| r.pid |> {
                             FlexBox {
@@ -35,14 +74,18 @@ Module {
                                 Spacing: <| space.step_3 |>
                                 Children {
                                     Text { Text: <| r.name |>, Wrap: NONE, Overflow: ELLIPSIS, Flex_Grow: 1, Min_Width: 0, A11y_Hidden: true }
-                                    Text { Text: <| "CPU " + r.cpu_text |>, Wrap: NONE, Flex_Shrink: 0, A11y_Hidden: true }
-                                    Text { Text: <| r.memory_text |>, Wrap: NONE, Flex_Shrink: 0, A11y_Hidden: true }
+                                    If <| caller.data.show_cpu |> {
+                                        Text { Text: <| r.cpu_text |>, Wrap: NONE, Text_Align: END, Min_Width: 64, Flex_Shrink: 0, A11y_Hidden: true }
+                                    }
+                                    Text { Text: <| r.memory_text |>, Wrap: NONE, Text_Align: END, Min_Width: 72, Flex_Shrink: 0, A11y_Hidden: true }
                                     If <| r.can_end |> {
                                         Button {
                                             Icon: "mdi:close"
                                             Label: <| r.end_label |>
                                             On_Click { Action: Call, Target: "Processes.end", pid: <| r.pid |> }
                                         }
+                                    } Else {
+                                        FlexBox { Width: <| density.control_height |>, Flex_Shrink: 0 }
                                     }
                                 }
                             }
