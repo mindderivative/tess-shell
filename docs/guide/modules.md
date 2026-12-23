@@ -3222,6 +3222,8 @@ A button that opens the Popup `Processes_Popup`, which the shell provides, with 
 
 The list is read from `/proc` (`stat`, `statm` and the owner of each folder; no command line, environment or open file is read, and no command is run), once a second **only while the popup is open**. With the popup closed nothing runs and nothing is read. The CPU share is the change between two reads as a share of one core (a process on several cores shows over 100); the first paint has no earlier read, shows a dash for the CPU and is ordered by memory.
 
+**The popup.** Each row has the name, the CPU share and the memory, the numbers in right-aligned columns of a fixed least width that never shrink; a long name is cut with an ellipsis. The share is written `0.7 %`, `7.3 %`, `37 %`, `412 %` (one decimal below 10). The rows are highest first by `Sort` (ties by memory, then the lower PID), and a header line, "Process", "CPU", "Memory", marks the column the list is ordered by with a ▼: "Memory" in the first second after opening, when no share is known yet. `Show_Cpu: false` removes the CPU column and `Show_Header: false` the header.
+
 **Ending a process.** The End button of a row asks first, in the popup: "End *name* (PID *n*)?", with Cancel before the button that does it. Yes sends one `SIGTERM` to that PID and nothing else: the pidfd of the PID is opened, then the process is read again, and the signal goes out only if its name and start time are still the ones listed and it is yours. The answer is told on screen and aloud ("Asked to end; it may take a moment", "It already ended", "That is a different process now"). A process that ignores `SIGTERM` stays; the module never sends `SIGKILL`, never repeats the signal, and never ends by a name, a pattern or a group. It also refuses PID 1, the shell's own process and its parent, and your user service manager. Ending needs Linux 5.3 or later (`pidfd_open`); without it the list works and End is hidden. The question goes back to the list after `Confirm_Timeout` seconds (10 by default; 0 is never), and closing the popup cancels it.
 
 **Privacy.** A process name can name a document or a project. It is shown in the popup and in the question and is never written to the log, a file, `status` or `actions`; a log line holds a PID only, and only for a refused end. The module declares `Capabilities { Files: ["/proc"] }`; it starts no process.
@@ -3233,6 +3235,8 @@ A button that opens a popup of the busiest processes by CPU or memory, read from
 |---|---|---|---|
 | `Count` | number | `8` | How many processes are listed, 1 to 20. |
 | `Sort` | string | `"CPU"` | CPU or Memory: what the list is ordered by. |
+| `Show_Cpu` | boolean | `true` | The CPU share column. |
+| `Show_Header` | boolean | `true` | The header line, with a mark on the column the list is ordered by. |
 | `Scope` | string | `"User"` | User lists your own processes; All lists every user's (End is offered on yours only). |
 | `Icon` | icon | `"mdi:chart-box-outline"` | The glyph of the button. |
 | `Confirm_Timeout` | number | `10` | Seconds before the question goes back to the list; 0 is never. |

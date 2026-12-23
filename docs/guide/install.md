@@ -1,7 +1,7 @@
 # Install and start
 
 <!-- BEGIN generated: version-info -->
-This guide describes tesserae-shell 0.3.5 (schema version 1.109, the one `tesserae-shell schema --json` prints).
+This guide describes tesserae-shell 0.3.5 (schema version 1.110, the one `tesserae-shell schema --json` prints).
 
 <!-- END generated: version-info -->
 

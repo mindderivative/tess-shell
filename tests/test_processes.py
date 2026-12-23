@@ -545,7 +545,7 @@ def test_the_popup_lists_the_rows_with_an_end_button_and_asks_before_ending(
 def test_a_control_call_opens_the_popup_and_every_row_fits_inside_it(tmp_path: Path) -> None:
     """``tess_shell call Processes open`` has no calling block (``Event.use`` is empty). The body
     is as wide as the list, and a name of the longest kind is cut: the numbers stay inside."""
-    make(tmp_path, 1, "W" * P.MAX_NAME, pages=10**7)
+    make(tmp_path, 1, "W" * 60, pages=10**7)
     make(tmp_path, 2, "busy", pages=20)
     shipped = SHIPPED.parent.parent
     names = ("Processes", "Processes_List")
@@ -569,15 +569,49 @@ def test_a_control_call_opens_the_popup_and_every_row_fits_inside_it(tmp_path: P
             w.advance(16)
         assert op.size[0] >= 420
         right = op.body.get("layout_x") + op.body.get("layout_width")
-        cpu_widths = []
-        for node in [e.tre for e in op.view._flat() if e.tre is not None]:
-            is_text = node.get("kind") == "text"
-            if not is_text and not node.get("label"):
-                continue
-            said = str(node.get("text") if is_text else node.get("label"))
-            print(node.get("kind"), said[:20], node.get("layout_x"), node.get("layout_width"))
-            assert node.get("layout_x") + node.get("layout_width") <= right + 0.5, said
-            if said.startswith("CPU "):
-                cpu_widths.append(node.get("layout_width"))
-        assert len(cpu_widths) == 2 and cpu_widths[0] == cpu_widths[1]  # never squeezed
+        nodes = [e.tre for e in op.view._flat() if e.tre is not None]
+        texts = [n for n in nodes if n.get("kind") == "text"]
+        for node in nodes:
+            if node.get("kind") == "text" or node.get("label"):
+                assert node.get("layout_x") + node.get("layout_width") <= right + 0.5
+
+        def edges(said: Callable[[str], bool]) -> set[float]:
+            return {n.get("layout_x") + n.get("layout_width") for n in texts if said(n.get("text"))}
+
+        # both rows' numbers end at the same place, the name cut before them
+        assert len(edges(lambda t: t == P.DASH)) == 1
+        assert len(edges(lambda t: t.endswith("B"))) == 1
+        assert {"Process", "CPU", "Memory"} <= {n.get("text") for n in texts}
+        # the header stands over its columns; "Memory" has the 14 px mark of the order after it
+        assert edges(lambda t: t == "CPU") == edges(lambda t: t == P.DASH)
+        assert edges(lambda t: t == "Memory") == {e - 14 for e in edges(lambda t: t.endswith("B"))}
         w.host.stop_all()
+
+
+def test_the_cpu_share_has_one_decimal_below_ten() -> None:
+    shown = [P.cpu_text(v) for v in (-1, 0, 0.7, 7.3, 9.96, 37.4, 412, 12800)]
+    assert shown == [P.DASH, "0.0 %", "0.7 %", "7.3 %", "10 %", "37 %", "412 %", "12800 %"]
+
+
+def test_the_order_is_highest_first_and_a_tie_goes_by_memory_then_the_lower_pid() -> None:
+    def read(at: float, ticks: dict[int, tuple[int, int]]) -> P.Reading:
+        return P.Reading(
+            at, {pid: P.Proc(pid, 2, "p", 1, t, rss, 1000) for pid, (t, rss) in ticks.items()}
+        )
+
+    before = read(0, {5: (0, 10), 6: (0, 20), 7: (0, 20), 8: (0, 1)})
+    now = read(1, {5: (10, 10), 6: (10, 20), 7: (10, 20), 8: (90, 1)})
+    assert [r.pid for r in P.top(now, before, 4, "CPU", 1000, TCK)] == [8, 6, 7, 5]
+    assert [r.pid for r in P.top(now, before, 4, "Memory", 1000, TCK)] == [6, 7, 5, 8]
+
+
+def test_the_data_names_the_order_in_effect_and_the_columns(tmp_path: Path) -> None:
+    m = opened(tmp_path)
+    assert m.ctx.opened[0]["sort"] == "MEMORY"  # no share is known at the first read
+    assert m.ctx.opened[0]["show_cpu"] is True and m.ctx.opened[0]["show_header"] is True
+    m.second()
+    assert m.ctx.updates[-1]["sort"] == "CPU"
+    by_memory = opened(tmp_path, Sort="Memory", Show_Cpu=False, Show_Header=False)
+    by_memory.second()
+    last = by_memory.ctx.updates[-1]
+    assert (last["sort"], last["show_cpu"], last["show_header"]) == ("MEMORY", False, False)

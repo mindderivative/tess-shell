@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.109",
+  "schema_version": "1.110",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -38002,6 +38002,20 @@
           "kind": "string",
           "default": "\"CPU\"",
           "doc": "CPU or Memory: what the list is ordered by.",
+          "required": false
+        },
+        "Show_Cpu": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "The CPU share column.",
+          "required": false
+        },
+        "Show_Header": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "The header line, with a mark on the column the list is ordered by.",
           "required": false
         },
         "Scope": {

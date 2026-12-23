@@ -192,7 +192,10 @@ def clean_name(name: str) -> str:
 
 
 def cpu_text(cpu: float) -> str:
-    return DASH if cpu < 0 else f"{round(cpu)} %"
+    """``0.7 %``, ``7.3 %``, ``37 %``, ``412 %``: one decimal below 10; a dash when not known."""
+    if cpu < 0:
+        return DASH
+    return f"{cpu:.1f} %" if round(cpu, 1) < 10 else f"{round(cpu)} %"
 
 
 def row_label(row: Row) -> str:
@@ -349,6 +352,9 @@ class ProcessesMixin:
             "count": int(p.get("Count", DEFAULT_COUNT)),
             "sort": str(p.get("Sort", "CPU")),
             "scope": str(p.get("Scope", "User")),
+            "show_cpu": bool(p.get("Show_Cpu", True)),
+            "show_header": bool(p.get("Show_Header", True)),
+            "by_cpu": False,  # the order in effect: no CPU share is known at the first read
             "timeout": int(p.get("Confirm_Timeout", DEFAULT_TIMEOUT)),
             "view": "LIST",
             "pending": 0,
@@ -408,6 +414,7 @@ class ProcessesMixin:
         self.busy = False
         if generation != self.generation or not self.state:
             return
+        self.state["by_cpu"] = self.state["sort"] == "CPU" and self.before is not None
         self.before = now
         self.listed = {pid: (p.name, p.start) for pid, p in shown.items()}
         can_end = can_pidfd()
@@ -426,6 +433,9 @@ class ProcessesMixin:
         return {
             "state": "CONFIRM" if s.get("view") == "CONFIRM" else "LIST",
             "rows": s.get("rows", []),
+            "sort": "CPU" if s.get("by_cpu") else "MEMORY",
+            "show_cpu": s.get("show_cpu", True),
+            "show_header": s.get("show_header", True),
             "pending": pending,
             "pending_name": clean_name(self.listed.get(pending, ("", 0))[0]) if pending else "",
             "message": s.get("message", ""),
