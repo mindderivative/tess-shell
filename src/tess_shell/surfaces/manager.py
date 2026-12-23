@@ -598,6 +598,7 @@ class SurfaceManager:
         self.focused: str | None = None
         self._shown_listeners: list[Callable[[tuple[str, ...]], None]] = []
         self._hidden_listeners: list[Callable[[str], None]] = []
+        self._hidden_use_listeners: list[Callable[[tuple[str, ...]], None]] = []
         # shortcut mode: the rules, and what a change does to the windows (surfaces/mode_driver.py)
         self.mode = ModeDriver(self)
         self.mode.set_keyboard(mode_keyboard)
@@ -1813,7 +1814,24 @@ class SurfaceManager:
 
         return _Cancel(cancel)
 
+    def watch_hidden_uses(self, callback: Callable[[tuple[str, ...]], None]) -> _Cancel:
+        """``ctx.surface.on_hidden``: ``callback(use keys)`` for each Panel that is hidden."""
+        self._hidden_use_listeners.append(callback)
+
+        def cancel() -> None:
+            if callback in self._hidden_use_listeners:
+                self._hidden_use_listeners.remove(callback)
+
+        return _Cancel(cancel)
+
     def _hidden(self, s: Surface) -> None:
+        if self._hidden_use_listeners:
+            keys = tuple(u.key for u in (s.planned.expanded.uses if s.planned else ()))
+            for use_callback in list(self._hidden_use_listeners):
+                try:
+                    use_callback(keys)
+                except Exception:
+                    logger.opt(exception=True).error(f"a Panel {s.name} hidden listener raised")
         for callback in list(self._hidden_listeners):
             try:
                 callback(s.name)

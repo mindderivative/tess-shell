@@ -583,6 +583,7 @@ class AppInfo:
     keywords: tuple[str, ...]
     terminal: bool
     path: str  # the ``.desktop`` file
+    categories: tuple[str, ...] = ()  # the entry's ``Categories=`` (the Categories provider)
 
 
 @dataclass(frozen=True, slots=True)
@@ -769,6 +770,8 @@ class SurfacePort(Protocol):
     def show_use(self, use_key: str, hide_after: float | None = ...) -> bool: ...
 
     def watch_shown(self, callback: Callable[[tuple[str, ...]], None]) -> Subscription: ...
+
+    def watch_hidden_uses(self, callback: Callable[[tuple[str, ...]], None]) -> Subscription: ...
 
     def focus_block(self, use_key: str, name: str, select_all: bool = ...) -> bool: ...
 

@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.108",
+  "schema_version": "1.109",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -31806,7 +31806,7 @@
           "type": "string",
           "kind": "string",
           "default": "\"Applications\"",
-          "doc": "The result providers that are on, comma separated: Applications, Pinned, Actions, Calculator, Command, Web and Emoji.",
+          "doc": "The result providers that are on, comma separated: Applications, Pinned, Actions, Calculator, Command, Web, Emoji, Files and Categories.",
           "required": false
         },
         "pinned": {
@@ -31851,6 +31851,60 @@
           "default": "false",
           "doc": "Remembers the emoji you choose and lists them for a lone colon (the Emoji provider must be on). Off by default.",
           "required": false
+        },
+        "files_dirs": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"\"",
+          "doc": "The folders the Files provider reads (a query that starts with a slash), comma separated, absolute or from ~/; empty is none, so no row. Only names are read, never contents.",
+          "required": false
+        },
+        "files_depth": {
+          "type": "number",
+          "kind": "number",
+          "default": "3",
+          "doc": "Folder levels the Files walk goes below each listed folder, 1 to 6.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "files_hidden": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Includes names that start with a dot in the Files list.",
+          "required": false
+        },
+        "files_scan_max": {
+          "type": "number",
+          "kind": "number",
+          "default": "20000",
+          "doc": "The most names one Files walk reads, 1000 to 200000; the walk also stops after 1.5 seconds.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "layout": {
+          "type": "string",
+          "kind": "string",
+          "default": "\"LIST\"",
+          "doc": "How the application rows are drawn: LIST or GRID.",
+          "required": false
+        },
+        "grid_columns": {
+          "type": "number",
+          "kind": "number",
+          "default": "4",
+          "doc": "Cells to a row with layout GRID, 2 to 8.",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
         }
       },
       "root_block": "FlexBox",
@@ -31893,7 +31947,45 @@
         },
         "mode": {
           "type": "string",
-          "doc": "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, DMENU while a caller's list is shown, or WEB."
+          "doc": "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, FILES while it starts with /, CATEGORY while it starts with #, DMENU while a caller's list is shown, or WEB."
+        },
+        "layout": {
+          "type": "string",
+          "doc": "LIST or GRID, the layout param."
+        },
+        "columns": {
+          "type": "number",
+          "doc": "The grid_columns param."
+        },
+        "as_grid": {
+          "type": "boolean",
+          "doc": "The rows are drawn as a grid (GRID, and application rows)."
+        },
+        "cell_width": {
+          "type": "number",
+          "doc": "A grid cell's width in pixels; 0 for a list."
+        },
+        "cell_height": {
+          "type": "number",
+          "doc": "A grid cell's height in pixels; 0 for a list."
+        },
+        "grid_height": {
+          "type": "number",
+          "doc": "The grid's height in pixels; 0 for a list."
+        },
+        "grid": {
+          "type": "list",
+          "doc": "The cells in fixed-column rows, when as_grid.",
+          "fields": {
+            "id": {
+              "type": "string",
+              "doc": "The row's key."
+            },
+            "cells": {
+              "type": "list",
+              "doc": "The row's cells: id, name, comment, icon, kind, recent and selected."
+            }
+          }
         },
         "results": {
           "type": "list",
@@ -31921,7 +32013,7 @@
             },
             "kind": {
               "type": "string",
-              "doc": "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row or WEB for a web search."
+              "doc": "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row, WEB for a web search, FILE for a file or folder, or CATEGORY for a category."
             }
           }
         }

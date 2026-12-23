@@ -15,6 +15,14 @@ never logged. Each use has its own query and selection: two Panels on two output
 The icons come from ``ctx.icons.app_icon`` on one worker (never the loop thread) and are made again
 when the desktop's icon theme changes; until one is read a row shows the shipped
 ``application-outline``. No timer.
+
+Files, Categories and the grid (Launcher Extras > Files, Categories and Grid) are optional and
+absent while off: with the default params none of ``modules.launcher_files``,
+``launcher_categories`` or ``launcher_grid`` is imported and no thread, timer or watcher exists.
+``Files`` (trigger ``/``) starts one bounded walk of ``files_dirs`` on its own thread at the first
+``/`` query after the Panel opened and drops the list when the Panel closes; a path is never logged.
+``Categories`` (trigger ``#``) groups the index by the entry's ``Categories``. ``layout: GRID``
+draws the application rows as fixed-column rows (``grid_columns``) with the index math done here.
 """
 
 from __future__ import annotations
@@ -23,6 +31,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -99,6 +108,40 @@ class EmojiItem:
         self.id = "emoji:" + found.char
 
 
+class FileItem:
+    """One row of the Files provider: a file or folder name and the folder it is in. The id is the
+    name's place in this opening's list, never its path."""
+
+    __slots__ = ("folder", "id", "is_dir", "name", "path")
+
+    def __init__(self, index: int, name: str, folder: str, path: str, is_dir: bool) -> None:
+        self.id, self.name, self.folder, self.path, self.is_dir = (
+            f"file:{index}",
+            name,
+            folder,
+            path,
+            is_dir,
+        )
+
+
+class NoteItem:
+    """A row that only says something (Files with no folder listed); Enter does nothing."""
+
+    __slots__ = ("id", "name")
+
+    def __init__(self, id: str, name: str) -> None:  # noqa: A002 - the row's own key
+        self.id, self.name = id, name
+
+
+class CategoryItem:
+    """One row of the Categories provider: a category and how many applications it has."""
+
+    __slots__ = ("count", "id", "name", "slug")
+
+    def __init__(self, name: str, slug: str, count: int) -> None:
+        self.id, self.name, self.slug, self.count = f"cat:{slug}", name, slug, count
+
+
 WEB_ID = "web:search"
 CMD_ID = "command:run"  # the id of the web search row
 OPENER = "xdg-open"
@@ -117,7 +160,26 @@ def open_url(url: str) -> None:
 
 
 # the providers built so far (Launcher Extras); the others are named in the spec and not built yet
-PROVIDERS = ("Applications", "Pinned", "Actions", "Calculator", "Command", "Web", "Emoji")
+PROVIDERS = (
+    "Applications",
+    "Pinned",
+    "Actions",
+    "Calculator",
+    "Command",
+    "Web",
+    "Emoji",
+    "Files",
+    "Categories",
+)
+FILES_DEPTH, FILES_SCAN = 3, 20_000  # the defaults of ``files_depth`` and ``files_scan_max``
+FILES_DEPTH_RANGE, FILES_SCAN_RANGE = (1, 6), (1_000, 200_000)
+GRID_COLUMNS, GRID_COLUMNS_RANGE = 4, (2, 8)
+LAYOUTS = ("LIST", "GRID")
+PANEL_WIDTH = 456  # the field's and the list's width in the layout
+GRID_GAP = 4  # between two cells of a row
+FILES_NONE = "No folders to search: set files_dirs"
+FILES_CUT = "List cut: more files not scanned"
+FILES_WAIT = "Searching"
 FOUND_SECONDS = 5.0  # how long a path lookup of a command's program is remembered
 RERUN_SECONDS = 0.5  # after a command was started, Enter does nothing (a queued key repeat)
 COMMAND_MAX = 500  # characters of a typed command line
@@ -150,6 +212,7 @@ def providers_of(text: object) -> list[str]:
 
 
 FIELD = "query"  # the ``Name`` of the text field in the layout
+GRID_KEYS = ("arrow_left", "arrow_right", "arrow_up", "arrow_down", "home", "end")
 MODIFIERS = ("ctrl", "alt", "meta")
 
 
@@ -173,12 +236,20 @@ class State:
         "ran_at",
         "opening",
         "recent",
+        "files",
+        "listing",
+        "cat",
+        "grid",
+        "open_failure",
+        "walk_noted",
     )
 
     def __init__(self) -> None:
         self.query = ""
         # an application, a desktop action of one, an emoji, or a line of a dmenu
-        self.results: list[AppInfo | ActionInfo | EmojiItem | LineItem] = []
+        self.results: list[
+            AppInfo | ActionInfo | EmojiItem | LineItem | FileItem | NoteItem | CategoryItem
+        ] = []
         self.calc: tuple[str, str] | None = None  # (shown result, expression) while ``=`` is typed
         self.web: tuple[str, str, str, str] | None = None  # (row name, host, keyword, text)
         self.cmd: tuple[str, list[str] | None] | None = None  # (row name, words or None: not found)
@@ -187,6 +258,12 @@ class State:
         self.ran_at = 0.0  # when a command was last started (monotonic)
         self.opening = False  # an address is on its way to the opener: Enter again waits
         self.recent: set[str] = set()  # the ids of the application rows that are recent ones
+        self.files = False  # the query is ``/words`` with Files on
+        self.listing: Any = None  # the Files walk's names for this opening (``launcher_files``)
+        self.cat = ""  # "rows" or "apps" while the query is a ``#`` one with Categories on
+        self.grid = False  # the rows shown are drawn as a grid
+        self.open_failure = "Could not open the web browser"
+        self.walk_noted = False  # the end of the walk was logged
         self.selected = 0  # the index of the selected row
         self.message = ""  # "Could not start <name>"
         self.sent: dict[str, Any] = {}  # the last value sent, by key
@@ -212,6 +289,9 @@ class Applications(Module):
         self.recents = recents.Recents()  # the applications and emoji chosen, newest first
         self.recents_file: Path | None = None  # recents.json of the state folder
         self.recents_warned = False  # a write that failed is said once
+        self.groups: dict[str, list[AppInfo]] | None = None  # the index by category, when asked
+        self.dirs: dict[str, tuple[str, list[str]]] = {}  # use -> (files_dirs text, folders)
+        self.hidden_sub: Subscription | None = None  # the Panel-hidden watch, once Files is used
 
     # -- start and stop -------------------------------------------------------------------------
 
@@ -220,7 +300,7 @@ class Applications(Module):
         self.recents_file = recents.state_path()
         self.load_recents()
         self.subs = [
-            self.ctx.apps.on_changed(self.list_changed),
+            self.ctx.apps.on_changed(self.index_changed),
             self.ctx.surface.on_shown(self.shown),
             self.ctx.icons.on_theme_changed(self.theme_changed),
         ]
@@ -231,6 +311,11 @@ class Applications(Module):
         for sub in self.subs:
             sub.cancel()
         self.subs = []
+        if self.hidden_sub is not None:
+            self.hidden_sub.cancel()
+            self.hidden_sub = None
+        for state in self.states.values():
+            self.drop_listing(state)
         if self.pool is not None:
             self.pool.shutdown(wait=False, cancel_futures=True)
             self.pool = None
@@ -261,21 +346,62 @@ class Applications(Module):
             )
         if not isinstance(use.params.get("recents_emoji", False), bool):
             raise ValueError("recents_emoji is true or false")
+        self.validate_extras(use)
         digits = use.params.get("calc_digits", 12)
         if isinstance(digits, bool) or not isinstance(digits, int | float) or not 6 <= digits <= 15:
             raise ValueError(f"calc_digits is 6 to 15 significant digits, not {digits!r}")
+
+    def validate_extras(self, use: UseRecord) -> None:
+        """The params of Files and the grid (Launcher Extras > Files, Categories and Grid): a wrong
+        value is an error at load that names the param. Nothing is imported while they are left
+        at their defaults."""
+        params = use.params
+        for name, (low, high), default in (
+            ("files_depth", FILES_DEPTH_RANGE, FILES_DEPTH),
+            ("files_scan_max", FILES_SCAN_RANGE, FILES_SCAN),
+            ("grid_columns", GRID_COLUMNS_RANGE, GRID_COLUMNS),
+        ):
+            value = params.get(name, default)
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int | float)
+                or value != int(value)
+                or not low <= value <= high
+            ):
+                raise ValueError(f"{name} is a whole number, {low} to {high}, not {value!r}")
+        if not isinstance(params.get("files_hidden", False), bool):
+            raise ValueError("files_hidden is true or false")
+        layout = params.get("layout", "LIST")
+        if not isinstance(layout, str) or layout.upper() not in LAYOUTS:
+            raise ValueError(f"layout is LIST or GRID, not {layout!r}")
+        dirs = params.get("files_dirs", "")
+        if not isinstance(dirs, str):
+            raise ValueError("files_dirs is folders, comma separated")
+        if dirs.strip():
+            from tess_shell.modules import launcher_files
+
+            launcher_files.parse_dirs(dirs)
 
     def use_added(self, use: UseRecord) -> None:
         self.states.setdefault(use.key, State())
         self.refresh(use)
 
     def use_removed(self, use: UseRecord) -> None:
-        self.states.pop(use.key, None)
+        state = self.states.pop(use.key, None)
+        if state is not None:
+            self.drop_listing(state)
+        self.dirs.pop(use.key, None)
 
     # -- what changed ---------------------------------------------------------------------------
 
+    def index_changed(self) -> None:
+        """The index was built or built again, or a start changed the order: the grouping by
+        category (made only when a ``#`` query asks for it) is made again at the next one."""
+        self.groups = None
+        self.list_changed()
+
     def list_changed(self) -> None:
-        """The index was built or built again, or a start changed the order."""
+        """What is shown is made again (the index, the icons or the recents changed)."""
         for use in list(self.ctx.uses.values()):
             self.refresh(use)
 
@@ -341,6 +467,7 @@ class Applications(Module):
     def compute(self, use: UseRecord, state: State, keep: str | None = None) -> None:
         """Make the results of the use's query; ``keep`` is the id that stays selected if it is
         still there (the list changed under the user), else the first row is."""
+        state.files, state.cat = False, ""
         if state.dmenu is not None:  # the caller's lines replace every provider
             state.calc = state.web = state.cmd = None
             state.emoji = False
@@ -357,6 +484,9 @@ class Applications(Module):
             # a trigger shows only its own row
             state.results, state.selected = [], 0
             return
+        if self.files_rows(use, state) or self.category_rows(use, state):
+            state.emoji = False
+            return
         symbols = self.emoji_rows(use, state.query)
         state.emoji = symbols is not None
         if symbols is not None:  # ``:smile``: only emoji, or none
@@ -370,6 +500,152 @@ class Applications(Module):
         if keep is not None:
             index = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
         state.selected = index
+
+    # -- Files and Categories (Launcher Extras > Files, Categories and Grid) ---------------------
+
+    def provider_on(self, use: UseRecord, name: str) -> bool:
+        return name in providers_of(use.params.get("providers", "Applications"))
+
+    def files_rows(self, use: UseRecord, state: State) -> bool:
+        """``/words`` with ``Files`` on: the names under ``files_dirs`` that match, from this
+        opening's list (the walk starts at the first such query). True when the query is a Files
+        one (its rows, possibly none, are the only rows). Nothing is imported or started for any
+        other query."""
+        if not state.query.startswith("/") or not self.provider_on(use, "Files"):
+            return False
+        if not self.opener_there:
+            if not self.warned_opener:
+                self.warned_opener = True
+                self.ctx.log.warning(f"the Files provider is off: {OPENER} is not installed")
+            return False
+        from tess_shell.modules import launcher_files
+
+        state.files = True
+        keep = state.results[state.selected].id if state.results else None
+        text = state.query[1:].strip()
+        folders = self.files_dirs(use)
+        if not folders:
+            state.results, state.selected = [NoteItem("files:none", FILES_NONE)], 0
+            return True
+        listing = state.listing
+        if listing is None:
+            listing = self.start_walk(use, state, folders)
+        hits = launcher_files.search(listing, text, self.rows(use)) if text else []
+        home = os.path.expanduser("~")
+        state.results = [
+            FileItem(h.index, h.name, launcher_files.shown_folder(h.folder, home), h.path, h.is_dir)
+            for h in hits
+        ]
+        state.selected = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
+        return True
+
+    def files_dirs(self, use: UseRecord) -> list[str]:
+        """The use's ``files_dirs`` as absolute folders, parsed once (again when it changed)."""
+        raw = str(use.params.get("files_dirs", "") or "")
+        cached = self.dirs.get(use.key)
+        if cached is None or cached[0] != raw:
+            from tess_shell.modules import launcher_files
+
+            cached = (raw, launcher_files.parse_dirs(raw) if raw.strip() else [])
+            self.dirs[use.key] = cached
+        return cached[1]
+
+    def start_walk(self, use: UseRecord, state: State, folders: list[str]) -> Any:
+        """Start the one walk of this opening of the Panel, on a thread of its own that ends with
+        the walk (at most 1.5 seconds); the list lives in ``state`` until the Panel hides."""
+        from tess_shell.modules import launcher_files
+
+        listing = launcher_files.Listing()
+        state.listing, state.walk_noted = listing, False
+        if self.hidden_sub is None:
+            self.hidden_sub = self.ctx.surface.on_hidden(self.panel_hidden)
+        key = use.key
+        depth = int(use.params.get("files_depth") or FILES_DEPTH)
+        scan_max = int(use.params.get("files_scan_max") or FILES_SCAN)
+        hidden = use.params.get("files_hidden") is True
+
+        def notify() -> None:
+            self.ctx.call_soon(lambda: self.walked(key, listing))
+
+        thread = threading.Thread(
+            target=launcher_files.walk,
+            args=(listing, folders, depth, hidden, scan_max, notify),
+            name="launcher-files",
+            daemon=True,
+        )
+        thread.start()
+        return listing
+
+    def walked(self, key: str, listing: Any) -> None:
+        """Loop thread: the walk added rows or ended."""
+        use, state = self.ctx.uses.get(key), self.states.get(key)
+        if use is None or state is None or state.listing is not listing:
+            return
+        if listing.done and not state.walk_noted:
+            state.walk_noted = True
+            if listing.failed:
+                self.ctx.log.warning("files walk stopped")
+            if listing.skipped:
+                self.ctx.log.debug("folder not readable")
+        self.refresh(use)
+
+    def drop_listing(self, state: State) -> None:
+        """Stop the walk and give the names back."""
+        listing, state.listing = state.listing, None
+        if listing is not None:
+            listing.drop()
+
+    def panel_hidden(self, use: UseRecord) -> None:
+        """The Panel was hidden: the Files list is dropped, and a ``/`` query with it."""
+        state = self.states.get(use.key)
+        if state is None or state.listing is None:
+            return
+        self.drop_listing(state)
+        if state.files:
+            state.query, state.message = "", ""
+            self.compute(use, state)
+            self.refresh(use)
+
+    def category_groups(self) -> dict[str, list[AppInfo]]:
+        """The applications by category, in the index's order (most started first, then by name),
+        made when the first ``#`` query asks and kept until the index changes."""
+        from tess_shell.modules import launcher_categories
+
+        if self.groups is None:
+            every = self.ctx.apps.search("", 100_000)
+            self.groups = launcher_categories.group(every, lambda a: a.categories)
+        return self.groups
+
+    def category_rows(self, use: UseRecord, state: State) -> bool:
+        """``#`` with ``Categories`` on: ``#`` and ``#gam`` list the categories that have
+        applications; ``#games`` followed by a space lists that category's applications, narrowed
+        by what follows. Everything comes from the text of the field. True when the query is one."""
+        if not state.query.startswith("#") or not self.provider_on(use, "Categories"):
+            return False
+        if not self.ctx.apps.ready:
+            state.results, state.selected, state.cat = [], 0, "rows"
+            return True
+        from tess_shell.modules import launcher_categories
+
+        keep = state.results[state.selected].id if state.results else None
+        groups = self.category_groups()
+        kind, name, text = launcher_categories.parse(state.query) or ("rows", None, "")
+        state.cat = kind
+        if kind == "rows":
+            counts = {n: len(a) for n, a in groups.items()}
+            state.results = [
+                CategoryItem(n, launcher_categories.slug(n), counts[n])
+                for n in launcher_categories.narrowed(counts, text)
+            ]
+        else:
+            members = groups.get(name or "", [])
+            if text:
+                ranked = self.ctx.apps.search(text, 100_000)
+                wanted = {a.id for a in members}
+                members = [a for a in ranked if a.id in wanted]
+            state.results = list(members[: self.rows(use)])
+        state.selected = next((i for i, a in enumerate(state.results) if a.id == keep), 0)
+        return True
 
     def emoji_rows(self, use: UseRecord, query: str) -> list[EmojiItem] | None:
         """The emoji rows for ``:words`` when ``Emoji`` is on (up to eight, from the shipped table);
@@ -573,9 +849,24 @@ class Applications(Module):
             return ""
         if state.message:
             return state.message
+        if state.files:
+            return self.files_text(state)
         if state.results or state.calc is not None or state.web is not None or state.cmd:
             return ""
         return "No results" if state.query.strip() else "No applications found"
+
+    def files_text(self, state: State) -> str:
+        """What the Files list says under or instead of its rows: "Searching" while the walk runs
+        and nothing matches yet, "List cut" when a limit ended the walk, "No results" at the end."""
+        listing = state.listing
+        cut = listing is not None and listing.done and listing.cut
+        if state.results:
+            return FILES_CUT if cut else ""
+        if listing is not None and not listing.done:
+            return FILES_WAIT
+        if cut:
+            return FILES_CUT
+        return "No results" if state.query[1:].strip() and listing is not None else ""
 
     def refresh(self, use: UseRecord, settle: bool = False) -> None:
         """Send the use every value that differs from what it has (the first call sends all)."""
@@ -612,6 +903,9 @@ class Applications(Module):
             ]  # fmt: skip
         chosen = rows[state.selected]["id"] if rows else ""
         message = self.empty_text(state)
+        grid = self.grid_of(use, state, rows)
+        state.grid = bool(grid)
+        layout = str(use.params.get("layout") or "LIST").upper()
         values: dict[str, Any] = {
             "ready": self.ctx.apps.ready,
             "query": state.query,
@@ -621,10 +915,19 @@ class Applications(Module):
             "has_results": bool(rows),
             "row_count": len(rows),  # the layout multiplies it by ``density.row_height``
             "message": message,
+            "layout": layout,
+            "columns": self.columns(use),
+            "as_grid": bool(grid),
+            "grid": grid,
+            **self.grid_sizes(use, len(grid)),
             "prompt": state.dmenu.prompt
             if state.dmenu is not None
             else str(use.params.get("placeholder") or ""),
-            "mode": "CALC"
+            "mode": "FILES"
+            if state.files
+            else "CATEGORY"
+            if state.cat
+            else "CALC"
             if state.calc is not None
             else "COMMAND"
             if state.cmd is not None
@@ -642,9 +945,49 @@ class Applications(Module):
         if said:
             self.ctx.announce(said, use=use)
 
+    # -- the grid (Launcher Extras > Files, Categories and Grid) ---------------------------------
+
+    def columns(self, use: UseRecord) -> int:
+        value = use.params.get("grid_columns")
+        low, high = GRID_COLUMNS_RANGE
+        return min(max(int(GRID_COLUMNS if value is None else value), low), high)
+
+    def grid_sizes(self, use: UseRecord, row_count: int) -> dict[str, Any]:
+        """The cell's width and height and the grid's height, from ``icon_size`` and the columns;
+        0 for a list."""
+        if not row_count:
+            return {"cell_width": 0, "cell_height": 0, "grid_height": 0}
+        columns = self.columns(use)
+        size = int(use.params.get("icon_size") or 24)
+        height = 2 * size + 40  # a large icon, one line of name and the cell's padding
+        return {
+            "cell_width": (PANEL_WIDTH - (columns - 1) * GRID_GAP) // columns,
+            "cell_height": height,
+            "grid_height": row_count * (height + GRID_GAP),
+        }
+
+    def grid_of(self, use: UseRecord, state: State, rows: list[dict[str, Any]]) -> list[Any]:
+        """The rows as fixed-column rows (``layout: GRID``): each is ``{id, cells}``, the cells
+        being the rows, with ``selected`` said for the one chosen. Empty (a list is drawn) for
+        ``LIST``, and for any rows that are not applications: the triggered providers' and the
+        category rows stay a list."""
+        if str(use.params.get("layout") or "LIST").upper() != "GRID" or not rows:
+            return []
+        if state.files or state.cat == "rows" or state.dmenu is not None:
+            return []
+        if state.calc is not None or state.cmd is not None or state.web is not None or state.emoji:
+            return []
+        from tess_shell.modules import launcher_grid
+
+        cells = [{**row, "selected": i == state.selected} for i, row in enumerate(rows)]
+        return [
+            {"id": f"row:{n}", "cells": line}
+            for n, line in enumerate(launcher_grid.chunk(cells, self.columns(use)))
+        ]
+
     def row_of(
         self,
-        item: AppInfo | ActionInfo | EmojiItem | LineItem,
+        item: AppInfo | ActionInfo | EmojiItem | LineItem | FileItem | NoteItem | CategoryItem,
         size: int,
         recent: bool = False,
         show_comment: bool = True,
@@ -656,6 +999,34 @@ class Applications(Module):
                 "comment": "",
                 "icon": "mdi:circle-small",
                 "kind": "LINE",
+                "recent": False,
+            }
+        if isinstance(item, FileItem):
+            return {
+                "id": item.id,
+                "name": item.name,
+                "comment": item.folder,
+                "icon": "mdi:folder-outline" if item.is_dir else "mdi:file-outline",
+                "kind": "FILE",
+                "recent": False,
+            }
+        if isinstance(item, NoteItem):
+            return {
+                "id": item.id,
+                "name": item.name,
+                "comment": "",
+                "icon": "mdi:folder-alert-outline",
+                "kind": "FILE",
+                "recent": False,
+            }
+        if isinstance(item, CategoryItem):
+            plural = "application" if item.count == 1 else "applications"
+            return {
+                "id": item.id,
+                "name": item.name,
+                "comment": f"{item.count} {plural}",
+                "icon": "mdi:shape-outline",
+                "kind": "CATEGORY",
                 "recent": False,
             }
         if isinstance(item, EmojiItem):
@@ -749,6 +1120,8 @@ class Applications(Module):
         # what a trigger row holds (a command, a web search, a sum) is never logged
         trigger = "a command" if state.cmd else "a web search" if state.web else "a calculation"
         shown = repr(text) if not (state.cmd or state.web or state.calc) else trigger
+        if state.files:
+            shown = "a file search"  # a name typed here is never logged
         if state.dmenu is not None:
             shown = "a dmenu query"  # the caller's lines and what is typed are never logged
         self.ctx.log.debug(f"search {shown}: {len(state.results)} results")
@@ -762,7 +1135,7 @@ class Applications(Module):
         target = state.selected + step
         state.selected = target % count if wrap else min(max(target, 0), count - 1)
         self.refresh(use)
-        if state.dmenu is None:  # a dmenu line is never logged
+        if state.dmenu is None and not state.files:  # a dmenu line or a file name is never logged
             self.ctx.log.debug(f"selected {state.results[state.selected].name}")
 
     @action
@@ -782,7 +1155,14 @@ class Applications(Module):
         if any(getattr(event, name) for name in MODIFIERS):
             return  # Ctrl, Alt or Meta with a key is the user's shortcut, not the list's
         page = self.rows(use)
-        if event.key == "arrow_down":
+        if state.grid and event.key in GRID_KEYS and state.results:
+            from tess_shell.modules import launcher_grid
+
+            state.selected = launcher_grid.step(
+                state.selected, len(state.results), event.key, self.columns(use)
+            )
+            self.refresh(use)
+        elif event.key == "arrow_down":
             self.move(use, state, 1, True)
         elif event.key == "arrow_up":
             self.move(use, state, -1, True)
@@ -844,10 +1224,22 @@ class Applications(Module):
             self.start_item(use, state, item)
 
     def start_item(
-        self, use: UseRecord, state: State, item: AppInfo | ActionInfo | EmojiItem | LineItem
+        self,
+        use: UseRecord,
+        state: State,
+        item: AppInfo | ActionInfo | EmojiItem | LineItem | FileItem | NoteItem | CategoryItem,
     ) -> None:
-        """Enter or a click on a row: a dmenu line is the answer, anything else is started."""
-        if isinstance(item, LineItem):
+        """Enter or a click on a row: a dmenu line is the answer, a category opens its
+        applications, a file goes to the opener, anything else is started."""
+        if isinstance(item, NoteItem):
+            return
+        if isinstance(item, CategoryItem):
+            state.query, state.message = f"#{item.slug} ", ""
+            self.compute(use, state)
+            self.refresh(use)
+        elif isinstance(item, FileItem):
+            self.open_file(use, state, item)
+        elif isinstance(item, LineItem):
             self.dmenu_choose(use, state, item)
         elif isinstance(item, EmojiItem):
             self.copy_text(use, item.char, "Could not copy the emoji", remember=item.char)
@@ -958,6 +1350,7 @@ class Applications(Module):
             return
         url = web_search.url_of(engine, state.web[3])  # built now, on Enter, and not before
         state.opening = True
+        state.open_failure = "Could not open the web browser"
 
         def work() -> None:
             try:
@@ -973,6 +1366,29 @@ class Applications(Module):
             state.opening = False
             return
 
+    def open_file(self, use: UseRecord, state: State, item: FileItem) -> None:
+        """Enter on a file row: the path goes to the desktop's opener as one argument (a file opens
+        in its default application, a folder in the file manager). Not recorded, not counted, not
+        logged. The field is cleared and the Panel hides when the opener started."""
+        if self.pool is None or state.opening:
+            return
+        path = item.path
+        state.opening = True
+        state.open_failure = "Could not open the file"
+
+        def work() -> None:
+            try:
+                self.opener(path)
+                ok = True
+            except OSError:
+                ok = False
+            self.ctx.call_soon(lambda: self.opened(use, ok))
+
+        try:
+            self.pool.submit(work)
+        except RuntimeError:  # the module stopped
+            state.opening = False
+
     def opened(self, use: UseRecord, ok: bool) -> None:
         state = self.states.get(use.key)
         if state is None:
@@ -984,7 +1400,7 @@ class Applications(Module):
             self.refresh(use)
             self.ctx.surface.hide(use)
         else:
-            state.message = "Could not open the web browser"
+            state.message = state.open_failure
             state.heard_message = ""
             self.refresh(use)
 

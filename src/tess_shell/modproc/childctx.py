@@ -390,6 +390,11 @@ class ProxySurfacePort:
         self._c.cmd("surface.watch_shown", sid)
         return Sub(self._c, sid)
 
+    def watch_hidden_uses(self, callback: Callable[[tuple[str, ...]], None]) -> Sub:
+        sid = self._c.register(callback, "raw", lambda keys: (tuple(keys),))
+        self._c.cmd("surface.watch_hidden", sid)
+        return Sub(self._c, sid)
+
     def request_token(self, use_key: str, callback: Callable[[str | None], None]) -> None:
         sid = 0
 
@@ -410,7 +415,13 @@ class ProxySurfacePort:
 
 
 def _app(d: Mapping[str, Any] | None) -> AppInfo | None:
-    return None if d is None else AppInfo(**{**d, "keywords": tuple(d["keywords"])})
+    return (
+        None
+        if d is None
+        else AppInfo(
+            **{**d, "keywords": tuple(d["keywords"]), "categories": tuple(d.get("categories", ()))}
+        )
+    )
 
 
 class ProxyAppsPort:

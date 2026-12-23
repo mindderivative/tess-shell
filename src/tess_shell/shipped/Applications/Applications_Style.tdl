@@ -6,6 +6,13 @@ Name: Applications_Style
 
 Style {
     Classes {
+        grid_cell {
+            Kind: FlexBox
+            Padding: [6, 6, 6, 6]
+            Corner_Radius: $shape.small
+            Hover_Layer: $color.on_surface
+            Pressed_Layer: $color.on_surface
+        }
         app_name {
             Kind: Text
             Overflow: ELLIPSIS
