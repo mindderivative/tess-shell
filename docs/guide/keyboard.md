@@ -517,6 +517,68 @@ Shell {
 
 <!-- END generated: example-set:08-keyboard/launcher-extras -->
 
+The optional Files, Categories and grid (all three off by default; see the list below) in one Panel: the launcher as a grid of four columns with `/` file names under two folders and `#` categories.
+
+<!-- BEGIN generated: example-set:08-keyboard/launcher-files-grid -->
+File `settings.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Settings
+---
+Settings {
+    Appearance { Stylesheets: [Default] }
+    Shortcuts { Toggle_Launcher: "Meta+Space" }
+}
+```
+
+File `Shells/Main_Shell.tdl`:
+
+```tdl
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The Launcher as a browsable grid, with Files and Categories on (all three are off by default).
+# `/report` lists file and folder NAMES under `files_dirs` (nothing is indexed or kept, the list is
+# dropped when the Panel closes); `#` lists the desktop categories and `#games ` that category's
+# applications. In GRID the application rows are cells, `grid_columns` to a row.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Panel {
+                Name: Launcher
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 80, 0, 0]
+                Width: 520
+                Height: AUTO
+                Max_Height: 480
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 30% }
+                Children { Applications {
+                    max_results: 16
+                    providers: "Applications, Pinned, Files, Categories"
+                    pinned: "org.kde.dolphin, firefox"
+                    layout: GRID
+                    grid_columns: 4
+                    files_dirs: "~/Documents, ~/Downloads"
+                    files_depth: 3
+                    files_hidden: false
+                    files_scan_max: 20000
+                } }
+            }
+        }
+    }
+}
+```
+
+<!-- END generated: example-set:08-keyboard/launcher-files-grid -->
+
 * **Opening.** The field takes the keyboard focus and its text is selected, so typing starts a new search.
 * **Typing** narrows the list at once. Every word of the query must match, without case or accents. Best rank first: the start of the name, the start of a word of the name, anywhere in the name, the start of a word of the generic name or a keyword, then anywhere in the generic name, a keyword or the comment. Equal ranks are ordered by how often you started the application, then by name. An empty query lists the most started first, then the rest by name.
 * **Keys.** Down and Up move the selection and wrap; Page Down and Page Up move by the rows shown and stop at the ends; Enter starts the selected row; **Escape** clears the field and, with the field empty, hides the Panel. A click on a row starts it. A click on the desktop or on another application's window hides the Panel when it is on the OVERLAY layer, as the shipped one is (on every output; the click itself is taken by the Panel's closing, so it does not reach what you clicked, but under KWin the shell makes the application window under the pointer the active one, so it has the keyboard at once; elsewhere click again), and so does another Panel of the shell taking the keyboard from it. A click on another surface of the shell, such as its Bar, does not hide it: use Escape or the key.
