@@ -24,6 +24,9 @@ class Shell:
 
     def __init__(self, config: Path, env: dict[str, str], *extra: str) -> None:
         self.config = config
+        state = env.get("XDG_STATE_HOME") or f"{env.get('HOME', '')}/.local/state"
+        self.state = Path(state)
+        env = {**env, "PYTHONFAULTHANDLER": "1"}  # a hung shell can say where it stands
         self.process = subprocess.Popen(
             [sys.executable, "-m", "tess_shell", "run", "--config-dir", str(config), *extra],
             env=env,
@@ -53,15 +56,28 @@ class Shell:
                     break
         pytest.fail(f"never saw {text!r}; stderr so far:\n{''.join(self.seen)}")
 
+    def _fail_hung(self, timeout: float) -> None:
+        """A shell that does not stop: ``SIGABRT`` to this child makes ``faulthandler`` write the
+        stack of every thread (to the shell's ``crash.log``, else to stderr); fail with both."""
+        self.process.send_signal(signal.SIGABRT)
+        try:
+            self.process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait()
+        time.sleep(0.2)
+        while not self.lines.empty():
+            self.seen.append(self.lines.get())
+        stacks = "".join(p.read_text(errors="replace") for p in self.state.glob("**/crash.log"))
+        pytest.fail(
+            f"the shell did not stop in {timeout:g} s; stderr:\n{self.stderr}\ncrash.log:\n{stacks}"
+        )
+
     def finish(self, timeout: float = 10) -> int:
         try:
             code = self.process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
-            # a shell that does not stop: say where it stood (its stderr, with the stop sequence's
-            # debug lines) instead of a bare timeout
-            while not self.lines.empty():
-                self.seen.append(self.lines.get())
-            pytest.fail(f"the shell did not stop in {timeout:g} s; stderr:\n{self.stderr}")
+            self._fail_hung(timeout)
         time.sleep(0.2)
         while not self.lines.empty():
             self.seen.append(self.lines.get())
