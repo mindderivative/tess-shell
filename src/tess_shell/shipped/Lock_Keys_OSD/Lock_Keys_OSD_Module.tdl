@@ -35,7 +35,7 @@ Module {
         # milliseconds the Panel stays after the last change
         duration { Type: number, Default: 1500 }
         # how often the LEDs are read, 100 to 2000 milliseconds, while this module is used
-        interval { Type: number, Default: 300 }
+        interval { Type: number, Default: 1000 }
         # the keys that show a card, comma separated: Caps, Num
         keys { Type: string, Default: "Caps, Num" }
     }

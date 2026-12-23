@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.106",
+  "schema_version": "1.107",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -35489,7 +35489,7 @@
         "interval": {
           "type": "number",
           "kind": "number",
-          "default": "300",
+          "default": "1000",
           "doc": "Milliseconds between two reads of the keyboards' LED files while the module is used (100 to 2000); the smallest of the uses counts.",
           "required": false,
           "min": null,
