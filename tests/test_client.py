@@ -215,7 +215,9 @@ def test_the_reload_path_imports_neither_the_engine_nor_the_parsers(tmp_path: Pa
     assert "jeepney" in top
 
 
-TOGGLE_RATIO = 15
+TOGGLE_RATIO = 3
+# a process that does the sort of work the client does: a start and a handful of imports
+REFERENCE = "import argparse, asyncio, json, logging, pathlib, jeepney.io.blocking"
 
 
 def test_a_toggle_takes_well_under_a_hundred_milliseconds_end_to_end(
@@ -228,29 +230,33 @@ def test_a_toggle_takes_well_under_a_hundred_milliseconds_end_to_end(
         argv = [sys.executable, "-m", "tess_shell", "toggle", "Launcher"]
         subprocess.run(argv, env=env, capture_output=True, check=True)  # warm the page cache
         times: list[float] = []
-        bare: list[float] = []
+        reference: list[float] = []
         for _ in range(15):  # in turns, so that both see the same load
             started = time.perf_counter()
             done = subprocess.run(argv, env=env, capture_output=True)
             times.append(time.perf_counter() - started)
             assert done.returncode == 0
             started = time.perf_counter()
-            subprocess.run([sys.executable, "-c", "pass"], env=env, capture_output=True)
-            bare.append(time.perf_counter() - started)
-    median, floor = statistics.median(times), statistics.median(bare)
-    ratio = min(times) / min(bare)
+            subprocess.run([sys.executable, "-c", REFERENCE], env=env, check=True)
+            reference.append(time.perf_counter() - started)
+    median, floor = statistics.median(times), statistics.median(reference)
+    ratio = min(times) / min(reference)
     with capsys.disabled():
         print(
             f"\ntoggle end to end: median {median * 1e3:.0f} ms, min {min(times) * 1e3:.0f} ms, "
             f"max {max(times) * 1e3:.0f} ms over {len(times)} runs "
-            f"(a bare `python -c pass`: median {floor * 1e3:.0f} ms; min ratio {ratio:.1f})"
+            f"(the reference: median {floor * 1e3:.0f} ms; min ratio {ratio:.1f})"
         )
     # The budget is 100 ms end to end (Performance Budgets B12, read on an idle machine by
     # tests/perf/read_budgets.py: 58 ms). A time limit here measured the runner: 250 ms still
-    # failed at 252 and 259 ms. So the client is compared with a bare interpreter start on the
-    # same machine, the fastest of each (7 on an idle one). An engine or parser import on this
-    # path is caught by the import tests above; this catches other large growth.
-    assert ratio < TOGGLE_RATIO, f"toggle took {ratio:.1f} times a bare interpreter start"
+    # failed at 252 and 259 ms. So the client is compared, the fastest of each, with a process on
+    # the same machine that starts and imports about as much (1.1 on an idle one; a bare
+    # interpreter start was no yardstick: 7 idle, 16 on a runner). The import tests above catch an
+    # engine or parser import; this catches other large growth.
+    assert ratio < TOGGLE_RATIO, (
+        f"toggle {min(times) * 1e3:.0f} ms is {ratio:.1f} times the reference "
+        f"{min(reference) * 1e3:.0f} ms"
+    )
 
 
 # -- what status says of crashes (Crash Recovery and Watchdog > The Crash Record) -----------------
