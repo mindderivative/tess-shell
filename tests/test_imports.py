@@ -89,18 +89,20 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.schema.findings",
     },
     "modules.sampling": set(),
+    # which use a popup module's action works for (standard library only)
+    "modules.calls": set(),
     "modules.calendar_grid": set(),
     # the Stopwatch and the Timer: the clock and the counting (standard library only)
     "modules.countdown": set(),
     # the Power Menu: logind and KDE calls, the menu state (standard library only)
-    "modules.power": set(),
+    "modules.power": {"tess_shell.modules.calls"},
     # the Screenshot: the portal's answer, the file and the folder (standard library only)
     "modules.screenshot": set(),
     # the Weather and its request: standard library and the request helper (a network module)
     "modules.netfetch": set(),
-    "modules.weather": {"tess_shell.modules.netfetch"},
+    "modules.weather": {"tess_shell.modules.netfetch", "tess_shell.modules.calls"},
     # the Bluetooth: BlueZ's objects and the calls (standard library only)
-    "modules.bluetooth": set(),
+    "modules.bluetooth": {"tess_shell.modules.calls"},
     # the launcher's web search: engines and addresses (standard library only)
     "modules.web_search": set(),
     "modules.emoji": set(),
@@ -111,24 +113,27 @@ RULES: dict[str, set[str] | None] = {
     "modules.launcher_categories": set(),
     "modules.launcher_grid": set(),
     # the Audio Mixer: the rows and the setters over ctx.audio (standard library only)
-    "modules.audio_mixer": set(),
+    "modules.audio_mixer": {"tess_shell.modules.calls"},
     # the Brightness: the level, the floor and the set (standard library only)
-    "modules.brightness": set(),
+    "modules.brightness": {"tess_shell.modules.calls"},
     # the Keyboard Layout: the list and the label (standard library only)
-    "modules.keyboard_layout": set(),
-    "modules.peripherals": set(),
+    "modules.keyboard_layout": {"tess_shell.modules.calls"},
+    "modules.peripherals": {"tess_shell.modules.calls"},
     # the Processes: /proc, the shares and the pidfd signal (the meters' size text, nothing else)
-    "modules.processes": {"tess_shell.modules.sampling"},
+    "modules.processes": {"tess_shell.modules.sampling", "tess_shell.modules.calls"},
     # the Wi-Fi List: the networks, rows and the join (standard library only)
-    "modules.wifi": set(),
+    "modules.wifi": {"tess_shell.modules.calls"},
     # the Keep Awake: the cookies and the timer (standard library only)
     "modules.keep_awake": set(),
     # the Clipboard History: the entries, the file and the classification (standard library only)
-    "modules.clipboard_history": set(),
+    "modules.clipboard_history": {"tess_shell.modules.calls"},
     # the Quick Settings: the services it fronts (the Bluetooth model, standard library only)
-    "modules.quick_settings": {"tess_shell.modules.bluetooth"},
+    "modules.quick_settings": {"tess_shell.modules.bluetooth", "tess_shell.modules.calls"},
     # the Notification Mirror: the list and its rules; the monitor is started when the module runs
-    "modules.notification_mirror": {"tess_shell.services.notification_monitor"},
+    "modules.notification_mirror": {
+        "tess_shell.services.notification_monitor",
+        "tess_shell.modules.calls",
+    },
     "services.notification_monitor": {"dbus_fast", "loguru"},
     # the Monitor's reader and base: standard library only (urllib, json)
     "modules.jsonsource": {"tess_shell.modules.netfetch"},
