@@ -110,6 +110,10 @@ Explained in [Modules](guide/modules.md), one set for each module the shell ship
 | `05-modules/audio` | [Audio](guide/modules.md#audio): its secondary-click menu is the Popup `Audio_Outputs`, which the shell provides |
 | `05-modules/audio-outputs` | [Audio_Outputs](guide/modules.md#audio_outputs): a Popup of the same name written on a Monitor replaces the shipped one whole |
 | `05-modules/volume-osd` | [Volume_OSD](guide/modules.md#volume_osd): in a Panel that starts hidden, takes no pointer and no keyboard, on the overlay layer |
+| `05-modules/brightness-osd` | [Brightness_OSD](guide/modules.md#brightness_osd): the screen brightness card, in the same kind of Panel as Volume_OSD | |
+| `05-modules/mic-osd` | [Mic_OSD](guide/modules.md#mic_osd): "Microphone muted" or "Microphone on" when the default input's mute changes; needs no Audio module | |
+| `05-modules/layout-osd` | [Layout_OSD](guide/modules.md#layout_osd): the new keyboard layout as a code, with `show_variant: false` | |
+| `05-modules/lock-keys-osd` | [Lock_Keys_OSD](guide/modules.md#lock_keys_osd): Caps Lock and Num Lock cards from the keyboards' LEDs, with `interval: 300` (the default is 1000 ms; range 100 to 2000) | |
 | `05-modules/clock-calendar` | [Clock](guide/modules.md#clock) with `Calendar: true`: a press opens a month with week numbers | |
 | `05-modules/meters` | [CPU, Memory and Disk](guide/modules.md#cpu): three resource meters in a Bar, text and bar, with thresholds | |
 | `05-modules/monitor` | [Monitor](guide/modules.md#monitor): fields of a JSON status document of a server, with booleans, a string, an age and a share of memory | |
