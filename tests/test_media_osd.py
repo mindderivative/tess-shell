@@ -138,7 +138,14 @@ def covers(c: Card) -> list[str]:
 
 
 def timers() -> list[threading.Timer]:
-    return [t for t in threading.enumerate() if isinstance(t, threading.Timer)]
+    """The coalescing timers of this module that are alive (other code in the process, the log's
+    file swap for one, has timers of its own)."""
+    return [
+        t
+        for t in threading.enumerate()
+        if isinstance(t, threading.Timer)
+        and getattr(getattr(t.function, "__self__", None), "NAME", "") == NAME
+    ]
 
 
 @needs_daemon
