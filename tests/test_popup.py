@@ -7,6 +7,7 @@ headless, and ``Window.simulate`` delivers pointer events; time is moved with ``
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -492,7 +493,10 @@ def test_the_compositor_closing_a_popup_clears_it_and_a_denied_grab_is_reported(
     assert "Popup Menu on HDMI-A-1 closed" in menu.log()
     again = menu.call()
     assert again is not None and again is not op
-    menu.popups._closed(again, "dismissed")  # tre's reason, a moment after it opened
+    # "a moment after it opened" is under GRAB_DENIED_MS of the stamp, which is taken before the
+    # content is built: on a loaded runner the build alone took longer
+    again.opened = time.monotonic()
+    menu.popups._closed(again, "dismissed")  # tre's reason
     assert "dismissed" in menu.log() and "may have denied its grab" in menu.log()
 
 
