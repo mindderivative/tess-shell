@@ -1,0 +1,9 @@
+---
+TDL: 0.2
+Name: Settings
+---
+# Pressing play, pause or a media key, or a new track starting, shows the on-screen display for a
+# moment, whatever did it; a key the player ignores shows nothing.
+Settings {
+    Appearance { Stylesheets: [Default] }
+}

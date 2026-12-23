@@ -1,0 +1,127 @@
+---
+TDL: 0.2
+Shell: 0.1
+Name: Media_OSD
+---
+
+# The media player on-screen display: what a Panel shows for a moment when the player that the
+# Media module would show starts, pauses, stops or moves to another track: an icon, the state word
+# with the title ("Paused, Song"), the artist and the player's name. It follows the player, not the
+# key: a media key, the player's own button, the Media module, a phone or a headset all show it, and
+# a key the player ignores shows nothing. Next and previous cannot be told apart, so a new track
+# shows the track, not a direction. It follows MPRIS on the session bus by events (no polling, no
+# timer while nothing happens); signals within 150 ms are one card. It shows nothing for the first
+# reading, a player that appears or goes away, a change of the chosen player, a metadata change of
+# the same track, or a status that did not change. The Panel hides itself `duration` milliseconds
+# after the last change; a change in that time starts the time again. It says nothing aloud and the
+# Panel never takes the keyboard. Titles and artists are never logged; `show_track: false` leaves
+# them off the card (the setting for a shared screen).
+#
+# Put it in a Panel that starts hidden, is click-through and has no keyboard, on the overlay layer:
+#
+#   Panel { Name: Media_Panel, Layer: OVERLAY, Keyboard: NONE, Input_Region: [], Visible: false,
+#           Anchor: [BOTTOM], Inset: [0, 0, 0, 80], Width: 320, Height: 96,
+#           Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 20% },
+#           Children { Media_OSD { } } }
+#
+# The Python sends `event` (PLAY, PAUSE, STOP, TRACK), `status` (PLAYING, PAUSED, STOPPED), `title`,
+# `artist`, `player`, `art` (a file path, only with `show_art`), `readout` (the state word, then the
+# title when shown), `icon` and `label` (the accessible name). The state is in the words and in the
+# icon's shape: never in the icon alone.
+#
+# Accessibility: a GROUP named for example "Media, Paused, Song, Artist, Player"; the icon and the
+# texts are hidden from assistive technology (the group's name says them).
+Module {
+    Style: Media_OSD_Style.tdl
+
+    Params {
+        # milliseconds the Panel stays after the last change
+        duration { Type: number, Default: 1500 }
+        # the title and the artist on the card; off shows only the state and the player's name
+        show_track { Type: boolean, Default: true }
+        # the cover (a file:// address whose file exists; a web address is never fetched)
+        show_art { Type: boolean, Default: false }
+    }
+    # what this module sends: the names a slot of its layout reads
+    Values {
+        label { Type: string, Description: "The accessible name." }
+        icon { Type: string, Description: "The icon: play, pause or stop." }
+        readout { Type: string, Description: "The state word, then the title when it is shown." }
+        event { Type: string, Description: "PLAY, PAUSE, STOP or TRACK." }
+        status { Type: string, Description: "PLAYING, PAUSED or STOPPED." }
+        title { Type: string, Description: "The track title; empty unless show_track." }
+        artist { Type: string, Description: "The artist; empty unless show_track." }
+        player { Type: string, Description: "The player's own name." }
+        art { Type: string, Description: "The cover as a file path; empty unless show_art." }
+    }
+
+    FlexBox {
+        Name: Root
+        Width: 100%
+        Height: 100%
+        Role: GROUP
+        Label: <| label |>
+        Flex: HORIZONTAL
+        Align_Items: CENTER
+        Spacing: <| space.step_4 |>
+        Padding: <| [space.step_5, space.step_3, space.step_5, space.step_3] |>
+        Children {
+            If <| params.show_art |> {
+                Image {
+                    Name: Art
+                    Source: <| art |>
+                    Placeholder: "mdi:music"
+                    Width: 48
+                    Height: 48
+                    A11y_Hidden: true
+                }
+            }
+            SVG {
+                Name: Glyph
+                Icon: <| icon |>
+                Width: 24
+                Height: 24
+                A11y_Hidden: true
+            }
+            FlexBox {
+                Name: Lines
+                Flex: VERTICAL
+                Flex_Grow: 1
+                Width: 0
+                Justify_Content: CENTER
+                Spacing: 2
+                Children {
+                    Text {
+                        Name: Value
+                        Class: osd_value
+                        Text: <| readout |>
+                        Wrap: NONE
+                        Width: 100%
+                        Height: AUTO
+                        A11y_Hidden: true
+                    }
+                    If <| artist != "" |> {
+                        Text {
+                            Name: Artist
+                            Class: osd_detail
+                            Text: <| artist |>
+                            Wrap: NONE
+                            Width: 100%
+                            Height: AUTO
+                            A11y_Hidden: true
+                        }
+                    }
+                    Text {
+                        Name: Player
+                        Class: osd_detail
+                        Text: <| player |>
+                        Wrap: NONE
+                        Width: 100%
+                        Height: AUTO
+                        A11y_Hidden: true
+                    }
+                }
+            }
+        }
+    }
+}

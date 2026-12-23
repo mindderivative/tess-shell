@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.107",
+  "schema_version": "1.108",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -35913,6 +35913,127 @@
           "kwargs": false
         }
       ]
+    },
+    "Media_OSD": {
+      "doc": "The media player on-screen display: the state (Playing, Paused, Stopped) with the title, the artist and the player's name for a moment when the player the Media module would show starts, pauses, stops or changes track (MPRIS events, no polling); it goes in a click-through Panel.",
+      "params": {
+        "duration": {
+          "type": "number",
+          "kind": "number",
+          "default": "1500",
+          "doc": "Milliseconds the Panel stays after the last change of the player's state or track (more than 0, at most 60000).",
+          "required": false,
+          "min": null,
+          "max": null,
+          "step": null,
+          "unit": null
+        },
+        "show_track": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "true",
+          "doc": "Shows the title and the artist; off shows only the state and the player's name (the setting for a shared screen).",
+          "required": false
+        },
+        "show_art": {
+          "type": "boolean",
+          "kind": "bool",
+          "default": "false",
+          "doc": "Shows the cover (a file:// address whose file exists; a web address is never fetched).",
+          "required": false
+        }
+      },
+      "root_block": "FlexBox",
+      "events": [
+        "On_Click",
+        "On_Secondary_Click",
+        "On_Middle_Click",
+        "On_Scroll",
+        "On_Key_Down",
+        "On_Reorder"
+      ],
+      "values": {
+        "label": {
+          "type": "string",
+          "doc": "The accessible name."
+        },
+        "icon": {
+          "type": "string",
+          "doc": "The icon: play, pause or stop."
+        },
+        "readout": {
+          "type": "string",
+          "doc": "The state word, then the title when it is shown."
+        },
+        "event": {
+          "type": "string",
+          "doc": "PLAY, PAUSE, STOP or TRACK."
+        },
+        "status": {
+          "type": "string",
+          "doc": "PLAYING, PAUSED or STOPPED."
+        },
+        "title": {
+          "type": "string",
+          "doc": "The track title; empty unless show_track."
+        },
+        "artist": {
+          "type": "string",
+          "doc": "The artist; empty unless show_track."
+        },
+        "player": {
+          "type": "string",
+          "doc": "The player's own name."
+        },
+        "art": {
+          "type": "string",
+          "doc": "The cover as a file path; empty unless show_art."
+        }
+      },
+      "declared_events": [],
+      "common_keys": [
+        "Density",
+        "Key",
+        "Visible",
+        "Enabled",
+        "Width",
+        "Height",
+        "Min_Width",
+        "Min_Height",
+        "Max_Width",
+        "Max_Height",
+        "Aspect_Ratio",
+        "Margin",
+        "Flex_Grow",
+        "Flex_Shrink",
+        "Align_Self",
+        "Z_Index",
+        "Label",
+        "Tooltip_When_Disabled",
+        "Tooltip_When_Cut",
+        "A11y_Hidden",
+        "Opacity",
+        "Position",
+        "Left",
+        "Top",
+        "Right",
+        "Bottom",
+        "Translate_X",
+        "Translate_Y",
+        "Scale",
+        "Rotation",
+        "Clip_Children",
+        "Role",
+        "Description",
+        "Live",
+        "Focusable",
+        "Tab_Index",
+        "Reorder_Row",
+        "Reorder_Exempt",
+        "Reorder_Handle",
+        "Class"
+      ],
+      "actions": []
     },
     "Memory": {
       "doc": "The memory in use as a meter (what the kernel says is not available), sampled on a thread of its own; optionally with a thin bar.",

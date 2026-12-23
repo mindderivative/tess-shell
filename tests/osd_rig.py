@@ -1,7 +1,7 @@
-"""What the tests of the Mic_OSD, Layout_OSD and Lock_Keys_OSD modules share: the Panel that holds
-the card, in the headless shell of ``tests/widgets_live.py``. The new modules are not in its
-STANDARD list; they are loaded through ``extra`` and ``extra_py``. Time is the Panel window's own
-clock, so no test sleeps for a card to go away."""
+"""What the tests of the Mic_OSD, Layout_OSD, Lock_Keys_OSD and Media_OSD modules share: the Panel
+that holds the card, in the headless shell of ``tests/widgets_live.py``. The new modules are not in
+its STANDARD list; they are loaded through ``extra`` and ``extra_py``. Time is the Panel window's
+own clock, so no test sleeps for a card to go away."""
 
 from __future__ import annotations
 

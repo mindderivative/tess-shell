@@ -949,6 +949,7 @@ SAMPLE_ICONS = {
     "Mic_OSD": "mdi:microphone",
     "Layout_OSD": "mdi:keyboard",
     "Lock_Keys_OSD": "mdi:apple-keyboard-caps",
+    "Media_OSD": "mdi:play-pause",
     "Button": "mdi:gesture-tap-button",
 }
 GENERIC_ICON = "mdi:shape-outline"
