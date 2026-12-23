@@ -106,6 +106,10 @@ RULES: dict[str, set[str] | None] = {
     "modules.emoji": set(),
     # the launcher's calculator: a parser of its own (standard library only)
     "modules.calculator": set(),
+    # the launcher's optional parts: Files, Categories and the grid (standard library only)
+    "modules.launcher_files": set(),
+    "modules.launcher_categories": set(),
+    "modules.launcher_grid": set(),
     # the Audio Mixer: the rows and the setters over ctx.audio (standard library only)
     "modules.audio_mixer": set(),
     # the Brightness: the level, the floor and the set (standard library only)
@@ -146,6 +150,9 @@ RULES: dict[str, set[str] | None] = {
         "tess_shell.modules.web_search",
         "tess_shell.modules.emoji",
         "tess_shell.modules.calculator",
+        "tess_shell.modules.launcher_files",
+        "tess_shell.modules.launcher_categories",
+        "tess_shell.modules.launcher_grid",
         "tess_shell.modules.recents",
         "tess_shell.modules.audio_mixer",
         "tess_shell.modules.brightness",

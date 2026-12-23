@@ -1,0 +1,39 @@
+---
+TDL: 0.2
+Name: Main_Shell
+---
+# The Launcher as a browsable grid, with Files and Categories on (all three are off by default).
+# `/report` lists file and folder NAMES under `files_dirs` (nothing is indexed or kept, the list is
+# dropped when the Panel closes); `#` lists the desktop categories and `#games ` that category's
+# applications. In GRID the application rows are cells, `grid_columns` to a row.
+Shell {
+    Monitor {
+        Name: Main
+        Index: default
+        Children {
+            Panel {
+                Name: Launcher
+                Layer: OVERLAY
+                Anchor: [TOP]
+                Inset: [0, 80, 0, 0]
+                Width: 520
+                Height: AUTO
+                Max_Height: 480
+                Keyboard: EXCLUSIVE
+                Visible: false
+                Style { Background: $color.surface_raised, Corner_Radius: 12, Elevation: 30% }
+                Children { Applications {
+                    max_results: 16
+                    providers: "Applications, Pinned, Files, Categories"
+                    pinned: "org.kde.dolphin, firefox"
+                    layout: GRID
+                    grid_columns: 4
+                    files_dirs: "~/Documents, ~/Downloads"
+                    files_depth: 3
+                    files_hidden: false
+                    files_scan_max: 20000
+                } }
+            }
+        }
+    }
+}

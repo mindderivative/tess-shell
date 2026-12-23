@@ -143,6 +143,7 @@ def _info(entry: DesktopEntry) -> AppInfo:
         entry.keywords,
         entry.terminal,
         str(entry.path),
+        entry.categories,
     )
 
 

@@ -127,7 +127,7 @@ def test_the_check_command_is_clean_for_a_shell_that_only_binds_the_key(
 
 def test_the_applications_module_its_params_and_the_event_are_in_the_schema_export() -> None:
     data = schema_dict()
-    assert data["schema_version"] == "1.108"
+    assert data["schema_version"] == "1.109"
     module = data["modules"]["Applications"]
     params = {name: p for name, p in module["params"].items()}
     assert {n: (p["type"], p["default"]) for n, p in params.items()} == {
@@ -141,6 +141,12 @@ def test_the_applications_module_its_params_and_the_event_are_in_the_schema_expo
         "calc_digits": ("number", "12"),
         "recents_count": ("number", "5"),
         "recents_emoji": ("boolean", "false"),
+        "files_dirs": ("string", '""'),
+        "files_depth": ("number", "3"),
+        "files_hidden": ("boolean", "false"),
+        "files_scan_max": ("number", "20000"),
+        "layout": ("string", '"LIST"'),
+        "grid_columns": ("number", "4"),
     }
     event = data["events"]["On_Key_Down"]
     assert "event.stop()" in event["doc"] and "TextField" in event["raised_by"]

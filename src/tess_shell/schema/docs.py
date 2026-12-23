@@ -1761,7 +1761,7 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     ("Applications", "icon_size"): "The size of each application icon in pixels.",
     ("Applications", "placeholder"): "The hint the empty text field shows.",
     ("Applications", "providers"): "The result providers that are on, comma separated: "
-    "Applications, Pinned, Actions, Calculator, Command, Web and Emoji.",
+    "Applications, Pinned, Actions, Calculator, Command, Web, Emoji, Files and Categories.",
     ("Applications", "pinned"): "Desktop entry ids shown first on an empty query, in this order "
     "(needs the Pinned provider).",
     ("Applications", "web_engines"): "Web search engines for the Web provider, comma separated "
@@ -1771,6 +1771,16 @@ PARAM_DOCS: dict[tuple[str, str], str] = {
     "lists after the pinned ones, 0 to 20; 0 turns recents off (nothing is shown or kept).",
     ("Applications", "recents_emoji"): "Remembers the emoji you choose and lists them for a lone "
     "colon (the Emoji provider must be on). Off by default.",
+    ("Applications", "files_dirs"): "The folders the Files provider reads (a query that starts "
+    "with a slash), comma separated, absolute or from ~/; empty is none, so no row. Only names "
+    "are read, never contents.",
+    ("Applications", "files_depth"): "Folder levels the Files walk goes below each listed folder, "
+    "1 to 6.",
+    ("Applications", "files_hidden"): "Includes names that start with a dot in the Files list.",
+    ("Applications", "files_scan_max"): "The most names one Files walk reads, 1000 to 200000; the "
+    "walk also stops after 1.5 seconds.",
+    ("Applications", "layout"): "How the application rows are drawn: LIST or GRID.",
+    ("Applications", "grid_columns"): "Cells to a row with layout GRID, 2 to 8.",
     ("Tasks", "show_title"): "Shows each window's title beside its icon.",
     ("Tasks", "max_width"): "The widest a button gets, in pixels.",
     ("Tasks", "icon_size"): "The size of each icon in pixels; 0 is the density level's.",

@@ -246,6 +246,21 @@ class ModuleSurface:
         self._subscriptions.append(sub)
         return sub
 
+    def on_hidden(self, callback: Callable[[UseRecord], None]) -> ServiceSubscription:
+        """``callback(use)`` on the loop thread for each use of this module on a Panel that was just
+        hidden (by a key, a click away, a command or a timer). The shell cancels it when the module
+        stops."""
+
+        def hidden(keys: tuple[str, ...]) -> None:
+            for key in keys:
+                use = self._ctx.uses.get(key)
+                if use is not None:
+                    self._ctx.run_callback(callback, use)
+
+        sub = self._port.watch_hidden_uses(hidden)
+        self._subscriptions.append(sub)
+        return sub
+
     def close(self) -> None:
         for sub in self._subscriptions:
             sub.cancel()

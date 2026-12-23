@@ -66,6 +66,7 @@ class FakeSurfaces:
     def __init__(self) -> None:
         self.calls: list[tuple[Any, ...]] = []
         self.shown: Callable[[tuple[str, ...]], None] | None = None
+        self.hidden: Callable[[tuple[str, ...]], None] | None = None
         self.sub = Sub()
 
     def hide_use(self, use_key: str) -> bool:
@@ -78,6 +79,10 @@ class FakeSurfaces:
 
     def watch_shown(self, callback: Callable[[tuple[str, ...]], None]) -> Sub:
         self.shown = callback
+        return self.sub
+
+    def watch_hidden_uses(self, callback: Callable[[tuple[str, ...]], None]) -> Sub:
+        self.hidden = callback
         return self.sub
 
     def focus_block(self, use_key: str, name: str, select_all: bool = False) -> bool:

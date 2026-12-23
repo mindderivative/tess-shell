@@ -168,6 +168,7 @@ Explained in [Keyboard and shortcuts](guide/keyboard.md).
 | `08-keyboard/launcher` | The Launcher the shell provides, and the shortcut that opens it |
 | `08-keyboard/custom-launcher` | A Panel written as `Launcher`, which replaces the shipped one whole |
 | `08-keyboard/launcher-extras` | The Launcher with every provider on: pinned favorites, desktop actions, `=` calculator, `>` command, `:` emoji, and web search keywords |
+| `08-keyboard/launcher-files-grid` | The Launcher as a grid (`layout: GRID`, `grid_columns: 4`) with `/` file names under `files_dirs` and `#` categories on |
 
 ## Keeping the list true
 

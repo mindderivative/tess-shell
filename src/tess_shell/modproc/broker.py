@@ -121,6 +121,11 @@ def surface_watch_shown(c: ProcessHandle, sid: int) -> None:
     c.subscribe(sid, _surfaces(c).watch_shown(lambda keys: c.cb(sid, list(keys))))
 
 
+@serve("surface.watch_hidden", "loop")
+def surface_watch_hidden(c: ProcessHandle, sid: int) -> None:
+    c.subscribe(sid, _surfaces(c).watch_hidden_uses(lambda keys: c.cb(sid, list(keys))))
+
+
 @serve("surface.token", "loop")
 def surface_token(c: ProcessHandle, use: str, sid: int) -> None:
     _surfaces(c).request_token(own_use(c, use), lambda token: c.cb(sid, token))

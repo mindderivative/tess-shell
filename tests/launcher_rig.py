@@ -231,10 +231,11 @@ def launcher_desk(
     runner: FakeRunner | None = None,
     env: Mapping[str, str] | None = None,
     ready: bool = True,
+    params: str = "",
 ) -> Iterator[Desk]:
     """The launcher over ``entries`` (an application's name -> its extra keys; a bare name has
     none) written into a temporary folder. With ``ready`` the desk waits until the index is
-    built."""
+    built. ``params`` is written inside the Panel's ``Applications { }`` (``layout: GRID``)."""
     folder = tmp_path / "data" / "applications"
     folder.mkdir(parents=True)
     home = tmp_path / "home"
@@ -273,7 +274,7 @@ def launcher_desk(
         mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(tmp_path / "state")}),
         running(
             "",
-            body=BODY,
+            body=BODY.replace("Applications { }", "Applications { " + params + " }"),
             home="Launcher",
             icon_port=icons,
             apps=apps,

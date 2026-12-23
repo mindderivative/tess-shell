@@ -27,6 +27,15 @@ Name: Applications
 # rest by how often each was started; `recents_count: 0` turns recents off. The actions
 # `clear_recents` and `clear_history` (which also forgets the start counts) empty them at once.
 #
+# Files, Categories and the grid (all off by default, and absent while off): add `Files` to
+# `providers` and list `files_dirs` ("~/Documents, ~/Downloads"): a query that starts with `/` and
+# words lists the file and folder names under those folders (to `files_depth` levels, at most
+# `files_scan_max` names and 1.5 seconds; never contents, never a link followed, nothing kept or
+# logged; Enter opens through xdg-open). `Categories` makes `#` list the desktop categories and
+# `#games` (then a space) that category's applications. `layout: GRID` draws the application rows
+# `grid_columns` to a row (the arrows, Home and End move over the cells); the rows of a triggered
+# provider and the category rows stay a list.
+#
 # Accessibility: the text field's name is its placeholder, the list is named "Results" and each row
 # (role LISTITEM, state `selected`) is named by the application's name and its comment.
 Module {
@@ -45,7 +54,7 @@ Module {
         # the hint the empty text field shows
         placeholder { Type: string, Default: "Search applications" }
         # the result providers that are on, comma separated: Applications, Pinned, Actions,
-        # Calculator, Command, Web and Emoji
+        # Calculator, Command, Web, Emoji, Files and Categories
         providers { Type: string, Default: "Applications" }
         # desktop entry ids shown first on an empty query, in this order (with `Pinned` on)
         pinned { Type: string, Default: "" }
@@ -59,6 +68,18 @@ Module {
         recents_count { Type: number, Default: 5 }
         # remember the emoji chosen too and show them for a lone `:` (the Emoji provider must be on)
         recents_emoji { Type: boolean, Default: false }
+        # the folders the Files provider reads, comma separated, absolute or from ~/ (empty: none)
+        files_dirs { Type: string, Default: "" }
+        # folder levels below each listed folder, 1 to 6
+        files_depth { Type: number, Default: 3 }
+        # include names that start with a dot
+        files_hidden { Type: boolean, Default: false }
+        # the most names one walk reads, 1000 to 200000
+        files_scan_max { Type: number, Default: 20000 }
+        # how the application rows are drawn: LIST or GRID
+        layout { Type: string, Default: "LIST" }
+        # cells to a row in GRID, 2 to 8
+        grid_columns { Type: number, Default: 4 }
     }
     # what this module sends: the names a slot of its layout reads
     Values {
@@ -69,7 +90,21 @@ Module {
         message { Type: string, Description: "What the list says when there is nothing to show." }
         ready { Type: boolean, Description: "The application index is built." }
         prompt { Type: string, Description: "The hint of the empty field: the placeholder param, or the prompt of a dmenu." }
-        mode { Type: string, Description: "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, DMENU while a caller's list is shown, or WEB." }
+        mode { Type: string, Description: "SEARCH, CALC while a query starts with =, COMMAND while it starts with >, EMOJI while it is `:` and words, FILES while it starts with /, CATEGORY while it starts with #, DMENU while a caller's list is shown, or WEB." }
+        layout { Type: string, Description: "LIST or GRID, the layout param." }
+        columns { Type: number, Description: "The grid_columns param." }
+        as_grid { Type: boolean, Description: "The rows are drawn as a grid (GRID, and application rows)." }
+        cell_width { Type: number, Description: "A grid cell's width in pixels; 0 for a list." }
+        cell_height { Type: number, Description: "A grid cell's height in pixels; 0 for a list." }
+        grid_height { Type: number, Description: "The grid's height in pixels; 0 for a list." }
+        grid {
+            Type: list
+            Description: "The cells in fixed-column rows, when as_grid."
+            Fields {
+                id { Type: string, Description: "The row's key." }
+                cells { Type: list, Description: "The row's cells: id, name, comment, icon, kind, recent and selected." }
+            }
+        }
         results {
             Type: list
             Description: "The matching applications."
@@ -79,7 +114,7 @@ Module {
                 comment { Type: string, Description: "The generic name or comment." }
                 icon { Type: string, Description: "The icon, as the Icon block takes it." }
                 recent { Type: boolean, Description: "The row is a recent application or emoji; its detail line then says Recent." }
-                kind { Type: string, Description: "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row or WEB for a web search." }
+                kind { Type: string, Description: "APP, ACTION for a desktop action of an application, COMMAND for the command row, EMOJI for an emoji, LINE for a line of a dmenu, CALC for the calculator's row, WEB for a web search, FILE for a file or folder, or CATEGORY for a category." }
             }
         }
     }
@@ -102,7 +137,68 @@ Module {
                 On_Submit: launch_selected
                 On_Key_Down: key
             }
-            If <| has_results |> {
+            If <| has_results and as_grid |> {
+                # the cells, in rows `columns` wide (the Python chunks them; the selected cell has a
+                # border); more rows than the Panel has room for scroll
+                ScrollBox {
+                    Name: grid_scroller
+                    Width: 456
+                    Height: <| grid_height if grid_height < 400 - 2 * space.step_4 - space.step_3 - density.control_height else 400 - 2 * space.step_4 - space.step_3 - density.control_height |>
+                    Children {
+                        FlexBox {
+                            Name: Grid
+                            Role: GROUP
+                            Label: "Results"
+                            Flex: VERTICAL
+                            Spacing: 4
+                            Width: 456
+                            Height: <| grid_height |>
+                            Children {
+                                For line In <| grid |> Key <| line.id |> {
+                                    FlexBox {
+                                        Name: Grid_Row
+                                        Flex: HORIZONTAL
+                                        Spacing: 4
+                                        Height: <| cell_height |>
+                                        Children {
+                                            For cell In <| line.cells |> Key <| cell.id |> {
+                                                FlexBox {
+                                                    Name: Cell
+                                                    Class: grid_cell
+                                                    Role: LISTITEM
+                                                    Width: <| cell_width |>
+                                                    Height: <| cell_height |>
+                                                    Flex: VERTICAL
+                                                    Align_Items: CENTER
+                                                    Justify_Content: CENTER
+                                                    Spacing: 4
+                                                    Border_Width: <| 2 if cell.selected else 0 |>
+                                                    Border_Color: $color.primary
+                                                    On_Click { Action: launch, id: <| cell.id |> }
+                                                    Label: <| cell.name + ", " + cell.comment if cell.comment != "" else cell.name |>
+                                                    Children {
+                                                        Icon { Name: Cell_Glyph, Icon: <| cell.icon |>, Size: <| params.icon_size * 2 |> }
+                                                        Text {
+                                                            Name: Cell_Title
+                                                            Class: app_name
+                                                            Text: <| cell.name |>
+                                                            Wrap: NONE
+                                                            Width: <| cell_width - 20 |>
+                                                            Height: AUTO
+                                                            Text_Align: CENTER
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            If <| has_results and not as_grid |> {
                 # the list is as high as its rows, up to what the launcher's Panel (Max_Height 400)
                 # leaves below the field; more rows than that scroll
                 ScrollBox {
