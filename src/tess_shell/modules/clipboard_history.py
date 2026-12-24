@@ -22,13 +22,13 @@ import os
 import queue
 import threading
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from tess_shell.modules.calls import caller_use, toggle_off
-from tess_shell.services.apps import fold
 
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
@@ -81,6 +81,12 @@ def clamp_size(value: Any) -> tuple[int, str]:
     if value > SIZE_CAP:
         return SIZE_CAP, f"Max_Size {value!r} is above {SIZE_CAP}: {SIZE_CAP} is used"
     return int(value), ""
+
+
+def fold(text: str) -> str:
+    """``text`` without case or accents, as the search field compares it."""
+    plain = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in plain if not unicodedata.combining(c)).casefold()
 
 
 @dataclass(slots=True)
