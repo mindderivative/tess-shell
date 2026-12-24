@@ -204,8 +204,10 @@ def test_a_scroll_steps_with_set_brightness_silent_and_never_below_minimum(world
         world.act("scroll", 1)
         time.sleep(0.1)
         world.pump.drain()  # the signal of the last set reaches the module
-    assert wait_calls(world, 7)
-    assert min(v for _, v in world.pd.calls) == 200  # 20 % of 1000: the floor holds
+    assert wait_calls(world, 5)
+    time.sleep(0.2)
+    # 600 down to the floor (20 % of 1000) in four sets; at the floor nothing more is sent
+    assert [v for _, v in world.pd.calls] == [600, 500, 400, 300, 200]
 
 
 def test_silent_false_uses_set_brightness_and_the_shown_level_waits_for_the_signal(

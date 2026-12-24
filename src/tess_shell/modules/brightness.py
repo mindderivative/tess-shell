@@ -54,10 +54,29 @@ def level_icon(percent: int) -> str:
     )  # fmt: skip
 
 
+def floor_raw(maximum: int, floor_percent: float) -> int:
+    """The lowest raw value the module sets: ``floor_percent`` of the maximum rounded up, and at
+    least 1 unless the floor is 0."""
+    floor = math.ceil(floor_percent * maximum / 100)
+    return max(floor, 1) if floor_percent > 0 else 0
+
+
 def target_raw(percent: float, maximum: int, floor_percent: float) -> int:
-    """The raw value for ``percent``, never below ``floor_percent`` of the maximum."""
-    wanted = min(max(percent, floor_percent), 100)
-    return round(wanted * maximum / 100)
+    """The raw value for ``percent`` (half rounds up), from the floor to the maximum."""
+    wanted = math.floor(percent * maximum / 100 + 0.5)
+    return min(max(wanted, floor_raw(maximum, floor_percent)), maximum)
+
+
+def step_raw(raw: int, maximum: int, delta: float, floor_percent: float) -> int | None:
+    """The raw value a step of ``delta`` percent from ``raw`` sets (Brightness Module > The step
+    rule): at least one raw unit in its direction, then held to the floor and the maximum.
+    ``None`` at the ends (down at or below the floor, up at the maximum): nothing is sent."""
+    floor = floor_raw(maximum, floor_percent)
+    if (delta < 0 and raw <= floor) or (delta > 0 and raw >= maximum):
+        return None
+    wanted = math.floor((percent_of(raw, maximum) + delta) * maximum / 100 + 0.5)
+    wanted = max(wanted, raw + 1) if delta > 0 else min(wanted, raw - 1)
+    return min(max(wanted, floor), maximum)
 
 
 class BrightnessMixin:
@@ -81,6 +100,7 @@ class BrightnessMixin:
         self.seen = 0  # counts the level changes PowerDevil reported: an older read is stale
         self.logind: Any = None  # the fallback while it is the source or becoming it
         self.logind_up = False
+        self.asked: float | None = None  # where the popup slider's handle was last put
 
     # -- the lifecycle --
 
@@ -242,12 +262,32 @@ class BrightnessMixin:
             self.error = ""
             self.publish()
 
-    def logind_set_failed(self, run: Any, text: str) -> None:
+    def logind_set_failed(self, run: Any, text: str, final: bool) -> None:
+        if not self.stopped and run is self.logind:
+            self.show_failure(text, final)
+
+    def logind_reread(self, run: Any, level: Any, final: bool) -> None:
+        """What was read after a failed set; ``None`` keeps the last real level."""
         if self.stopped or run is not self.logind:
             return
-        if text != self.error:  # once for a drag's many refusals
-            self.error = text
+        if level is not None:
+            self.raw, self.maximum = level.raw, level.maximum
+        self.put_back(final)
+
+    # -- a failed set --
+
+    def show_failure(self, text: str, final: bool) -> None:
+        """Say a failed set; the many sets of a drag say it once, its last one always."""
+        if final or text != self.error:
             self.ctx.announce(text, politeness="assertive")
+        self.error = text
+        self.publish()
+
+    def put_back(self, final: bool) -> None:
+        """Show the real level again, on the popup slider's handle too: the slider moves only
+        when its value changes, so it is first told where the handle stands."""
+        if final and self.asked is not None and self.ctx.is_popup_open(POPUP):
+            self.ctx.update_popup(POPUP, self.popup_data() | {"percent": self.asked})
         self.publish()
 
     def read_done(self, maximum: int, raw: int, seen: int = -1) -> None:
@@ -351,6 +391,7 @@ class BrightnessMixin:
             return
         if not math.isfinite(percent) or not self.ready() or self.proxy is None:
             return
+        self.asked = float(percent)
         now = self.clock()
         if not final and now - self.last_set < DRAG_EVERY:
             return
@@ -360,11 +401,14 @@ class BrightnessMixin:
             floor = float(params.get("Minimum", DEFAULT_MINIMUM))
             self.logind.run(self.logind.set_percent(float(percent), floor, final))
             return
-        raw = target_raw(
-            float(percent), self.maximum, float(params.get("Minimum", DEFAULT_MINIMUM))
-        )
-        method = "setBrightnessSilent" if bool(params.get("Silent", True)) else "setBrightness"
+        floor = float(params.get("Minimum", DEFAULT_MINIMUM))
+        self.send_raw(target_raw(float(percent), self.maximum, floor), final)
 
+    def send_raw(self, raw: int, final: bool) -> None:
+        """Ask PowerDevil for ``raw``; after a failure the level is read again."""
+        method = (
+            "setBrightnessSilent" if bool(self.params().get("Silent", True)) else "setBrightness"
+        )
         proxy = self.proxy
 
         async def go() -> None:
@@ -373,9 +417,25 @@ class BrightnessMixin:
             try:
                 await proxy.call(method, [raw], "i", interface=INTERFACE, timeout=CALL_TIMEOUT)
             except Exception:
-                self.ctx.call_soon(self.set_failed)
+                self.ctx.call_soon(lambda: self.set_failed(final))
+                await self.reread_level(proxy, final)
 
         self.ctx.dbus.session().run(go())
+
+    async def reread_level(self, proxy: Any, final: bool) -> None:
+        seen = self.seen
+        try:
+            raw = int(await proxy.call("brightness", interface=INTERFACE, timeout=CALL_TIMEOUT))
+        except Exception:
+            raw = None  # the last real level stays
+        self.ctx.call_soon(lambda: self.reread_done(raw, seen, final))
+
+    def reread_done(self, raw: int | None, seen: int, final: bool) -> None:
+        if self.stopped:
+            return
+        if raw is not None and seen == self.seen:  # a level reported since is newer
+            self.raw = raw
+        self.put_back(final)
 
     def do_step(self, event: Any, delta: Any) -> None:
         """A step up (``delta`` > 0) or down (< 0) of ``Step`` percent from the level now."""
@@ -387,9 +447,17 @@ class BrightnessMixin:
         if self.logind_up:  # from the level read now, not from the one shown
             self.error = ""  # a new request: a failure of it is said again
             floor = float(self.params().get("Minimum", DEFAULT_MINIMUM))
+            self.asked = None
             self.logind.run(self.logind.step(step if delta > 0 else -step, floor))
             return
-        self.do_set_percent(event, self.percent() + (step if delta > 0 else -step), True)
+        if not self.ready() or self.proxy is None or self.raw is None:
+            return
+        floor = float(self.params().get("Minimum", DEFAULT_MINIMUM))
+        raw = step_raw(self.raw, self.maximum, step if delta > 0 else -step, floor)
+        if raw is None:
+            return
+        self.asked, self.last_set = None, self.clock()
+        self.send_raw(raw, True)
 
     def do_scroll(self, event: Any, delta: Any) -> None:
         """The wheel: a step down of the wheel (positive ``delta``) lowers the brightness."""
@@ -399,9 +467,6 @@ class BrightnessMixin:
             return
         self.do_step(event, -1 if delta > 0 else 1)
 
-    def set_failed(self) -> None:
-        if self.stopped:
-            return
-        self.error = "Could not change the brightness"
-        self.ctx.announce(self.error, politeness="assertive")
-        self.publish()  # the real level stays shown
+    def set_failed(self, final: bool) -> None:
+        if not self.stopped:
+            self.show_failure("Could not change the brightness", final)
