@@ -111,6 +111,8 @@ class World:
         self.loaded, findings = self.rig.load("Brightness", code)
         assert self.loaded is not None and findings == [], findings
         self.instance: Any = self.loaded.instance
+        self.backlight = tmp / "backlight"  # never the machine's own /sys/class/backlight
+        self.instance.backlight_root = self.backlight
 
     def start(self, **params: Any) -> None:
         self.loaded.ctx.uses["Brightness@u1"].params.update(params)  # type: ignore[union-attr]

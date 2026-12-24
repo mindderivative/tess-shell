@@ -20,7 +20,7 @@ Each section below says what the module shows, lists its parameters (generated f
 | [Battery](#battery) | The battery's charge as an icon and a number, with a tooltip; |
 | [Bluetooth](#bluetooth) | A button for Bluetooth (BlueZ): |
 | [Bluetooth_List](#bluetooth_list) | The content of the Bluetooth Popup: |
-| [Brightness](#brightness) | A button for the screen brightness (PowerDevil): |
+| [Brightness](#brightness) | A button for the screen brightness: |
 | [Brightness_OSD](#brightness_osd) | The screen brightness on-screen display: |
 | [Brightness_Panel](#brightness_panel) | The content of the Brightness Popup: |
 | [Button](#button) | A pressable control with an optional icon and text |
@@ -3676,10 +3676,12 @@ Events a use may handle: `On_Click`, `On_Secondary_Click`, `On_Middle_Click`, `O
 
 A button for the screen brightness. Its icon is a sun in three steps (one third each, as the Brightness OSD), `Show_Percent` adds the number, the **wheel** steps the level by `Step` percent (a step up of the wheel brightens), and a press opens a popup with a slider (`Slider`). It follows PowerDevil's brightness control on the session bus, the same source as the [Brightness_OSD](#brightness_osd) and the [Quick_Settings](#quick_settings) slider, so the brightness keys, Plasma's own applet and this button always agree.
 
-**The shown level changes only when PowerDevil reports it**, never from the module's own call. The module never sets a level below `Minimum` percent (default 5), so a scroll or a drag cannot turn the screen fully dark (`Minimum: 0` turns this guard off). A slider drag sends at most 20 sets a second and the final value on release. `Silent` (default true) uses `setBrightnessSilent` so Plasma's own on-screen card stays quiet and the shell's OSD can show its own. A failed set shows an error, is said assertively, and the real level stays shown. `Announce` says the level politely, at most once a second. Idle there is no timer and no polling. Without PowerDevil on the bus (the bus is asked who owns the name first, so nothing is started) the button is not there and takes no room, with one warning. Not built yet: the logind fallback (`Fallback` is reserved) and brightness of external monitors over DDC.
+**The shown level changes only when PowerDevil reports it**, never from the module's own call. The module never sets a level below `Minimum` percent (default 5), so a scroll or a drag cannot turn the screen fully dark (`Minimum: 0` turns this guard off). A slider drag sends at most 20 sets a second and the final value on release. `Silent` (default true) uses `setBrightnessSilent` so Plasma's own on-screen card stays quiet and the shell's OSD can show its own. A failed set shows an error, is said assertively, and the real level stays shown. `Announce` says the level politely, at most once a second. Idle there is no timer and no polling. The bus is asked who owns PowerDevil's name first, so nothing is started. Not built yet: brightness of external monitors over DDC.
+
+**Without PowerDevil** (a laptop on a wlroots compositor, say) and with `Fallback` true, the button reads the kernel's backlight folder (`/sys/class/backlight/<device>/`) and sets the level through logind (`SetBrightness` on your own session; no root and no file is written by the shell). Of several devices the `firmware` one is used, else `platform`, else `raw`. **Nothing watches the folder and nothing polls**, so after a hardware brightness key the button can be behind until you open the popup or scroll: the level is read when the shell starts using logind, when the popup opens, before each step and after each change the button makes (at the end of a drag only). A refused change says "Not allowed to change the brightness" and shows the real level. `Silent` has no effect here. With `Fallback` false, no backlight device, or no logind, the button is not there and takes no room, with one warning that names the reason. With PowerDevil present none of this runs. A device with very few levels (a maximum under 20 with the default `Step` of 5) may not move on a step: give it a larger `Step`.
 
 <!-- BEGIN generated: module:Brightness -->
-A button for the screen brightness (PowerDevil): a sun icon in three steps, a wheel to step it and a popup with a slider. Never sets a level below Minimum.
+A button for the screen brightness: a sun icon in three steps, a wheel to step it and a popup with a slider. Never sets a level below Minimum.
 
 | Param | Type | Default | What it does |
 |---|---|---|---|

@@ -33174,7 +33174,7 @@
       "actions": []
     },
     "Brightness": {
-      "doc": "A button for the screen brightness (PowerDevil): a sun icon in three steps, a wheel to step it and a popup with a slider. Never sets a level below Minimum.",
+      "doc": "A button for the screen brightness: a sun icon in three steps, a wheel to step it and a popup with a slider. Never sets a level below Minimum.",
       "params": {
         "Show_Percent": {
           "type": "boolean",
@@ -33253,7 +33253,7 @@
       "values": {
         "ready": {
           "type": "boolean",
-          "doc": "PowerDevil is there and the level is known."
+          "doc": "A source is there and the level is known."
         },
         "percent": {
           "type": "number",

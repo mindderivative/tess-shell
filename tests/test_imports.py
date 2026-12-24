@@ -115,7 +115,9 @@ RULES: dict[str, set[str] | None] = {
     # the Audio Mixer: the rows and the setters over ctx.audio (standard library only)
     "modules.audio_mixer": {"tess_shell.modules.calls"},
     # the Brightness: the level, the floor and the set (standard library only)
-    "modules.brightness": {"tess_shell.modules.calls"},
+    # the fallback is imported only when it is the source (and reads the bus's failure types)
+    "modules.brightness": {"tess_shell.modules.calls", "tess_shell.modules.brightness_logind"},
+    "modules.brightness_logind": {"tess_shell.services.api"},
     # the Keyboard Layout: the list and the label (standard library only)
     "modules.keyboard_layout": {"tess_shell.modules.calls"},
     "modules.peripherals": {"tess_shell.modules.calls"},

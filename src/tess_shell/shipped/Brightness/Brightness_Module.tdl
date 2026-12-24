@@ -9,7 +9,8 @@ Name: Brightness
 # on the session bus (the source the Brightness_OSD and the Quick_Settings slider use), so the
 # brightness keys, Plasma's own applet and this button all agree. The shown level changes only when
 # PowerDevil reports it, and the module never sets a level below `Minimum` percent. Without
-# PowerDevil the button is not there and takes no room (the logind fallback is not built yet).
+# PowerDevil, and with `Fallback`, it reads the kernel's backlight folder and sets through logind;
+# with neither source the button is not there and takes no room.
 # Idle there is no timer and no polling. Actions: `open`, `close`, `set_percent`, `step`, `scroll`.
 # The Popup is the shell's own, Brightness_Popup.
 Module {
@@ -27,7 +28,7 @@ Module {
         Minimum { Type: number, Default: 5 }
         # use setBrightnessSilent so Plasma's own OSD stays quiet
         Silent { Type: boolean, Default: true }
-        # reserved: use logind when PowerDevil is absent (not built yet)
+        # use logind and the kernel backlight folder when PowerDevil is absent
         Fallback { Type: boolean, Default: true }
         # a glyph instead of the three suns; empty keeps them
         Icon { Type: icon, Default: "" }
@@ -36,7 +37,7 @@ Module {
     }
     # what this module sends: the names a slot of its layout reads
     Values {
-        ready { Type: boolean, Description: "PowerDevil is there and the level is known." }
+        ready { Type: boolean, Description: "A source is there and the level is known." }
         percent { Type: number, Description: "The level, 0 to 100." }
         readout { Type: string, Description: "The level as text, empty unless Show_Percent." }
         icon { Type: string, Description: "The icon for the level." }
