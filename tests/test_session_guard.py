@@ -12,8 +12,8 @@ def test_the_process_has_no_real_session_bus_and_private_directories() -> None:
     assert "DBUS_SESSION_BUS_ADDRESS" not in os.environ
     system = os.environ["DBUS_SYSTEM_BUS_ADDRESS"]
     assert system.startswith("unix:path=") and not Path(system.removeprefix("unix:path=")).exists()
-    for name in ("XDG_RUNTIME_DIR", "XDG_STATE_HOME", "XDG_CONFIG_HOME"):
-        assert Path(os.environ[name]).name in ("run", "state", "config")
+    for name in ("XDG_RUNTIME_DIR", "XDG_STATE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME"):
+        assert Path(os.environ[name]).name in ("run", "state", "config", "data")
         assert "tess-tests-" in os.environ[name]
 
 
