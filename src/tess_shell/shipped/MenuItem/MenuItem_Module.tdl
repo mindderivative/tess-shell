@@ -53,8 +53,14 @@ Module {
                 Height: <| density.icon_size |>
                 Flex_Shrink: 0
                 Children {
-                    If <| params.Icon != "" |> {
+                    # an SVG document, or pixels for an icon that is a picture (a png of the
+                    # desktop's theme, a tray item's pixmap), as the Icon module draws them
+                    If <| params.Icon[:1] == "<" |> {
                         SVG { Name: Glyph, Part: icon, Source: <| params.Icon |>, Width: <| density.icon_size |>, Height: <| density.icon_size |> }
+                    } Else {
+                        If <| params.Icon != "" |> {
+                            Bitmap { Name: Picture, Source: <| params.Icon |>, Width: <| density.icon_size |>, Height: <| density.icon_size |> }
+                        }
                     }
                 }
             }
