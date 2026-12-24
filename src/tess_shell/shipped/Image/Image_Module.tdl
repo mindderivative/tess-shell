@@ -38,8 +38,12 @@ Module {
                 If <| params.Placeholder[:1] == "#" |> {
                     Rectangle { Fill: <| params.Placeholder |>, Width: 100%, Height: 100% }
                 } Else {
-                    If <| params.Placeholder != "" |> {
+                    If <| params.Placeholder[:1] == "<" |> {
                         SVG { Source: <| params.Placeholder |>, Width: 50%, Height: 50% }
+                    } Else {
+                        If <| params.Placeholder != "" |> {
+                            Bitmap { Name: Placeholder_Picture, Source: <| params.Placeholder |>, Width: 50%, Height: 50% }
+                        }
                     }
                 }
             }

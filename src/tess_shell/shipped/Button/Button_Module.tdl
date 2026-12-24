@@ -37,7 +37,8 @@ Module {
         Justify_Content: CENTER
         Padding: <| [8, 0, 8, 0] if params.Text == "" else ([36, 0, 12, 0] if params.Icon != "" and params.Icon_Position == "START" else ([12, 0, 36, 0] if params.Icon != "" else [12, 0, 12, 0])) |>
         Children {
-            If <| params.Icon != "" |> {
+            # an SVG document, or pixels for an icon that is a picture, as the Icon module draws
+            If <| params.Icon[:1] == "<" |> {
                 SVG {
                     Name: Glyph
                     Part: icon
@@ -48,6 +49,19 @@ Module {
                     Top: <| (density.control_height - 16) // 2 |>
                     Left: <| 8 if params.Text == "" else (10 if params.Icon_Position == "START" else "AUTO") |>
                     Right: <| 10 if params.Text != "" and params.Icon_Position == "END" else "AUTO" |>
+                }
+            } Else {
+                If <| params.Icon != "" |> {
+                    Bitmap {
+                        Name: Picture
+                        Source: <| params.Icon |>
+                        Width: 16
+                        Height: 16
+                        Position: ABSOLUTE
+                        Top: <| (density.control_height - 16) // 2 |>
+                        Left: <| 8 if params.Text == "" else (10 if params.Icon_Position == "START" else "AUTO") |>
+                        Right: <| 10 if params.Text != "" and params.Icon_Position == "END" else "AUTO" |>
+                    }
                 }
             }
             If <| params.Text != "" |> {
