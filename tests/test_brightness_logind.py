@@ -11,8 +11,10 @@ from typing import Any
 import pytest
 
 from tess_shell.modules import brightness_logind as L
+from tess_shell.modules.brightness import step_raw, target_raw
 from tests.fake_dbus import HAVE_DAEMON, FakeBus, fake_bus
 from tests.test_brightness import World
+from tests.widgets_live import running
 
 SESSION_PATH = "/org/freedesktop/login1/session/_31"
 
@@ -91,8 +93,55 @@ def test_the_device_order_and_the_floor(tmp_path: Path) -> None:
     device(tmp_path, "c_firmware", "firmware")
     assert L.pick_device(tmp_path) == tmp_path / "c_firmware"
     assert L.pick_device(tmp_path / "none") is None
-    assert L.logind_raw(0, 255, 5) == 13 and L.logind_raw(120, 255, 5) == 255
-    assert L.logind_raw(0, 7, 5) == 1 and L.logind_raw(0, 100, 0) == 0
+    assert target_raw(0, 255, 5) == 13 and target_raw(120, 255, 5) == 255
+    assert target_raw(0, 7, 5) == 1 and target_raw(0, 100, 0) == 0
+
+
+def test_the_step_rule() -> None:
+    assert step_raw(5, 10, -5, 5) == 4 and step_raw(5, 10, 5, 5) == 6
+    assert step_raw(3, 7, 5, 5) == 4 and step_raw(6, 15, 5, 5) == 7
+    assert step_raw(1, 10, -5, 5) is None and step_raw(0, 10, -5, 5) is None
+    assert step_raw(10, 10, 5, 5) is None
+    assert step_raw(2, 100, 5, 20) == 20  # up from below the floor: at least the floor
+    assert step_raw(1, 10, -5, 0) == 0
+
+
+def test_the_handle_goes_back_after_a_refused_set(rig: tuple[Any, ...]) -> None:
+    world, logind, _reads = rig
+    device(world.backlight, "panel", "firmware")
+    logind.service.up()
+    world.start()
+    assert settled(world, lambda v: v.get("ready") is True)
+    world.act("open")
+    told: list[int] = []
+    real = world.popup_update
+    world.rig.host.popups.update_data = lambda name, data: (
+        told.append(data["percent"]) or real(name, data)
+    )
+    logind.refuse = True
+    world.act("set_percent", 60, True)
+    assert until(world, lambda: told[-2:] == [60, 40])
+    assert world.values()["percent"] == 40
+
+
+def test_a_slider_follows_a_value_that_returns() -> None:
+    """What the module relies on: told where the handle stands, then the real value, a slider
+    that was moved by hand goes back."""
+    driver = (
+        "Module { Values { level { Type: number } } Slider { Name: Root, Value: <| level |> } }"
+    )
+    code = (
+        "from tess_shell import Module\nclass Driver(Module):\n"
+        "    def start(self):\n        self.ctx.send('level', 40)\n"
+    )
+    with running("Driver {}", driver=driver, driver_py=code) as w:
+        root = w.of_use("Slider", "Root")
+        root.focus()
+        w.window.simulate("key_down", key="arrow_right")  # moved by hand; the value stays 40
+        assert root.get("value") == 41
+        w.send("level", 41)
+        w.send("level", 40)
+        assert root.get("value") == 40
 
 
 def test_the_level_the_steps_and_no_events(rig: tuple[Any, ...]) -> None:

@@ -11,11 +11,12 @@ been replaced."""
 from __future__ import annotations
 
 import asyncio
-import math
 import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
+
+from tess_shell.modules.brightness import step_raw, target_raw
 
 LOGIND = "org.freedesktop.login1"
 MANAGER_PATH = "/org/freedesktop/login1"
@@ -58,15 +59,6 @@ def read_level(folder: Path) -> Level | None:
     except OSError, ValueError:
         return None
     return Level(raw, maximum) if maximum > 0 else None
-
-
-def logind_raw(percent: float, maximum: int, floor_percent: float) -> int:
-    """The raw value for ``percent``: never below ``floor_percent`` of the maximum rounded up (and
-    at least 1 unless the floor is 0), never above the maximum."""
-    floor = math.ceil(floor_percent * maximum / 100)
-    if floor_percent > 0:
-        floor = max(floor, 1)
-    return min(max(round(percent * maximum / 100), floor, 0), maximum)
 
 
 class LogindBacklight:
@@ -138,7 +130,8 @@ class LogindBacklight:
         if level is not None:
             self.post(self.module.logind_level, level, own)
 
-    async def set_raw(self, raw: int) -> None:
+    async def set_raw(self, raw: int, final: bool) -> bool:
+        """``SetBrightness``; whether it took. A failure is told to the module."""
         from tess_shell.services.api import ServiceTimeout, ServiceUnavailable
 
         assert self.session is not None and self.folder is not None
@@ -150,30 +143,31 @@ class LogindBacklight:
                 timeout=CALL_TIMEOUT,
             )
         except ServiceTimeout, ServiceUnavailable:
-            self.post(self.module.logind_set_failed, "Could not change the brightness")
+            text = "Could not change the brightness"
         except Exception:  # logind or polkit refused
-            self.post(self.module.logind_set_failed, "Not allowed to change the brightness")
+            text = "Not allowed to change the brightness"
         else:
             self.post(self.module.logind_set_done)
+            return True
+        self.post(self.module.logind_set_failed, text, final)
+        self.post(self.module.logind_reread, await self.read(), final)
+        return False
 
     async def set_percent(self, percent: float, floor: float, final: bool) -> None:
-        """A slider's set. The value is read back at the end of a drag only."""
+        """A slider's set. The value is read back at the end of a drag only (and after a
+        failure)."""
         async with self.lock:
-            await self.set_raw(logind_raw(percent, self.maximum, floor))
-            if final:
+            raw = target_raw(percent, self.maximum, floor)
+            if await self.set_raw(raw, final) and final:
                 await self.refresh(own=True)
 
     async def step(self, delta: float, floor: float) -> None:
-        """Read the level, then set ``delta`` percent from it. Nothing is sent when the level is
-        already there, and a step down never raises a level below the floor."""
+        """Read the level, then step ``delta`` percent from it (``brightness.step_raw``)."""
         async with self.lock:
             level = await self.read()
             if level is None:
                 return
             self.post(self.module.logind_level, level, False)
-            current = round(level.raw * 100 / level.maximum)
-            raw = logind_raw(current + delta, level.maximum, floor)
-            if raw == level.raw or (delta < 0 and raw > level.raw):
-                return
-            await self.set_raw(raw)
-            await self.refresh(own=True)
+            raw = step_raw(level.raw, level.maximum, delta, floor)
+            if raw is not None and await self.set_raw(raw, True):
+                await self.refresh(own=True)
