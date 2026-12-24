@@ -9,8 +9,9 @@ real clipboard and the real pointer). So:
   ``TESS_SHELL_TESTS_REAL_SESSION=1`` says the person running it knows (run the suite as
   ``env -u WAYLAND_DISPLAY -u DISPLAY pytest``);
 * whatever the variable says, the process loses the real session bus, points the system bus at a
-  socket that is not there, and gets a private runtime, state and config directory, so no test can
-  write to the real ones. A test that needs a bus or a compositor makes its own (``PrivateSway``,
+  socket that is not there, and gets a private runtime, state, config and data directory, so no test
+  can write to the real ones, or read what a shell there saved (the pins of Tasks).
+  A test that needs a bus or a compositor makes its own (``PrivateSway``,
   ``tests/fake_dbus.py``); the real ``DBUS_*`` variables are never passed on.
 """
 
@@ -57,6 +58,7 @@ def pytest_configure(config: pytest.Config) -> None:
         ("XDG_RUNTIME_DIR", "run"),
         ("XDG_STATE_HOME", "state"),
         ("XDG_CONFIG_HOME", "config"),
+        ("XDG_DATA_HOME", "data"),
     ):
         path = _private / sub
         path.mkdir(mode=0o700)
