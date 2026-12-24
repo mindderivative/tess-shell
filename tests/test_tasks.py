@@ -16,7 +16,7 @@ from tess_shell.services.api import WindowInfo
 from tess_shell.services.icons import FALLBACK
 from tests.fake_dbus import HAVE_DAEMON, wait_for
 from tests.fake_kwin import uuid, window
-from tests.icon_theme import svg
+from tests.icon_theme import png_bytes, svg
 from tests.tasks_rig import BLUE, RED, TasksDesk, tasks_desk, tasks_shell
 from tests.widgets_live import Widgets
 
@@ -452,6 +452,41 @@ def test_an_icon_is_read_on_a_worker_never_on_the_loop_thread(tmp_path: Path) ->
         start(t, w)
         assert t.settle(w, lambda: icons_of(w).get(uuid(1)) == svg(RED))
         assert threads and all(x.startswith("tasks-icons") for x in threads), threads
+
+
+@pytest.mark.parametrize("kind", ["svg", "png"])
+def test_the_menu_of_a_group_of_three_windows_opens_with_every_windows_icon(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """The attended check on KWin: an application whose theme icon is a png (Firefox) gave each
+    window row pixels, which the row drew as an SVG document, so the whole menu did not bind."""
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "home"))  # not the user's saved pins
+    icon = "fake-icon"
+    if kind == "png":
+        (tmp_path / "app.png").write_bytes(png_bytes(32, 32, (200, 0, 0, 255)))
+        icon = str(tmp_path / "app.png")
+    with tasks_desk(tmp_path) as t, tasks_shell(t, "Tasks { Group: APP }") as w:
+        t.entry("app", icon)
+        t.fake.script.windows = [a(n, app="app") for n in (1, 2, 3)]
+        start(t, w)
+        ready = lambda: len(buttons(w)) == 1 and icons_of(w)[uuid(1)] != FALLBACK  # noqa: E731
+        assert t.settle(w, ready), (ids(w), w.warnings())
+        w.window.simulate("secondary_click", node=buttons(w)[0])
+        assert t.settle(w, lambda: w.manager.popups.current is not None), w.warnings()
+        op = w.manager.popups.current
+        assert op is not None and op.view is not None
+        drawn = "Glyph" if kind == "svg" else "Picture"  # a picture is a Bitmap
+        glyphs = [n for k, n in op.view.nodes.items() if k.split("/")[-1] == drawn]
+        # three window rows, Pin and Close all (the rule between has no icon)
+        expected = 5 if kind == "svg" else 3  # Pin and Close all are SVG either way
+        assert len(glyphs) == expected, sorted(op.view.nodes)
+        assert w.warnings() == []
+        # the pointer over a row and pressing it: the stylesheet's icon rules fit a picture too
+        for event in ("pointer_enter", "pointer_down"):
+            op.window.simulate(event, node=next(
+                n for k, n in op.view.nodes.items() if "MenuItem@" in k and k.endswith("/Root")
+            ))  # fmt: skip
+        assert w.warnings() == []
 
 
 # -- validation --------------------------------------------------------------------------------

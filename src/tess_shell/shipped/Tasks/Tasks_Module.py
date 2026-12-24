@@ -782,6 +782,8 @@ class Tasks(Module):
             )
         if items and items[-1]["id"] == "rule":
             items.pop()
+        for item in items:
+            item.setdefault("separator", False)  # the menu reads the key of every row
         return items
 
     def menu_data(self) -> dict[str, Any]:
