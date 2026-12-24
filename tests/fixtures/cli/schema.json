@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.110",
+  "schema_version": "1.111",
   "shell_version": "<shell_version>",
   "kinds": {
     "string": {
@@ -34070,6 +34070,12 @@
           "kwargs": false
         },
         {
+          "name": "copy_first",
+          "doc": "Enter in the search field: copy the first listed entry.",
+          "args": [],
+          "kwargs": false
+        },
+        {
           "name": "delete",
           "doc": "Remove one entry.",
           "args": [
@@ -34092,6 +34098,28 @@
           "args": [
             {
               "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "row_key",
+          "doc": "A key on an entry's button: Delete removes the entry.",
+          "args": [
+            {
+              "name": "id",
+              "required": true
+            }
+          ],
+          "kwargs": false
+        },
+        {
+          "name": "search",
+          "doc": "Typing in the popup's search field: only the matching entries are listed.",
+          "args": [
+            {
+              "name": "text",
               "required": true
             }
           ],

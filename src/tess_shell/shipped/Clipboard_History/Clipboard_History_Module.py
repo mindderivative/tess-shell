@@ -55,6 +55,21 @@ class Clipboard_History(ClipMixin, Module):
         self.do_cancel_clear(event)
 
     @action
+    def search(self, event: Event, text: str) -> None:
+        """Typing in the popup's search field: only the matching entries are listed."""
+        self.do_search(event, text)
+
+    @action
+    def copy_first(self, event: Event) -> None:
+        """Enter in the search field: copy the first listed entry."""
+        self.do_copy_first(event)
+
+    @action
+    def row_key(self, event: Event, id: int) -> None:
+        """A key on an entry's button: Delete removes the entry."""
+        self.do_row_key(event, id)
+
+    @action
     def set_recording(self, event: Event, on: bool) -> None:
         """Pause or resume recording; what was copied while paused is never recorded."""
         self.do_set_recording(event, on)

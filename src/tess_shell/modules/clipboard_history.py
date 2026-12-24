@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from tess_shell.modules.calls import caller_use, toggle_off
+from tess_shell.services.apps import fold
 
 if TYPE_CHECKING:
     from tess_shell.modules.context import UseRecord
@@ -271,6 +272,7 @@ class ClipMixin:
         self.recording = True
         self.persist = False
         self.confirming = False
+        self.query = ""  # the popup's search field; dropped when the popup opens
         self.sub: Any = None
         self.clock = time.time
         self.path = data_file()
@@ -421,7 +423,11 @@ class ClipMixin:
 
     def entry_rows(self) -> list[dict[str, Any]]:
         rows = []
+        words = fold(self.query).split()
         for e in self.history.ordered():
+            text = fold(e.text) if words else ""
+            if not all(word in text for word in words):
+                continue
             stamp = time.strftime("%H:%M", time.localtime(e.at))
             meta = f"{stamp}, {e.full_length if e.cut else len(e.text)} characters"
             shown = preview(e.text)
@@ -445,7 +451,9 @@ class ClipMixin:
     def popup_data(self) -> dict[str, Any]:
         rows = self.entry_rows()
         return {
-            "recording": self.recording, "entries": rows, "has_entries": bool(rows),
+            "recording": self.recording, "entries": rows, "has_entries": bool(self.history.entries),
+            "query": self.query, "has_rows": bool(rows),
+            "empty_label": "No entry matches" if self.history.entries else "Nothing copied yet",
             "confirming": self.confirming, "count": len(rows), "tooltip": self.tooltip(),
             "record_label": "Recording" if self.recording else "Paused",
         }  # fmt: skip
@@ -470,6 +478,7 @@ class ClipMixin:
             toggle_off(self.ctx, event, use, POPUP)
             return
         self.confirming = False
+        self.query = ""
         self.ctx.popup(POPUP, data=self.popup_data(), use=use)
 
     def do_close(self, event: Any) -> None:
@@ -490,6 +499,21 @@ class ClipMixin:
             self.ctx.announce("Copied", politeness="polite")
         else:
             self.ctx.announce("Could not copy", politeness="assertive")
+
+    def do_search(self, event: Any, text: Any) -> None:
+        self.query = str(text)
+        self.publish()
+
+    def do_copy_first(self, event: Any) -> None:
+        """Enter in the search field: copy the first entry it shows."""
+        rows = self.entry_rows()
+        if rows:
+            self.do_copy(event, rows[0]["id"])
+
+    def do_row_key(self, event: Any, id: Any) -> None:
+        """A key on a button of an entry: Delete removes the entry."""
+        if event.key == "delete" and not (event.ctrl or event.alt or event.meta or event.shift):
+            self.do_delete(event, id)
 
     def do_pin(self, event: Any, id: Any) -> None:
         if self.history.pin(id):
