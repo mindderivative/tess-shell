@@ -1336,7 +1336,7 @@ MODULE_NOTES: dict[str, str] = {
     "from /proc, with an End button that asks first and then sends one SIGTERM to that PID.",
     "Processes_List": "The content of the Processes Popup: the rows, or the question before one "
     "is ended.",
-    "Brightness": "A button for the screen brightness (PowerDevil): a sun icon in three steps, a "
+    "Brightness": "A button for the screen brightness: a sun icon in three steps, a "
     "wheel to step it and a popup with a slider. Never sets a level below Minimum.",
     "Brightness_Panel": "The content of the Brightness Popup: the slider and the percent.",
     "Audio_Mixer": "A button that opens a mixer: a volume row for each application playing sound "
