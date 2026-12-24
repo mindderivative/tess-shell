@@ -12,6 +12,7 @@ or rebuild and :meth:`LiveTree.apply_changes` when the store reports changes.
 from __future__ import annotations
 
 import dataclasses
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -28,6 +29,10 @@ from tess_shell.model.store import Change, ValueStore
 from tess_shell.model.uses import MapScope, Use, UseScope
 from tess_shell.schema import blocks
 from tess_shell.schema.values import ValueProblem, from_python
+
+# seconds: one warning for each distinct slot problem. A rebuild evaluates every slot again, so a
+# slot that always fails would otherwise be logged several times a second for as long as it shows.
+WARN_EVERY = 60.0
 
 
 @dataclass(slots=True)
@@ -121,6 +126,7 @@ class LiveTree:
     # surface's tree (a param written as a slot: ``Hover: <| tooltip |>``): it reads them from here
     inherited_params: Mapping[str, Mapping[str, Any]] | None = None
     errors: int = 0
+    _warned: dict[str, float] = field(default_factory=dict)  # warning text -> when it was logged
     look: Look | None = None  # the theme tokens a ``$group.name`` reads
     # a preview with no module running: a ``Visible`` slot that reads values nobody sent is worked
     # out again with each of them false, so a module's states show their usual one (``not low``)
@@ -185,7 +191,7 @@ class LiveTree:
         for problem in problems:
             self.errors += 1
             hint = f" ({problem.hint})" if problem.hint else ""
-            logger.warning(f"{problem.origin}: {problem.message}{hint}")
+            self._warn(f"{problem.origin}: {problem.message}{hint}")
         return nodes
 
     def release(self) -> None:
@@ -616,7 +622,18 @@ class LiveTree:
 
     def _report(self, exc: Exception) -> None:
         self.errors += 1
-        logger.warning(self._text(exc))
+        self._warn(self._text(exc))
+
+    def _warn(self, text: str) -> None:
+        """Log ``text``, at most once in ``WARN_EVERY`` seconds."""
+        now = time.monotonic()
+        last = self._warned.get(text)
+        if last is not None and now - last < WARN_EVERY:
+            return
+        if len(self._warned) >= 256:  # messages that carry a changing value: a bounded table
+            self._warned.clear()
+        self._warned[text] = now
+        logger.warning(text)
 
     def _icon(self, link: Link, value: object) -> m.Value | None:
         """An icon name a module sent, as the SVG document of the icon (the same lookup a name
@@ -669,7 +686,7 @@ class LiveTree:
         except ValueProblem as exc:
             self.errors += 1
             hint = f" ({exc.hint})" if exc.hint else ""
-            logger.warning(f"{link.origin}: {link.key}: {exc.message}{hint}")
+            self._warn(f"{link.origin}: {link.key}: {exc.message}{hint}")
             return None
 
     # -- update -------------------------------------------------------------------------------

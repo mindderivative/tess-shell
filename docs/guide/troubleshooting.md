@@ -73,6 +73,7 @@ Messages are written `level: text`. **ERROR** and **WARNING** need your attentio
 | `kwin: the script is off (KWin { Script: OFF })` (info) | You switched it off. |
 | `dbus: org.freedesktop.UPower left the system bus` (and the same for `org.kde.KWin`, NetworkManager ...) | The service went away; the module that depends on it hides and returns with the service. One warning for each service in a minute. |
 | `tray host: could not register with org.kde.StatusNotifierWatcher (...)` (warning) | The Tray module found no watcher; it shows nothing. Plasma normally provides one. |
+| `FILE:LINE:COLUMN: ...` (warning), for example `'caller' is not defined` | A slot (`<\| ... \|>`) could not be worked out; the property keeps its last value. The same message is logged at most once a minute. A module that is the content of a Popup, such as `Calendar` or `Audio_Outputs`, gives this when it is written directly in a Bar or Panel. |
 
 ### Shortcuts
 

@@ -172,6 +172,34 @@ def test_a_slot_that_errors_keeps_its_last_value_and_logs() -> None:
     assert live.errors >= 1
 
 
+def test_a_slot_that_keeps_failing_is_logged_once_a_minute(monkeypatch: Any) -> None:
+    from loguru import logger
+
+    now = [100.0]
+    monkeypatch.setattr("tess_shell.model.live.time.monotonic", lambda: now[0])
+    _, _, live, store = setup()
+    seen: list[str] = []
+    sink = logger.add(
+        lambda message: seen.append(str(message)), level="WARNING", format="{message}"
+    )
+
+    def fail(value: object) -> None:
+        store.send("Clock", "Clock@A", "time", value)
+        live.apply_changes(store.flush())
+
+    try:
+        for _ in range(5):  # as a rebuild does: every slot again
+            fail({"not": "text"})
+            fail(["not", "text"])
+        assert len(seen) == len(set(seen)) == 2, seen  # one line for each distinct problem
+        now[0] += 60.0
+        fail({"not": "text"})
+    finally:
+        logger.remove(sink)
+    assert len(seen) == 3
+    assert live.errors == 11  # counted each time
+
+
 def test_a_name_that_is_not_sent_yet_leaves_the_property_unset_then_fills_in() -> None:
     module, _ = read_module(parse(CLOCK, "Clock", "x"), "Clock_Module.tdl")
     assert module is not None
