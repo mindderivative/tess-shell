@@ -584,14 +584,21 @@ class Popups:
             op.record = op.caller.record(self._m._all_uses.get(op.caller.use))
             op.live.caller = op.record
             assert op.view is not None
-            try:
-                op.view.rebuild(op.live.resolve(op.plan.expanded))
-            except BindFailed as failed:
-                for error in failed.errors:
-                    logger.warning(
-                        f"{error.origin}: {error.message}; the Popup keeps what it shows"
-                    )
+            self._rebuild(op)
         return True
+
+    def _rebuild(self, op: OpenPopup) -> None:
+        """Resolve the content again into the open window; a list row that had the focus keeps
+        it."""
+        assert op.view is not None
+        held = op.view.row_focus()
+        try:
+            op.view.rebuild(op.live.resolve(op.plan.expanded))
+        except BindFailed as failed:
+            for error in failed.errors:
+                logger.warning(f"{error.origin}: {error.message}; the Popup keeps what it shows")
+        if held is not None:
+            op.view.keep_row_focus(held)
 
     def is_open(self, name: str) -> bool:
         """Is the Popup ``name`` open now, as the outermost one or as a submenu?"""
@@ -829,6 +836,7 @@ class Popups:
             window.close()
             self._m.settle_dynamic()
             return None
+        op.view.row_keys = popup.focus
         op.view.sink = lambda h, k, raw, op=op: self._dispatch(op, h, k, raw)
         op.view.menu_sink = lambda event, block, opens, op=op: self.menu_event(
             op, event, block, opens
@@ -931,6 +939,8 @@ class Popups:
         assert op.view is not None
         rows = op.view.menu_rows()
         if not rows:
+            if key in ("arrow_up", "arrow_down"):
+                op.view.move_row(1 if key == "arrow_down" else -1)
             return
         lit = op.view.marked_row()
         at = next((i for i, row in enumerate(rows) if row is lit), None)
@@ -1433,13 +1443,7 @@ class Popups:
                 continue
             result = op.live.apply_changes(list(changes))
             if result.rebuild:
-                try:
-                    op.view.rebuild(op.live.resolve(op.plan.expanded))
-                except BindFailed as failed:
-                    for error in failed.errors:
-                        logger.warning(
-                            f"{error.origin}: {error.message}; the Popup keeps what it shows"
-                        )
+                self._rebuild(op)
                 continue
             for error in op.view.update(result.updates):
                 logger.warning(f"{error.origin}: {error.message}")

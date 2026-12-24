@@ -577,12 +577,16 @@ class Slide(Control):
     def key(self, event: Any) -> bool:
         """Left and Down take a step off, Right and Up put a step on, Page Up and Page Down ten,
         Home and End go to the ends (Standard Modules > Keyboard Operation, in both
-        orientations). Each key that moves the value raises ``On_Changed`` and then, at once,
+        orientations; in a Popup with list rows a horizontal one leaves Up and Down to the rows).
+        Each key that moves the value raises ``On_Changed`` and then, at once,
         ``On_Released``, both with the value before the step as ``old``; one that cannot move it
         (at an end) raises nothing."""
         key = getattr(event, "key", None)
         if self.dragging or not plain(event):
             return False
+        if key in ("arrow_up", "arrow_down") and not self.vertical and self.view.row_keys:
+            if self.view.list_rows():
+                return False  # in a Popup with list rows, Up and Down move between the rows
         step = self.step if self.step > 0 else 1.0
         if key in ("arrow_right", "arrow_up"):
             target = self.value + step

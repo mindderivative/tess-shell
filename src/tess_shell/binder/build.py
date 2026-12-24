@@ -629,6 +629,7 @@ class View:
     dynamic: dict[str, dict[str, Value]] = field(default_factory=dict)
     # a Popup's view: told when a menu row (node id, ``Opens``) is entered, left or clicked
     menu_sink: Callable[[str, str, str], None] | None = None
+    row_keys: bool = False  # a focused Popup: Up and Down move between list rows
     disposed: bool = False
     parent: TreNode | None = None  # where the roots are attached; ``window.root`` when None
     sink: Callable[[Handler, str, Any], None] | None = None  # (handler, event key, tre event)
@@ -783,6 +784,104 @@ class View:
         if not stops or self.disposed:
             return False
         return self.restore_focus(stops[0], ring=True)
+
+    # -- the rows of a list from the keyboard (a Popup) ---------------------------------------
+
+    def list_rows(self) -> list[list[Entry]]:
+        """The rows of the lists (the outermost blocks with the role LISTITEM) that have a Tab
+        stop, in document order, each as its stops."""
+        rows: list[list[Entry]] = []
+
+        def walk(entries: Sequence[Entry], row: list[Entry] | None) -> None:
+            for e in entries:
+                here = row
+                if here is None and e.tre is not None and e.tre.get("role") == "listitem":
+                    here = []
+                    rows.append(here)
+                if here is not None and self._stop(e):
+                    here.append(e)
+                walk(e.children, here)
+
+        walk(self.entries, None)
+        return [row for row in rows if row]
+
+    def _stop(self, entry: Entry) -> bool:
+        tre = entry.tre
+        return tre is not None and bool(tre.get("focusable")) and _shown(tre)
+
+    def focused_stop(self) -> Entry | None:
+        return next(
+            (
+                e
+                for e in self._flat()
+                if e.tre is not None and self._stop(e) and e.tre.get("focused")
+            ),
+            None,
+        )
+
+    def move_row(self, step: int) -> bool:
+        """Up (-1) or Down (1) in a view with list rows: the focus goes to the same control of the
+        next row (the last one it has, if it has fewer). Down from a stop before the rows goes to
+        the first row, and Up from the first row goes back to it. A TextEditor keeps its arrows.
+        Whether the key was used."""
+        rows = self.list_rows()
+        now = self.focused_stop()
+        if not rows or now is None or now.typed.kind == "TextEditor":
+            return False
+        flat = [e for e in self._flat() if self._stop(e)]
+        at = self._place(rows, now)
+        if at is None:
+            if step < 0 or flat.index(now) > flat.index(rows[0][0]):
+                return False
+            target = rows[0][0]
+        else:
+            row, column = at
+            if row + step < 0:
+                head = flat[: flat.index(rows[0][0])]
+                before = [e for e in head if e.tre is not None and e.tre.get("role") != "list"]
+                if not before:
+                    return True
+                target = before[-1]
+            else:
+                to = rows[min(row + step, len(rows) - 1)]
+                target = to[min(column, len(to) - 1)]
+        assert target.tre is not None
+        self.restore_focus(target.tre, ring=True)
+        return True
+
+    @staticmethod
+    def _place(rows: list[list[Entry]], entry: Entry) -> tuple[int, int] | None:
+        for r, row in enumerate(rows):
+            for c, e in enumerate(row):
+                if e is entry:
+                    return r, c
+        return None
+
+    def row_focus(self) -> tuple[TreNode, tuple[int, int], bool] | None:
+        """The focused stop of a list row, where it is and whether its ring shows, to hold on to
+        over a rebuild (:meth:`keep_row_focus`)."""
+        now = self.focused_stop()
+        at = None if now is None else self._place(self.list_rows(), now)
+        if now is None or now.tre is None or at is None:
+            return None
+        return now.tre, at, self.ring_shown(now.tre)
+
+    def keep_row_focus(self, held: tuple[TreNode, tuple[int, int], bool]) -> None:
+        """After a rebuild that dropped the focus of a list row: the same block again, else the
+        row now at its place, else the first Tab stop."""
+        if self.focused_stop() is not None:
+            return
+        node, (row, column), ring = held
+        if self.restore_focus(node, ring):
+            return
+        rows = self.list_rows()
+        if rows:
+            to = rows[min(row, len(rows) - 1)]
+            target = to[min(column, len(to) - 1)].tre
+            assert target is not None
+            self.restore_focus(target, ring)
+        else:
+            self.focus_first()
 
     # -- a menu from the keyboard -------------------------------------------------------------
 
